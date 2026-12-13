@@ -307,7 +307,9 @@ describe('Session lifecycle: launch validation, no ts_session_ fallback, and cen
       expect(screen.getByTestId('auth-authenticated').props.children).toBe('true');
     });
 
-    jest.spyOn(SecureStorageService, 'getAuthToken').mockRejectedValueOnce(new Error('Store unavailable'));
+    jest
+      .spyOn(SecureStorageService, 'getAuthToken')
+      .mockRejectedValueOnce(new Error('Store unavailable'));
     await act(async () => {
       fireEvent.press(screen.getByTestId('logout'));
     });

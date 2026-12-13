@@ -19,9 +19,11 @@ export function installGlobalErrorHandlers(): void {
   if (installed) return;
   installed = true;
 
-  const errorUtils = (globalThis as typeof globalThis & {
-    ErrorUtils?: ReactNativeErrorUtils;
-  }).ErrorUtils;
+  const errorUtils = (
+    globalThis as typeof globalThis & {
+      ErrorUtils?: ReactNativeErrorUtils;
+    }
+  ).ErrorUtils;
   const previousHandler = errorUtils?.getGlobalHandler?.();
 
   errorUtils?.setGlobalHandler?.((error, isFatal) => {
