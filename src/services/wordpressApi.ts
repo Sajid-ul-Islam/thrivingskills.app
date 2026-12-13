@@ -2,7 +2,7 @@ import { Course, Category, WpUser, WpPost, Workshop } from '../types';
 import { Env } from '../config/env';
 import { CoursesService } from './api/coursesService';
 import { PostsService } from './api/postsService';
-import { AuthService } from './api/authService';
+import { AuthService, type PasswordResetConfirmResult } from './api/authService';
 
 /**
  * Base WordPress REST API URL dynamically retrieved from environment configuration
@@ -110,6 +110,17 @@ export async function registerWpUser(userData: {
  */
 export async function verifyWpRegistrationOtp(email: string, otp: string) {
   return AuthService.verifyRegistrationOtp(email, otp);
+}
+
+/**
+ * Confirm password reset via WordPress REST API and return any fresh session token
+ */
+export async function confirmWpPasswordResetWithSession(
+  login: string,
+  key: string,
+  newPassword: string
+): Promise<PasswordResetConfirmResult> {
+  return AuthService.confirmPasswordResetWithSession(login, key, newPassword);
 }
 
 /**

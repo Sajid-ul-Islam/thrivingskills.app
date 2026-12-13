@@ -486,6 +486,7 @@ export class CoursesService {
             _t: Date.now(),
           },
           {
+            skipAuth: true,
             headers: {
               'Cache-Control': 'no-cache, no-store, must-revalidate',
               Pragma: 'no-cache',
@@ -507,6 +508,7 @@ export class CoursesService {
               _t: Date.now(),
             },
             {
+              skipAuth: true,
               headers: {
                 'Cache-Control': 'no-cache, no-store, must-revalidate',
                 Pragma: 'no-cache',

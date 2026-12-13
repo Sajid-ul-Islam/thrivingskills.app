@@ -27,7 +27,7 @@ import {
   loginWpUser,
   registerWpUser,
   verifyWpRegistrationOtp,
-  confirmWpPasswordReset,
+  confirmWpPasswordResetWithSession,
 } from '../services/wordpressApi';
 
 export type { UserProfile };
@@ -619,8 +619,28 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const confirmPasswordReset = async (loginParam: string, key: string, newPassword: string) => {
     setIsLoading(true);
     try {
-      await confirmWpPasswordReset(loginParam, key, newPassword);
-      // Immediately log in user with verified credentials
+      const resetRes = await confirmWpPasswordResetWithSession(loginParam, key, newPassword);
+      if (isValidSessionTokenFormat(resetRes?.token)) {
+        const siteHost =
+          Env.SITE_URL.replace(/^https?:\/\//i, '').split('/')[0] || 'thrivingskill.com';
+        const resolvedUsername = resetRes.username || loginParam.trim();
+        const resetUser: WpUser = {
+          id: resetRes.user_id || 0,
+          username: resolvedUsername,
+          email:
+            resetRes.email ||
+            (loginParam.includes('@') ? loginParam.trim() : `${resolvedUsername}@${siteHost}`),
+          displayName: resetRes.user_display_name || resolvedUsername,
+          token: resetRes.token,
+          roles:
+            Array.isArray(resetRes.roles) && resetRes.roles.length > 0
+              ? resetRes.roles
+              : ['subscriber'],
+        };
+        await saveUserSession(resetUser, true);
+        return;
+      }
+      // Fallback for older companion plugin versions without token issuance on reset confirm
       await login(loginParam, newPassword);
     } finally {
       setIsLoading(false);

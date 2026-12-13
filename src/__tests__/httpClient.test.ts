@@ -286,4 +286,44 @@ describe('HttpClient', () => {
 
     HttpClient.setUnauthorizedListener(null);
   });
+
+  it('never fails over authenticated GET requests to Env.FALLBACK_API_URL in staging and never triggers 401 logout from fallback baseUrl', async () => {
+    await Env.setEnvironment('staging');
+    const fetchMock = globalThis.fetch as jest.Mock;
+    const unauthorizedListener = jest.fn();
+    HttpClient.setUnauthorizedListener(unauthorizedListener);
+    HttpClient.setAuthToken('staging-only-jwt');
+
+    fetchMock.mockResolvedValueOnce(makeJsonResponse({ message: 'Bad Gateway' }, 502));
+
+    await expect(
+      HttpClient.get('/thrivingskill/v1/learning-state', undefined, {
+        retries: 0,
+        allowFallback: true,
+      })
+    ).rejects.toMatchObject({ status: 502 });
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      'https://staging.thrivingskill.com/wp-json/thrivingskill/v1/learning-state'
+    );
+    expect(unauthorizedListener).not.toHaveBeenCalled();
+    expect(await HttpClient.getAuthToken()).toBe('staging-only-jwt');
+
+    // Explicit non-primary baseUrl returning 401 must not wipe primary session token
+    fetchMock.mockResolvedValueOnce(
+      makeJsonResponse({ code: 'rest_not_logged_in', data: { status: 401 } }, 401)
+    );
+    await expect(
+      HttpClient.get('/thrivingskill/v1/learning-state', undefined, {
+        retries: 0,
+        baseUrl: Env.FALLBACK_API_URL,
+      })
+    ).rejects.toMatchObject({ status: 401 });
+
+    expect(unauthorizedListener).not.toHaveBeenCalled();
+    expect(await HttpClient.getAuthToken()).toBe('staging-only-jwt');
+
+    HttpClient.setUnauthorizedListener(null);
+  });
 });

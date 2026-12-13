@@ -11,6 +11,16 @@ export interface TokenResponse {
   user_id?: string | number;
 }
 
+export interface PasswordResetConfirmResult {
+  success: boolean;
+  token?: string;
+  user_id?: string | number;
+  username?: string;
+  email?: string;
+  user_display_name?: string;
+  roles?: string[];
+}
+
 export type SessionValidationStatus = 'valid' | 'invalid' | 'offline';
 
 /**
@@ -138,10 +148,14 @@ export class AuthService {
       }
       HttpClient.setAuthToken(token);
 
-      // Fetch authentic WordPress profile to obtain real roles (e.g. administrator)
+      // Fetch authentic WordPress profile to obtain real roles (e.g. administrator).
+      // Suppress central 401 handler so a restricted /users/me never clears the new token.
       let userProfile: any = null;
       try {
-        userProfile = await HttpClient.get<any>(Endpoints.WORDPRESS.CURRENT_USER);
+        userProfile = await HttpClient.get<any>(Endpoints.WORDPRESS.CURRENT_USER, undefined, {
+          suppressUnauthorizedHandler: true,
+          allowFallback: false,
+        });
       } catch {
         // Fallback if user profile endpoint is restricted
       }
@@ -456,14 +470,14 @@ export class AuthService {
   }
 
   /**
-   * Complete password reset or new user password setup via WordPress REST API.
-   * Never scrapes HTML login pages or spoofs browser User-Agent headers.
+   * Complete password reset or new user password setup via WordPress REST API and
+   * return any fresh session token issued by the companion plugin.
    */
-  static async confirmPasswordReset(
+  static async confirmPasswordResetWithSession(
     login: string,
     key: string,
     newPassword: string
-  ): Promise<boolean> {
+  ): Promise<PasswordResetConfirmResult> {
     const cleanLogin = login.trim();
     const cleanKey = key.trim();
     if (!cleanLogin || !cleanKey || !newPassword) {
@@ -471,7 +485,17 @@ export class AuthService {
     }
 
     try {
-      await HttpClient.post<{ status?: string; code?: number; message?: string }>(
+      const res = await HttpClient.post<{
+        status?: string;
+        code?: number;
+        message?: string;
+        token?: string;
+        user_id?: string | number;
+        username?: string;
+        email?: string;
+        user_display_name?: string;
+        roles?: string[];
+      }>(
         Endpoints.COMPANION.CONFIRM_PASSWORD_RESET,
         {
           login: cleanLogin,
@@ -480,7 +504,19 @@ export class AuthService {
         },
         { skipAuth: true, timeoutMs: AUTH_MAIL_TIMEOUT_MS }
       );
-      return true;
+      if (isValidSessionTokenFormat(res?.token)) {
+        HttpClient.setAuthToken(res.token);
+      }
+      return {
+        success: true,
+        token: isValidSessionTokenFormat(res?.token) ? res.token : undefined,
+        user_id: res?.user_id,
+        username: typeof res?.username === 'string' ? res.username : undefined,
+        email: typeof res?.email === 'string' ? res.email : undefined,
+        user_display_name:
+          typeof res?.user_display_name === 'string' ? res.user_display_name : undefined,
+        roles: Array.isArray(res?.roles) ? res.roles : undefined,
+      };
     } catch (err: any) {
       if (isTimeoutError(err)) {
         throw new ApiError(
@@ -519,5 +555,18 @@ export class AuthService {
         msg || 'Could not reset password. Please check your reset link and try again.'
       );
     }
+  }
+
+  /**
+   * Complete password reset or new user password setup via WordPress REST API.
+   * Never scrapes HTML login pages or spoofs browser User-Agent headers.
+   */
+  static async confirmPasswordReset(
+    login: string,
+    key: string,
+    newPassword: string
+  ): Promise<boolean> {
+    await this.confirmPasswordResetWithSession(login, key, newPassword);
+    return true;
   }
 }

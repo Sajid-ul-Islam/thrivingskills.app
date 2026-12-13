@@ -209,9 +209,13 @@ export class CompanionService {
     }
 
     try {
-      const config = await HttpClient.get<AppRemoteConfig>(Endpoints.COMPANION.CONFIG, {
-        _t: Date.now(),
-      });
+      const config = await HttpClient.get<AppRemoteConfig>(
+        Endpoints.COMPANION.CONFIG,
+        {
+          _t: Date.now(),
+        },
+        { skipAuth: true }
+      );
 
       if (config && config.status === 'success') {
         await CacheManager.set(CONFIG_CACHE_KEY, config, CONFIG_CACHE_TTL);
@@ -274,10 +278,14 @@ export class CompanionService {
     const boundedPage = Math.max(1, Math.floor(page));
 
     try {
-      const res = await HttpClient.get<LeanFeedPageResponse>(Endpoints.COMPANION.FEED, {
-        limit: boundedLimit,
-        page: boundedPage,
-      });
+      const res = await HttpClient.get<LeanFeedPageResponse>(
+        Endpoints.COMPANION.FEED,
+        {
+          limit: boundedLimit,
+          page: boundedPage,
+        },
+        { skipAuth: true }
+      );
       if (res && Array.isArray(res.courses)) {
         return res;
       }

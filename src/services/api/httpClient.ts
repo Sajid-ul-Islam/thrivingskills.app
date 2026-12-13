@@ -186,15 +186,6 @@ export class HttpClient {
     } = options;
 
     const isGet = !options.method || options.method.toUpperCase() === 'GET';
-    const fallbackBaseUrl = Env.FALLBACK_API_URL;
-    const canAttemptFallback =
-      allowFallback &&
-      isGet &&
-      Env.ENABLE_FALLBACK &&
-      !baseUrl &&
-      Boolean(fallbackBaseUrl) &&
-      fallbackBaseUrl !== Env.API_URL;
-
     const fullUrl = this.buildUrl(endpoint, params, baseUrl);
     const token = skipAuth ? null : this.activeToken || (await this.getAuthToken());
     const hasExplicitAuthHeader = Boolean(
@@ -202,6 +193,17 @@ export class HttpClient {
       (customHeaders as Record<string, string> | undefined)?.authorization
     );
     const sentAuthToken = !skipAuth && (Boolean(token) || hasExplicitAuthHeader);
+    const fallbackBaseUrl = Env.FALLBACK_API_URL;
+    // Never fail over authenticated requests across environments (e.g., staging JWT -> production),
+    // which would trigger a false 401 and log the learner out.
+    const canAttemptFallback =
+      allowFallback &&
+      isGet &&
+      !sentAuthToken &&
+      Env.ENABLE_FALLBACK &&
+      !baseUrl &&
+      Boolean(fallbackBaseUrl) &&
+      fallbackBaseUrl !== Env.API_URL;
     const headers = this.createHeaders(isGet, token, customHeaders);
 
     if (Env.DEBUG_API) {
@@ -262,7 +264,13 @@ export class HttpClient {
             responseData?.message || `Request failed with HTTP status ${effectiveStatus}`;
           const cleanMessage = sanitizeWpMessage(rawMessage);
           const errorCode = responseData?.code || `HTTP_${effectiveStatus}`;
-          if (effectiveStatus === 401 && sentAuthToken && !suppressUnauthorizedHandler) {
+          const isPrimaryHost = !baseUrl || baseUrl === Env.API_URL;
+          if (
+            effectiveStatus === 401 &&
+            sentAuthToken &&
+            !suppressUnauthorizedHandler &&
+            isPrimaryHost
+          ) {
             this.activeToken = null;
             this.unauthorizedListener?.({ endpoint, status: 401, code: errorCode });
           }

@@ -403,4 +403,66 @@ describe('AuthService (with mocked fetch)', () => {
       email: 'mailfail@example.com',
     });
   });
+
+  it('preserves activeToken and suppresses 401 logout when /wp/v2/users/me returns 401 during login', async () => {
+    const fetchMock = globalThis.fetch as jest.Mock;
+    const unauthorizedListener = jest.fn();
+    HttpClient.setUnauthorizedListener(unauthorizedListener);
+
+    fetchMock
+      .mockResolvedValueOnce(
+        mockJsonResponse({
+          token: 'lp_fresh_jwt_token',
+          user_id: 55,
+          user_email: 'learner@staging.thrivingskill.com',
+          user_display_name: 'Learner 55',
+        })
+      )
+      .mockResolvedValueOnce(
+        mockJsonResponse({ code: 'rest_cannot_read', data: { status: 401 } }, 401)
+      );
+
+    const user = await AuthService.login('learner@staging.thrivingskill.com', 'Password1234!');
+
+    expect(user.token).toBe('lp_fresh_jwt_token');
+    expect(unauthorizedListener).not.toHaveBeenCalled();
+    expect(await HttpClient.getAuthToken()).toBe('lp_fresh_jwt_token');
+
+    HttpClient.setUnauthorizedListener(null);
+  });
+
+  it('returns fresh tsmb session details from confirmPasswordResetWithSession when provided by backend', async () => {
+    const fetchMock = globalThis.fetch as jest.Mock;
+    const tsmbToken = makeSignedMockJwt({
+      iss: 'tsmb',
+      sub: 88,
+      ver: 2,
+      iat: Math.floor(Date.now() / 1000),
+      exp: Math.floor(Date.now() / 1000) + 604800,
+    });
+
+    fetchMock.mockResolvedValueOnce(
+      mockJsonResponse({
+        status: 'success',
+        code: 200,
+        message: 'Password has been reset successfully.',
+        token: tsmbToken,
+        user_id: 88,
+        username: 'tanvir',
+        email: 'tanvir@example.com',
+        user_display_name: 'Tanvir',
+        roles: ['subscriber'],
+      })
+    );
+
+    const res = await AuthService.confirmPasswordResetWithSession(
+      'tanvir',
+      'validkey123',
+      'NewPass123456!'
+    );
+
+    expect(res.token).toBe(tsmbToken);
+    expect(res.user_id).toBe(88);
+    expect(res.username).toBe('tanvir');
+  });
 });

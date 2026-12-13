@@ -1262,7 +1262,7 @@ export class SiteNavigationService {
           per_page: 20,
           _fields: 'id,slug,link,title,excerpt',
         },
-        { timeoutMs: 6000 }
+        { skipAuth: true, timeoutMs: 6000 }
       );
 
       if (Array.isArray(pages) && pages.length > 0) {
@@ -1307,7 +1307,7 @@ export class SiteNavigationService {
           per_page: 100,
           _fields: 'id,name,slug,description,avatar_urls,link',
         },
-        { timeoutMs: 6500 }
+        { skipAuth: true, timeoutMs: 6500 }
       );
 
       if (Array.isArray(users) && users.length > 0) {

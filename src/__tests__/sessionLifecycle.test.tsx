@@ -63,6 +63,7 @@ const AuthHarness: React.FC = () => {
     isAuthModalVisible,
     sessionExpiredNotice,
     setAuthModalVisible,
+    confirmPasswordReset,
     logout,
   } = useAuth();
 
@@ -76,6 +77,10 @@ const AuthHarness: React.FC = () => {
       <Text testID="auth-modal-visible">{String(isAuthModalVisible)}</Text>
       <Text testID="auth-expired-notice">{String(sessionExpiredNotice)}</Text>
       <TouchableOpacity testID="close-modal" onPress={() => setAuthModalVisible(false)} />
+      <TouchableOpacity
+        testID="confirm-reset"
+        onPress={() => void confirmPasswordReset('reset_user', 'key123', 'NewStrongPass123!')}
+      />
       <TouchableOpacity testID="logout" onPress={() => void logout()} />
     </View>
   );
@@ -315,5 +320,48 @@ describe('Session lifecycle: launch validation, no ts_session_ fallback, and cen
     });
     expect(SecureStorageService.getAuthToken).not.toHaveBeenCalled();
     expect(await AsyncStorage.getItem('@thrivingskill_auth_user')).toBeNull();
+  });
+
+  it('uses the fresh tsmb token returned by password reset confirm directly without re-calling /learnpress/v1/token', async () => {
+    const nowSec = Math.floor(Date.now() / 1000);
+    const freshTsmbToken = makeSignedMockJwt({
+      iss: 'tsmb',
+      sub: 321,
+      ver: 2,
+      iat: nowSec,
+      exp: nowSec + 604800,
+    });
+    const fetchMock = globalThis.fetch as jest.Mock;
+
+    await flushRender();
+    await waitFor(() => {
+      expect(screen.getByTestId('auth-loading').props.children).toBe('false');
+    });
+
+    fetchMock.mockResolvedValueOnce(
+      makeJsonResponse({
+        status: 'success',
+        code: 200,
+        message: 'Password has been reset successfully.',
+        token: freshTsmbToken,
+        user_id: 321,
+        username: 'reset_user',
+        email: 'reset@example.com',
+        user_display_name: 'Reset User',
+        roles: ['subscriber'],
+      })
+    );
+
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('confirm-reset'));
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('auth-authenticated').props.children).toBe('true');
+      expect(screen.getByTestId('auth-token').props.children).toBe(freshTsmbToken);
+      expect(screen.getByTestId('auth-user').props.children).toBe('reset_user');
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0][0]).toContain('/thrivingskill/v1/auth/reset-password/confirm');
   });
 });

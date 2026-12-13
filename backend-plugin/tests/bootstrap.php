@@ -1203,6 +1203,26 @@ function wp_update_user($data)
     return $uid;
 }
 
+function check_password_reset_key($key, $login)
+{
+    if ($key === 'valid_reset_key') {
+        $u = get_user_by('login', $login);
+        if ($u instanceof WP_User) {
+            return $u;
+        }
+    }
+    return new WP_Error('invalid_key', 'Invalid key');
+}
+
+function reset_password($user, $new_pass)
+{
+    if ($user instanceof WP_User && $user->ID > 0) {
+        $user->user_pass = wp_hash_password($new_pass);
+        TSMB_Security::on_wp_set_password($new_pass, $user->ID);
+        TSMB_Security::on_password_reset($user);
+    }
+}
+
 function get_user_meta($uid, $key = '', $single = false)
 {
     $meta = TSMB_Test_State::$user_meta[intval($uid)][$key] ?? '';

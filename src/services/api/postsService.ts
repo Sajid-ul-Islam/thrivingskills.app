@@ -87,9 +87,13 @@ export class PostsService {
    */
   static async getPostById(postId: string | number): Promise<WpPost | null> {
     try {
-      const p = await HttpClient.get<any>(Endpoints.WORDPRESS.POST_DETAIL(postId), {
-        _embed: true,
-      });
+      const p = await HttpClient.get<any>(
+        Endpoints.WORDPRESS.POST_DETAIL(postId),
+        {
+          _embed: true,
+        },
+        { skipAuth: true }
+      );
       if (!p) return null;
 
       let featuredImageUrl: string | undefined = undefined;

@@ -1179,6 +1179,21 @@ final class TsMobileBridgeTest extends TestCase
         $this->assertFalse(TSMB_Security::is_bearer_token_revoked());
         $this->assertSame($uid, TSMB_Security::determine_current_user(0));
 
+        // confirm_password_reset itself returns a fresh non-revoked tsmb token with incremented ver
+        $confirmRes = TSMB_Rest_API::confirm_password_reset(new WP_REST_Request([
+            'login'    => 'reset_user',
+            'key'      => 'valid_reset_key',
+            'password' => 'StrongNewPass123!',
+        ]));
+        $this->assertInstanceOf(WP_REST_Response::class, $confirmRes);
+        $confirmData = $confirmRes->get_data();
+        $this->assertSame('success', $confirmData['status']);
+        $this->assertNotEmpty($confirmData['token']);
+
+        $_SERVER['HTTP_AUTHORIZATION'] = 'Bearer ' . $confirmData['token'];
+        $this->assertFalse(TSMB_Security::is_bearer_token_revoked());
+        $this->assertSame($uid, TSMB_Security::determine_current_user(0));
+
         unset($_SERVER['HTTP_AUTHORIZATION']);
     }
 

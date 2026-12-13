@@ -3147,11 +3147,24 @@ class TSMB_Rest_API
         }
 
         reset_password($checked_user, $new_password);
+        $token   = TSMB_Security::issue_bearer_token(intval($checked_user->ID));
+        $display = !empty($checked_user->display_name)
+            ? (string) $checked_user->display_name
+            : (string) $checked_user->user_login;
+        $roles   = (is_array($checked_user->roles) && !empty($checked_user->roles))
+            ? array_values($checked_user->roles)
+            : ['subscriber'];
 
         return rest_ensure_response([
-            'status'  => 'success',
-            'code'    => 200,
-            'message' => __('Password has been reset successfully.', 'ts-mobile-bridge'),
+            'status'            => 'success',
+            'code'              => 200,
+            'message'           => __('Password has been reset successfully.', 'ts-mobile-bridge'),
+            'token'             => $token,
+            'user_id'           => intval($checked_user->ID),
+            'username'          => (string) $checked_user->user_login,
+            'email'             => (string) $checked_user->user_email,
+            'user_display_name' => $display,
+            'roles'             => $roles,
         ]);
     }
 
