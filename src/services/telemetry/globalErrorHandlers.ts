@@ -33,8 +33,9 @@ export function installGlobalErrorHandlers(): void {
   });
 
   // React Native's ErrorUtils does not consistently receive browser promise
-  // rejections, so also register browser-level listeners for Expo web.
-  if (typeof window !== 'undefined') {
+  // rejections, so also register browser-level listeners when running in a DOM environment.
+  // Note: React Native defines `globalThis.window = globalThis` on Android/iOS without `addEventListener`.
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
     window.addEventListener('error', (event) => {
       TelemetryService.captureException(event.error || new Error(event.message), {
         source: 'window_error',
