@@ -495,6 +495,35 @@ export const ProfileCourseSummary: React.FC<ProfileCourseSummaryProps> = ({
                     </View>
 
                     <View style={styles.courseBtnRow}>
+                      {isGraduated && (
+                        <TouchableOpacity
+                          style={[
+                            styles.cardActionBtn,
+                            {
+                              backgroundColor: colors.surfaceSubtle,
+                              borderWidth: 1,
+                              borderColor: colors.primary,
+                            },
+                          ]}
+                          onPress={() => {
+                            const firstLessonId = course.modules?.[0]?.lessons?.[0]?.id || targetLessonId;
+                            if (firstLessonId && onNavigateToLesson) {
+                              onNavigateToLesson(course.id, firstLessonId);
+                            } else {
+                              onNavigateToCourse?.(course.id);
+                            }
+                          }}
+                          accessibilityRole="button"
+                          accessibilityLabel={
+                            isBangla ? `${course.title} পুনরায় দেখুন` : `Rewatch ${course.title}`
+                          }
+                        >
+                          <Ionicons name="play-circle-outline" size={13} color={colors.primary} />
+                          <Text style={[styles.cardActionBtnText, { color: colors.primary }]}>
+                            {isBangla ? 'পুনরায় দেখুন' : 'Rewatch'}
+                          </Text>
+                        </TouchableOpacity>
+                      )}
                       {courseStatus === 'passed' && cert && hasReviewedCourse(course.id) ? (
                         <TouchableOpacity
                           style={[styles.cardActionBtn, { backgroundColor: '#E34234' }]}
@@ -513,9 +542,9 @@ export const ProfileCourseSummary: React.FC<ProfileCourseSummaryProps> = ({
                             onOpenMandatoryReview(course);
                           }}
                         >
-                          <Ionicons name="star" size={11} color="#FFFFFF" />
+                          <Ionicons name="ribbon-outline" size={12} color="#FFFFFF" />
                           <Text style={[styles.cardActionBtnText, { color: '#FFFFFF' }]}>
-                            {isBangla ? 'রিভিউ ও সনদ' : 'Review & Unlock'}
+                            {isBangla ? 'সার্টিফিকেট সংগ্রহ' : 'Collect Certificate'}
                           </Text>
                         </TouchableOpacity>
                       ) : (

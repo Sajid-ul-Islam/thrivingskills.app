@@ -128,7 +128,8 @@
           "url": "https://sentry.io/"
         }
       ],
-      "expo-image"
+      "expo-image",
+      "expo-sharing"
     ],
     "extra": {
       "eas": {

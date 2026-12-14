@@ -47,6 +47,7 @@ interface LessonPlayerModalsProps {
   setIsFlashcardsVisible: (v: boolean) => void;
   onAddNote: (courseId: string, lessonId: string, text: string, ts?: string) => void;
   onMarkLessonCompleted: (courseId: string, lessonId: string) => void;
+  onRecordQuizPassed?: (courseId: string, quizLessonId: string) => void;
   onTogglePlay: () => void;
   onSubmitReview: (rating: number, feedback: string) => Promise<void> | void;
   showToast: (opts: any) => void;
@@ -85,6 +86,7 @@ export const LessonPlayerModals: React.FC<LessonPlayerModalsProps> = ({
   setIsFlashcardsVisible,
   onAddNote,
   onMarkLessonCompleted,
+  onRecordQuizPassed,
   onTogglePlay,
   onSubmitReview,
   showToast,
@@ -175,7 +177,12 @@ export const LessonPlayerModals: React.FC<LessonPlayerModalsProps> = ({
             setSelectedQuizLesson(null);
           }}
           onPassed={() => {
-            onMarkLessonCompleted(course.id, selectedQuizLesson?.id || currentLesson.id);
+            const passedQuizId = selectedQuizLesson?.id || currentLesson.id;
+            if (onRecordQuizPassed) {
+              onRecordQuizPassed(course.id, passedQuizId);
+            } else {
+              onMarkLessonCompleted(course.id, passedQuizId);
+            }
             Alert.alert(
               isBangla ? 'কুইজ সম্পন্ন! 🏆' : 'Quiz Passed! 🏆',
               isBangla

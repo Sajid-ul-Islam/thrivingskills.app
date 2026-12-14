@@ -201,8 +201,12 @@ export const CourseDetailScreen: React.FC<CourseDetailScreenProps> = ({
   };
 
   const resolveInitialLessonId = () => {
-    const savedId = userProgress[course.id]?.lastAccessedLessonId;
     const allLessonIds = course.modules?.flatMap((m) => m.lessons || []).map((l) => l.id) || [];
+    // When rewatching a completed course from the primary CTA, start cleanly from Lesson 1.
+    if (isCompleted && allLessonIds.length > 0) {
+      return allLessonIds[0];
+    }
+    const savedId = userProgress[course.id]?.lastAccessedLessonId;
     if (savedId && (allLessonIds.length === 0 || allLessonIds.includes(savedId))) {
       return savedId;
     }
@@ -639,10 +643,23 @@ export const CourseDetailScreen: React.FC<CourseDetailScreenProps> = ({
         onOpenMandatoryReview={() => setMandatoryReviewVisible(true)}
         onSubmitMandatoryReview={handleSubmitMandatoryReview}
         onClosePayment={() => setPaymentModalVisible(false)}
-        onPaymentSuccess={() => {
+        onPaymentSuccess={async () => {
           setPaymentModalVisible(false);
-          const firstLessonId = course.modules?.[0]?.lessons?.[0]?.id;
-          if (firstLessonId) onNavigateToLesson(course.id, firstLessonId);
+          let targetLessonId: string | undefined = course.modules?.[0]?.lessons?.[0]?.id;
+          if (!targetLessonId) {
+            const hydrated = await loadCourseDetail(course.id).catch(() => null);
+            targetLessonId = hydrated?.modules?.[0]?.lessons?.[0]?.id;
+          }
+          if (targetLessonId) {
+            onNavigateToLesson(course.id, targetLessonId);
+          } else {
+            showToast({
+              type: 'success',
+              message: isBangla
+                ? 'কোর্সটি আপনার My Courses তালিকায় যুক্ত হয়েছে।'
+                : 'Course added to My Courses.',
+            });
+          }
         }}
         onCloseCertPreview={() => setCertPreviewVisible(false)}
         onChangeRating={setReviewRating}

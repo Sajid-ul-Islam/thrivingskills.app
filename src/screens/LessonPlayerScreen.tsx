@@ -352,6 +352,7 @@ export const LessonPlayerScreen: React.FC<LessonPlayerScreenProps> = ({
               allLessons={p.allLessons}
               completedLessonIds={p.progress?.completedLessonIds || []}
               isCourseCompleted={isCourseCompleted}
+              certificateEligibility={p.certificateEligibility}
               isEnrolled={p.isEnrolled}
               isPrivileged={p.isPrivileged}
               isLessonCompleted={p.isLessonCompleted}
@@ -381,7 +382,20 @@ export const LessonPlayerScreen: React.FC<LessonPlayerScreenProps> = ({
                 p.setSelectedQuizLesson(l);
                 p.setQuizPlayerVisible(true);
               }}
-              onOpenCertModal={() => p.setCertModalVisible(true)}
+              onOpenCertModal={() => {
+                if (p.certificateEligibility.isCertificateIssued && p.userCert) {
+                  p.setCertModalVisible(true);
+                } else if (p.certificateEligibility.canCollectCertificate || isCourseCompleted) {
+                  p.setMandatoryReviewVisible(true);
+                } else {
+                  showToast({
+                    type: 'info',
+                    message: isBangla
+                      ? `সার্টিফিকেট আনলক করতে অন্তত ৯০% ভিডিও দেখুন (${p.certificateEligibility.videoWatchPercent}% সম্পন্ন)`
+                      : `Watch at least 90% of course videos and complete required quizzes to collect your certificate (${p.certificateEligibility.videoWatchPercent}% watched)`,
+                  });
+                }
+              }}
               onOpenNotesFAB={p.handleOpenNotesFAB}
               onSeekTo={p.handleSeekTo}
               onDeleteNote={(n) => {
@@ -436,6 +450,7 @@ export const LessonPlayerScreen: React.FC<LessonPlayerScreenProps> = ({
         setIsFlashcardsVisible={p.setIsFlashcardsVisible}
         onAddNote={addNote}
         onMarkLessonCompleted={p.markLessonCompleted}
+        onRecordQuizPassed={p.recordQuizPassed}
         onTogglePlay={p.handleTogglePlay}
         onSubmitReview={p.handleSubmitReview}
         showToast={showToast}

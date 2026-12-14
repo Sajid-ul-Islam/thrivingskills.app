@@ -3308,6 +3308,42 @@ class TSMB_Rest_API
         return apply_filters('tsmb_course_curriculum_items', $ids, $course_id);
     }
 
+    private static function get_course_quiz_item_ids(int $course_id): array
+    {
+        global $wpdb;
+
+        if ($course_id <= 0) {
+            return [];
+        }
+
+        $items_table    = $wpdb->prefix . 'learnpress_section_items';
+        $sections_table = $wpdb->prefix . 'learnpress_sections';
+
+        $ids = [];
+        if (
+            $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $sections_table)) === $sections_table &&
+            $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $items_table)) === $items_table
+        ) {
+            $rows = $wpdb->get_col(
+                $wpdb->prepare(
+                    "SELECT DISTINCT si.item_id
+                     FROM {$items_table} si
+                     INNER JOIN {$sections_table} s ON s.section_id = si.section_id
+                     INNER JOIN {$wpdb->posts} p ON p.ID = si.item_id
+                     WHERE s.section_course_id = %d
+                       AND si.item_type = 'lp_quiz'
+                       AND p.post_status = 'publish'",
+                    $course_id
+                )
+            );
+            if (is_array($rows)) {
+                $ids = array_values(array_unique(array_filter(array_map('intval', $rows))));
+            }
+        }
+
+        return apply_filters('tsmb_course_quiz_item_ids', $ids, $course_id);
+    }
+
     private static function get_course_quiz_count(int $course_id): int
     {
         global $wpdb;
@@ -3479,15 +3515,22 @@ class TSMB_Rest_API
         $completed_ids  = self::get_user_completed_lesson_ids($user_id, $course_id, $user_item_id);
         $curriculum_ids = self::get_course_curriculum_item_ids($course_id);
 
-        $quiz_count        = self::get_course_quiz_count($course_id);
+        $quiz_ids          = self::get_course_quiz_item_ids($course_id);
+        $quiz_count        = count($quiz_ids);
+        $lesson_ids        = array_values(array_diff($curriculum_ids, $quiz_ids));
         $eval_type         = strtolower((string) get_post_meta($course_id, '_lp_course_result', true));
         $allow_lesson_pass = ($quiz_count === 0) || in_array($eval_type, ['', 'evaluate_lesson', 'evaluate_lessons'], true);
 
         $is_completed = ($status === 'finished' && $graduation !== 'failed');
 
         if (!$is_completed && !empty($curriculum_ids)) {
-            $missing = array_diff($curriculum_ids, $completed_ids);
-            if (empty($missing)) {
+            $missing         = array_diff($curriculum_ids, $completed_ids);
+            $missing_quizzes = array_diff($quiz_ids, $completed_ids);
+            $completed_lessons_count = count(array_intersect($lesson_ids, $completed_ids));
+            $lesson_ratio    = count($lesson_ids) > 0 ? ($completed_lessons_count / count($lesson_ids)) : 1.0;
+            $meets_ninety_percent_rule = empty($missing_quizzes) && ($lesson_ratio >= 0.90);
+
+            if (empty($missing) || $meets_ninety_percent_rule) {
                 if ($status !== 'finished' && function_exists('learn_press_get_user')) {
                     $lp_user = learn_press_get_user($user_id);
                     if ($lp_user && method_exists($lp_user, 'finish_course')) {
@@ -4001,14 +4044,26 @@ class TSMB_Rest_API
             status_header(404);
             echo '<!doctype html><html><body style="font-family:sans-serif;padding:40px;max-width:560px;margin:auto;"><h2>Certificate Not Verified</h2><p>This credential could not be verified.</p></body></html>';
         } else {
-            $c = $data['certificate'];
+            $c           = $data['certificate'];
+            $student     = esc_html((string) ($c['student_name'] ?? ($c['studentName'] ?? '')));
+            $course_name = esc_html((string) ($c['course_title'] ?? ($c['courseTitle'] ?? '')));
+            $instructor  = esc_html((string) ($c['instructor_name'] ?? ($c['instructorName'] ?? 'Thriving Skills Instructor')));
+            $cred_id     = esc_html((string) ($c['credential_id'] ?? ($c['credentialId'] ?? $code)));
+            $issue_date  = esc_html((string) ($c['issue_date'] ?? ($c['issueDate'] ?? '')));
             status_header(200);
-            echo '<!doctype html><html><body style="font-family:sans-serif;padding:40px;max-width:600px;margin:auto;">';
-            echo '<h2 style="color:#102F53;">Verified Thriving Skills Certificate</h2>';
-            echo '<p><strong>Recipient:</strong> ' . esc_html((string) ($c['student_name'] ?? ($c['studentName'] ?? ''))) . '</p>';
-            echo '<p><strong>Course:</strong> ' . esc_html((string) ($c['course_title'] ?? ($c['courseTitle'] ?? ''))) . '</p>';
-            echo '<p><strong>Credential ID:</strong> ' . esc_html((string) ($c['credential_id'] ?? ($c['credentialId'] ?? $code))) . '</p>';
-            echo '<p><strong>Issued:</strong> ' . esc_html((string) ($c['issue_date'] ?? ($c['issueDate'] ?? ''))) . '</p>';
+            echo '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">';
+            echo '<title>Thriving Skills Certificate - ' . $cred_id . '</title>';
+            echo '<style>@page{size:A4 landscape;margin:12mm;}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#F5F7FA;color:#102F53;margin:0;padding:24px;display:flex;flex-direction:column;align-items:center;}.frame{background:#FFFFFF;border:6px solid #102F53;border-radius:12px;padding:14px;max-width:860px;width:100%;box-shadow:0 12px 32px rgba(16,47,83,0.12);}.inner{border:2px dashed #E34234;border-radius:8px;padding:36px 28px;text-align:center;}.brand{font-size:20px;font-weight:900;letter-spacing:2px;color:#102F53;}.brand span{color:#E34234;}.heading{font-size:28px;font-weight:800;margin:14px 0 8px;color:#102F53;}.sub{color:#475569;font-size:14px;margin:8px 0;}.name{font-size:32px;font-weight:800;color:#102F53;margin:12px 0 6px;border-bottom:2px solid #E34234;display:inline-block;padding:0 18px 6px;}.course{font-size:20px;font-weight:700;color:#E34234;margin:12px 0 24px;}.meta{display:flex;justify-content:space-between;gap:16px;border-top:1px solid #E2E8F0;padding-top:16px;font-size:13px;color:#334155;}.actions{margin-top:20px;display:flex;gap:12px;}.btn{background:#E34234;color:#FFFFFF;border:0;border-radius:8px;padding:12px 20px;font-size:14px;font-weight:700;cursor:pointer;}@media print{body{background:#FFFFFF;padding:0;}.actions{display:none;}.frame{box-shadow:none;}}</style></head><body>';
+            echo '<div class="frame"><div class="inner">';
+            echo '<div class="brand">THRIVING <span>SKILLS</span></div>';
+            echo '<div class="heading">CERTIFICATE OF COMPLETION</div>';
+            echo '<p class="sub">This is to proudly certify that</p>';
+            echo '<div class="name">' . $student . '</div>';
+            echo '<p class="sub">has successfully completed</p>';
+            echo '<div class="course">' . $course_name . '</div>';
+            echo '<div class="meta"><div><strong>Instructor:</strong> ' . $instructor . '</div><div><strong>Credential ID:</strong> ' . $cred_id . '</div><div><strong>Date Issued:</strong> ' . $issue_date . '</div></div>';
+            echo '</div></div>';
+            echo '<div class="actions"><button class="btn" onclick="window.print()">Download / Print PDF</button></div>';
             echo '</body></html>';
         }
         if (!defined('TSMB_TESTING') || !TSMB_TESTING) {

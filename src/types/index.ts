@@ -234,6 +234,10 @@ export interface UserProgress {
   completedLessonIds: string[];
   lastAccessedLessonId?: string;
   lastWatchPositionSeconds?: Record<string, number>;
+  /** Monotonic high-water watched seconds per lesson (never regresses when rewatching). */
+  watchedSecondsByLesson?: Record<string, number>;
+  /** Required quiz lesson IDs passed by the learner. */
+  passedQuizIds?: string[];
   isCompleted: boolean;
   hasReviewed?: boolean;
   completedDate?: string;
@@ -243,6 +247,20 @@ export interface UserProgress {
   status?: CourseEvaluationStatus;
   grade?: 'passed' | 'failed' | 'in-progress';
   passingGradePercent?: number;
+}
+
+export interface CertificateEligibility {
+  videoWatchPercent: number;
+  watchedVideoSeconds: number;
+  totalVideoSeconds: number;
+  requiredVideoPercent: number;
+  isVideoThresholdMet: boolean;
+  requiredQuizIds: string[];
+  completedQuizIds: string[];
+  areQuizzesCompleted: boolean;
+  canCollectCertificate: boolean;
+  hasReviewed: boolean;
+  isCertificateIssued: boolean;
 }
 
 // -------------------------------------------------------------

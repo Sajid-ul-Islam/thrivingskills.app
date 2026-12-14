@@ -17,6 +17,7 @@ import { SyncQueueManager } from '../services/offline/syncQueue';
 import { AnalyticsService } from '../services/analytics/analyticsService';
 import { SpacedRepetitionService } from '../services/study/spacedRepetitionService';
 import { computeRecommendedCourses } from '../utils/recommendations';
+import { computeCertificateEligibility } from '../utils/certificateEligibility';
 import { LearningContextType } from './learning/learningContext.types';
 import { buildCertificateRecord } from './learning/learningCatalogData';
 import {
@@ -447,11 +448,24 @@ export const LearningProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           changed = true;
         }
         if (!changed) return prev;
+        userProgressRef.current = next;
         persistUserLearningKey(LEARNING_STORAGE_KEYS.PROGRESS, userScope, next);
         return next;
       });
+
+      // Immediately hydrate any newly enrolled courses (or bundle items) missing from the local catalog
+      // so My Courses displays them right away without requiring an app restart.
+      for (const enrolledId of uniqueIds) {
+        const existingCourse = catalog.coursesRef.current.find((c) => c.id === enrolledId);
+        if (!existingCourse || !existingCourse.modules || existingCourse.modules.length === 0) {
+          catalog.loadCourseDetail(enrolledId).catch(() => {});
+        }
+      }
+      if (user?.id && token && !isOfflineRef.current) {
+        syncUserEnrollments().catch(() => {});
+      }
     },
-    [catalog.coursesRef, userScope, user?.id]
+    [catalog.coursesRef, catalog.loadCourseDetail, userScope, user?.id, token, syncUserEnrollments]
   );
 
   const markLessonCompleted = (courseId: string, lessonId: string) => {
@@ -690,13 +704,16 @@ export const LearningProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         }, 2000);
       }
 
-      // Update lastAccessedLessonId only for genuinely enrolled courses (never fabricate enrollment from preview playback)
+      // Update lastAccessedLessonId and monotonic watchedSecondsByLesson only for genuinely enrolled courses
       setUserProgress((prev) => {
         const existing = prev[courseId];
         if (!existing) return prev;
+        const prevMaxWatched = existing.watchedSecondsByLesson?.[lessonId] ?? 0;
+        const nextMaxWatched = Math.max(prevMaxWatched, clampedSec);
         if (
           existing.lastAccessedLessonId === lessonId &&
-          existing.lastWatchPositionSeconds?.[lessonId] === clampedSec
+          existing.lastWatchPositionSeconds?.[lessonId] === clampedSec &&
+          prevMaxWatched === nextMaxWatched
         ) {
           return prev;
         }
@@ -709,8 +726,13 @@ export const LearningProvider: React.FC<{ children: React.ReactNode }> = ({ chil
               ...(existing.lastWatchPositionSeconds || {}),
               [lessonId]: clampedSec,
             },
+            watchedSecondsByLesson: {
+              ...(existing.watchedSecondsByLesson || {}),
+              [lessonId]: nextMaxWatched,
+            },
           },
         };
+        userProgressRef.current = updated;
         persistUserLearningKey(LEARNING_STORAGE_KEYS.PROGRESS, userScope, updated);
         return updated;
       });
@@ -724,6 +746,40 @@ export const LearningProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       userProgress[courseId]?.lastWatchPositionSeconds?.[lessonId] ??
       0,
     [userProgress]
+  );
+
+  const getMaxWatchedSeconds = useCallback(
+    (courseId: string, lessonId: string): number =>
+      Math.max(
+        userProgress[courseId]?.watchedSecondsByLesson?.[lessonId] ?? 0,
+        watchPositionsRef.current[courseId]?.[lessonId] ?? 0,
+        userProgress[courseId]?.lastWatchPositionSeconds?.[lessonId] ?? 0
+      ),
+    [userProgress]
+  );
+
+  const recordQuizPassed = useCallback(
+    (courseId: string, quizLessonId: string) => {
+      if (!courseId || !quizLessonId) return;
+      setUserProgress((prev) => {
+        const existing = prev[courseId];
+        if (!existing) return prev;
+        const prevPassed = existing.passedQuizIds || [];
+        if (prevPassed.includes(quizLessonId)) return prev;
+        const updated = {
+          ...prev,
+          [courseId]: {
+            ...existing,
+            passedQuizIds: [...prevPassed, quizLessonId],
+          },
+        };
+        userProgressRef.current = updated;
+        persistUserLearningKey(LEARNING_STORAGE_KEYS.PROGRESS, userScope, updated);
+        return updated;
+      });
+      actionDispatchRef.current.markLessonCompleted(courseId, quizLessonId);
+    },
+    [userScope]
   );
 
   const rsvpForWorkshop = useCallback(
@@ -799,6 +855,18 @@ export const LearningProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       return Boolean(progress?.isCompleted && hasReviewedCourse(courseId) && hasServerCert);
     },
     [canBypassCourseLocks, userProgress, certificates, hasReviewedCourse]
+  );
+
+  const getCertificateEligibility = useCallback(
+    (courseId: string) =>
+      computeCertificateEligibility({
+        course: coursesById.get(courseId),
+        progress: userProgress[courseId],
+        watchPositions: watchPositionsRef.current[courseId],
+        hasReviewed: hasReviewedCourse(courseId),
+        hasCertificate: certificates.some((c) => c.courseId === courseId),
+      }),
+    [coursesById, userProgress, hasReviewedCourse, certificates]
   );
 
   const unlockCertificateForDev = (courseId: string, studentName?: string): Certificate | null => {
@@ -1100,6 +1168,9 @@ export const LearningProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       getCourseProgressPercentage,
       recordWatchPosition: stableRecordWatchPosition,
       getWatchPosition,
+      getMaxWatchedSeconds,
+      recordQuizPassed,
+      getCertificateEligibility,
       addCourseReview,
       rsvpForWorkshop,
       toggleWorkshopRsvp,
@@ -1159,6 +1230,9 @@ export const LearningProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       getCourseProgressPercentage,
       stableRecordWatchPosition,
       getWatchPosition,
+      getMaxWatchedSeconds,
+      recordQuizPassed,
+      getCertificateEligibility,
       addCourseReview,
       rsvpForWorkshop,
       toggleWorkshopRsvp,

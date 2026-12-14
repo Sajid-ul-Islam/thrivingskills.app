@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -9,12 +9,14 @@ import {
   TouchableOpacity,
   Linking,
   Alert,
+  ActivityIndicator,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { Env } from '../../config/env';
+import { CertificatePdfService } from '../../services/certificates/certificatePdfService';
 import { Course } from '../../types';
 
 interface CourseCertificatePreviewModalProps {
@@ -45,10 +47,42 @@ export const CourseCertificatePreviewModal: React.FC<CourseCertificatePreviewMod
   const { colors, isDark } = useTheme();
   const { isBangla } = useLanguage();
   const insets = useSafeAreaInsets();
+  const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
 
   const certId = certificateId || `TSL-CERT-${course.id}-2026`;
   const verifyUrl =
     verificationUrl || `${Env.SITE_URL.replace(/\/+$/, '')}/certificates/${certId}/`;
+
+  const handleDownloadPdf = async () => {
+    if (isDownloadingPdf) return;
+    setIsDownloadingPdf(true);
+    try {
+      await CertificatePdfService.downloadCertificatePdf({
+        id: `cert-${course.id}`,
+        courseId: course.id,
+        courseTitle: course.title,
+        studentName: userName || 'Student',
+        instructorName: course.instructor?.name || 'Thriving Skills Instructor',
+        issueDate: new Date().toLocaleDateString('en-US', {
+          month: 'long',
+          day: 'numeric',
+          year: 'numeric',
+        }),
+        credentialId: certId,
+        verificationUrl: verifyUrl,
+        serverVerified: Boolean(certificateId),
+      });
+    } catch {
+      Alert.alert(
+        isBangla ? 'ডাউনলোড ব্যর্থ হয়েছে' : 'Download Failed',
+        isBangla
+          ? 'সার্টিফিকেট PDF তৈরি করা যায়নি। অনুগ্রহ করে পুনরায় চেষ্টা করুন।'
+          : 'Could not generate the certificate PDF right now. Please try again.'
+      );
+    } finally {
+      setIsDownloadingPdf(false);
+    }
+  };
 
   const handleLinkedInShare = () => {
     const now = new Date();
@@ -107,11 +141,11 @@ export const CourseCertificatePreviewModal: React.FC<CourseCertificatePreviewMod
             <View
               style={[
                 styles.certCanvas,
-                { borderColor: '#D4AF37', backgroundColor: isDark ? '#121316' : '#FFFFFF' },
+                { borderColor: '#102F53', backgroundColor: isDark ? '#121316' : '#FFFFFF' },
               ]}
             >
-              {/* Gold Inner Border */}
-              <View style={[styles.certInnerBorder, { borderColor: '#D4AF37' }]}>
+              {/* Brand Inner Border */}
+              <View style={[styles.certInnerBorder, { borderColor: '#E34234' }]}>
                 {/* Top Seal & Organization Header */}
                 <View style={styles.certCanvasHeader}>
                   <Image
@@ -138,9 +172,9 @@ export const CourseCertificatePreviewModal: React.FC<CourseCertificatePreviewMod
                 </Text>
 
                 <Text style={[styles.certLearnerName, { color: colors.text }]}>
-                  {userName || 'Executive Graduate'}
+                  {userName || 'Student'}
                 </Text>
-                <View style={[styles.nameUnderline, { backgroundColor: '#D4AF37' }]} />
+                <View style={[styles.nameUnderline, { backgroundColor: '#E34234' }]} />
 
                 <Text style={[styles.certBodyText, { color: colors.textMuted }]}>
                   for successfully mastering all curriculum modules and professional competencies in
@@ -190,15 +224,37 @@ export const CourseCertificatePreviewModal: React.FC<CourseCertificatePreviewMod
             {/* Action Buttons */}
             <View style={styles.certModalActions}>
               {isUnlocked ? (
-                <TouchableOpacity
-                  style={[styles.certShareBtn, { backgroundColor: '#0A66C2' }]}
-                  onPress={handleLinkedInShare}
-                  accessibilityRole="button"
-                  accessibilityLabel="Add certificate to LinkedIn Profile"
-                >
-                  <Ionicons name="logo-linkedin" size={16} color="#FFFFFF" />
-                  <Text style={styles.certShareBtnText}>Add to LinkedIn Profile</Text>
-                </TouchableOpacity>
+                <>
+                  <TouchableOpacity
+                    style={[styles.certShareBtn, { backgroundColor: '#E34234' }]}
+                    onPress={handleDownloadPdf}
+                    disabled={isDownloadingPdf}
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                      isBangla ? 'পিডিএফ সার্টিফিকেট ডাউনলোড করুন' : 'Download PDF Certificate'
+                    }
+                  >
+                    {isDownloadingPdf ? (
+                      <ActivityIndicator size="small" color="#FFFFFF" />
+                    ) : (
+                      <>
+                        <Ionicons name="arrow-down-circle-outline" size={18} color="#FFFFFF" />
+                        <Text style={styles.certShareBtnText}>
+                          {isBangla ? 'পিডিএফ সার্টিফিকেট ডাউনলোড করুন' : 'Download PDF Certificate'}
+                        </Text>
+                      </>
+                    )}
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.certShareBtn, { backgroundColor: '#0A66C2' }]}
+                    onPress={handleLinkedInShare}
+                    accessibilityRole="button"
+                    accessibilityLabel="Add certificate to LinkedIn Profile"
+                  >
+                    <Ionicons name="logo-linkedin" size={16} color="#FFFFFF" />
+                    <Text style={styles.certShareBtnText}>Add to LinkedIn Profile</Text>
+                  </TouchableOpacity>
+                </>
               ) : isCompleted && !hasReviewed ? (
                 <TouchableOpacity
                   style={[styles.certShareBtn, { backgroundColor: '#E34234' }]}

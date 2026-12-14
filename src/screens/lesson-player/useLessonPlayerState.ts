@@ -14,6 +14,10 @@ import { useGamification } from '../../context/GamificationContext';
 import { useFeedbackActions } from '../../context/FeedbackContext';
 import { useLearning } from '../../context/LearningContext';
 import { triggerHaptic } from '../../utils/haptics';
+import {
+  computeCertificateEligibility,
+  hasLessonReachedWatchThreshold,
+} from '../../utils/certificateEligibility';
 import { resolveLessonVideoData } from '../../data/lessonVideosRegistry';
 import { OfflineManager } from '../../services/offline/offlineManager';
 import { LessonsService, LessonDetail } from '../../services/api/lessonsService';
@@ -44,6 +48,9 @@ export function useLessonPlayerState({
     certificates,
     recordWatchPosition,
     getWatchPosition,
+    getMaxWatchedSeconds,
+    recordQuizPassed,
+    getCertificateEligibility,
     hasReviewedCourse,
     isCertificateUnlocked,
     submitMandatoryCourseReview,
@@ -273,10 +280,15 @@ export function useLessonPlayerState({
         })
         .catch(() => {});
       const savedPos = getWatchPositionRef.current(courseId, currentLesson.id) || 0;
-      currentPosRef.current = savedPos;
-      setCurrentPositionSeconds(savedPos);
-      setInitialResumeSeconds(savedPos);
-      lastSavedPosRef.current = savedPos;
+      const isAlreadyDone = Boolean(progress?.completedLessonIds.includes(currentLesson.id));
+      const approxLessonDur = parseDurationToSeconds(currentLesson.duration);
+      const isNearEnd = approxLessonDur > 0 && savedPos >= approxLessonDur * 0.9;
+      // Completed lessons (or positions near the end of the video) always restart cleanly from 00:00 for rewatching.
+      const startPos = isAlreadyDone || isNearEnd ? 0 : savedPos;
+      currentPosRef.current = startPos;
+      setCurrentPositionSeconds(startPos);
+      setInitialResumeSeconds(startPos);
+      lastSavedPosRef.current = startPos;
       setAutoplayCountdown(null);
       setIsPlaying(true);
     }
@@ -297,6 +309,7 @@ export function useLessonPlayerState({
     }
 
     const wasAlreadyCompleted = progress?.completedLessonIds.includes(currentLesson.id) || false;
+    const wasCourseAlreadyCompleted = Boolean(progress?.isCompleted);
     markLessonCompleted(course.id, currentLesson.id);
     flushStudyTimeBuffer();
 
@@ -309,8 +322,19 @@ export function useLessonPlayerState({
     completedSet.add(currentLesson.id);
     const allDone =
       allLessons.length > 0 && allLessons.every((item) => completedSet.has(item.lesson.id));
+    const eligibility =
+      typeof getCertificateEligibility === 'function'
+        ? getCertificateEligibility(course.id)
+        : computeCertificateEligibility({
+            course,
+            progress,
+            hasReviewed: hasReviewedCourse(course.id),
+            hasCertificate: certificates.some((c) => c.courseId === course.id),
+          });
+    const newlyEligible =
+      !wasCourseAlreadyCompleted && (allDone || eligibility.canCollectCertificate);
 
-    if (allDone && isEnrolled) {
+    if (newlyEligible && isEnrolled) {
       setIsPlaying(false);
       if (!hasReviewedCourse(course.id)) setMandatoryReviewVisible(true);
       else setCertModalVisible(true);
@@ -476,6 +500,20 @@ export function useLessonPlayerState({
       recordWatchPosition(course.id, currentLesson.id, sec);
     }
 
+    // Auto-complete playable video lesson once >= 90% watched without interrupting playback
+    const effectiveDur = Math.max(totalLessonSeconds, Math.round(reportedDuration || 0));
+    if (
+      course &&
+      currentLesson &&
+      isEnrolled &&
+      hasPlayableVideo &&
+      effectiveDur > 0 &&
+      !progress?.completedLessonIds.includes(currentLesson.id) &&
+      hasLessonReachedWatchThreshold(sec, effectiveDur)
+    ) {
+      markLessonCompleted(course.id, currentLesson.id);
+    }
+
     if (lastStudyTickSecRef.current === null || sec < lastStudyTickSecRef.current) {
       lastStudyTickSecRef.current = sec;
     } else if (sec > lastStudyTickSecRef.current) {
@@ -550,6 +588,29 @@ export function useLessonPlayerState({
   const handleMarkComplete = () => {
     if (!currentLesson || !course) return;
     const isAlreadyMarked = progress?.completedLessonIds.includes(currentLesson.id);
+    const wasCourseAlreadyCompleted = Boolean(progress?.isCompleted);
+
+    // Enforce >= 90% watch progress before manually marking a playable video lesson complete (students)
+    if (!isAlreadyMarked && !isPrivileged && hasPlayableVideo && totalLessonSeconds > 0) {
+      const watchedSec = Math.max(
+        currentPosRef.current,
+        typeof getMaxWatchedSeconds === 'function'
+          ? getMaxWatchedSeconds(course.id, currentLesson.id)
+          : 0
+      );
+      if (!hasLessonReachedWatchThreshold(watchedSec, totalLessonSeconds)) {
+        const watchedPct = Math.min(99, Math.round((watchedSec / totalLessonSeconds) * 100));
+        triggerHaptic('warning');
+        showToast({
+          message: isBangla
+            ? `এই লেসন সম্পন্ন করতে অন্তত ৯০% ভিডিও দেখুন (বর্তমানে ${watchedPct}%)`
+            : `Watch at least 90% of this video to complete the lesson (currently ${watchedPct}%)`,
+          type: 'warning',
+        });
+        return;
+      }
+    }
+
     markLessonCompleted(course.id, currentLesson.id);
     flushStudyTimeBuffer();
     if (!isAlreadyMarked) {
@@ -571,7 +632,19 @@ export function useLessonPlayerState({
     completedSet.add(currentLesson.id);
     const allCompleted =
       allLessons.length > 0 && allLessons.every((item) => completedSet.has(item.lesson.id));
-    if (allCompleted && isEnrolled) {
+    const eligibility =
+      typeof getCertificateEligibility === 'function'
+        ? getCertificateEligibility(course.id)
+        : computeCertificateEligibility({
+            course,
+            progress,
+            hasReviewed: hasReviewedCourse(course.id),
+            hasCertificate: certificates.some((c) => c.courseId === course.id),
+          });
+    const newlyEligible =
+      !wasCourseAlreadyCompleted && (allCompleted || eligibility.canCollectCertificate);
+
+    if (newlyEligible && isEnrolled) {
       if (!hasReviewedCourse(course.id)) setMandatoryReviewVisible(true);
       else setCertModalVisible(true);
     } else if (currentLessonIndex < allLessons.length - 1) {
@@ -672,6 +745,16 @@ export function useLessonPlayerState({
     }
   };
 
+  const certificateEligibility =
+    typeof getCertificateEligibility === 'function'
+      ? getCertificateEligibility(courseId)
+      : computeCertificateEligibility({
+          course,
+          progress,
+          hasReviewed: course ? hasReviewedCourse(course.id) : false,
+          hasCertificate: course ? certificates.some((c) => c.courseId === course.id) : false,
+        });
+
   const userCert =
     unlockedCert ||
     (course && isCertificateUnlocked(course.id)
@@ -695,6 +778,7 @@ export function useLessonPlayerState({
     canPlayVideo,
     progress,
     isLessonCompleted,
+    certificateEligibility,
     lessonNotes,
     rawLessonContent: rawContent,
     windowDimensions,
@@ -779,5 +863,6 @@ export function useLessonPlayerState({
       setQualityModalVisible(true);
     },
     markLessonCompleted,
+    recordQuizPassed,
   };
 }

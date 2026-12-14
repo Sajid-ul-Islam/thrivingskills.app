@@ -44,8 +44,10 @@ export const EnrolledCoursesGrid: React.FC<EnrolledCoursesGridProps> = ({
     {list.map((course) => {
       const percent = getCourseProgressPercentage(course.id);
       const progress = userProgress[course.id];
+      const firstLessonId = course.modules?.[0]?.lessons?.[0]?.id || '';
       const targetLessonId =
-        progress?.lastAccessedLessonId || course.modules?.[0]?.lessons?.[0]?.id || '';
+        progress?.lastAccessedLessonId || firstLessonId || '';
+      const rewatchLessonId = firstLessonId || targetLessonId;
       const courseStatus = getCourseStatus(course.id);
       const cert = certificates.find((c) => c.courseId === course.id);
 
@@ -168,80 +170,123 @@ export const EnrolledCoursesGrid: React.FC<EnrolledCoursesGridProps> = ({
             </View>
 
             <View style={styles.cardActions}>
-              <TouchableOpacity
-                style={[
-                  styles.syllabusBtn,
-                  { borderColor: colors.border, backgroundColor: colors.surfaceSubtle },
-                ]}
-                onPress={() => onNavigateToCourse(course.id)}
-                accessibilityRole="button"
-                accessibilityLabel={
-                  isBangla ? `${course.title} এর সিলেবাস দেখুন` : `View syllabus for ${course.title}`
-                }
-              >
-                <Text style={[styles.syllabusBtnText, { color: colors.text }]}>
-                  {isBangla ? 'সিলেবাস' : 'Syllabus'}
-                </Text>
-              </TouchableOpacity>
-
-              {courseStatus === 'passed' && hasReviewedCourse(course.id) && cert ? (
-                <SpringPressable
-                  style={[styles.resumeBtn, { backgroundColor: colors.accent }]}
-                  onPress={() => onSelectCert(cert)}
-                  activeScale={0.96}
-                  accessibilityRole="button"
-                >
-                  <Ionicons name="ribbon" size={14} color={colors.onAccent} />
-                  <Text style={[styles.resumeBtnText, { color: colors.onAccent }]}>
-                    {isBangla ? 'সনদপত্র দেখুন' : 'Certificate'}
-                  </Text>
-                </SpringPressable>
-              ) : courseStatus === 'passed' && !hasReviewedCourse(course.id) ? (
-                <SpringPressable
-                  style={[styles.resumeBtn, { backgroundColor: colors.primary }]}
-                  onPress={() => onOpenMandatoryReview(course)}
-                  activeScale={0.96}
-                  accessibilityRole="button"
-                >
-                  <Ionicons name="lock-closed" size={14} color={colors.onPrimary} />
-                  <Text style={[styles.resumeBtnText, { color: colors.onPrimary }]}>
-                    {isBangla ? 'রিভিউ দিন (লক)' : 'Review to Unlock'}
-                  </Text>
-                </SpringPressable>
-              ) : (
-                <SpringPressable
-                  style={[
-                    styles.resumeBtn,
-                    { backgroundColor: courseStatus === 'failed' ? '#EF4444' : colors.primary },
-                  ]}
-                  onPress={() =>
-                    targetLessonId
-                      ? onNavigateToLesson(course.id, targetLessonId)
-                      : onNavigateToCourse(course.id)
-                  }
-                  activeScale={0.96}
-                  accessibilityRole="button"
-                >
-                  <Ionicons
-                    name={courseStatus === 'failed' ? 'refresh' : 'play'}
-                    size={14}
-                    color={courseStatus === 'failed' ? '#FFFFFF' : colors.onPrimary}
-                  />
-                  <Text
+              {courseStatus === 'passed' ? (
+                <>
+                  <SpringPressable
                     style={[
-                      styles.resumeBtnText,
-                      { color: courseStatus === 'failed' ? '#FFFFFF' : colors.onPrimary },
+                      styles.syllabusBtn,
+                      {
+                        borderColor: colors.primary,
+                        backgroundColor: colors.surfaceSubtle,
+                        flexDirection: 'row',
+                        gap: 6,
+                      },
                     ]}
+                    onPress={() =>
+                      rewatchLessonId
+                        ? onNavigateToLesson(course.id, rewatchLessonId)
+                        : onNavigateToCourse(course.id)
+                    }
+                    activeScale={0.96}
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                      isBangla ? `${course.title} পুনরায় দেখুন` : `Rewatch ${course.title}`
+                    }
                   >
-                    {courseStatus === 'failed'
-                      ? isBangla
-                        ? 'পুনরায় শুরু করুন'
-                        : 'Retake'
-                      : isBangla
-                        ? 'চালিয়ে যান'
-                        : 'Resume'}
-                  </Text>
-                </SpringPressable>
+                    <Ionicons name="play-circle-outline" size={15} color={colors.primary} />
+                    <Text style={[styles.syllabusBtnText, { color: colors.primary }]}>
+                      {isBangla ? 'পুনরায় দেখুন' : 'Rewatch'}
+                    </Text>
+                  </SpringPressable>
+
+                  {hasReviewedCourse(course.id) && cert ? (
+                    <SpringPressable
+                      style={[styles.resumeBtn, { backgroundColor: colors.accent }]}
+                      onPress={() => onSelectCert(cert)}
+                      activeScale={0.96}
+                      accessibilityRole="button"
+                      accessibilityLabel={
+                        isBangla ? `${course.title} এর সনদপত্র দেখুন` : `View certificate for ${course.title}`
+                      }
+                    >
+                      <Ionicons name="ribbon" size={14} color={colors.onAccent} />
+                      <Text style={[styles.resumeBtnText, { color: colors.onAccent }]}>
+                        {isBangla ? 'সনদপত্র দেখুন' : 'Certificate'}
+                      </Text>
+                    </SpringPressable>
+                  ) : (
+                    <SpringPressable
+                      style={[styles.resumeBtn, { backgroundColor: colors.primary }]}
+                      onPress={() => onOpenMandatoryReview(course)}
+                      activeScale={0.96}
+                      accessibilityRole="button"
+                      accessibilityLabel={
+                        isBangla
+                          ? `${course.title} এর সার্টিফিকেট সংগ্রহ করুন`
+                          : `Collect certificate for ${course.title}`
+                      }
+                    >
+                      <Ionicons name="ribbon-outline" size={14} color={colors.onPrimary} />
+                      <Text style={[styles.resumeBtnText, { color: colors.onPrimary }]}>
+                        {isBangla ? 'সার্টিফিকেট সংগ্রহ' : 'Collect Certificate'}
+                      </Text>
+                    </SpringPressable>
+                  )}
+                </>
+              ) : (
+                <>
+                  <TouchableOpacity
+                    style={[
+                      styles.syllabusBtn,
+                      { borderColor: colors.border, backgroundColor: colors.surfaceSubtle },
+                    ]}
+                    onPress={() => onNavigateToCourse(course.id)}
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                      isBangla
+                        ? `${course.title} এর সিলেবাস দেখুন`
+                        : `View syllabus for ${course.title}`
+                    }
+                  >
+                    <Text style={[styles.syllabusBtnText, { color: colors.text }]}>
+                      {isBangla ? 'সিলেবাস' : 'Syllabus'}
+                    </Text>
+                  </TouchableOpacity>
+
+                  <SpringPressable
+                    style={[
+                      styles.resumeBtn,
+                      { backgroundColor: courseStatus === 'failed' ? '#EF4444' : colors.primary },
+                    ]}
+                    onPress={() =>
+                      targetLessonId
+                        ? onNavigateToLesson(course.id, targetLessonId)
+                        : onNavigateToCourse(course.id)
+                    }
+                    activeScale={0.96}
+                    accessibilityRole="button"
+                  >
+                    <Ionicons
+                      name={courseStatus === 'failed' ? 'refresh' : 'play'}
+                      size={14}
+                      color={courseStatus === 'failed' ? '#FFFFFF' : colors.onPrimary}
+                    />
+                    <Text
+                      style={[
+                        styles.resumeBtnText,
+                        { color: courseStatus === 'failed' ? '#FFFFFF' : colors.onPrimary },
+                      ]}
+                    >
+                      {courseStatus === 'failed'
+                        ? isBangla
+                          ? 'পুনরায় শুরু করুন'
+                          : 'Retake'
+                        : isBangla
+                          ? 'চালিয়ে যান'
+                          : 'Resume'}
+                    </Text>
+                  </SpringPressable>
+                </>
               )}
             </View>
           </View>

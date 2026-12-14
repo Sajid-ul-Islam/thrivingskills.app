@@ -4,7 +4,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { triggerHaptic } from '../../utils/haptics';
-import { Lesson } from '../../types';
+import { CertificateEligibility, Lesson } from '../../types';
 
 interface LessonPlaylistItem {
   moduleTitle: string;
@@ -16,6 +16,7 @@ interface LessonPlaylistTabProps {
   allLessons: LessonPlaylistItem[];
   completedLessonIds: string[];
   isCourseCompleted: boolean;
+  certificateEligibility?: CertificateEligibility;
   isEnrolled: boolean;
   isAdmin: boolean;
   insetsBottom: number;
@@ -29,6 +30,7 @@ export const LessonPlaylistTab: React.FC<LessonPlaylistTabProps> = ({
   allLessons,
   completedLessonIds,
   isCourseCompleted,
+  certificateEligibility,
   isEnrolled,
   isAdmin,
   insetsBottom,
@@ -48,8 +50,8 @@ export const LessonPlaylistTab: React.FC<LessonPlaylistTabProps> = ({
       ]}
       nestedScrollEnabled
     >
-      {/* Course Completion Banner */}
-      {isCourseCompleted && (
+      {/* Certificate Collection Eligibility / Unlock Banner */}
+      {(isCourseCompleted || certificateEligibility?.canCollectCertificate) ? (
         <View
           style={[
             styles.completionBanner,
@@ -68,32 +70,92 @@ export const LessonPlaylistTab: React.FC<LessonPlaylistTabProps> = ({
                 style={[styles.completionTitle, { color: isDark ? '#A7F3D0' : '#065F46' }]}
                 numberOfLines={1}
               >
-                Course Completed! 🎓
+                {certificateEligibility?.isCertificateIssued
+                  ? isBangla
+                    ? 'কোর্স সম্পন্ন ও সনদপত্র প্রস্তুত! 🎓'
+                    : 'Course Completed & Certificate Ready! 🎓'
+                  : isBangla
+                    ? 'সার্টিফিকেট সংগ্রহ আনলক হয়েছে! 🎓'
+                    : 'Certificate Collection Unlocked! 🎓'}
               </Text>
               <View style={styles.completionXpBadge}>
                 <Text style={styles.completionXpText}>+150 XP</Text>
               </View>
             </View>
             <Text style={[styles.completionSub, { color: isDark ? '#D1FAE5' : '#047857' }]}>
-              {isBangla
-                ? 'অভিনন্দন! আপনি সমস্ত লেকচার সফলভাবে সম্পন্ন করেছেন। আপনার ভেরিফাইড সার্টিফিকেট প্রস্তুত।'
-                : "Congratulations! You've mastered all lectures. Your verified certificate is ready."}
+              {certificateEligibility?.isCertificateIssued
+                ? isBangla
+                  ? 'আপনি যেকোনো সময় নিচের যেকোনো লেকচার পুনরায় দেখতে পারবেন অথবা আপনার সার্টিফিকেট ডাউনলোড করতে পারবেন।'
+                  : 'You can rewatch any completed lesson anytime below, or view and download your verified certificate.'
+                : isBangla
+                  ? 'আপনি ৯০%+ ভিডিও ও প্রয়োজনীয় কুইজ সম্পন্ন করেছেন। কোর্স রিভিউ জমা দিয়ে আপনার সার্টিফিকেট সংগ্রহ করুন।'
+                  : 'You watched 90%+ of course videos and completed required quizzes. Submit a quick course review to generate & download your certificate.'}
             </Text>
             <TouchableOpacity
-              style={styles.claimCertCTA}
+              style={[
+                styles.claimCertCTA,
+                {
+                  minHeight: 44,
+                  backgroundColor: certificateEligibility?.isCertificateIssued
+                    ? '#102F53'
+                    : '#E34234',
+                },
+              ]}
               onPress={onOpenCertModal}
               activeOpacity={0.85}
               accessibilityRole="button"
-              accessibilityLabel="View verified digital certificate"
+              accessibilityLabel={
+                certificateEligibility?.isCertificateIssued
+                  ? 'View and download digital certificate'
+                  : 'Collect certificate by submitting review'
+              }
             >
-              <Ionicons name="ribbon" size={14} color="#FFFFFF" />
+              <Ionicons name="ribbon" size={16} color="#FFFFFF" />
               <Text style={styles.claimCertCTAText}>
-                {isBangla ? 'ডিজিটাল সার্টিফিকেট দেখুন' : 'View Digital Certificate'}
+                {certificateEligibility?.isCertificateIssued
+                  ? isBangla
+                    ? 'সার্টিফিকেট দেখুন ও ডাউনলোড করুন'
+                    : 'View & Download Certificate'
+                  : isBangla
+                    ? 'সার্টিফিকেট সংগ্রহ করুন'
+                    : 'Collect Certificate'}
               </Text>
             </TouchableOpacity>
           </View>
         </View>
-      )}
+      ) : isEnrolled && certificateEligibility ? (
+        <View
+          style={[
+            styles.completionBanner,
+            {
+              backgroundColor: colors.surfaceSubtle,
+              borderColor: colors.border,
+            },
+          ]}
+        >
+          <View style={styles.completionIconWrap}>
+            <Ionicons name="ribbon-outline" size={22} color={colors.primary} />
+          </View>
+          <View style={styles.completionContent}>
+            <Text style={[styles.completionTitle, { color: colors.text }]} numberOfLines={1}>
+              {isBangla ? 'সার্টিফিকেট সংগ্রহের অগ্রগতি' : 'Certificate Collection Progress'}
+            </Text>
+            <Text style={[styles.completionSub, { color: colors.textMuted, marginBottom: 0 }]}>
+              {isBangla
+                ? `ভিডিও দেখা হয়েছে: ${certificateEligibility.videoWatchPercent}% / ৯০% আবশ্যক${
+                    certificateEligibility.requiredQuizIds.length > 0
+                      ? ` • কুইজ: ${certificateEligibility.completedQuizIds.length}/${certificateEligibility.requiredQuizIds.length}`
+                      : ''
+                  }`
+                : `Videos watched: ${certificateEligibility.videoWatchPercent}% / 90% required${
+                    certificateEligibility.requiredQuizIds.length > 0
+                      ? ` • Quizzes: ${certificateEligibility.completedQuizIds.length}/${certificateEligibility.requiredQuizIds.length}`
+                      : ''
+                  }`}
+            </Text>
+          </View>
+        </View>
+      ) : null}
 
       <View style={styles.curriculumList}>
         {allLessons.map((item, idx) => {

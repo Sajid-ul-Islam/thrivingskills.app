@@ -759,6 +759,7 @@ export class CompanionService {
    */
   static async syncEngagementState(payload: {
     watchPositions?: Record<string, Record<string, number>>;
+    watchedSeconds?: Record<string, Record<string, number>>;
     gamification?: ServerGamificationSnapshot;
   }): Promise<{
     watchPositions: Record<string, Record<string, number>>;
@@ -778,6 +779,7 @@ export class CompanionService {
         Endpoints.COMPANION.ENGAGEMENT_SYNC,
         {
           ...(payload.watchPositions ? { watch_positions: payload.watchPositions } : {}),
+          ...(payload.watchedSeconds ? { watched_seconds: payload.watchedSeconds } : {}),
           ...(payload.gamification ? { gamification: payload.gamification } : {}),
         },
         { retries: 0 }

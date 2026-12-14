@@ -24,6 +24,7 @@ import { triggerHaptic } from '../../utils/haptics';
 import { typography, MIN_TOUCH_TARGET } from '../../theme/typography';
 import { shape } from '../../theme/shapes';
 import { MandatoryReviewModal } from './MandatoryReviewModal';
+import { CertificatePdfService } from '../../services/certificates/certificatePdfService';
 
 interface CertificateModalProps {
   visible: boolean;
@@ -90,19 +91,29 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
   };
 
   const handleDownloadPdf = async () => {
-    if (!requireReviewGate()) return;
+    if (!requireReviewGate() || isDownloadingPdf) return;
+    triggerHaptic('medium');
     setIsDownloadingPdf(true);
-    pdfTimerRef.current = setTimeout(async () => {
+    try {
+      await CertificatePdfService.downloadCertificatePdf(certificate);
+      triggerHaptic('success');
+      showToast({
+        message: isBangla
+          ? 'সার্টিফিকেট PDF সফলভাবে তৈরি হয়েছে'
+          : 'Certificate PDF generated and ready to save',
+        type: 'success',
+      });
+    } catch {
+      triggerHaptic('error');
+      showToast({
+        message: isBangla
+          ? 'সার্টিফিকেট PDF ডাউনলোড করা যায়নি। পুনরায় চেষ্টা করুন।'
+          : 'Could not generate certificate PDF right now. Please try again.',
+        type: 'error',
+      });
+    } finally {
       setIsDownloadingPdf(false);
-      try {
-        await Share.share({
-          title: `ThrivingSkills-Certificate-${certificate.credentialId}.pdf`,
-          message: `Official Thriving Skills Accredited Certificate of Completion\nCourse: ${certificate.courseTitle}\nRecipient: ${certificate.studentName}\nCredential ID: ${certificate.credentialId}\nVerified at: ${certificate.verificationUrl}`,
-        });
-      } catch {
-        Alert.alert('PDF Exported', 'Certificate PDF downloaded and saved to your device.');
-      }
-    }, 1200);
+    }
   };
 
   const handleVerifyOnline = () => {

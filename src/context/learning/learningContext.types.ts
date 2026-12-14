@@ -2,6 +2,7 @@ import {
   Course,
   UserProgress,
   Certificate,
+  CertificateEligibility,
   Note,
   CategoryId,
   Workshop,
@@ -58,6 +59,9 @@ export interface LearningContextType {
   getCourseProgressPercentage: (courseId: string) => number;
   recordWatchPosition: (courseId: string, lessonId: string, seconds: number) => void;
   getWatchPosition: (courseId: string, lessonId: string) => number;
+  getMaxWatchedSeconds: (courseId: string, lessonId: string) => number;
+  recordQuizPassed: (courseId: string, quizLessonId: string) => void;
+  getCertificateEligibility: (courseId: string) => CertificateEligibility;
   addCourseReview: (courseId: string, review: Omit<Review, 'id' | 'date'>) => void;
   rsvpForWorkshop: (workshopId: string) => void;
   toggleWorkshopRsvp: (workshopId: string) => boolean;

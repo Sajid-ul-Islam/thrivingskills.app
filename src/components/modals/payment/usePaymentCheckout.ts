@@ -17,8 +17,8 @@ import {
 import { triggerHaptic } from '../../../utils/haptics';
 
 export const CHECKOUT_AUTOFILL_KEY = '@thrivingskill_checkout_autofill_v1';
-export const MAX_SYNC_ATTEMPTS = 4;
-export const RETRY_DELAYS_MS = [0, 1500, 2500, 4000];
+export const MAX_SYNC_ATTEMPTS = 7;
+export const RETRY_DELAYS_MS = [0, 1500, 2500, 4000, 5000, 6000, 6000];
 
 export function usePaymentCheckout({
   visible,
@@ -409,8 +409,8 @@ export function usePaymentCheckout({
           Alert.alert(
             isBangla ? 'ভর্তি সফল হয়েছে! 🎉' : 'Enrollment Successful! 🎉',
             isBangla
-              ? `অভিনন্দন! "${course.title}" কোর্সটিতে আপনার অ্যাক্সেস চালু হয়েছে। এখনই প্রথম লেসন শুরু করুন।`
-              : `Congratulations! Your access to "${course.title}" is now active. Let's begin learning!`,
+              ? `অভিনন্দন! "${course.title}" কোর্সটি স্বয়ংক্রিয়ভাবে আপনার "My Courses" তালিকায় যুক্ত হয়েছে। এখনই শেখা শুরু করুন।`
+              : `Congratulations! "${course.title}" has been automatically added to My Courses. Let's begin learning!`,
             [{ text: isBangla ? 'ঠিক আছে' : 'Got it' }]
           );
           return;

@@ -85,8 +85,24 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <Header
-        title="Executive Account"
-        subtitle="SaaS Profile & Preferences"
+        title={
+          isAdmin
+            ? isBangla
+              ? 'অ্যাডমিন অ্যাকাউন্ট'
+              : 'Admin Account'
+            : isBangla
+              ? 'শিক্ষার্থী প্রোফাইল'
+              : 'Student Profile'
+        }
+        subtitle={
+          isAdmin
+            ? isBangla
+              ? 'প্ল্যাটফর্ম অ্যাডমিনিস্ট্রেশন ও সেটিংস'
+              : 'Platform Administration & Settings'
+            : isBangla
+              ? 'আমার লার্নিং প্রোফাইল ও সেটিংস'
+              : 'My Learning Profile & Preferences'
+        }
         isScrolled={isScrolled}
         onOpenSubscription={onOpenSubscription}
         onOpenNotifications={onOpenNotifications}

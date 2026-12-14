@@ -307,7 +307,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [clearPersistedSession, clearSessionAndPromptLogin]);
 
   const isAdmin = isUserAdmin(user);
-  const canBypassCourseLocks = isAdmin || isDevMode;
+  // Strict role isolation: never grant course-lock bypass to normal student accounts in __DEV__ builds.
+  const canBypassCourseLocks = isAdmin;
 
   const saveUserSession = async (
     loggedInUser: WpUser | UserProfile,

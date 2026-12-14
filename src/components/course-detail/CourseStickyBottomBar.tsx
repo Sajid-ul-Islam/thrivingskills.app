@@ -165,9 +165,13 @@ export const CourseStickyBottomBar: React.FC<CourseStickyBottomBarProps> = ({
           accessibilityRole="button"
           accessibilityLabel={
             isEnrolled
-              ? isBangla
-                ? 'লেসনে যান'
-                : 'Resume Course'
+              ? isCompleted
+                ? isBangla
+                  ? 'কোর্স পুনরায় দেখুন'
+                  : 'Rewatch Course'
+                : isBangla
+                  ? 'লেসনে যান'
+                  : 'Resume Course'
               : isPaidCourse
                 ? isBangla
                   ? 'এখনই ভর্তি হন'
@@ -206,9 +210,13 @@ export const CourseStickyBottomBar: React.FC<CourseStickyBottomBarProps> = ({
                   ? 'কোর্স ভিডিও দেখুন'
                   : 'Play Course (Admin)'
                 : isEnrolled
-                  ? isBangla
-                    ? 'লেসনে যান'
-                    : 'Resume Course'
+                  ? isCompleted
+                    ? isBangla
+                      ? 'পুনরায় দেখুন'
+                      : 'Rewatch Course'
+                    : isBangla
+                      ? 'লেসনে যান'
+                      : 'Resume Course'
                   : isPaidCourse
                     ? isBangla
                       ? 'এখনই ভর্তি হন'

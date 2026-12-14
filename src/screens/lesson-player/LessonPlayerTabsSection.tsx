@@ -15,7 +15,7 @@ import {
   LessonTranscriptTab,
   CourseQnATab,
 } from '../../components';
-import { Course, Lesson, Note } from '../../types';
+import { CertificateEligibility, Course, Lesson, Note } from '../../types';
 import { lessonPlayerStyles as styles } from './lessonPlayerStyles';
 
 export type PlayerTab = 'curriculum' | 'notes' | 'transcript' | 'qna';
@@ -31,6 +31,7 @@ interface LessonPlayerTabsSectionProps {
   allLessons: { moduleTitle: string; lesson: Lesson }[];
   completedLessonIds: string[];
   isCourseCompleted: boolean;
+  certificateEligibility?: CertificateEligibility;
   isEnrolled: boolean;
   isPrivileged: boolean;
   isLessonCompleted: boolean;
@@ -68,6 +69,7 @@ export const LessonPlayerTabsSection: React.FC<LessonPlayerTabsSectionProps> = (
   allLessons,
   completedLessonIds,
   isCourseCompleted,
+  certificateEligibility,
   isEnrolled,
   isPrivileged,
   isLessonCompleted,
@@ -154,6 +156,7 @@ export const LessonPlayerTabsSection: React.FC<LessonPlayerTabsSectionProps> = (
           allLessons={allLessons}
           completedLessonIds={completedLessonIds}
           isCourseCompleted={isCourseCompleted}
+          certificateEligibility={certificateEligibility}
           isEnrolled={isEnrolled}
           isAdmin={isPrivileged}
           insetsBottom={insetsBottom}
