@@ -3,6 +3,15 @@ import { shape } from '../../../theme/shapes';
 import { MIN_TOUCH_TARGET } from '../../../theme/typography';
 
 export const authModalStyles = StyleSheet.create({
+  overlayRoot: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 9998,
+    elevation: 9998,
+  },
   backdrop: {
     flex: 1,
     backgroundColor: 'rgba(7, 13, 24, 0.75)',

@@ -144,6 +144,13 @@ export function useProfileScreenState(onNavigateTab: (tab: any) => void) {
 
   const handleLogout = async () => {
     try {
+      setFullProfileModalVisible(false);
+      setEditProfileModalVisible(false);
+      setChangePasswordModalVisible(false);
+      setPaymentHistoryModalVisible(false);
+      setDeleteAccountModalVisible(false);
+      setSelectedCert(null);
+      setMandatoryReviewVisible(false);
       await logout();
       showToast({
         message: isBangla ? 'সফলভাবে সাইন আউট করা হয়েছে' : 'Signed out successfully',

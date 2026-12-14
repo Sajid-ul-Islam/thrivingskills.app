@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Modal,
   View,
   Text,
   TextInput,
@@ -12,6 +11,7 @@ import {
   Keyboard,
   LayoutAnimation,
   Image,
+  BackHandler,
 } from 'react-native';
 import { WebView } from 'react-native-webview';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -110,20 +110,33 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     }
   }, [state.mode]);
 
+  useEffect(() => {
+    if (!visible) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      Keyboard.dismiss();
+      if (isDismissible) {
+        onClose();
+      }
+      return true;
+    });
+    return () => sub.remove();
+  }, [visible, isDismissible, onClose]);
+
+  if (!visible) {
+    return null;
+  }
+
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="slide"
-      statusBarTranslucent={true}
-      onRequestClose={() => {
-        if (isDismissible) onClose();
-      }}
+    <View
+      testID="auth-modal-overlay"
+      style={styles.overlayRoot}
+      pointerEvents="box-none"
+      accessibilityViewIsModal={true}
     >
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={[styles.backdrop, isTablet && styles.backdropTablet]}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+        keyboardVerticalOffset={0}
       >
         <TouchableOpacity
           style={styles.outsideOverlay}
@@ -938,6 +951,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           </View>
         )}
       </KeyboardAvoidingView>
-    </Modal>
+    </View>
   );
 };

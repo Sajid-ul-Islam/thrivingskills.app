@@ -74,189 +74,207 @@ export const ProfileHubModals: React.FC<ProfileHubModalsProps> = ({
   showToast,
 }) => (
   <>
-    <AboutTSLModal
-      visible={state.aboutModalVisible}
-      onClose={() => state.setAboutModalVisible(false)}
-      initialTab={state.aboutInitialTab}
-      onNavigateTab={onNavigateTab}
-    />
-    <LegalPolicyModal
-      visible={state.legalModalVisible}
-      onClose={() => state.setLegalModalVisible(false)}
-      initialTab={state.legalInitialTab}
-    />
-    <AppUpdateModal
-      visible={state.updateModalVisible}
-      onClose={() => state.setUpdateModalVisible(false)}
-    />
-    <HelpFaqModal
-      visible={state.helpFaqModalVisible}
-      onClose={() => state.setHelpFaqModalVisible(false)}
-    />
-    <BlogModal visible={state.blogModalVisible} onClose={() => state.setBlogModalVisible(false)} />
-    <EbookModal
-      visible={state.ebookModalVisible}
-      onClose={() => state.setEbookModalVisible(false)}
-    />
-    <ServicesModal
-      visible={state.servicesModalVisible}
-      onClose={() => state.setServicesModalVisible(false)}
-      onOpenInquiry={() => {
-        state.setServicesModalVisible(false);
-        onOpenCorporateModal();
-      }}
-    />
-    <InstructorsModal
-      visible={state.instructorsModalVisible}
-      onClose={() => state.setInstructorsModalVisible(false)}
-    />
-    <StorageManagerModal
-      visible={state.storageModalVisible}
-      onClose={() => state.setStorageModalVisible(false)}
-    />
-    <SpacedRepetitionModal
-      visible={state.flashcardsModalVisible}
-      onClose={() => state.setFlashcardsModalVisible(false)}
-    />
-    <OfflineStudyDeckModal
-      visible={state.offlineDeckModalVisible}
-      onClose={() => state.setOfflineDeckModalVisible(false)}
-      onOpenLessonInPlayer={onNavigateToLesson}
-    />
-    <LocalSearchModal
-      visible={state.localSearchModalVisible}
-      onClose={() => state.setLocalSearchModalVisible(false)}
-      onSelectCourse={onNavigateToCourse}
-      onSelectLesson={onNavigateToLesson}
-    />
+    {state.aboutModalVisible && (
+      <AboutTSLModal
+        visible
+        onClose={() => state.setAboutModalVisible(false)}
+        initialTab={state.aboutInitialTab}
+        onNavigateTab={onNavigateTab}
+      />
+    )}
+    {state.legalModalVisible && (
+      <LegalPolicyModal
+        visible
+        onClose={() => state.setLegalModalVisible(false)}
+        initialTab={state.legalInitialTab}
+      />
+    )}
+    {state.updateModalVisible && (
+      <AppUpdateModal visible onClose={() => state.setUpdateModalVisible(false)} />
+    )}
+    {state.helpFaqModalVisible && (
+      <HelpFaqModal visible onClose={() => state.setHelpFaqModalVisible(false)} />
+    )}
+    {state.blogModalVisible && (
+      <BlogModal visible onClose={() => state.setBlogModalVisible(false)} />
+    )}
+    {state.ebookModalVisible && (
+      <EbookModal visible onClose={() => state.setEbookModalVisible(false)} />
+    )}
+    {state.servicesModalVisible && (
+      <ServicesModal
+        visible
+        onClose={() => state.setServicesModalVisible(false)}
+        onOpenInquiry={() => {
+          state.setServicesModalVisible(false);
+          onOpenCorporateModal();
+        }}
+      />
+    )}
+    {state.instructorsModalVisible && (
+      <InstructorsModal visible onClose={() => state.setInstructorsModalVisible(false)} />
+    )}
+    {state.storageModalVisible && (
+      <StorageManagerModal visible onClose={() => state.setStorageModalVisible(false)} />
+    )}
+    {state.flashcardsModalVisible && (
+      <SpacedRepetitionModal visible onClose={() => state.setFlashcardsModalVisible(false)} />
+    )}
+    {state.offlineDeckModalVisible && (
+      <OfflineStudyDeckModal
+        visible
+        onClose={() => state.setOfflineDeckModalVisible(false)}
+        onOpenLessonInPlayer={onNavigateToLesson}
+      />
+    )}
+    {state.localSearchModalVisible && (
+      <LocalSearchModal
+        visible
+        onClose={() => state.setLocalSearchModalVisible(false)}
+        onSelectCourse={onNavigateToCourse}
+        onSelectLesson={onNavigateToLesson}
+      />
+    )}
 
-    <FullProfileModal
-      visible={state.fullProfileModalVisible}
-      onClose={() => state.setFullProfileModalVisible(false)}
-      onEditProfile={() => state.setEditProfileModalVisible(true)}
-      user={user}
-      isAuthenticated={isAuthenticated}
-      isAdmin={isAdmin}
-      activeWorkspaceName={activeWorkspaceName}
-      colors={colors}
-      isDark={isDark}
-      isBangla={isBangla}
-      enrolledCount={state.enrolledCount}
-      completedCount={state.completedCount}
-      certificates={certificates}
-      streakDays={streakDays}
-      totalHoursLearned={state.totalHoursLearned}
-      onSelectCertificate={(cert) => state.setSelectedCert(cert)}
-    />
+    {state.fullProfileModalVisible && (
+      <FullProfileModal
+        visible
+        onClose={() => state.setFullProfileModalVisible(false)}
+        onEditProfile={() => state.setEditProfileModalVisible(true)}
+        user={user}
+        isAuthenticated={isAuthenticated}
+        isAdmin={isAdmin}
+        activeWorkspaceName={activeWorkspaceName}
+        colors={colors}
+        isDark={isDark}
+        isBangla={isBangla}
+        enrolledCount={state.enrolledCount}
+        completedCount={state.completedCount}
+        certificates={certificates}
+        streakDays={streakDays}
+        totalHoursLearned={state.totalHoursLearned}
+        onSelectCertificate={(cert) => state.setSelectedCert(cert)}
+      />
+    )}
 
-    <ProfileSettingsModal
-      visible={state.editProfileModalVisible}
-      onClose={() => state.setEditProfileModalVisible(false)}
-      user={user}
-      colors={colors}
-      isDark={isDark}
-      isBangla={isBangla}
-      firstName={state.firstName}
-      setFirstName={state.setFirstName}
-      lastName={state.lastName}
-      setLastName={state.setLastName}
-      displayName={state.displayName}
-      setDisplayName={state.setDisplayName}
-      userEmail={state.userEmail}
-      bioInfo={state.bioInfo}
-      setBioInfo={state.setBioInfo}
-      phoneNumber={state.phoneNumber}
-      setPhoneNumber={state.setPhoneNumber}
-      city={state.city}
-      setCity={state.setCity}
-      avatarUrl={state.avatarUrl}
-      setAvatarUrl={state.setAvatarUrl}
-      coverPhotoUrl={state.coverPhotoUrl}
-      setCoverPhotoUrl={state.setCoverPhotoUrl}
-      socialFacebook={state.socialFacebook}
-      setSocialFacebook={state.setSocialFacebook}
-      socialTwitter={state.socialTwitter}
-      setSocialTwitter={state.setSocialTwitter}
-      socialYoutube={state.socialYoutube}
-      setSocialYoutube={state.setSocialYoutube}
-      socialLinkedin={state.socialLinkedin}
-      setSocialLinkedin={state.setSocialLinkedin}
-      handleSaveProfile={state.handleSaveProfile}
-      isSavingProfile={state.isSavingProfile}
-      currentPass={state.currentPass}
-      setCurrentPass={state.setCurrentPass}
-      newPass={state.newPass}
-      setNewPass={state.setNewPass}
-      confirmPass={state.confirmPass}
-      setConfirmPass={state.setConfirmPass}
-      showCurrentPass={state.showCurrentPass}
-      setShowCurrentPass={state.setShowCurrentPass}
-      showNewPass={state.showNewPass}
-      setShowNewPass={state.setShowNewPass}
-      showConfirmPass={state.showConfirmPass}
-      setShowConfirmPass={state.setShowConfirmPass}
-      handleChangePassword={state.handleChangePassword}
-      isChangingPass={state.isChangingPass}
-      privacyPublic={state.privacyPublic}
-      setPrivacyPublic={state.setPrivacyPublic}
-      privacyCourses={state.privacyCourses}
-      setPrivacyCourses={state.setPrivacyCourses}
-      privacyCertificates={state.privacyCertificates}
-      setPrivacyCertificates={state.setPrivacyCertificates}
-    />
+    {state.editProfileModalVisible && (
+      <ProfileSettingsModal
+        visible
+        onClose={() => state.setEditProfileModalVisible(false)}
+        user={user}
+        colors={colors}
+        isDark={isDark}
+        isBangla={isBangla}
+        firstName={state.firstName}
+        setFirstName={state.setFirstName}
+        lastName={state.lastName}
+        setLastName={state.setLastName}
+        displayName={state.displayName}
+        setDisplayName={state.setDisplayName}
+        userEmail={state.userEmail}
+        bioInfo={state.bioInfo}
+        setBioInfo={state.setBioInfo}
+        phoneNumber={state.phoneNumber}
+        setPhoneNumber={state.setPhoneNumber}
+        city={state.city}
+        setCity={state.setCity}
+        avatarUrl={state.avatarUrl}
+        setAvatarUrl={state.setAvatarUrl}
+        coverPhotoUrl={state.coverPhotoUrl}
+        setCoverPhotoUrl={state.setCoverPhotoUrl}
+        socialFacebook={state.socialFacebook}
+        setSocialFacebook={state.setSocialFacebook}
+        socialTwitter={state.socialTwitter}
+        setSocialTwitter={state.setSocialTwitter}
+        socialYoutube={state.socialYoutube}
+        setSocialYoutube={state.setSocialYoutube}
+        socialLinkedin={state.socialLinkedin}
+        setSocialLinkedin={state.setSocialLinkedin}
+        handleSaveProfile={state.handleSaveProfile}
+        isSavingProfile={state.isSavingProfile}
+        currentPass={state.currentPass}
+        setCurrentPass={state.setCurrentPass}
+        newPass={state.newPass}
+        setNewPass={state.setNewPass}
+        confirmPass={state.confirmPass}
+        setConfirmPass={state.setConfirmPass}
+        showCurrentPass={state.showCurrentPass}
+        setShowCurrentPass={state.setShowCurrentPass}
+        showNewPass={state.showNewPass}
+        setShowNewPass={state.setShowNewPass}
+        showConfirmPass={state.showConfirmPass}
+        setShowConfirmPass={state.setShowConfirmPass}
+        handleChangePassword={state.handleChangePassword}
+        isChangingPass={state.isChangingPass}
+        privacyPublic={state.privacyPublic}
+        setPrivacyPublic={state.setPrivacyPublic}
+        privacyCourses={state.privacyCourses}
+        setPrivacyCourses={state.setPrivacyCourses}
+        privacyCertificates={state.privacyCertificates}
+        setPrivacyCertificates={state.setPrivacyCertificates}
+      />
+    )}
 
-    <ProfileChangePasswordModal
-      visible={state.changePasswordModalVisible}
-      onClose={() => state.setChangePasswordModalVisible(false)}
-      colors={colors}
-      isBangla={isBangla}
-      currentPass={state.currentPass}
-      setCurrentPass={state.setCurrentPass}
-      newPass={state.newPass}
-      setNewPass={state.setNewPass}
-      confirmPass={state.confirmPass}
-      setConfirmPass={state.setConfirmPass}
-      showCurrentPass={state.showCurrentPass}
-      setShowCurrentPass={state.setShowCurrentPass}
-      showNewPass={state.showNewPass}
-      setShowNewPass={state.setShowNewPass}
-      showConfirmPass={state.showConfirmPass}
-      setShowConfirmPass={state.setShowConfirmPass}
-      handleChangePassword={state.handleChangePassword}
-      isChangingPass={state.isChangingPass}
-    />
+    {state.changePasswordModalVisible && (
+      <ProfileChangePasswordModal
+        visible
+        onClose={() => state.setChangePasswordModalVisible(false)}
+        colors={colors}
+        isBangla={isBangla}
+        currentPass={state.currentPass}
+        setCurrentPass={state.setCurrentPass}
+        newPass={state.newPass}
+        setNewPass={state.setNewPass}
+        confirmPass={state.confirmPass}
+        setConfirmPass={state.setConfirmPass}
+        showCurrentPass={state.showCurrentPass}
+        setShowCurrentPass={state.setShowCurrentPass}
+        showNewPass={state.showNewPass}
+        setShowNewPass={state.setShowNewPass}
+        showConfirmPass={state.showConfirmPass}
+        setShowConfirmPass={state.setShowConfirmPass}
+        handleChangePassword={state.handleChangePassword}
+        isChangingPass={state.isChangingPass}
+      />
+    )}
 
-    <ProfileOrdersModal
-      visible={state.paymentHistoryModalVisible}
-      onClose={() => state.setPaymentHistoryModalVisible(false)}
-      colors={colors}
-      isBangla={isBangla}
-      enrolledOrderCourses={state.enrolledOrderCourses}
-      userProgress={userProgress}
-      insetsBottom={insetsBottom}
-    />
+    {state.paymentHistoryModalVisible && (
+      <ProfileOrdersModal
+        visible
+        onClose={() => state.setPaymentHistoryModalVisible(false)}
+        colors={colors}
+        isBangla={isBangla}
+        enrolledOrderCourses={state.enrolledOrderCourses}
+        userProgress={userProgress}
+        insetsBottom={insetsBottom}
+      />
+    )}
 
-    <ProfileDeleteAccountModal
-      visible={state.deleteAccountModalVisible}
-      onClose={() => state.setDeleteAccountModalVisible(false)}
-      user={user}
-      colors={colors}
-      isBangla={isBangla}
-      deletePass={state.deletePass}
-      setDeletePass={state.setDeletePass}
-      deleteError={state.deleteError}
-      setDeleteError={state.setDeleteError}
-      isDeletingAccount={state.isDeletingAccount}
-      onConfirmDelete={state.handleConfirmDeleteAccount}
-      insetsBottom={insetsBottom}
-      t={state.t}
-    />
+    {state.deleteAccountModalVisible && (
+      <ProfileDeleteAccountModal
+        visible
+        onClose={() => state.setDeleteAccountModalVisible(false)}
+        user={user}
+        colors={colors}
+        isBangla={isBangla}
+        deletePass={state.deletePass}
+        setDeletePass={state.setDeletePass}
+        deleteError={state.deleteError}
+        setDeleteError={state.setDeleteError}
+        isDeletingAccount={state.isDeletingAccount}
+        onConfirmDelete={state.handleConfirmDeleteAccount}
+        insetsBottom={insetsBottom}
+        t={state.t}
+      />
+    )}
 
-    <CertificateModal
-      visible={!!state.selectedCert}
-      certificate={state.selectedCert}
-      onClose={() => state.setSelectedCert(null)}
-    />
+    {Boolean(state.selectedCert) && (
+      <CertificateModal
+        visible
+        certificate={state.selectedCert}
+        onClose={() => state.setSelectedCert(null)}
+      />
+    )}
 
     {state.reviewTargetCourse && (
       <MandatoryReviewModal

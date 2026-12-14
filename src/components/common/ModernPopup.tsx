@@ -81,6 +81,21 @@ export const ModernPopup: React.FC<ModernPopupProps> = ({ popup, onDismiss }) =>
 
   const scaleAnim = useRef(new Animated.Value(0.88)).current;
   const opacityAnim = useRef(new Animated.Value(0)).current;
+  const popupRef = useRef<PopupPayload | null>(popup);
+  popupRef.current = popup;
+  const isMountedRef = useRef<boolean>(true);
+  const confirmTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      if (confirmTimerRef.current) {
+        clearTimeout(confirmTimerRef.current);
+        confirmTimerRef.current = null;
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (popup) {
@@ -114,8 +129,10 @@ export const ModernPopup: React.FC<ModernPopupProps> = ({ popup, onDismiss }) =>
           duration: 120,
           useNativeDriver: true,
         }),
-      ]).start(({ finished }) => {
-        if (finished) setModalVisible(false);
+      ]).start(() => {
+        if (!popupRef.current && isMountedRef.current) {
+          setModalVisible(false);
+        }
       });
     }
   }, [popup, scaleAnim, opacityAnim, modalVisible]);
@@ -146,25 +163,45 @@ export const ModernPopup: React.FC<ModernPopupProps> = ({ popup, onDismiss }) =>
   const handleConfirm = async () => {
     if (isSubmitting) return;
     if (!popup?.onConfirm) {
+      setModalVisible(false);
       onDismiss();
       return;
     }
     triggerHaptic(type === 'destructive' ? 'error' : 'medium');
     setIsSubmitting(true);
     const confirmFn = popup.onConfirm;
-    // Dismiss popup dialog first so native modal teardown does not conflict with state transitions
+    // Immediately unmount the native Android Dialog before running destructive/auth state transitions
+    // so Fabric never tears down an active ComponentDialog mid-navigation/logout.
+    setModalVisible(false);
     onDismiss();
+    await new Promise<void>((resolve) => {
+      if (confirmTimerRef.current) {
+        clearTimeout(confirmTimerRef.current);
+      }
+      confirmTimerRef.current = setTimeout(() => {
+        confirmTimerRef.current = null;
+        resolve();
+      }, 0);
+    });
     try {
       await confirmFn();
     } catch (err) {
       console.warn('[ModernPopup] Confirm handler error:', err);
     } finally {
-      setIsSubmitting(false);
+      if (isMountedRef.current) {
+        setIsSubmitting(false);
+      }
     }
   };
 
   return (
-    <Modal visible={modalVisible} transparent animationType="none" onRequestClose={handleCancel}>
+    <Modal
+      visible={modalVisible}
+      transparent
+      statusBarTranslucent
+      animationType="none"
+      onRequestClose={handleCancel}
+    >
       <Animated.View style={[styles.backdrop, { opacity: opacityAnim }]}>
         <TouchableOpacity
           style={StyleSheet.absoluteFill}

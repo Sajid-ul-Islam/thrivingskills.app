@@ -50,6 +50,7 @@ interface BrandDrawerProps {
  */
 export const BrandDrawer: React.FC<BrandDrawerProps> = React.memo(function BrandDrawer(props) {
   const [mounted, setMounted] = useState(props.visible);
+  const signOutTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (props.visible) {
@@ -57,17 +58,47 @@ export const BrandDrawer: React.FC<BrandDrawerProps> = React.memo(function Brand
     }
   }, [props.visible]);
 
+  useEffect(() => {
+    return () => {
+      if (signOutTimerRef.current) {
+        clearTimeout(signOutTimerRef.current);
+        signOutTimerRef.current = null;
+      }
+    };
+  }, []);
+
   if (!mounted) {
     return null;
   }
 
-  return <BrandDrawerContent {...props} onDismissComplete={() => setMounted(false)} />;
+  return (
+    <BrandDrawerContent
+      {...props}
+      onDismissComplete={() => setMounted(false)}
+      onDeferAfterUnmount={(task) => {
+        setMounted(false);
+        if (signOutTimerRef.current) {
+          clearTimeout(signOutTimerRef.current);
+        }
+        signOutTimerRef.current = setTimeout(() => {
+          signOutTimerRef.current = null;
+          task();
+        }, 0);
+      }}
+    />
+  );
 });
 
-const BrandDrawerContent: React.FC<BrandDrawerProps & { onDismissComplete: () => void }> = ({
+const BrandDrawerContent: React.FC<
+  BrandDrawerProps & {
+    onDismissComplete: () => void;
+    onDeferAfterUnmount: (task: () => void) => void;
+  }
+> = ({
   visible,
   onClose,
   onDismissComplete,
+  onDeferAfterUnmount,
   onNavigateTab,
   onOpenYouTube,
   onOpenAssessment,
@@ -98,6 +129,8 @@ const BrandDrawerContent: React.FC<BrandDrawerProps & { onDismissComplete: () =>
   const slideAnim = useRef(new Animated.Value(-drawerWidth)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const navTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const visibleRef = useRef<boolean>(visible);
+  visibleRef.current = visible;
   const onDismissCompleteRef = useRef(onDismissComplete);
   onDismissCompleteRef.current = onDismissComplete;
 
@@ -136,8 +169,8 @@ const BrandDrawerContent: React.FC<BrandDrawerProps & { onDismissComplete: () =>
           duration: 200,
           useNativeDriver: true,
         }),
-      ]).start(({ finished }) => {
-        if (finished) {
+      ]).start(() => {
+        if (!visibleRef.current) {
           onDismissCompleteRef.current();
         }
       });
@@ -159,22 +192,26 @@ const BrandDrawerContent: React.FC<BrandDrawerProps & { onDismissComplete: () =>
     Linking.openURL('tel:01312100288').catch(() => {});
   };
 
-  const handleSignOut = async () => {
+  const handleSignOut = () => {
     onClose();
-    try {
-      await logout();
-    } catch (error) {
-      // Logout has already cleared local state before any fallible cleanup. This is a
-      // last-resort message for unexpected programming failures rather than a silent
-      // rejected promise after the drawer has closed.
-      console.warn('[BrandDrawer] Logout error:', error);
-      Alert.alert(
-        isBangla ? 'সাইন আউট সম্পন্ন হয়নি' : 'Sign out needs attention',
-        isBangla
-          ? 'অ্যাপটি সাইন আউট সম্পন্ন করতে পারেনি। অনুগ্রহ করে আবার চেষ্টা করুন।'
-          : 'The app could not complete sign out. Please try again.'
-      );
-    }
+    onDeferAfterUnmount(() => {
+      void (async () => {
+        try {
+          await logout();
+        } catch (error) {
+          // Logout has already cleared local state before any fallible cleanup. This is a
+          // last-resort message for unexpected programming failures rather than a silent
+          // rejected promise after the drawer has closed.
+          console.warn('[BrandDrawer] Logout error:', error);
+          Alert.alert(
+            isBangla ? 'সাইন আউট সম্পন্ন হয়নি' : 'Sign out needs attention',
+            isBangla
+              ? 'অ্যাপটি সাইন আউট সম্পন্ন করতে পারেনি। অনুগ্রহ করে আবার চেষ্টা করুন।'
+              : 'The app could not complete sign out. Please try again.'
+          );
+        }
+      })();
+    });
   };
 
   return (
@@ -860,7 +897,7 @@ const BrandDrawerContent: React.FC<BrandDrawerProps & { onDismissComplete: () =>
                     },
                   ]}
                   onPress={() => {
-                    void handleSignOut();
+                    handleSignOut();
                   }}
                   activeOpacity={0.88}
                   accessibilityRole="button"

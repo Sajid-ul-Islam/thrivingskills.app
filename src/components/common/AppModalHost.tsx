@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { BackHandler } from 'react-native';
 import { useModal } from '../../context/ModalContext';
 import { useAuth } from '../../context/AuthContext';
@@ -53,6 +53,7 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
     clearSessionExpiredNotice,
   } = useAuth();
   const { activeVideo, playerMode, closePlayer, minimizePlayer, playVideo } = useYouTube();
+  const wasAuthenticatedRef = useRef<boolean>(isAuthenticated);
 
   useEffect(() => {
     if (sessionExpiredNotice) {
@@ -61,13 +62,28 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
     }
   }, [sessionExpiredNotice, setAuthInitialMode, setIsSplashVisible]);
 
+  // Whenever an authenticated session signs out, ensure any global modal closes and AuthModal opens on Sign In ('login').
+  useEffect(() => {
+    if (wasAuthenticatedRef.current && !isAuthenticated) {
+      setAuthInitialMode('login');
+      setIsSplashVisible(false);
+      if (activeModal !== null) {
+        closeModal();
+      }
+    }
+    wasAuthenticatedRef.current = isAuthenticated;
+  }, [isAuthenticated, activeModal, closeModal, setAuthInitialMode, setIsSplashVisible]);
+
+  const isAuthOpen =
+    isAuthModalVisible || (!isAuthenticated && !isGuest && !isAuthLoading && !isSplashVisible);
+
   useEffect(() => {
     const onHardwareBack = () => {
       if (activeModal !== null) {
         closeModal();
         return true;
       }
-      if (isAuthModalVisible) {
+      if (isAuthOpen) {
         if (isAuthenticated) {
           setAuthModalVisible(false);
         }
@@ -86,14 +102,11 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
     activeModal,
     closeModal,
     isAuthenticated,
-    isAuthModalVisible,
+    isAuthOpen,
     setAuthModalVisible,
     playerMode,
     minimizePlayer,
   ]);
-
-  const isAuthOpen =
-    isAuthModalVisible || (!isAuthenticated && !isGuest && !isAuthLoading && !isSplashVisible);
 
   return (
     <>
