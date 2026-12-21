@@ -15,6 +15,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLanguage } from '../../context/LanguageContext';
 import { APP_VERSION } from '../../config/appVersion';
+import { Env } from '../../config/env';
 import { triggerHaptic } from '../../utils/haptics';
 import { DeveloperOptionsModal } from '../modals/DeveloperOptionsModal';
 import {
@@ -160,10 +161,46 @@ export const BrandSplashScreen: React.FC<BrandSplashScreenProps> = ({
     triggerSmoothExit(onSignIn);
   };
 
+  const versionTapCountRef = useRef(0);
+  const versionTapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (versionTapTimerRef.current) {
+        clearTimeout(versionTapTimerRef.current);
+        versionTapTimerRef.current = null;
+      }
+    };
+  }, []);
+
   const handleVersionTap = () => {
-    if (!__DEV__) return;
-    triggerHaptic('selection');
-    setDevModalVisible(true);
+    if (__DEV__ || Env.isDeveloperModeUnlocked) {
+      triggerHaptic('selection');
+      setDevModalVisible(true);
+      return;
+    }
+
+    versionTapCountRef.current += 1;
+    if (versionTapTimerRef.current) {
+      clearTimeout(versionTapTimerRef.current);
+    }
+    versionTapTimerRef.current = setTimeout(() => {
+      versionTapCountRef.current = 0;
+      versionTapTimerRef.current = null;
+    }, 2000);
+
+    if (versionTapCountRef.current >= 7) {
+      versionTapCountRef.current = 0;
+      if (versionTapTimerRef.current) {
+        clearTimeout(versionTapTimerRef.current);
+        versionTapTimerRef.current = null;
+      }
+      Env.unlockDeveloperMode();
+      triggerHaptic('success');
+      setDevModalVisible(true);
+    } else {
+      triggerHaptic('light');
+    }
   };
 
   return (

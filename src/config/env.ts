@@ -103,6 +103,7 @@ const ACTIVE_ENV_STORAGE_KEY = '@thrivingskill_active_environment';
 let activeEnvironment: ApiEnvironment = determineInitialEnvironment();
 let hasExplicitUserSelection = false;
 let isInitialized = false;
+let developerModeUnlocked = false;
 const environmentListeners = new Set<(env: ApiEnvironment) => void>();
 
 export const Env = {
@@ -112,10 +113,32 @@ export const Env = {
   ENVIRONMENTS,
 
   /**
-   * Whether runtime environment switching is permitted (development builds only).
+   * Whether Developer Mode has been unlocked via 7-tap on the version label.
+   */
+  get isDeveloperModeUnlocked(): boolean {
+    return developerModeUnlocked;
+  },
+
+  /**
+   * Unlock Developer Mode at runtime (e.g. via 7-tap on version) to allow
+   * switching between Staging and Live Production in QA/internal builds.
+   */
+  unlockDeveloperMode(): void {
+    developerModeUnlocked = true;
+  },
+
+  /**
+   * Lock Developer Mode and reset back to the build-time environment.
+   */
+  lockDeveloperMode(): void {
+    developerModeUnlocked = false;
+  },
+
+  /**
+   * Whether runtime environment switching is permitted (development builds or unlocked dev mode).
    */
   get canSwitchEnvironment(): boolean {
-    return isDevRuntime();
+    return isDevRuntime() || developerModeUnlocked;
   },
 
   /**

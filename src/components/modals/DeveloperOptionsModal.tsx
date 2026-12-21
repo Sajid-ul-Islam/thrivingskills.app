@@ -85,6 +85,7 @@ export const DeveloperOptionsModal: React.FC<DeveloperOptionsModalProps> = ({
     try {
       // 1. Reset server environment to live production
       await Env.setEnvironment('production');
+      Env.lockDeveloperMode();
       setCurrentEnv('production');
       // 2. Purge any legacy bypass/dev flags from storage
       await AsyncStorage.multiRemove([
@@ -110,6 +111,7 @@ export const DeveloperOptionsModal: React.FC<DeveloperOptionsModalProps> = ({
   const handleLockDevOptions = async () => {
     triggerHaptic('warning');
     await Env.setEnvironment('production');
+    Env.lockDeveloperMode();
     setCurrentEnv('production');
     await AsyncStorage.multiRemove([
       '@thrivingskill_admin_bypass',
@@ -120,7 +122,7 @@ export const DeveloperOptionsModal: React.FC<DeveloperOptionsModalProps> = ({
     onClose();
   };
 
-  if (!__DEV__ || !visible) {
+  if ((!__DEV__ && !Env.isDeveloperModeUnlocked) || !visible) {
     return null;
   }
 
