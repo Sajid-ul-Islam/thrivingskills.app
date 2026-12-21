@@ -151,6 +151,30 @@ This document records all software bugs, architectural edge cases, and runtime i
 
 ---
 
+### 14. Staging Registration HTTP 503 (`registration_email_delivery_failed`) & Production Verification
+* **Status**: Identified (Staging SMTP) / Verified Live (`https://thrivingskill.com`)
+* **Symptom**: Calling `POST /wp-json/thrivingskill/v1/register` on `https://staging.thrivingskill.com` returned HTTP `503` (`registration_email_delivery_failed`), preventing new-user signup and login tests on Staging.
+* **Root Cause**: Staging runs in `strict` OTP mode by default (`tsmb_staging_otp_mode`), and `wp_mail()` returned `false` due to unconfigured SMTP on the staging host, causing the plugin to delete the pending registration transient.
+* **Verification & Resolution**:
+  - Verified live production (`https://thrivingskill.com`) has `ts-mobile-bridge` `1.4.0` installed and active with all 25 `/thrivingskill/v1` routes and `56 / 56` Layer 2 integration checks passing.
+  - Added 7-tap version unlock on `BrandSplashScreen` (`src/components/splash/BrandSplashScreen.tsx`), `Env.unlockDeveloperMode()` / `Env.lockDeveloperMode()` (`src/config/env.ts`), and `DeveloperOptionsModal.tsx` support (commit `44e2260`) so QA can switch between Live Production and Staging from the production APK (`v4.0.10`).
+
+---
+
+### 15. Post-Logout Blank White Screen on Android Fabric (`ModernPopup` Native Dialog Race)
+* **Status**: Resolved (OTA Published to `production`)
+* **Symptom**: Tapping **Profile → Account Actions → Sign Out** and confirming in `ModernPopup` still produced a blank white screen on Android New Architecture (Fabric), even after moving `AuthModal` to an in-surface overlay.
+* **Root Cause**:
+  1. `ModernPopup` (`src/components/common/ModernPopup.tsx`) still rendered a native Android `<Modal>` (`ComponentDialog`) and only waited `0ms` after dismissal before invoking `handleLogout()`.
+  2. `handleLogout()` (`src/screens/profile/useProfileScreenState.ts`) called `onNavigateTab('Home')` immediately *after* `await logout()` (after `AuthModal` had already begun mounting), detaching the `Profile` tab fragment mid-overlay transition.
+* **Resolution**:
+  - Converted `ModernPopup.tsx` from a native `<Modal>` to an in-surface `<View>` overlay (`zIndex: 10000`, `elevation: 10000`) with a `160ms` confirmation settle delay (`a096680`, `a2cb976`).
+  - Updated `BrandDrawer.tsx` (`a096680`) to wait `160ms` after drawer unmount before running logout.
+  - Moved `onNavigateTab('Home')` before `await logout()` in `useProfileScreenState.ts` (`a2cb976`).
+  - Verified with `src/__tests__/logoutTransition.test.tsx`, `src/__tests__/codebaseAuditFixes.test.tsx` (`12 / 12` tests passing), and `npm run typecheck` (`0` errors), and published an EAS OTA update to the `production` channel.
+
+---
+
 ## 🔍 Verification Protocol
 
 All bug fixes are subjected to the following automated verification suite:

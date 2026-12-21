@@ -1,15 +1,16 @@
 # Student App Testing – Feedback & Required Corrections
 
-> **Recorded On:** 2026-12-14  
+> **Updated On:** 2026-12-21  
 > **Source:** App Tester Initial Review  
 > **Status Tracker:**
-> - **1. Login & Logout:** Resolved in working tree (cross-environment auth leak & session lifecycle hardened; role/student-view isolation audited below)
-> - **1b. Student vs. Admin Dashboard Redirection:** Planned (see Implementation Plan)
-> - **2. Course Enrollment & Auto-Add to My Courses:** Planned
-> - **3. Course Rewatching After Completion & Certificate:** Planned
-> - **4. Certificate Generation (90% Video + Quizzes + Review + Auto-Generate & PDF Download):** Planned
-> - **5. End-to-End Student Journey – Video Demonstration:** Planned
-> - **6. Deliverables for Further Testing (Updated APK, Fresh Student Account, Payment Confirmation, E2E Video):** Planned  
+> - **1. Login & Logout:** Resolved (`177b0f1`, `a096680`, `a2cb976`) — `AuthModal` and `ModernPopup` converted to in-surface overlays; `onNavigateTab('Home')` runs before `logout()`; `logoutTransition.test.tsx` passing (`3/3`). Published via APK `v4.0.10` + `production` OTA update.
+> - **1b. Student vs. Admin Dashboard Redirection:** Verified in code (`isUserAdmin` strict role check in `AuthContext.tsx`) — needs fresh student account device verification.
+> - **2. Course Enrollment & Auto-Add to My Courses:** Verified in code & unit tests (`usePaymentCheckout.ts` `runAutoPoll` + `performEnrollmentSync`; `PaymentModal.test.tsx` & `enrollmentFlows.test.tsx` passing).
+> - **3. Course Rewatching After Completion & Certificate:** Verified in code & unit tests (`CourseDetailScreen.tsx` `resolveInitialLessonId` / `handleSelectLesson` + `MyLearningTabPanels.tsx` `rewatchLessonId`; `lessonRewatchAndRoleIsolation.test.tsx` passing).
+> - **4. Certificate Generation (90% Video + Quizzes + Review + Auto-Generate & PDF Download):** Implemented & covered by `certificateEligibility.test.ts` / `reviewAndCertificateSync.test.tsx` — needs E2E device verification.
+> - **5. End-to-End Student Journey – Video Demonstration:** Pending on-device recording (requires Android device/emulator).
+> - **6. Deliverables for Further Testing:** Production APK `v4.0.10` released on GitHub (`https://github.com/Sajid-ul-Islam/thrivingskills.app/releases/tag/v4.0.10`, previous APKs removed); 7-tap version Developer Mode enabled; `production` OTA update published.  
+> **Bugfix Log:** [docs/BUGFIX.md](./BUGFIX.md)  
 > **Implementation Plan:** [docs/superpowers/plans/2026-12-14-student-app-testing-corrections.md](./superpowers/plans/2026-12-14-student-app-testing-corrections.md)
 
 ---
