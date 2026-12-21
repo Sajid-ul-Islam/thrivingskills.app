@@ -95,7 +95,7 @@ export const CourseQuickPeekModal: React.FC<CourseQuickPeekModalProps> = ({
               borderColor: isDark ? colors.border : '#E2E8F0',
             },
           ]}
-          accessibilityRole="dialog"
+          accessibilityViewIsModal={true}
           accessibilityLabel={`${course.title} quick preview`}
         >
           {/* Top Grab Handle */}

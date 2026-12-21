@@ -161,17 +161,17 @@ This document records all software bugs, architectural edge cases, and runtime i
 
 ---
 
-### 15. Post-Logout Blank White Screen on Android Fabric (`ModernPopup` Native Dialog Race)
+### 15. Post-Logout / Confirmation Blank White Screen on Android Fabric (`Invalid accessibility role value: alertdialog`)
 * **Status**: Resolved (OTA Published to `production`)
-* **Symptom**: Tapping **Profile → Account Actions → Sign Out** and confirming in `ModernPopup` still produced a blank white screen on Android New Architecture (Fabric), even after moving `AuthModal` to an in-surface overlay.
+* **Symptom**: Tapping **Profile → Account Actions → Sign Out** immediately turned the entire screen completely blank white (hiding Header, Bottom Tabs, and Floating CRM button, with no confirmation popup appearing), and reopening the app left the user still logged in.
 * **Root Cause**:
-  1. `ModernPopup` (`src/components/common/ModernPopup.tsx`) still rendered a native Android `<Modal>` (`ComponentDialog`) and only waited `0ms` after dismissal before invoking `handleLogout()`.
-  2. `handleLogout()` (`src/screens/profile/useProfileScreenState.ts`) called `onNavigateTab('Home')` immediately *after* `await logout()` (after `AuthModal` had already begun mounting), detaching the `Profile` tab fragment mid-overlay transition.
+  1. **Primary Fatal Native Android Crash (`ReactAccessibilityDelegate.kt:513`)**: `ModernPopup.tsx` set `accessibilityRole="alertdialog"` (and `CourseQuickPeekModal.tsx` set `accessibilityRole="dialog"`). In React Native Android (`0.88.1` Fabric), `AccessibilityRole.fromValue()` only accepts TalkBack `AccessibilityRole` enum values (`NONE`, `BUTTON`, `ALERT`, etc.) — *not* web ARIA `Role` values like `alertdialog` or `dialog` — and throws a fatal native `java.lang.IllegalArgumentException: Invalid accessibility role value: alertdialog` on the Android UI thread during `FabricUIManager` mounting. Because the exception is thrown in native Kotlin view mounting rather than JS `render()`, `AppErrorBoundary` could not catch it, Fabric aborted the root surface render (blank white screen), and `logout()` never executed.
+  2. **Secondary Native Dialog & Tab Transition Hardening**: `ModernPopup` previously rendered a native Android `<Modal>` (`ComponentDialog`) and `useProfileScreenState.ts` switched tabs after `logout()` began mounting `AuthModal`.
 * **Resolution**:
-  - Converted `ModernPopup.tsx` from a native `<Modal>` to an in-surface `<View>` overlay (`zIndex: 10000`, `elevation: 10000`) with a `160ms` confirmation settle delay (`a096680`, `a2cb976`).
-  - Updated `BrandDrawer.tsx` (`a096680`) to wait `160ms` after drawer unmount before running logout.
-  - Moved `onNavigateTab('Home')` before `await logout()` in `useProfileScreenState.ts` (`a2cb976`).
-  - Verified with `src/__tests__/logoutTransition.test.tsx`, `src/__tests__/codebaseAuditFixes.test.tsx` (`12 / 12` tests passing), and `npm run typecheck` (`0` errors), and published an EAS OTA update to the `production` channel.
+  - Replaced `accessibilityRole="alertdialog"` in `src/components/common/ModernPopup.tsx` with Android-safe `accessibilityRole="alert"` (with `accessibilityViewIsModal={true}`), and replaced `accessibilityRole="dialog"` in `src/components/modals/CourseQuickPeekModal.tsx` with `accessibilityViewIsModal={true}`.
+  - Added static CI guard **Check 6 (`Invalid Android AccessibilityRole`)** in `scripts/audit_app.js` and updated `scripts/test_feedback_suite.js` so invalid Android `accessibilityRole` values fail builds immediately.
+  - Kept `ModernPopup.tsx` as an in-surface `<View>` overlay (`zIndex: 10000`, `elevation: 10000`) and `onNavigateTab('Home')` prior to `await logout()` in `useProfileScreenState.ts`.
+  - Fixed `{__DEV__ && (` render gates around `DeveloperOptionsModal` in `BrandSplashScreen.tsx` and `ProfileScreen.tsx` / `ProfileHubModals.tsx` so 7-tap Developer Mode works on both Splash and Profile footer in production builds.
 
 ---
 

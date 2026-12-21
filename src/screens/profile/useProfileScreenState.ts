@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Alert } from 'react-native';
 import { useLanguage } from '../../context/LanguageContext';
 import { useGamification } from '../../context/GamificationContext';
@@ -74,6 +74,18 @@ export function useProfileScreenState(onNavigateTab: (tab: any) => void) {
 
   const [serverEnv, setServerEnv] = useState<ApiEnvironment>(Env.currentEnvironment);
   const [devModalVisible, setDevModalVisible] = useState(false);
+  const [isDevUnlocked, setIsDevUnlocked] = useState<boolean>(() => Env.isDeveloperModeUnlocked);
+  const versionTapCountRef = useRef(0);
+  const versionTapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (versionTapTimerRef.current) {
+        clearTimeout(versionTapTimerRef.current);
+        versionTapTimerRef.current = null;
+      }
+    };
+  }, []);
 
   const [currentPass, setCurrentPass] = useState('');
   const [newPass, setNewPass] = useState('');
@@ -108,9 +120,34 @@ export function useProfileScreenState(onNavigateTab: (tab: any) => void) {
   }, [user]);
 
   const handleVersionTap = () => {
-    if (!__DEV__) return;
-    triggerHaptic('light');
-    setDevModalVisible(true);
+    if (__DEV__ || Env.isDeveloperModeUnlocked || isDevUnlocked) {
+      triggerHaptic('light');
+      setDevModalVisible(true);
+      return;
+    }
+
+    versionTapCountRef.current += 1;
+    if (versionTapTimerRef.current) {
+      clearTimeout(versionTapTimerRef.current);
+    }
+    versionTapTimerRef.current = setTimeout(() => {
+      versionTapCountRef.current = 0;
+      versionTapTimerRef.current = null;
+    }, 2000);
+
+    if (versionTapCountRef.current >= 7) {
+      versionTapCountRef.current = 0;
+      if (versionTapTimerRef.current) {
+        clearTimeout(versionTapTimerRef.current);
+        versionTapTimerRef.current = null;
+      }
+      Env.unlockDeveloperMode();
+      setIsDevUnlocked(true);
+      triggerHaptic('success');
+      setDevModalVisible(true);
+    } else {
+      triggerHaptic('light');
+    }
   };
 
   const cycleVideoQuality = () => {
@@ -609,6 +646,8 @@ export function useProfileScreenState(onNavigateTab: (tab: any) => void) {
     setServerEnv,
     devModalVisible,
     setDevModalVisible,
+    isDevUnlocked,
+    setIsDevUnlocked,
     currentPass,
     setCurrentPass,
     newPass,

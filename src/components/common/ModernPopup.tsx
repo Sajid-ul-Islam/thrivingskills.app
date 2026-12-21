@@ -116,7 +116,7 @@ export const ModernPopup: React.FC<ModernPopupProps> = ({ popup, onDismiss }) =>
           useNativeDriver: true,
         }),
       ]).start();
-    } else if (modalVisible) {
+    } else {
       Animated.parallel([
         Animated.timing(scaleAnim, {
           toValue: 0.9,
@@ -134,7 +134,7 @@ export const ModernPopup: React.FC<ModernPopupProps> = ({ popup, onDismiss }) =>
         }
       });
     }
-  }, [popup, scaleAnim, opacityAnim, modalVisible]);
+  }, [popup, scaleAnim, opacityAnim]);
 
   const handleCancel = () => {
     triggerHaptic('light');
@@ -221,7 +221,7 @@ export const ModernPopup: React.FC<ModernPopupProps> = ({ popup, onDismiss }) =>
               transform: [{ scale: scaleAnim }],
             },
           ]}
-          accessibilityRole="alertdialog"
+          accessibilityRole="alert"
           accessibilityViewIsModal={true}
         >
           {/* Top-Right Dismiss Button */}

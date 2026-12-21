@@ -298,11 +298,12 @@ export const ProfileHubModals: React.FC<ProfileHubModalsProps> = ({
       />
     )}
 
-    {__DEV__ && (
+    {(__DEV__ || state.isDevUnlocked) && (
       <DeveloperOptionsModal
         visible={state.devModalVisible}
         onClose={() => state.setDevModalVisible(false)}
         onResetToStandardMode={() => {
+          state.setIsDevUnlocked(false);
           state.setServerEnv('production');
           state.setDevModalVisible(false);
           showToast({

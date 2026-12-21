@@ -201,7 +201,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           onClearCache={state.handleClearCache}
           serverEnvironment={state.serverEnv}
           onSwitchServerEnvironment={state.handleSwitchServerEnvironment}
-          isDevModeUnlocked={Boolean(__DEV__)}
+          isDevModeUnlocked={Boolean(__DEV__) || state.isDevUnlocked}
           onOpenDevOptions={() => state.setDevModalVisible(true)}
           onOpenCorporateModal={onOpenCorporateModal}
           onOpenHelpFaq={() => state.setHelpFaqModalVisible(true)}

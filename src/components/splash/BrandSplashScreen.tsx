@@ -335,8 +335,8 @@ export const BrandSplashScreen: React.FC<BrandSplashScreenProps> = ({
         </View>
       </View>
 
-      {/* Developer Options Modal (Dev builds only) */}
-      {__DEV__ && (
+      {/* Developer Options Modal (Dev builds or 7-tap unlocked) */}
+      {(__DEV__ || Env.isDeveloperModeUnlocked) && (
         <DeveloperOptionsModal
           visible={devModalVisible}
           onClose={() => setDevModalVisible(false)}

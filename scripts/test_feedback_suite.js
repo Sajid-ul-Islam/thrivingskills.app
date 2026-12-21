@@ -66,7 +66,7 @@ assert(banner.includes('LayoutAnimation.configureNext'), 'ModernBanner implement
 const popupPath = path.join(root, 'src', 'components', 'common', 'ModernPopup.tsx');
 assert(fs.existsSync(popupPath), 'ModernPopup.tsx exists');
 const popup = fs.readFileSync(popupPath, 'utf8');
-assert(popup.includes('accessibilityRole="alertdialog"'), 'ModernPopup implements accessibilityRole="alertdialog"');
+assert(popup.includes('accessibilityRole="alert"'), 'ModernPopup implements Android-safe accessibilityRole="alert"');
 assert(popup.includes('BackHandler.addEventListener'), 'ModernPopup handles Android hardware back button');
 assert(popup.includes('isDestructive'), 'ModernPopup supports destructive action styling');
 assert(popup.includes('scaleAnim'), 'ModernPopup implements spring scale-and-fade animation');

@@ -133,11 +133,75 @@ files.forEach(f => {
       issues.push({ file: f, line: idx + 1, type: 'Unsafe JSON.parse', msg: line.trim() });
     }
   });
+
+  // Check 6: Validate Android AccessibilityRole values against ReactAccessibilityDelegate.kt
+  // Invalid values (e.g. "alertdialog", "dialog") throw native IllegalArgumentException on Android Fabric.
+  const VALID_ANDROID_A11Y_ROLES = new Set([
+    'none',
+    'button',
+    'dropdownlist',
+    'togglebutton',
+    'link',
+    'search',
+    'image',
+    'imagebutton',
+    'keyboardkey',
+    'text',
+    'adjustable',
+    'summary',
+    'header',
+    'alert',
+    'checkbox',
+    'combobox',
+    'menu',
+    'menubar',
+    'menuitem',
+    'progressbar',
+    'radio',
+    'radiogroup',
+    'scrollbar',
+    'spinbutton',
+    'switch',
+    'tab',
+    'tabbar',
+    'tablist',
+    'timer',
+    'list',
+    'grid',
+    'pager',
+    'scrollview',
+    'horizontalscrollview',
+    'viewgroup',
+    'webview',
+    'drawerlayout',
+    'slidingdrawer',
+    'iconmenu',
+    'toolbar',
+  ]);
+  lines.forEach((line, idx) => {
+    const roleMatch = line.match(/accessibilityRole=["']([^"']+)["']/);
+    if (roleMatch && !VALID_ANDROID_A11Y_ROLES.has(roleMatch[1].toLowerCase())) {
+      issues.push({
+        file: f,
+        line: idx + 1,
+        type: 'Invalid Android AccessibilityRole',
+        msg: `accessibilityRole="${roleMatch[1]}" crashes Android Fabric (ReactAccessibilityDelegate.fromValue)`,
+      });
+    }
+  });
 });
 
 console.log('Total issues discovered:', issues.length);
 issues.forEach(i => console.log(`[${i.type}] ${path.relative('.', i.file)}:${i.line} -> ${i.msg}`));
 
-if (issues.some(i => i.type === 'Broken Import' || i.type === 'Broken Asset Require' || i.type === 'Missing Style Definition')) {
+if (
+  issues.some(
+    i =>
+      i.type === 'Broken Import' ||
+      i.type === 'Broken Asset Require' ||
+      i.type === 'Missing Style Definition' ||
+      i.type === 'Invalid Android AccessibilityRole'
+  )
+) {
   process.exit(1);
 }
