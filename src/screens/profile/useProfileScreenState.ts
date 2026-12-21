@@ -151,12 +151,12 @@ export function useProfileScreenState(onNavigateTab: (tab: any) => void) {
       setDeleteAccountModalVisible(false);
       setSelectedCert(null);
       setMandatoryReviewVisible(false);
+      onNavigateTab('Home');
       await logout();
       showToast({
         message: isBangla ? 'সফলভাবে সাইন আউট করা হয়েছে' : 'Signed out successfully',
         type: 'info',
       });
-      onNavigateTab('Home');
     } catch (e) {
       console.warn('[ProfileScreen] Logout error:', e);
       Alert.alert(
