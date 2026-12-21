@@ -83,7 +83,7 @@ export const BrandDrawer: React.FC<BrandDrawerProps> = React.memo(function Brand
         signOutTimerRef.current = setTimeout(() => {
           signOutTimerRef.current = null;
           task();
-        }, 0);
+        }, 160);
       }}
     />
   );

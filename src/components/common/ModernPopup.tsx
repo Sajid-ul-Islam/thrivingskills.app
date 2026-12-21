@@ -178,10 +178,12 @@ export const ModernPopup: React.FC<ModernPopupProps> = ({ popup, onDismiss }) =>
       if (confirmTimerRef.current) {
         clearTimeout(confirmTimerRef.current);
       }
+      // Give Android WindowManager/Fabric enough time to finish dismissing the native
+      // ComponentDialog before auth/navigation state transitions mount overlays or switch tabs.
       confirmTimerRef.current = setTimeout(() => {
         confirmTimerRef.current = null;
         resolve();
-      }, 0);
+      }, 160);
     });
     try {
       await confirmFn();
