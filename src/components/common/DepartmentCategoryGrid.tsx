@@ -7,6 +7,7 @@ import { useLearning } from '../../context/LearningContext';
 import { SpringPressable } from './SpringPressable';
 import { CategoryIllustrationIcon, CategoryDepartmentId } from './CategoryIllustrationIcon';
 import { triggerHaptic } from '../../utils/haptics';
+import { configureLayoutAnimationIfAllowed } from '../../hooks/useReducedMotion';
 import { MIN_TOUCH_TARGET } from '../../theme/typography';
 import { Category, Course } from '../../types';
 
@@ -731,7 +732,7 @@ export const DepartmentCategoryGrid: React.FC<DepartmentCategoryGridProps> = ({
           <SpringPressable
             onPress={() => {
               triggerHaptic('light');
-              LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+              configureLayoutAnimationIfAllowed();
               setIsExpanded((prev) => !prev);
             }}
             style={[

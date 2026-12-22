@@ -1,5 +1,6 @@
 import React, { useRef, useEffect } from 'react';
 import { Animated, StyleSheet, StyleProp, ViewStyle } from 'react-native';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 
 interface AnimatedTabContentProps {
   tabKey: string;
@@ -12,10 +13,22 @@ export const AnimatedTabContent: React.FC<AnimatedTabContentProps> = ({
   children,
   style,
 }) => {
+  const reduceMotion = useReducedMotion();
   const fadeAnim = useRef(new Animated.Value(0.4)).current;
   const slideAnim = useRef(new Animated.Value(6)).current;
 
   useEffect(() => {
+    if (reduceMotion) {
+      slideAnim.setValue(0);
+      fadeAnim.setValue(0.85);
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 100,
+        useNativeDriver: true,
+      }).start();
+      return;
+    }
+
     fadeAnim.setValue(0.4);
     slideAnim.setValue(6);
 
@@ -31,7 +44,7 @@ export const AnimatedTabContent: React.FC<AnimatedTabContentProps> = ({
         useNativeDriver: true,
       }),
     ]).start();
-  }, [tabKey, fadeAnim, slideAnim]);
+  }, [tabKey, reduceMotion, fadeAnim, slideAnim]);
 
   return (
     <Animated.View

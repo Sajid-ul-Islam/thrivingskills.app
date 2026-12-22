@@ -23,6 +23,7 @@ import { YouTubeVideo } from '../../data/youtubeVideos';
 import { GeminiNanoService } from '../../services/ai/geminiNanoService';
 import { computeBm25Scores, tokenizeSearchText } from '../../services/search/bm25';
 import { triggerHaptic } from '../../utils/haptics';
+import { configureLayoutAnimationIfAllowed } from '../../hooks/useReducedMotion';
 import { shape } from '../../theme/shapes';
 import { typography, MIN_TOUCH_TARGET } from '../../theme/typography';
 import { getSafeImageSource } from '../../utils/imageUtils';
@@ -386,7 +387,7 @@ export const UniversalSearchModal: React.FC<UniversalSearchModalProps> = ({
                 }
                 onPress={() => {
                   triggerHaptic('selection');
-                  LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+                  configureLayoutAnimationIfAllowed();
                   setActiveFilter(tab.id);
                 }}
               >

@@ -20,6 +20,7 @@ import { useFeedbackActions } from '../../context/FeedbackContext';
 import { PushNotificationService } from '../../services/notifications/pushNotificationService';
 import { StateView } from '../common';
 import { triggerHaptic } from '../../utils/haptics';
+import { configureLayoutAnimationIfAllowed } from '../../hooks/useReducedMotion';
 import { AnalyticsService } from '../../services/analytics/analyticsService';
 import { typography, MIN_TOUCH_TARGET } from '../../theme/typography';
 import { shape } from '../../theme/shapes';
@@ -256,7 +257,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                 <TouchableOpacity
                   onPress={() => {
                     triggerHaptic('medium');
-                    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+                    configureLayoutAnimationIfAllowed();
                     clearAllNotifications();
                     showToast({ message: 'All notifications cleared', type: 'info' });
                   }}
@@ -440,7 +441,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                         onPress={(e) => {
                           e.stopPropagation?.();
                           triggerHaptic('light');
-                          LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+                          configureLayoutAnimationIfAllowed();
                           removeNotification(item.id);
                           showToast({ message: 'Notification removed', type: 'info' });
                         }}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, LayoutAnimation, LayoutAnimationConfig } from 'react-native';
 
 /**
  * Shared singleton cache for OS reduce-motion preference.
@@ -52,4 +52,16 @@ export function useReducedMotion(): boolean {
   }, []);
 
   return reduceMotion;
+}
+
+/**
+ * Triggers LayoutAnimation only when OS Reduce Motion is disabled.
+ */
+export function configureLayoutAnimationIfAllowed(
+  config: LayoutAnimationConfig = LayoutAnimation.Presets.easeInEaseOut
+): void {
+  ensureInitialized();
+  if (!cachedReduceMotion) {
+    LayoutAnimation.configureNext(config);
+  }
 }
