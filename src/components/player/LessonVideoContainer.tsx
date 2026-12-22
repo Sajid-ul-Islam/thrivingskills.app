@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Linking } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Linking, Platform } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { WebView } from 'react-native-webview';
 import { useTheme } from '../../context/ThemeContext';
@@ -968,7 +968,6 @@ export const LessonVideoContainer: React.FC<LessonVideoContainerProps> = ({
                 allowsInlineMediaPlayback
                 originWhitelist={['https://*']}
                 mixedContentMode="never"
-                androidLayerType="hardware"
                 allowsProtectedMedia={true}
                 onLoadEnd={() => setIsWebViewLoading(false)}
                 onMessage={handleWebViewMessage}
@@ -1251,8 +1250,8 @@ const styles = StyleSheet.create({
     width: '100%',
     aspectRatio: 16 / 9,
     backgroundColor: '#0F192C',
-    overflow: 'hidden',
-    borderRadius: 14,
+    overflow: Platform.OS === 'ios' ? 'hidden' : 'visible',
+    borderRadius: Platform.OS === 'ios' ? 14 : 0,
   },
   commuteExpandedFrame: {
     aspectRatio: undefined,
@@ -1301,6 +1300,7 @@ const styles = StyleSheet.create({
   videoWebView: {
     flex: 1,
     backgroundColor: '#0F192C',
+    opacity: 0.99,
   },
   loadingVideoOverlay: {
     position: 'absolute',

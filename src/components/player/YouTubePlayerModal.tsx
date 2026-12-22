@@ -269,7 +269,6 @@ export const YouTubePlayerModal: React.FC<YouTubePlayerModalProps> = ({
                     origin: 'https://thrivingskill.com',
                   }}
                   webViewProps={{
-                    androidLayerType: 'hardware',
                     allowsInlineMediaPlayback: true,
                     mediaPlaybackRequiresUserAction: false,
                     originWhitelist: ['*'],
