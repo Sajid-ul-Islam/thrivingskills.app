@@ -1,0 +1,67 @@
+{
+    "21": {
+        "psl_constant": "DEVICE_ID",
+        "policy_id": "prominent_disclosure_policy",
+        "issue_summary": "**Silent Background Transfer**: Policy violation. Data is sent without prior disclosure.",
+        "severity": "CRITICAL",
+        "files_involved": [
+            "src/services/notifications/pushNotificationService.ts",
+            "src/services/api/companionService.ts",
+            "App.tsx",
+            "src/components/modals/LegalPolicyModal.tsx"
+        ],
+        "evidence": "App.tsx:415 and App.tsx:425 automatically invoke PushNotificationService.syncGrantedPushRegistration() on launch and authentication without an in-app prominent disclosure gatekeeper. PushNotificationService.registerForPushNotifications() (src/services/notifications/pushNotificationService.ts:430-451) retrieves the Expo push token via Notifications.getExpoPushTokenAsync() and transmits it with platform and authenticated user context to Endpoints.COMPANION.REGISTER_PUSH_TOKEN via CompanionService.registerPushToken() (src/services/api/companionService.ts:240-269). On Android < 13 where notification permissions are granted at install time, this occurs silently in the background. LegalPolicyModal.tsx is a passive modal and neither discloses push token collection nor gates registration.",
+        "recommendation": "Add a prominent in-app disclosure and affirmative user consent dialog explaining push token / device identifier collection and usage before calling PushNotificationService.syncGrantedPushRegistration() or registering the Expo push token with the backend, and declare Device or other IDs in the Google Play Data Safety form.",
+        "is_transferred": true,
+        "user_initiated": false,
+        "is_third_party": false,
+        "prominent_disclosure_status": "MISSING",
+        "purpose": "App functionality, Push notifications",
+        "linked_to_user": true,
+        "worker_file": "worker_data_safety_part_8.json",
+        "finding_id": "21"
+    },
+    "22": {
+        "psl_constant": "PERFORMANCE_DIAGNOSTICS",
+        "policy_id": "prominent_disclosure_policy",
+        "issue_summary": "**Silent Background Transfer**: Policy violation. Data is sent without prior disclosure.",
+        "severity": "CRITICAL",
+        "files_involved": [
+            "src/services/telemetry/telemetryService.ts",
+            "src/components/common/AppErrorBoundary.tsx",
+            "App.tsx",
+            "src/components/modals/LegalPolicyModal.tsx"
+        ],
+        "evidence": "App.tsx:63 (module top-level) and App.tsx:414 automatically call TelemetryService.initialize() prior to any UI disclosure or user consent. TelemetryService.initialize() (src/services/telemetry/telemetryService.ts:86-97) configures @sentry/react-native with attachStacktrace: true, enableAutoSessionTracking: true, and tracesSampleRate: __DEV__ ? 1.0 : 0.2 (enabled when Env.SENTRY_DSN is set). App.tsx:421 binds user identity via TelemetryService.setUser() -> Sentry.setUser() (telemetryService.ts:144-160). Uncaught React errors in AppErrorBoundary.componentDidCatch() (src/components/common/AppErrorBoundary.tsx:45) and AuthContext.tsx:138,675 call TelemetryService.captureException() -> Sentry.captureException() (telemetryService.ts:199-201), transmitting stack traces and diagnostic context off-device. LegalPolicyModal.tsx does not disclose Sentry diagnostics or performance tracing and is not a gatekeeper.",
+        "recommendation": "Gate TelemetryService.initialize() and Sentry performance/crash reporting behind a prominent in-app disclosure and affirmative user consent before initializing Sentry or sending diagnostic traces off-device, and declare Diagnostics / Crash logs in the Google Play Data Safety form.",
+        "is_transferred": true,
+        "user_initiated": false,
+        "is_third_party": false,
+        "prominent_disclosure_status": "MISSING",
+        "purpose": "Analytics, Crash reporting and diagnostics",
+        "linked_to_user": true,
+        "worker_file": "worker_data_safety_part_8.json",
+        "finding_id": "22"
+    },
+    "25": {
+        "psl_constant": "ADDRESS",
+        "policy_id": "data_safety_section",
+        "issue_summary": "User-Initiated Collection: Disclosure exempt, but must be declared in Play Store form.",
+        "severity": "IMPORTANT",
+        "files_involved": [
+            "src/components/modals/payment/usePaymentCheckout.ts",
+            "src/components/modals/payment/injectedCheckoutScript.ts",
+            "src/components/modals/PaymentModal.tsx"
+        ],
+        "evidence": "In src/components/modals/payment/usePaymentCheckout.ts (lines 86-98, 211-265), user-entered billing city and street address are stored locally in AsyncStorage (CHECKOUT_AUTOFILL_KEY) and city is synced via updateUserProfile({ phone, city }, true) when the user taps Proceed to Secure Checkout. In src/components/modals/PaymentModal.tsx (lines 110-120, 198-237) and src/components/modals/payment/injectedCheckoutScript.ts (lines 46-57), the user's billing_city and billing_address_1 are autofilled into the first-party WooCommerce checkout WebView at Env.SITE_URL (thrivingskill.com/checkout/) and submitted off-device upon user checkout.",
+        "recommendation": "Declare 'Address' (collected, user-initiated, linked to user) under 'Personal info' in the Google Play Console Data Safety form for app functionality / order processing. Prominent in-app disclosure is exempt because the transfer is explicitly user-initiated to a first-party checkout endpoint.",
+        "is_transferred": true,
+        "user_initiated": true,
+        "is_third_party": false,
+        "prominent_disclosure_status": "EXEMPT",
+        "purpose": "App functionality",
+        "linked_to_user": true,
+        "worker_file": "worker_data_safety_part_9.json",
+        "finding_id": "25"
+    }
+}

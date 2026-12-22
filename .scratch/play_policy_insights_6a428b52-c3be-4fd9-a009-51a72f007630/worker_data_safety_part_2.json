@@ -1,0 +1,45 @@
+{
+  "domain": "Data Safety and Privacy",
+  "findings": [
+    {
+      "psl_constant": "AUDIO",
+      "policy_id": "data_safety_section",
+      "issue_summary": "Data Safety Compliant (Local-Only)",
+      "severity": "SUGGESTION",
+      "files_involved": [
+        "App.tsx",
+        "scripts/test_auth_registration_fixes.js",
+        "scripts/test_layer2_staging_integration.js",
+        "app.json",
+        "package.json"
+      ],
+      "evidence": "Pattern matches for 'record' are false positives unrelated to audio capture: App.tsx:474 calls HabitNotificationQueue.recordUserActivity() to store local activity timestamps; scripts/test_auth_registration_fixes.js:66,70,222-223 reference database user records; scripts/test_layer2_staging_integration.js:73 defines a test-result helper function record(layer, name, status, detail). app.json requests no RECORD_AUDIO permission and package.json contains no audio recording library.",
+      "recommendation": "No action required. Confirm no audio recording SDKs or microphone permissions are added in future releases without updating the Play Store Data Safety form.",
+      "is_transferred": false,
+      "user_initiated": false,
+      "is_third_party": false,
+      "prominent_disclosure_status": "EXEMPT",
+      "purpose": "Local functionality only (no audio collected)",
+      "linked_to_user": false
+    },
+    {
+      "psl_constant": "OTHER_APP_PERFORMANCE",
+      "policy_id": "prominent_disclosure_policy",
+      "issue_summary": "Silent Background Transfer: App performance telemetry is transmitted off-device to Sentry at startup without prior prominent disclosure or user consent.",
+      "severity": "CRITICAL",
+      "files_involved": [
+        "App.tsx",
+        "src/services/telemetry/telemetryService.ts",
+        "src/components/modals/LegalPolicyModal.tsx"
+      ],
+      "evidence": "App.tsx:63 (top-level module load) and App.tsx:414 (on mount) invoke TelemetryService.initialize() before any consent gatekeeper UI is presented. In src/services/telemetry/telemetryService.ts:82-92, Sentry.init configures tracesSampleRate (__DEV__ ? 1.0 : 0.2) and enableAutoSessionTracking: true, transmitting performance traces and session telemetry to Sentry when Env.SENTRY_DSN is set. App.tsx:421-423 and telemetryService.ts:144-156 bind the authenticated user via Sentry.setUser and Sentry.setTag('user_role', ...), while App.tsx:470-473 records navigation breadcrumbs. LegalPolicyModal.tsx is a passive informational modal and does not gate TelemetryService.initialize().",
+      "recommendation": "Gate Sentry performance tracing (tracesSampleRate) and session/breadcrumb telemetry behind an affirmative prominent disclosure and consent dialog before calling TelemetryService.initialize(), and declare App Performance Data (and its linkage to user IDs) in the Google Play Data Safety form.",
+      "is_transferred": true,
+      "user_initiated": false,
+      "is_third_party": false,
+      "prominent_disclosure_status": "MISSING",
+      "purpose": "Analytics",
+      "linked_to_user": true
+    }
+  ]
+}

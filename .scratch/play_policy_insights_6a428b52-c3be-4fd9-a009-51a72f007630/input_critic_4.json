@@ -1,0 +1,18 @@
+{
+    "26": {
+        "policy_id": "login_credentials",
+        "issue_summary": "Login Screen Detected: The app implements a mandatory authentication interface (AuthModal, AuthLoginForm, AuthRegisterForm) with no unauthenticated guest bypass.",
+        "severity": "IMPORTANT",
+        "files_involved": [
+            "D:\\Repo\\thrivingskill.app\\src\\components\\modals\\AuthModal.tsx",
+            "D:\\Repo\\thrivingskill.app\\src\\components\\modals\\auth\\AuthLoginForm.tsx",
+            "D:\\Repo\\thrivingskill.app\\src\\components\\modals\\auth\\AuthRegisterForm.tsx",
+            "D:\\Repo\\thrivingskill.app\\src\\context\\AuthContext.tsx",
+            "D:\\Repo\\thrivingskill.app\\src\\services\\api\\authService.ts"
+        ],
+        "evidence": "AuthModal.tsx (lines 76-200) and AuthLoginForm.tsx (lines 28-184) implement a WordPress/LearnPress credential login flow, and AuthContext.tsx (lines 296-298) enforces mandatory login with setIsGuest(false).",
+        "recommendation": "Administrative Console Requirements: Because your app implements a login flow, you MUST complete two manual setup steps in the Play Console dashboard to pass review:\n1. Reviewer Demo Credentials: Submit active, non-expiring test credentials so Google Play reviewers can access your gated features.\n2. Account Deletion Link: Submit a public-facing web link for account deletion to satisfy Google Play's data deletion policies.",
+        "worker_file": "worker_user_account.json",
+        "finding_id": "26"
+    }
+}

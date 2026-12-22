@@ -1,0 +1,59 @@
+{
+  "domain": "Data Safety and Privacy",
+  "findings": [
+    {
+      "psl_constant": "USER_GENERATED_CONTENT",
+      "policy_id": "data_safety_section",
+      "issue_summary": "Data Safety Compliant (Local-Only)",
+      "severity": "SUGGESTION",
+      "files_involved": [
+        "android/app/src/main/res/values/styles.xml"
+      ],
+      "evidence": "android/app/src/main/res/values/styles.xml:3 defines '<item name=\"android:editTextBackground\">@drawable/rn_edit_text_material</item>' inside AppTheme. This is a static UI theme styling attribute for EditText backgrounds and does not collect, store, or transmit user-generated content off-device.",
+      "recommendation": "No action required for this reference; it is a false positive from a UI styling resource.",
+      "is_transferred": false,
+      "user_initiated": false,
+      "is_third_party": false,
+      "prominent_disclosure_status": "EXEMPT",
+      "purpose": "Local functionality only",
+      "linked_to_user": false
+    },
+    {
+      "psl_constant": "WEB_BROWSING_HISTORY",
+      "policy_id": "data_safety_section",
+      "issue_summary": "Data Safety Compliant (Local-Only)",
+      "severity": "SUGGESTION",
+      "files_involved": [
+        "scripts/run_all_tests.js",
+        "scripts/test_layer2_staging_integration.js",
+        "scripts/test_profile_and_checkout_sync.js"
+      ],
+      "evidence": "All three references are Node.js CI/QA test scripts under scripts/ that are not shipped in the Android app bundle: scripts/run_all_tests.js:13 lists the 'Security & WebView Hardening Suite'; scripts/test_layer2_staging_integration.js:211,450,763-795 probes the staging '/thrivingskill/v1/auth/webview-handoff' endpoint; and scripts/test_profile_and_checkout_sync.js:9,73-93 statically reads PaymentModal.tsx to verify checkout autofill assertions. None of these collect or transmit user web browsing history from the mobile app.",
+      "recommendation": "No action required; these are non-shipped developer test scripts and do not collect or transmit web browsing history.",
+      "is_transferred": false,
+      "user_initiated": false,
+      "is_third_party": false,
+      "prominent_disclosure_status": "EXEMPT",
+      "purpose": "Local functionality only",
+      "linked_to_user": false
+    },
+    {
+      "psl_constant": "USER_ACCOUNT",
+      "policy_id": "data_safety_section",
+      "issue_summary": "Data Safety Compliant (Local-Only)",
+      "severity": "SUGGESTION",
+      "files_involved": [
+        "scripts/check_release_readiness.js",
+        "scripts/test_feedback_suite.js"
+      ],
+      "evidence": "Both references are Node.js CI/QA scripts under scripts/ that are not shipped in the Android app bundle: scripts/check_release_readiness.js:105 prints a developer CLI instruction ('run `gh auth login`'), and scripts/test_feedback_suite.js:63 matches the substring 'uid' inside the word 'fluid' ('ModernBanner implements fluid collapse on dismiss'). Neither collects or transmits user account identifiers.",
+      "recommendation": "No action required; these are false-positive matches in non-shipped developer scripts.",
+      "is_transferred": false,
+      "user_initiated": false,
+      "is_third_party": false,
+      "prominent_disclosure_status": "EXEMPT",
+      "purpose": "Local functionality only",
+      "linked_to_user": false
+    }
+  ]
+}

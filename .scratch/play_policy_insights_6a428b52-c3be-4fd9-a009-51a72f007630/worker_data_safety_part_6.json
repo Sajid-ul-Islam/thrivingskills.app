@@ -1,0 +1,63 @@
+{
+  "domain": "Data Safety and Privacy",
+  "findings": [
+    {
+      "psl_constant": "EMAIL",
+      "policy_id": "data_safety_section",
+      "issue_summary": "User-Initiated Collection: Email address is collected from user input and transmitted to first-party backend APIs for account registration, OTP verification, and checkout. Disclosure exempt, but must be declared in Play Store Data Safety form.",
+      "severity": "IMPORTANT",
+      "files_involved": [
+        "src/__tests__/logoutTransition.test.tsx",
+        "src/services/api/authService.ts",
+        "src/components/modals/payment/BillingDetailsForm.tsx",
+        "src/components/modals/payment/usePaymentCheckout.ts"
+      ],
+      "evidence": "In src/__tests__/logoutTransition.test.tsx:209, 'user_email' appears in a mocked /learnpress/v1/token response. In src/services/api/authService.ts:285-353,382-390,422-427, AuthService.register, verifyRegistrationOtp, and resendRegistrationOtp transmit user email via HttpClient.post to first-party endpoints (Endpoints.COMPANION.REGISTER, VERIFY_REGISTRATION, RESEND_REGISTRATION, LEARNPRESS.TOKEN_REGISTER). In src/components/modals/payment/BillingDetailsForm.tsx:274-301, user email is collected for billing checkout.",
+      "recommendation": "Ensure 'Email address' is declared in the Google Play Store Data Safety form as collected for Account management and App functionality, linked to the user.",
+      "is_transferred": true,
+      "user_initiated": true,
+      "is_third_party": false,
+      "prominent_disclosure_status": "EXEMPT",
+      "purpose": "Account management, App functionality",
+      "linked_to_user": true
+    },
+    {
+      "psl_constant": "PHONE",
+      "policy_id": "data_safety_section",
+      "issue_summary": "User-Initiated Collection: Phone number is collected from user input in billing/registration forms and transmitted to first-party backend APIs. Disclosure exempt, but must be declared in Play Store Data Safety form.",
+      "severity": "IMPORTANT",
+      "files_involved": [
+        "src/__tests__/authService.test.ts",
+        "src/components/modals/payment/BillingDetailsForm.tsx",
+        "src/components/modals/payment/usePaymentCheckout.ts",
+        "src/services/api/authService.ts"
+      ],
+      "evidence": "In src/components/modals/payment/BillingDetailsForm.tsx:198-219, a TextInput (textContentType='telephoneNumber', autoComplete='tel') collects the user's phone number, which src/components/modals/payment/usePaymentCheckout.ts:234-243,289-294 sends to the first-party backend via updateUserProfile({ phone }). In src/services/api/authService.ts:296-304 (tested in src/__tests__/authService.test.ts:180-192), AuthService.register includes phone, phone_number, and billing_phone in the HttpClient.post payload when provided.",
+      "recommendation": "Ensure 'Phone number' is declared in the Google Play Store Data Safety form as collected (optional or required as applicable) for Account management and App functionality, linked to the user.",
+      "is_transferred": true,
+      "user_initiated": true,
+      "is_third_party": false,
+      "prominent_disclosure_status": "EXEMPT",
+      "purpose": "Account management, App functionality",
+      "linked_to_user": true
+    },
+    {
+      "psl_constant": "PERSONAL_INFO_OTHER",
+      "policy_id": "data_safety_section",
+      "issue_summary": "Data Safety Compliant (Local-Only): Pattern matches ('dob' in 'com.adobe.pdf' and 'salutation' for time-of-day greeting in HomeGreetingCard.tsx) are false positives and do not collect or transmit personal information.",
+      "severity": "SUGGESTION",
+      "files_involved": [
+        "src/__tests__/certificatePdfService.test.ts",
+        "src/screens/home/HomeGreetingCard.tsx"
+      ],
+      "evidence": "In src/__tests__/certificatePdfService.test.ts:69, 'dob' appears only as a substring of 'com.adobe.pdf' (UTI for PDF sharing). In src/screens/home/HomeGreetingCard.tsx:29,173-179,278-283, 'greetingInfo.salutation' is a local UI time-of-day greeting string rendered in a Text component and is not transmitted off-device.",
+      "recommendation": "No action required. False positive pattern matches; no PERSONAL_INFO_OTHER data is collected or transmitted.",
+      "is_transferred": false,
+      "user_initiated": false,
+      "is_third_party": false,
+      "prominent_disclosure_status": "EXEMPT",
+      "purpose": "Local functionality only",
+      "linked_to_user": false
+    }
+  ]
+}

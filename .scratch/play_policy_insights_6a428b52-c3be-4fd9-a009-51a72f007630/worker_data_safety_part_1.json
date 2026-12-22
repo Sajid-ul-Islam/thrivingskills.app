@@ -1,0 +1,48 @@
+{
+  "domain": "Data Safety and Privacy",
+  "findings": [
+    {
+      "psl_constant": "FILES_AND_DOCS",
+      "policy_id": "data_safety_section",
+      "issue_summary": "Data Safety Compliant (Local-Only)",
+      "severity": "SUGGESTION",
+      "files_involved": [
+        "package.json",
+        "scripts/test_paid_ebooks.js",
+        "scripts/test_secure_storage.js",
+        "app.json"
+      ],
+      "evidence": "Matched patterns in package.json (prettier format globs '*/*') and test scripts scripts/test_paid_ebooks.js and scripts/test_secure_storage.js (AsyncStorage/SecureStore checks for local eBook purchase state and auth token migration) do not access or transmit user files or documents off-device. Additionally, app.json explicitly blocks android.permission.READ_EXTERNAL_STORAGE and android.permission.WRITE_EXTERNAL_STORAGE.",
+      "recommendation": "No Data Safety declaration required for FILES_AND_DOCS based on current evidence; continue keeping external storage permissions blocked unless user document upload/access is introduced.",
+      "is_transferred": false,
+      "user_initiated": false,
+      "is_third_party": false,
+      "prominent_disclosure_status": "EXEMPT",
+      "purpose": "Local functionality only",
+      "linked_to_user": false
+    },
+    {
+      "psl_constant": "CRASH_LOGS",
+      "policy_id": "prominent_disclosure_policy",
+      "issue_summary": "Silent Background Transfer: Crash logs (Sentry) initialized and transmitted automatically at app startup without prior prominent disclosure or user consent.",
+      "severity": "CRITICAL",
+      "files_involved": [
+        "App.tsx",
+        "src/services/telemetry/telemetryService.ts",
+        "src/services/telemetry/globalErrorHandlers.ts",
+        "metro.config.js",
+        "plugins/withOnDeviceAi.js",
+        "app.json",
+        "src/components/modals/LegalPolicyModal.tsx"
+      ],
+      "evidence": "App.tsx lines 52-53 call TelemetryService.initialize() and installGlobalErrorHandlers() at module load before any UI renders, and line 690 wraps the root component with Sentry.wrap(App). In src/services/telemetry/telemetryService.ts (lines 79-91, 139-143, 183), Sentry.init, Sentry.setUser (binding user.id and non-phone username), and Sentry.captureException transmit crash stack traces, breadcrumbs, and user identifiers off-device to Sentry (https://sentry.io/ when EXPO_PUBLIC_SENTRY_DSN is set). LegalPolicyModal.tsx is an on-demand passive modal and does not gate TelemetryService initialization or obtain affirmative consent.",
+      "recommendation": "Declare Crash Logs (linked to user, used for App functionality / Analytics) in the Google Play Data Safety form, and either gate Sentry/TelemetryService initialization behind an affirmative prominent in-app disclosure and consent flow or ensure crash reporting is disabled/opt-in until consent is granted.",
+      "is_transferred": true,
+      "user_initiated": false,
+      "is_third_party": false,
+      "prominent_disclosure_status": "MISSING",
+      "purpose": "App functionality, Analytics",
+      "linked_to_user": true
+    }
+  ]
+}

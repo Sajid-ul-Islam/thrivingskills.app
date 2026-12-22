@@ -1,0 +1,238 @@
+{
+    "APP_DIR": "d:\\Repo\\thrivingskill.app",
+    "APP_NAME": "app_name",
+    "GOAL_NAME": "data_safety_part_6",
+    "PACKAGE_NAME": "thrivingskill.app",
+    "REPO_ROOT": "C:\\Users\\deenb\\.gemini\\antigravity\\skills\\play-policy-insights",
+    "TARGET_SDK": null,
+    "TEMP_DIR": "D:\\Repo\\thrivingskill.app\\.scratch\\play_policy_insights_6a428b52-c3be-4fd9-a009-51a72f007630",
+    "data_sources": {
+        "EMAIL": {
+            "description": "A user\u2019s email address.",
+            "findings": [
+                "src\\__tests__\\logoutTransition.test.tsx (Pattern: user_email)"
+            ]
+        },
+        "PERSONAL_INFO_OTHER": {
+            "description": "Any other personal information such as date of birth, gender identity, veteran status, etc.",
+            "findings": [
+                "src\\__tests__\\certificatePdfService.test.ts (Pattern: dob)",
+                "src\\screens\\home\\HomeGreetingCard.tsx (Pattern: salutation)"
+            ]
+        },
+        "PHONE": {
+            "description": "A user\u2019s phone number.",
+            "findings": [
+                "src\\__tests__\\authService.test.ts (Pattern: phone_number)",
+                "src\\components\\modals\\payment\\BillingDetailsForm.tsx (Pattern: telephone)",
+                "src\\services\\api\\authService.ts (Pattern: phone_number)"
+            ]
+        }
+    },
+    "disclosure": [
+        "scripts\\check_release_readiness.js (Pattern: Accept)",
+        "scripts\\test_layer2_staging_integration.js (Pattern: Accept)",
+        "scripts\\verify_dual_environment.js (Pattern: Accept)",
+        "scripts\\verify_student_testing_readiness.js (Pattern: Accept)",
+        "src\\__tests__\\PaymentModal.test.tsx (Pattern: share)",
+        "src\\__tests__\\certificatePdfService.test.ts (Pattern: share)",
+        "src\\__tests__\\ebookEntitlementSync.test.tsx (Pattern: share)",
+        "src\\__tests__\\performanceOptimizations.test.tsx (Pattern: share)",
+        "src\\__tests__\\videoResolver.test.tsx (Pattern: privacy)",
+        "src\\components\\common\\BrandDrawer.tsx (Pattern: Privacy Policy)",
+        "src\\components\\course-detail\\CourseCertificatePreviewModal.tsx (Pattern: share)",
+        "src\\components\\course-detail\\CourseDetailHero.tsx (Pattern: share)",
+        "src\\components\\course-detail\\CourseReviewsSection.tsx (Pattern: share)",
+        "src\\components\\modals\\AuthModal.tsx (Pattern: share)",
+        "src\\components\\modals\\BlogModal.tsx (Pattern: share)",
+        "src\\components\\modals\\CertificateModal.tsx (Pattern: share)",
+        "src\\components\\modals\\LegalPolicyModal.tsx (Pattern: Privacy Policy)",
+        "src\\components\\modals\\OfflineStudyDeckModal.tsx (Pattern: share)",
+        "src\\components\\modals\\PaymentModal.tsx (Pattern: Agree)",
+        "src\\components\\modals\\about\\AboutLeadershipContactTabs.tsx (Pattern: Privacy Policy)",
+        "src\\components\\modals\\payment\\usePaymentCheckout.ts (Pattern: Agree)",
+        "src\\components\\player\\LessonNotesTab.tsx (Pattern: share)",
+        "src\\components\\player\\YouTubePlayerModal.tsx (Pattern: share)",
+        "src\\components\\profile\\ProfileCourseSummary.tsx (Pattern: share)",
+        "src\\components\\profile\\ProfilePreferencesSection.tsx (Pattern: Privacy Policy)",
+        "src\\components\\profile\\ProfileSettingsModal.tsx (Pattern: privacy)",
+        "src\\context\\NetworkContext.tsx (Pattern: Accept)",
+        "src\\data\\lessonVideosRegistry.ts (Pattern: privacy)",
+        "src\\i18n\\translations.ts (Pattern: Accept)",
+        "src\\screens\\LessonPlayerScreen.tsx (Pattern: collect)",
+        "src\\screens\\my-learning\\MyLearningTabPanels.tsx (Pattern: share)",
+        "src\\screens\\profile\\ProfileHubModals.tsx (Pattern: privacy)",
+        "src\\screens\\profile\\useProfileScreenState.ts (Pattern: privacy)",
+        "src\\services\\api\\brandingService.ts (Pattern: collect)",
+        "src\\services\\api\\httpClient.ts (Pattern: Accept)",
+        "src\\services\\appUpdateService.ts (Pattern: Accept)",
+        "src\\services\\certificates\\certificatePdfService.ts (Pattern: share)",
+        "src\\services\\notifications\\pushNotificationService.ts (Pattern: share)",
+        "src\\services\\site\\siteNavigationService.ts (Pattern: Privacy Policy)",
+        "src\\services\\youtubeService.ts (Pattern: Accept)",
+        "src\\types\\index.ts (Pattern: share)"
+    ],
+    "found_urls": [],
+    "network_transmission": {
+        "-": [
+            "jest.setup.ts (Pattern: fetch)",
+            "scripts\\check_release_readiness.js (Pattern: fetch)",
+            "scripts\\test_layer2_staging_integration.js (Pattern: fetch)",
+            "scripts\\test_optimizations.js (Pattern: HttpClient)",
+            "scripts\\test_secure_storage.js (Pattern: HttpClient)",
+            "scripts\\verify_student_testing_readiness.js (Pattern: fetch)",
+            "src\\__tests__\\authService.test.ts (Pattern: fetch)",
+            "src\\__tests__\\catalogAndReviews.test.ts (Pattern: fetch)",
+            "src\\__tests__\\codebaseAuditFixes.test.tsx (Pattern: fetch)",
+            "src\\__tests__\\companionHardening.test.tsx (Pattern: fetch)",
+            "src\\__tests__\\enrollmentFlows.test.tsx (Pattern: fetch)",
+            "src\\__tests__\\httpClient.test.ts (Pattern: fetch)",
+            "src\\__tests__\\logoutTransition.test.tsx (Pattern: fetch)",
+            "src\\__tests__\\p0p2HardeningFixes.test.tsx (Pattern: fetch)",
+            "src\\__tests__\\persistenceAndEngagementSync.test.tsx (Pattern: fetch)",
+            "src\\__tests__\\pushAndTelemetry.test.tsx (Pattern: fetch)",
+            "src\\__tests__\\reviewAndCertificateSync.test.tsx (Pattern: fetch)",
+            "src\\__tests__\\sessionLifecycle.test.tsx (Pattern: fetch)",
+            "src\\__tests__\\splashStartupBehavior.test.tsx (Pattern: fetch)",
+            "src\\__tests__\\syncQueueAndPermissions.test.tsx (Pattern: HttpClient)",
+            "src\\__tests__\\videoPlaybackAndCommute.test.tsx (Pattern: fetch)",
+            "src\\__tests__\\videoResolver.test.tsx (Pattern: fetch)",
+            "src\\components\\modals\\InstructorsModal.tsx (Pattern: fetch)",
+            "src\\components\\modals\\StorageManagerModal.tsx (Pattern: fetch)",
+            "src\\components\\splash\\BrandSplashScreen.tsx (Pattern: fetch)",
+            "src\\context\\AuthContext.tsx (Pattern: HttpClient)",
+            "src\\context\\GamificationContext.tsx (Pattern: fetch)",
+            "src\\context\\LearningContext.tsx (Pattern: fetch)",
+            "src\\context\\NetworkContext.tsx (Pattern: fetch)",
+            "src\\context\\learning\\useCatalogAndBrandingSync.ts (Pattern: fetch)",
+            "src\\screens\\LessonPlayerScreen.tsx (Pattern: fetch)",
+            "src\\screens\\lesson-player\\useLessonPlayerState.ts (Pattern: fetch)",
+            "src\\services\\api\\authService.ts (Pattern: fetch)",
+            "src\\services\\api\\brandingService.ts (Pattern: fetch)",
+            "src\\services\\api\\companionService.ts (Pattern: fetch)",
+            "src\\services\\api\\coursesService.ts (Pattern: fetch)",
+            "src\\services\\api\\httpClient.ts (Pattern: fetch)",
+            "src\\services\\api\\lessonsService.ts (Pattern: HttpClient)",
+            "src\\services\\api\\postsService.ts (Pattern: HttpClient)",
+            "src\\services\\api\\userService.ts (Pattern: HttpClient)",
+            "src\\services\\appUpdateService.ts (Pattern: fetch)",
+            "src\\services\\cache\\cacheManager.ts (Pattern: fetch)",
+            "src\\services\\notifications\\siteSyncNotificationService.ts (Pattern: fetch)",
+            "src\\services\\offline\\syncQueue.ts (Pattern: HttpClient)",
+            "src\\services\\site\\siteNavigationService.ts (Pattern: fetch)",
+            "src\\services\\splash\\splashCacheService.ts (Pattern: fetch)",
+            "src\\services\\wordpressApi.ts (Pattern: fetch)",
+            "src\\services\\youtubeService.ts (Pattern: fetch)"
+        ]
+    },
+    "requested_permissions": {
+        "AUDIO": [
+            "android.permission.READ_EXTERNAL_STORAGE",
+            "android.permission.WRITE_EXTERNAL_STORAGE"
+        ],
+        "FILES_AND_DOCS": [
+            "android.permission.READ_EXTERNAL_STORAGE",
+            "android.permission.WRITE_EXTERNAL_STORAGE"
+        ],
+        "MEDIA": [
+            "android.permission.READ_EXTERNAL_STORAGE",
+            "android.permission.WRITE_EXTERNAL_STORAGE"
+        ],
+        "MUSIC": [
+            "android.permission.READ_EXTERNAL_STORAGE",
+            "android.permission.WRITE_EXTERNAL_STORAGE"
+        ],
+        "OTHER_AUDIO": [
+            "android.permission.READ_EXTERNAL_STORAGE",
+            "android.permission.WRITE_EXTERNAL_STORAGE"
+        ],
+        "PHOTOS": [
+            "android.permission.READ_EXTERNAL_STORAGE",
+            "android.permission.WRITE_EXTERNAL_STORAGE"
+        ],
+        "VIDEOS": [
+            "android.permission.READ_EXTERNAL_STORAGE",
+            "android.permission.WRITE_EXTERNAL_STORAGE"
+        ],
+        "foreground_service": [
+            "android.permission.FOREGROUND_SERVICE"
+        ]
+    },
+    "semantic_files": {
+        "CONFIG": [
+            "eslint.config.js",
+            "jest.config.js",
+            "metro.config.js"
+        ],
+        "LEGAL": [
+            "LegalPolicyModal.tsx"
+        ],
+        "MUSIC": [
+            "QuizPlayerModal.tsx",
+            "LessonPlaylistTab.tsx",
+            "NativeMedia3Player.tsx",
+            "PiPFloatingPlayer.tsx",
+            "VideoPlayerGestureOverlay.tsx",
+            "YouTubeMiniPlayer.tsx",
+            "YouTubePlayerModal.tsx",
+            "LessonPlayerScreen.tsx",
+            "LessonPlayerModals.tsx",
+            "LessonPlayerTabsSection.tsx",
+            "lessonPlayerStyles.ts",
+            "useLessonPlayerState.ts"
+        ],
+        "OTHER_APP_PERFORMANCE": [
+            "sync_version.js",
+            "test_profile_and_checkout_sync.js",
+            "ebookEntitlementSync.test.tsx",
+            "performanceOptimizations.test.tsx",
+            "persistenceAndEngagementSync.test.tsx",
+            "pushAndTelemetry.test.tsx",
+            "reviewAndCertificateSync.test.tsx",
+            "syncQueueAndPermissions.test.tsx",
+            "MemberSyncView.tsx",
+            "useCatalogAndBrandingSync.ts",
+            "siteSyncNotificationService.ts",
+            "syncQueue.ts",
+            "telemetrySanitizer.ts",
+            "telemetryService.ts"
+        ],
+        "PHOTOS": [
+            "imageUtils.ts"
+        ],
+        "SUPPORT": [
+            "checkoutHelpers.test.ts",
+            "HelpFaqModal.tsx",
+            "SupportContactModal.tsx",
+            "authHelpers.ts",
+            "ProfileSupportHub.tsx",
+            "lessonHelpers.ts",
+            "checkoutHelpers.ts"
+        ],
+        "USER_ACCOUNT": [
+            "test_auth_registration_fixes.js",
+            "authService.test.ts",
+            "HomeBlogInsightsFeed.tsx",
+            "AuthModal.tsx",
+            "AuthForgotPasswordForm.tsx",
+            "AuthLoginForm.tsx",
+            "AuthRegisterForm.tsx",
+            "AuthRegisterSuccessView.tsx",
+            "authHelpers.ts",
+            "authModal.styles.ts",
+            "useAuthModalState.ts",
+            "ProfileDeleteAccountModal.tsx",
+            "AuthContext.tsx",
+            "authService.ts"
+        ],
+        "VIDEOS": [
+            "videoPlaybackAndCommute.test.tsx",
+            "videoResolver.test.tsx",
+            "LessonVideoContainer.tsx",
+            "VideoPlayerGestureOverlay.tsx",
+            "lessonVideosRegistry.ts",
+            "youtubeVideos.ts",
+            "YouTubeVideosScreen.tsx"
+        ]
+    }
+}

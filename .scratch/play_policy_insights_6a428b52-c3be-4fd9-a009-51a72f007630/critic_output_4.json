@@ -1,0 +1,7 @@
+{
+  "26": {
+    "action": "VERIFIED",
+    "confidence": "High",
+    "critic_justification": "Verified directly in the source files: AuthContext.tsx (lines 296-298) explicitly enforces mandatory login with `setIsGuest(false)` ('no unauthenticated guest bypass'), AuthModal.tsx (line 89) sets `isDismissible` to `isAuthenticated` when `dismissible` is undefined, and AuthLoginForm.tsx (lines 28-185) implements the email/username and password credential login form. Because the app gates access behind authentication, Google Play requires reviewer demo credentials and a public account deletion link in Play Console."
+  }
+}

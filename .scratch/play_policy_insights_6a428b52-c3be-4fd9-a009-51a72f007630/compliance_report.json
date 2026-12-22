@@ -1,0 +1,128 @@
+{
+    "data_safety_mismatches": [],
+    "findings": [
+        {
+            "evidence": "AuthModal.tsx (lines 76-200) and AuthLoginForm.tsx (lines 28-184) implement a WordPress/LearnPress credential login flow, and AuthContext.tsx (lines 296-298) enforces mandatory login with setIsGuest(false).\n\n**Critic Verification**: Verified directly in the source files: AuthContext.tsx (lines 296-298) explicitly enforces mandatory login with `setIsGuest(false)` ('no unauthenticated guest bypass'), AuthModal.tsx (line 89) sets `isDismissible` to `isAuthenticated` when `dismissible` is undefined, and AuthLoginForm.tsx (lines 28-185) implements the email/username and password credential login form. Because the app gates access behind authentication, Google Play requires reviewer demo credentials and a public account deletion link in Play Console. (Confidence: High)",
+            "files_involved": [
+                "D:\\Repo\\thrivingskill.app\\src\\components\\modals\\AuthModal.tsx",
+                "D:\\Repo\\thrivingskill.app\\src\\components\\modals\\auth\\AuthLoginForm.tsx",
+                "D:\\Repo\\thrivingskill.app\\src\\components\\modals\\auth\\AuthRegisterForm.tsx",
+                "D:\\Repo\\thrivingskill.app\\src\\context\\AuthContext.tsx",
+                "D:\\Repo\\thrivingskill.app\\src\\services\\api\\authService.ts"
+            ],
+            "finding_id": "26",
+            "issue_summary": "Login Screen Detected: The app implements a mandatory authentication interface (AuthModal, AuthLoginForm, AuthRegisterForm) with no unauthenticated guest bypass.",
+            "policy_id": "login_credentials",
+            "recommendation": "Administrative Console Requirements: Because your app implements a login flow, you MUST complete two manual setup steps in the Play Console dashboard to pass review:\n1. Reviewer Demo Credentials: Submit active, non-expiring test credentials so Google Play reviewers can access your gated features.\n2. Account Deletion Link: Submit a public-facing web link for account deletion to satisfy Google Play's data deletion policies.",
+            "severity": "IMPORTANT"
+        },
+        {
+            "evidence": "App.tsx lines 52-53 call TelemetryService.initialize() and installGlobalErrorHandlers() at module load before any UI renders, and line 690 wraps the root component with Sentry.wrap(App). In src/services/telemetry/telemetryService.ts (lines 79-91, 139-143, 183), Sentry.init, Sentry.setUser (binding user.id and non-phone username), and Sentry.captureException transmit crash stack traces, breadcrumbs, and user identifiers off-device to Sentry (https://sentry.io/ when EXPO_PUBLIC_SENTRY_DSN is set). LegalPolicyModal.tsx is an on-demand passive modal and does not gate TelemetryService initialization or obtain affirmative consent.\n\n**Critic Verification**: Verified in App.tsx (lines 62-63, 414, 690), src/services/telemetry/telemetryService.ts (lines 85-96, 144-160, 195-197), and src/services/telemetry/globalErrorHandlers.ts (lines 24-46). TelemetryService.initialize() and installGlobalErrorHandlers() execute at module load before any UI renders, configuring Sentry.init (when Env.SENTRY_DSN is set), binding user ID/non-phone username via Sentry.setUser, and transmitting unhandled errors via Sentry.captureException. LegalPolicyModal.tsx is an on-demand passive modal and does not gate telemetry initialization. (Confidence: High)",
+            "files_involved": [
+                "App.tsx",
+                "app.json",
+                "metro.config.js",
+                "plugins/withOnDeviceAi.js",
+                "src/components/modals/LegalPolicyModal.tsx",
+                "src/services/telemetry/globalErrorHandlers.ts",
+                "src/services/telemetry/telemetryService.ts"
+            ],
+            "finding_id": "2",
+            "issue_summary": "Silent Background Transfer: Crash logs (Sentry) initialized and transmitted automatically at app startup without prior prominent disclosure or user consent.",
+            "policy_id": "prominent_disclosure_policy",
+            "recommendation": "Declare Crash Logs (linked to user, used for App functionality / Analytics) in the Google Play Data Safety form, and either gate Sentry/TelemetryService initialization behind an affirmative prominent in-app disclosure and consent flow or ensure crash reporting is disabled/opt-in until consent is granted.",
+            "severity": "CRITICAL"
+        },
+        {
+            "evidence": "App.tsx:63 (top-level module load) and App.tsx:414 (on mount) invoke TelemetryService.initialize() before any consent gatekeeper UI is presented. In src/services/telemetry/telemetryService.ts:82-92, Sentry.init configures tracesSampleRate (__DEV__ ? 1.0 : 0.2) and enableAutoSessionTracking: true, transmitting performance traces and session telemetry to Sentry when Env.SENTRY_DSN is set. App.tsx:421-423 and telemetryService.ts:144-156 bind the authenticated user via Sentry.setUser and Sentry.setTag('user_role', ...), while App.tsx:470-473 records navigation breadcrumbs. LegalPolicyModal.tsx is a passive informational modal and does not gate TelemetryService.initialize().\n\n**Critic Verification**: Verified in App.tsx (lines 62, 414, 421-423, 471-474) and src/services/telemetry/telemetryService.ts (lines 86-96, 144-159). TelemetryService.initialize() runs at startup before any consent gatekeeper UI, configuring Sentry.init with tracesSampleRate (__DEV__ ? 1.0 : 0.2) and enableAutoSessionTracking: true, while App.tsx binds user identity/role and records navigation breadcrumbs. LegalPolicyModal.tsx does not gate Sentry initialization. (Confidence: High)",
+            "files_involved": [
+                "App.tsx",
+                "src/components/modals/LegalPolicyModal.tsx",
+                "src/services/telemetry/telemetryService.ts"
+            ],
+            "finding_id": "4",
+            "issue_summary": "Silent Background Transfer: App performance telemetry is transmitted off-device to Sentry at startup without prior prominent disclosure or user consent.",
+            "policy_id": "prominent_disclosure_policy",
+            "recommendation": "Gate Sentry performance tracing (tracesSampleRate) and session/breadcrumb telemetry behind an affirmative prominent disclosure and consent dialog before calling TelemetryService.initialize(), and declare App Performance Data (and its linkage to user IDs) in the Google Play Data Safety form.",
+            "severity": "CRITICAL"
+        },
+        {
+            "evidence": "App.tsx:415 and App.tsx:425 automatically invoke PushNotificationService.syncGrantedPushRegistration() on launch and authentication without an in-app prominent disclosure gatekeeper. PushNotificationService.registerForPushNotifications() (src/services/notifications/pushNotificationService.ts:430-451) retrieves the Expo push token via Notifications.getExpoPushTokenAsync() and transmits it with platform and authenticated user context to Endpoints.COMPANION.REGISTER_PUSH_TOKEN via CompanionService.registerPushToken() (src/services/api/companionService.ts:240-269). On Android < 13 where notification permissions are granted at install time, this occurs silently in the background. LegalPolicyModal.tsx is a passive modal and neither discloses push token collection nor gates registration.\n\n**Critic Verification**: Verified in App.tsx:415 and App.tsx:425 that PushNotificationService.syncGrantedPushRegistration() is invoked automatically on mount and on authentication without any prominent in-app disclosure or consent gatekeeper. In src/services/notifications/pushNotificationService.ts:430-469, when notification permission is already granted (including install-time grant on Android < 13), registerForPushNotifications() fetches the Expo push token via Notifications.getExpoPushTokenAsync() and sends it with platform via CompanionService.registerPushToken() (src/services/api/companionService.ts:240-269) to Endpoints.COMPANION.REGISTER_PUSH_TOKEN. LegalPolicyModal.tsx is an on-demand modal and does not gate registration. (Confidence: High)",
+            "files_involved": [
+                "App.tsx",
+                "src/components/modals/LegalPolicyModal.tsx",
+                "src/services/api/companionService.ts",
+                "src/services/notifications/pushNotificationService.ts"
+            ],
+            "finding_id": "21",
+            "issue_summary": "**Silent Background Transfer**: Policy violation. Data is sent without prior disclosure.",
+            "policy_id": "prominent_disclosure_policy",
+            "recommendation": "Add a prominent in-app disclosure and affirmative user consent dialog explaining push token / device identifier collection and usage before calling PushNotificationService.syncGrantedPushRegistration() or registering the Expo push token with the backend, and declare Device or other IDs in the Google Play Data Safety form.",
+            "severity": "CRITICAL"
+        },
+        {
+            "evidence": "App.tsx:63 (module top-level) and App.tsx:414 automatically call TelemetryService.initialize() prior to any UI disclosure or user consent. TelemetryService.initialize() (src/services/telemetry/telemetryService.ts:86-97) configures @sentry/react-native with attachStacktrace: true, enableAutoSessionTracking: true, and tracesSampleRate: __DEV__ ? 1.0 : 0.2 (enabled when Env.SENTRY_DSN is set). App.tsx:421 binds user identity via TelemetryService.setUser() -> Sentry.setUser() (telemetryService.ts:144-160). Uncaught React errors in AppErrorBoundary.componentDidCatch() (src/components/common/AppErrorBoundary.tsx:45) and AuthContext.tsx:138,675 call TelemetryService.captureException() -> Sentry.captureException() (telemetryService.ts:199-201), transmitting stack traces and diagnostic context off-device. LegalPolicyModal.tsx does not disclose Sentry diagnostics or performance tracing and is not a gatekeeper.\n\n**Critic Verification**: Verified in App.tsx:63 (module top-level) and App.tsx:414 that TelemetryService.initialize() is called automatically before any UI disclosure or user consent. In src/services/telemetry/telemetryService.ts:86-97, TelemetryService.initialize() initializes @sentry/react-native with attachStacktrace: true, enableAutoSessionTracking: true, and tracesSampleRate: __DEV__ ? 1.0 : 0.2 when Env.SENTRY_DSN is configured. App.tsx:421 binds user identity via TelemetryService.setUser() -> Sentry.setUser() (telemetryService.ts:144-160), and AppErrorBoundary.tsx:45 and AuthContext.tsx:138,675 call TelemetryService.captureException() -> Sentry.captureException() (telemetryService.ts:199-201). LegalPolicyModal.tsx is not a gatekeeper. (Confidence: High)",
+            "files_involved": [
+                "App.tsx",
+                "src/components/common/AppErrorBoundary.tsx",
+                "src/components/modals/LegalPolicyModal.tsx",
+                "src/services/telemetry/telemetryService.ts"
+            ],
+            "finding_id": "22",
+            "issue_summary": "**Silent Background Transfer**: Policy violation. Data is sent without prior disclosure.",
+            "policy_id": "prominent_disclosure_policy",
+            "recommendation": "Gate TelemetryService.initialize() and Sentry performance/crash reporting behind a prominent in-app disclosure and affirmative user consent before initializing Sentry or sending diagnostic traces off-device, and declare Diagnostics / Crash logs in the Google Play Data Safety form.",
+            "severity": "CRITICAL"
+        }
+    ],
+    "manual_review": [],
+    "metadata": {
+        "app_id": "thrivingskill.app",
+        "overall_compliance": "Non-compliant",
+        "scan_date": "2026-12-22T12:05:03.167833"
+    },
+    "suggested_declaration": {
+        "collected_data": [
+            {
+                "data_type": "Address",
+                "linked_to_user": true,
+                "purpose": "App functionality"
+            },
+            {
+                "data_type": "Crash logs",
+                "linked_to_user": true,
+                "purpose": "App functionality, Analytics"
+            },
+            {
+                "data_type": "Device or other IDs",
+                "linked_to_user": true,
+                "purpose": "App functionality, Push notifications"
+            },
+            {
+                "data_type": "Email address",
+                "linked_to_user": true,
+                "purpose": "Account management and authentication, Account management, App functionality"
+            },
+            {
+                "data_type": "Other app performance data",
+                "linked_to_user": true,
+                "purpose": "Analytics"
+            },
+            {
+                "data_type": "Diagnostics",
+                "linked_to_user": true,
+                "purpose": "Analytics, Crash reporting and diagnostics"
+            },
+            {
+                "data_type": "Phone number",
+                "linked_to_user": true,
+                "purpose": "Account management, App functionality"
+            },
+            {
+                "data_type": "Purchase history",
+                "linked_to_user": true,
+                "purpose": "App functionality (purchase verification and course enrollment sync)"
+            }
+        ]
+    }
+}

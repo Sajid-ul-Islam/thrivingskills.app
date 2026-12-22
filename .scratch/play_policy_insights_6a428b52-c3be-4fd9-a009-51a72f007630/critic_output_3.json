@@ -1,0 +1,17 @@
+{
+  "21": {
+    "action": "VERIFIED",
+    "confidence": "High",
+    "critic_justification": "Verified in App.tsx:415 and App.tsx:425 that PushNotificationService.syncGrantedPushRegistration() is invoked automatically on mount and on authentication without any prominent in-app disclosure or consent gatekeeper. In src/services/notifications/pushNotificationService.ts:430-469, when notification permission is already granted (including install-time grant on Android < 13), registerForPushNotifications() fetches the Expo push token via Notifications.getExpoPushTokenAsync() and sends it with platform via CompanionService.registerPushToken() (src/services/api/companionService.ts:240-269) to Endpoints.COMPANION.REGISTER_PUSH_TOKEN. LegalPolicyModal.tsx is an on-demand modal and does not gate registration."
+  },
+  "22": {
+    "action": "VERIFIED",
+    "confidence": "High",
+    "critic_justification": "Verified in App.tsx:63 (module top-level) and App.tsx:414 that TelemetryService.initialize() is called automatically before any UI disclosure or user consent. In src/services/telemetry/telemetryService.ts:86-97, TelemetryService.initialize() initializes @sentry/react-native with attachStacktrace: true, enableAutoSessionTracking: true, and tracesSampleRate: __DEV__ ? 1.0 : 0.2 when Env.SENTRY_DSN is configured. App.tsx:421 binds user identity via TelemetryService.setUser() -> Sentry.setUser() (telemetryService.ts:144-160), and AppErrorBoundary.tsx:45 and AuthContext.tsx:138,675 call TelemetryService.captureException() -> Sentry.captureException() (telemetryService.ts:199-201). LegalPolicyModal.tsx is not a gatekeeper."
+  },
+  "25": {
+    "action": "VERIFIED",
+    "confidence": "High",
+    "critic_justification": "Verified in src/components/modals/payment/usePaymentCheckout.ts:86-98 and 248-262 that user-entered billing city and address are stored in AsyncStorage (CHECKOUT_AUTOFILL_KEY) and city is synced via updateUserProfile({ phone, city }, true) when the user initiates checkout via handleProceedToCheckout. In src/components/modals/PaymentModal.tsx:111-120,198-237 and src/components/modals/payment/injectedCheckoutScript.ts:46-52, billing_city and billing_address_1 are autofilled into the first-party Env.SITE_URL WooCommerce checkout WebView. Transfer is user-initiated and first-party, so prominent disclosure is exempt but Address must be declared in the Google Play Data Safety form."
+  }
+}

@@ -1,0 +1,544 @@
+{
+    "findings": [
+        {
+            "psl_constant": "FILES_AND_DOCS",
+            "policy_id": "data_safety_section",
+            "issue_summary": "Data Safety Compliant (Local-Only)",
+            "severity": "SUGGESTION",
+            "files_involved": [
+                "package.json",
+                "scripts/test_paid_ebooks.js",
+                "scripts/test_secure_storage.js",
+                "app.json"
+            ],
+            "evidence": "Matched patterns in package.json (prettier format globs '*/*') and test scripts scripts/test_paid_ebooks.js and scripts/test_secure_storage.js (AsyncStorage/SecureStore checks for local eBook purchase state and auth token migration) do not access or transmit user files or documents off-device. Additionally, app.json explicitly blocks android.permission.READ_EXTERNAL_STORAGE and android.permission.WRITE_EXTERNAL_STORAGE.",
+            "recommendation": "No Data Safety declaration required for FILES_AND_DOCS based on current evidence; continue keeping external storage permissions blocked unless user document upload/access is introduced.",
+            "is_transferred": false,
+            "user_initiated": false,
+            "is_third_party": false,
+            "prominent_disclosure_status": "EXEMPT",
+            "purpose": "Local functionality only",
+            "linked_to_user": false,
+            "worker_file": "worker_data_safety_part_1.json",
+            "finding_id": "1"
+        },
+        {
+            "psl_constant": "CRASH_LOGS",
+            "policy_id": "prominent_disclosure_policy",
+            "issue_summary": "Silent Background Transfer: Crash logs (Sentry) initialized and transmitted automatically at app startup without prior prominent disclosure or user consent.",
+            "severity": "CRITICAL",
+            "files_involved": [
+                "App.tsx",
+                "src/services/telemetry/telemetryService.ts",
+                "src/services/telemetry/globalErrorHandlers.ts",
+                "metro.config.js",
+                "plugins/withOnDeviceAi.js",
+                "app.json",
+                "src/components/modals/LegalPolicyModal.tsx"
+            ],
+            "evidence": "App.tsx lines 52-53 call TelemetryService.initialize() and installGlobalErrorHandlers() at module load before any UI renders, and line 690 wraps the root component with Sentry.wrap(App). In src/services/telemetry/telemetryService.ts (lines 79-91, 139-143, 183), Sentry.init, Sentry.setUser (binding user.id and non-phone username), and Sentry.captureException transmit crash stack traces, breadcrumbs, and user identifiers off-device to Sentry (https://sentry.io/ when EXPO_PUBLIC_SENTRY_DSN is set). LegalPolicyModal.tsx is an on-demand passive modal and does not gate TelemetryService initialization or obtain affirmative consent.",
+            "recommendation": "Declare Crash Logs (linked to user, used for App functionality / Analytics) in the Google Play Data Safety form, and either gate Sentry/TelemetryService initialization behind an affirmative prominent in-app disclosure and consent flow or ensure crash reporting is disabled/opt-in until consent is granted.",
+            "is_transferred": true,
+            "user_initiated": false,
+            "is_third_party": false,
+            "prominent_disclosure_status": "MISSING",
+            "purpose": "App functionality, Analytics",
+            "linked_to_user": true,
+            "worker_file": "worker_data_safety_part_1.json",
+            "finding_id": "2"
+        },
+        {
+            "psl_constant": "AUDIO",
+            "policy_id": "data_safety_section",
+            "issue_summary": "Data Safety Compliant (Local-Only)",
+            "severity": "SUGGESTION",
+            "files_involved": [
+                "App.tsx",
+                "scripts/test_auth_registration_fixes.js",
+                "scripts/test_layer2_staging_integration.js",
+                "app.json",
+                "package.json"
+            ],
+            "evidence": "Pattern matches for 'record' are false positives unrelated to audio capture: App.tsx:474 calls HabitNotificationQueue.recordUserActivity() to store local activity timestamps; scripts/test_auth_registration_fixes.js:66,70,222-223 reference database user records; scripts/test_layer2_staging_integration.js:73 defines a test-result helper function record(layer, name, status, detail). app.json requests no RECORD_AUDIO permission and package.json contains no audio recording library.",
+            "recommendation": "No action required. Confirm no audio recording SDKs or microphone permissions are added in future releases without updating the Play Store Data Safety form.",
+            "is_transferred": false,
+            "user_initiated": false,
+            "is_third_party": false,
+            "prominent_disclosure_status": "EXEMPT",
+            "purpose": "Local functionality only (no audio collected)",
+            "linked_to_user": false,
+            "worker_file": "worker_data_safety_part_2.json",
+            "finding_id": "3"
+        },
+        {
+            "psl_constant": "OTHER_APP_PERFORMANCE",
+            "policy_id": "prominent_disclosure_policy",
+            "issue_summary": "Silent Background Transfer: App performance telemetry is transmitted off-device to Sentry at startup without prior prominent disclosure or user consent.",
+            "severity": "CRITICAL",
+            "files_involved": [
+                "App.tsx",
+                "src/services/telemetry/telemetryService.ts",
+                "src/components/modals/LegalPolicyModal.tsx"
+            ],
+            "evidence": "App.tsx:63 (top-level module load) and App.tsx:414 (on mount) invoke TelemetryService.initialize() before any consent gatekeeper UI is presented. In src/services/telemetry/telemetryService.ts:82-92, Sentry.init configures tracesSampleRate (__DEV__ ? 1.0 : 0.2) and enableAutoSessionTracking: true, transmitting performance traces and session telemetry to Sentry when Env.SENTRY_DSN is set. App.tsx:421-423 and telemetryService.ts:144-156 bind the authenticated user via Sentry.setUser and Sentry.setTag('user_role', ...), while App.tsx:470-473 records navigation breadcrumbs. LegalPolicyModal.tsx is a passive informational modal and does not gate TelemetryService.initialize().",
+            "recommendation": "Gate Sentry performance tracing (tracesSampleRate) and session/breadcrumb telemetry behind an affirmative prominent disclosure and consent dialog before calling TelemetryService.initialize(), and declare App Performance Data (and its linkage to user IDs) in the Google Play Data Safety form.",
+            "is_transferred": true,
+            "user_initiated": false,
+            "is_third_party": false,
+            "prominent_disclosure_status": "MISSING",
+            "purpose": "Analytics",
+            "linked_to_user": true,
+            "worker_file": "worker_data_safety_part_2.json",
+            "finding_id": "4"
+        },
+        {
+            "psl_constant": "USER_GENERATED_CONTENT",
+            "policy_id": "data_safety_section",
+            "issue_summary": "Data Safety Compliant (Local-Only)",
+            "severity": "SUGGESTION",
+            "files_involved": [
+                "android/app/src/main/res/values/styles.xml"
+            ],
+            "evidence": "android/app/src/main/res/values/styles.xml:3 defines '<item name=\"android:editTextBackground\">@drawable/rn_edit_text_material</item>' inside AppTheme. This is a static UI theme styling attribute for EditText backgrounds and does not collect, store, or transmit user-generated content off-device.",
+            "recommendation": "No action required for this reference; it is a false positive from a UI styling resource.",
+            "is_transferred": false,
+            "user_initiated": false,
+            "is_third_party": false,
+            "prominent_disclosure_status": "EXEMPT",
+            "purpose": "Local functionality only",
+            "linked_to_user": false,
+            "worker_file": "worker_data_safety_part_3.json",
+            "finding_id": "5"
+        },
+        {
+            "psl_constant": "WEB_BROWSING_HISTORY",
+            "policy_id": "data_safety_section",
+            "issue_summary": "Data Safety Compliant (Local-Only)",
+            "severity": "SUGGESTION",
+            "files_involved": [
+                "scripts/run_all_tests.js",
+                "scripts/test_layer2_staging_integration.js",
+                "scripts/test_profile_and_checkout_sync.js"
+            ],
+            "evidence": "All three references are Node.js CI/QA test scripts under scripts/ that are not shipped in the Android app bundle: scripts/run_all_tests.js:13 lists the 'Security & WebView Hardening Suite'; scripts/test_layer2_staging_integration.js:211,450,763-795 probes the staging '/thrivingskill/v1/auth/webview-handoff' endpoint; and scripts/test_profile_and_checkout_sync.js:9,73-93 statically reads PaymentModal.tsx to verify checkout autofill assertions. None of these collect or transmit user web browsing history from the mobile app.",
+            "recommendation": "No action required; these are non-shipped developer test scripts and do not collect or transmit web browsing history.",
+            "is_transferred": false,
+            "user_initiated": false,
+            "is_third_party": false,
+            "prominent_disclosure_status": "EXEMPT",
+            "purpose": "Local functionality only",
+            "linked_to_user": false,
+            "worker_file": "worker_data_safety_part_3.json",
+            "finding_id": "6"
+        },
+        {
+            "psl_constant": "USER_ACCOUNT",
+            "policy_id": "data_safety_section",
+            "issue_summary": "Data Safety Compliant (Local-Only)",
+            "severity": "SUGGESTION",
+            "files_involved": [
+                "scripts/check_release_readiness.js",
+                "scripts/test_feedback_suite.js"
+            ],
+            "evidence": "Both references are Node.js CI/QA scripts under scripts/ that are not shipped in the Android app bundle: scripts/check_release_readiness.js:105 prints a developer CLI instruction ('run `gh auth login`'), and scripts/test_feedback_suite.js:63 matches the substring 'uid' inside the word 'fluid' ('ModernBanner implements fluid collapse on dismiss'). Neither collects or transmits user account identifiers.",
+            "recommendation": "No action required; these are false-positive matches in non-shipped developer scripts.",
+            "is_transferred": false,
+            "user_initiated": false,
+            "is_third_party": false,
+            "prominent_disclosure_status": "EXEMPT",
+            "purpose": "Local functionality only",
+            "linked_to_user": false,
+            "worker_file": "worker_data_safety_part_3.json",
+            "finding_id": "7"
+        },
+        {
+            "psl_constant": "USER_ACCOUNT",
+            "policy_id": "data_safety_section",
+            "issue_summary": "Data Safety Compliant (Local-Only)",
+            "severity": "SUGGESTION",
+            "files_involved": [
+                "scripts/test_layer2_staging_integration.js"
+            ],
+            "evidence": "scripts/test_layer2_staging_integration.js (lines 535-551, 786) is a non-shipped Node.js staging QA/integration test runner that sends environment-provided test credentials (STAGING_TEST_USERNAME/STAGING_TEST_PASSWORD) to /wp-json/learnpress/v1/token during CI/developer testing. No production app user account transfer occurs in this file.",
+            "recommendation": "No action required for this test script; ensure any production AuthService login flows in shipped app code declare User ID / Account identifiers appropriately in the Play Store Data Safety form.",
+            "is_transferred": false,
+            "user_initiated": false,
+            "is_third_party": false,
+            "prominent_disclosure_status": "EXEMPT",
+            "purpose": "Local functionality only",
+            "linked_to_user": false,
+            "worker_file": "worker_data_safety_part_4.json",
+            "finding_id": "8"
+        },
+        {
+            "psl_constant": "MUSIC",
+            "policy_id": "data_safety_section",
+            "issue_summary": "Data Safety Compliant (Local-Only)",
+            "severity": "SUGGESTION",
+            "files_involved": [
+                "scripts/test_paid_ebooks.js",
+                "scripts/verify_live_notifications_and_recommendations.js",
+                "src/__tests__/codebaseAuditFixes.test.tsx"
+            ],
+            "evidence": "False-positive pattern matches on 'track': scripts/test_paid_ebooks.js (line 40) checks AsyncStorage purchase tracking text; scripts/verify_live_notifications_and_recommendations.js (line 174) references a learning 'career track in AI'; src/__tests__/codebaseAuditFixes.test.tsx (line 144) calls AnalyticsService.trackRecommendationImpression in a Jest unit test. None access or transfer a user's music files.",
+            "recommendation": "No action required; the matched symbols do not relate to user music files.",
+            "is_transferred": false,
+            "user_initiated": false,
+            "is_third_party": false,
+            "prominent_disclosure_status": "EXEMPT",
+            "purpose": "Local functionality only",
+            "linked_to_user": false,
+            "worker_file": "worker_data_safety_part_4.json",
+            "finding_id": "9"
+        },
+        {
+            "psl_constant": "NAME",
+            "policy_id": "data_safety_section",
+            "issue_summary": "Data Safety Compliant (Local-Only)",
+            "severity": "SUGGESTION",
+            "files_involved": [
+                "scripts/test_layer2_staging_integration.js",
+                "src/__tests__/authService.test.ts"
+            ],
+            "evidence": "scripts/test_layer2_staging_integration.js (line 495) is a non-shipped staging QA script sending a hardcoded dummy contact_name ('Test') for validation probing. src/__tests__/authService.test.ts (lines 60, 418, 453) is a Jest unit test using mocked fetch responses with fixture user_display_name values ('Sadia Rahman', 'Learner 55', 'Tanvir'). Neither transfers real user names from the shipped app.",
+            "recommendation": "No action required for these test/QA files; ensure production registration and profile update flows in shipped app code declare Name in the Play Store Data Safety form if collected off-device.",
+            "is_transferred": false,
+            "user_initiated": false,
+            "is_third_party": false,
+            "prominent_disclosure_status": "EXEMPT",
+            "purpose": "Local functionality only",
+            "linked_to_user": false,
+            "worker_file": "worker_data_safety_part_4.json",
+            "finding_id": "10"
+        },
+        {
+            "psl_constant": "NAME",
+            "policy_id": "data_safety_section",
+            "issue_summary": "Data Safety Compliant (Local-Only)",
+            "severity": "SUGGESTION",
+            "files_involved": [
+                "src/__tests__/catalogAndReviews.test.ts",
+                "src/services/api/coursesService.ts"
+            ],
+            "evidence": "In src/__tests__/catalogAndReviews.test.ts (lines 71, 80), display_name is a mocked server response field for LearnPress course reviews. Tracing to CoursesService.getCourseReviews in src/services/api/coursesService.ts (line 418), item.display_name is read from the inbound GET response (Endpoints.LEARNPRESS.COURSE_REVIEWS), sanitized with cleanHtml(), mapped to Review.userName for UI display, and cached locally via CacheManager.set (line 440). It is not transmitted to any off-device sink from this flow.",
+            "recommendation": "No action needed for inbound review display_name handling. Note that if user-submitted profile/registration names (first_name, last_name, display_name in AuthService.register) are collected elsewhere, ensure Name is declared under Personal info in the Play Store Data Safety form.",
+            "is_transferred": false,
+            "user_initiated": false,
+            "is_third_party": false,
+            "prominent_disclosure_status": "EXEMPT",
+            "purpose": "App functionality (inbound course review display)",
+            "linked_to_user": true,
+            "worker_file": "worker_data_safety_part_5.json",
+            "finding_id": "11"
+        },
+        {
+            "psl_constant": "PURCHASE_HISTORY",
+            "policy_id": "data_safety_section",
+            "issue_summary": "User-Initiated Collection: Disclosure exempt, but must be declared in Play Store form.",
+            "severity": "IMPORTANT",
+            "files_involved": [
+                "src/__tests__/PaymentModal.test.tsx",
+                "src/__tests__/checkoutHelpers.test.ts",
+                "src/__tests__/companionHardening.test.tsx",
+                "src/services/checkout/checkoutHelpers.ts",
+                "src/components/modals/payment/usePaymentCheckout.ts",
+                "src/services/api/coursesService.ts",
+                "src/services/api/companionService.ts"
+            ],
+            "evidence": "Traced from orderId in src/__tests__/PaymentModal.test.tsx (line 311), src/__tests__/checkoutHelpers.test.ts (lines 163-179), and src/__tests__/companionHardening.test.tsx (lines 456, 476, 496). In production code, parseWooOrderFromUrl (src/services/checkout/checkoutHelpers.ts:207-220) extracts orderId and orderKey from trusted checkout completion URLs, verifyCheckoutCompletionOnServer (src/components/modals/payment/usePaymentCheckout.ts:383-404) passes orderInfo to CoursesService.verifyServerEnrollment (src/services/api/coursesService.ts:870-895), and CompanionService.checkServerEnrollment (src/services/api/companionService.ts:348-363) transmits query.order_id and query.order_key off-device via HttpClient.get(Endpoints.COMPANION.ENROLLMENTS, query) to the first-party thrivingskill.com backend using the user's Bearer token.",
+            "recommendation": "Declare Purchase history (order IDs / transaction verification) under Financial info in the Google Play Store Data Safety form as collected for App functionality and linked to the user's account. In-app prominent disclosure is exempt because the checkout and enrollment verification flow is user-initiated and first-party.",
+            "is_transferred": true,
+            "user_initiated": true,
+            "is_third_party": false,
+            "prominent_disclosure_status": "EXEMPT",
+            "purpose": "App functionality (purchase verification and course enrollment sync)",
+            "linked_to_user": true,
+            "worker_file": "worker_data_safety_part_5.json",
+            "finding_id": "12"
+        },
+        {
+            "psl_constant": "EMAIL",
+            "policy_id": "data_safety_section",
+            "issue_summary": "User-Initiated Collection: Disclosure exempt, but must be declared in Play Store form.",
+            "severity": "IMPORTANT",
+            "files_involved": [
+                "src/__tests__/authService.test.ts",
+                "src/__tests__/catalogAndReviews.test.ts",
+                "src/services/api/authService.ts",
+                "src/services/api/coursesService.ts"
+            ],
+            "evidence": "In src/__tests__/catalogAndReviews.test.ts (lines 72, 81), user_email in inbound review responses is stripped by CoursesService.getCourseReviews (src/services/api/coursesService.ts:414-425) and never stored or transmitted. In src/__tests__/authService.test.ts (lines 59, 417), user_email appears in the LearnPress JWT response of AuthService.login (src/services/api/authService.ts:127-166). Tracing AuthService in src/services/api/authService.ts, user-entered email addresses are transmitted off-device to the first-party thrivingskill.com backend via HttpClient.post in AuthService.login (lines 128-135, Endpoints.LEARNPRESS.TOKEN), AuthService.register (lines 289-339, Endpoints.COMPANION.REGISTER / Endpoints.LEARNPRESS.TOKEN_REGISTER), verifyRegistrationOtp (lines 382-391), resendRegistrationOtp (lines 422-429), and resetPassword (lines 461-466).",
+            "recommendation": "Declare Email address under Personal info in the Google Play Store Data Safety form as collected for Account management and App functionality, linked to the user's account. In-app prominent disclosure is exempt because authentication and registration transmissions are user-initiated and sent only to the first-party backend.",
+            "is_transferred": true,
+            "user_initiated": true,
+            "is_third_party": false,
+            "prominent_disclosure_status": "EXEMPT",
+            "purpose": "Account management and authentication",
+            "linked_to_user": true,
+            "worker_file": "worker_data_safety_part_5.json",
+            "finding_id": "13"
+        },
+        {
+            "psl_constant": "EMAIL",
+            "policy_id": "data_safety_section",
+            "issue_summary": "User-Initiated Collection: Email address is collected from user input and transmitted to first-party backend APIs for account registration, OTP verification, and checkout. Disclosure exempt, but must be declared in Play Store Data Safety form.",
+            "severity": "IMPORTANT",
+            "files_involved": [
+                "src/__tests__/logoutTransition.test.tsx",
+                "src/services/api/authService.ts",
+                "src/components/modals/payment/BillingDetailsForm.tsx",
+                "src/components/modals/payment/usePaymentCheckout.ts"
+            ],
+            "evidence": "In src/__tests__/logoutTransition.test.tsx:209, 'user_email' appears in a mocked /learnpress/v1/token response. In src/services/api/authService.ts:285-353,382-390,422-427, AuthService.register, verifyRegistrationOtp, and resendRegistrationOtp transmit user email via HttpClient.post to first-party endpoints (Endpoints.COMPANION.REGISTER, VERIFY_REGISTRATION, RESEND_REGISTRATION, LEARNPRESS.TOKEN_REGISTER). In src/components/modals/payment/BillingDetailsForm.tsx:274-301, user email is collected for billing checkout.",
+            "recommendation": "Ensure 'Email address' is declared in the Google Play Store Data Safety form as collected for Account management and App functionality, linked to the user.",
+            "is_transferred": true,
+            "user_initiated": true,
+            "is_third_party": false,
+            "prominent_disclosure_status": "EXEMPT",
+            "purpose": "Account management, App functionality",
+            "linked_to_user": true,
+            "worker_file": "worker_data_safety_part_6.json",
+            "finding_id": "14"
+        },
+        {
+            "psl_constant": "PHONE",
+            "policy_id": "data_safety_section",
+            "issue_summary": "User-Initiated Collection: Phone number is collected from user input in billing/registration forms and transmitted to first-party backend APIs. Disclosure exempt, but must be declared in Play Store Data Safety form.",
+            "severity": "IMPORTANT",
+            "files_involved": [
+                "src/__tests__/authService.test.ts",
+                "src/components/modals/payment/BillingDetailsForm.tsx",
+                "src/components/modals/payment/usePaymentCheckout.ts",
+                "src/services/api/authService.ts"
+            ],
+            "evidence": "In src/components/modals/payment/BillingDetailsForm.tsx:198-219, a TextInput (textContentType='telephoneNumber', autoComplete='tel') collects the user's phone number, which src/components/modals/payment/usePaymentCheckout.ts:234-243,289-294 sends to the first-party backend via updateUserProfile({ phone }). In src/services/api/authService.ts:296-304 (tested in src/__tests__/authService.test.ts:180-192), AuthService.register includes phone, phone_number, and billing_phone in the HttpClient.post payload when provided.",
+            "recommendation": "Ensure 'Phone number' is declared in the Google Play Store Data Safety form as collected (optional or required as applicable) for Account management and App functionality, linked to the user.",
+            "is_transferred": true,
+            "user_initiated": true,
+            "is_third_party": false,
+            "prominent_disclosure_status": "EXEMPT",
+            "purpose": "Account management, App functionality",
+            "linked_to_user": true,
+            "worker_file": "worker_data_safety_part_6.json",
+            "finding_id": "15"
+        },
+        {
+            "psl_constant": "PERSONAL_INFO_OTHER",
+            "policy_id": "data_safety_section",
+            "issue_summary": "Data Safety Compliant (Local-Only): Pattern matches ('dob' in 'com.adobe.pdf' and 'salutation' for time-of-day greeting in HomeGreetingCard.tsx) are false positives and do not collect or transmit personal information.",
+            "severity": "SUGGESTION",
+            "files_involved": [
+                "src/__tests__/certificatePdfService.test.ts",
+                "src/screens/home/HomeGreetingCard.tsx"
+            ],
+            "evidence": "In src/__tests__/certificatePdfService.test.ts:69, 'dob' appears only as a substring of 'com.adobe.pdf' (UTI for PDF sharing). In src/screens/home/HomeGreetingCard.tsx:29,173-179,278-283, 'greetingInfo.salutation' is a local UI time-of-day greeting string rendered in a Text component and is not transmitted off-device.",
+            "recommendation": "No action required. False positive pattern matches; no PERSONAL_INFO_OTHER data is collected or transmitted.",
+            "is_transferred": false,
+            "user_initiated": false,
+            "is_third_party": false,
+            "prominent_disclosure_status": "EXEMPT",
+            "purpose": "Local functionality only",
+            "linked_to_user": false,
+            "worker_file": "worker_data_safety_part_6.json",
+            "finding_id": "16"
+        },
+        {
+            "psl_constant": "PERSONAL_INFO_OTHER",
+            "policy_id": "data_safety_section",
+            "issue_summary": "Data Safety Compliant (Local-Only)",
+            "severity": "SUGGESTION",
+            "files_involved": [
+                "src/screens/home/homeStyles.ts"
+            ],
+            "evidence": "False positive from keyword match 'salutation': src/screens/home/homeStyles.ts lines 45-46 define React Native StyleSheet layout and typography styles (salutationRow, salutationText) for the home screen greeting card, not personal information such as date of birth, gender identity, or veteran status. No PERSONAL_INFO_OTHER data is collected or transferred.",
+            "recommendation": "No action required. Confirm no other personal demographic fields are collected elsewhere in the app.",
+            "is_transferred": false,
+            "user_initiated": false,
+            "is_third_party": false,
+            "prominent_disclosure_status": "EXEMPT",
+            "purpose": "Local functionality only (UI styling false positive)",
+            "linked_to_user": false,
+            "worker_file": "worker_data_safety_part_7.json",
+            "finding_id": "17"
+        },
+        {
+            "psl_constant": "PRECISE_LOCATION",
+            "policy_id": "data_safety_section",
+            "issue_summary": "Data Safety Compliant (Local-Only)",
+            "severity": "SUGGESTION",
+            "files_involved": [
+                "src/context/LearningContext.tsx",
+                "src/__tests__/certificateEligibility.test.ts",
+                "src/__tests__/persistenceAndEngagementSync.test.tsx"
+            ],
+            "evidence": "False positive from keyword match 'watchPosition': src/context/LearningContext.tsx lines 673-757 (recordWatchPosition, getWatchPosition, watchPositionsRef) and the corresponding test files track video lesson playback timestamps in seconds (clampedSec, lastWatchPositionSeconds), not GPS or device geolocation (navigator.geolocation.watchPosition / ACCESS_FINE_LOCATION). No PRECISE_LOCATION data is collected or transferred.",
+            "recommendation": "No action required for location permissions or Data Safety location declarations.",
+            "is_transferred": false,
+            "user_initiated": false,
+            "is_third_party": false,
+            "prominent_disclosure_status": "EXEMPT",
+            "purpose": "Local functionality only (video playback position false positive)",
+            "linked_to_user": false,
+            "worker_file": "worker_data_safety_part_7.json",
+            "finding_id": "18"
+        },
+        {
+            "psl_constant": "RACE_ETHNICITY",
+            "policy_id": "data_safety_section",
+            "issue_summary": "Data Safety Compliant (Local-Only)",
+            "severity": "SUGGESTION",
+            "files_involved": [
+                "src/components/common/AppErrorBoundary.tsx",
+                "src/__tests__/companionHardening.test.tsx"
+            ],
+            "evidence": "False positive from substring match 'race': src/components/common/AppErrorBoundary.tsx line 50 contains the word 'trace' ('Component stack trace:'), and src/__tests__/companionHardening.test.tsx line 396 contains the word 'gracefully'. Neither file collects, processes, or transfers race or ethnicity information.",
+            "recommendation": "No action required.",
+            "is_transferred": false,
+            "user_initiated": false,
+            "is_third_party": false,
+            "prominent_disclosure_status": "EXEMPT",
+            "purpose": "Local functionality only (substring false positive)",
+            "linked_to_user": false,
+            "worker_file": "worker_data_safety_part_7.json",
+            "finding_id": "19"
+        },
+        {
+            "psl_constant": "RACE_ETHNICITY",
+            "policy_id": "data_safety_section",
+            "issue_summary": "Data Safety Compliant (Local-Only)",
+            "severity": "SUGGESTION",
+            "files_involved": [
+                "src/services/telemetry/telemetryService.ts"
+            ],
+            "evidence": "False positive substring match on 'attachStacktrace: true' at src/services/telemetry/telemetryService.ts:91 (pattern 'race'). No user race or ethnicity information is collected, stored, or transferred.",
+            "recommendation": "No action required; this is a substring false positive on 'attachStacktrace'.",
+            "is_transferred": false,
+            "user_initiated": false,
+            "is_third_party": false,
+            "prominent_disclosure_status": "EXEMPT",
+            "purpose": "Not collected (false positive pattern match)",
+            "linked_to_user": false,
+            "worker_file": "worker_data_safety_part_8.json",
+            "finding_id": "20"
+        },
+        {
+            "psl_constant": "DEVICE_ID",
+            "policy_id": "prominent_disclosure_policy",
+            "issue_summary": "**Silent Background Transfer**: Policy violation. Data is sent without prior disclosure.",
+            "severity": "CRITICAL",
+            "files_involved": [
+                "src/services/notifications/pushNotificationService.ts",
+                "src/services/api/companionService.ts",
+                "App.tsx",
+                "src/components/modals/LegalPolicyModal.tsx"
+            ],
+            "evidence": "App.tsx:415 and App.tsx:425 automatically invoke PushNotificationService.syncGrantedPushRegistration() on launch and authentication without an in-app prominent disclosure gatekeeper. PushNotificationService.registerForPushNotifications() (src/services/notifications/pushNotificationService.ts:430-451) retrieves the Expo push token via Notifications.getExpoPushTokenAsync() and transmits it with platform and authenticated user context to Endpoints.COMPANION.REGISTER_PUSH_TOKEN via CompanionService.registerPushToken() (src/services/api/companionService.ts:240-269). On Android < 13 where notification permissions are granted at install time, this occurs silently in the background. LegalPolicyModal.tsx is a passive modal and neither discloses push token collection nor gates registration.",
+            "recommendation": "Add a prominent in-app disclosure and affirmative user consent dialog explaining push token / device identifier collection and usage before calling PushNotificationService.syncGrantedPushRegistration() or registering the Expo push token with the backend, and declare Device or other IDs in the Google Play Data Safety form.",
+            "is_transferred": true,
+            "user_initiated": false,
+            "is_third_party": false,
+            "prominent_disclosure_status": "MISSING",
+            "purpose": "App functionality, Push notifications",
+            "linked_to_user": true,
+            "worker_file": "worker_data_safety_part_8.json",
+            "finding_id": "21"
+        },
+        {
+            "psl_constant": "PERFORMANCE_DIAGNOSTICS",
+            "policy_id": "prominent_disclosure_policy",
+            "issue_summary": "**Silent Background Transfer**: Policy violation. Data is sent without prior disclosure.",
+            "severity": "CRITICAL",
+            "files_involved": [
+                "src/services/telemetry/telemetryService.ts",
+                "src/components/common/AppErrorBoundary.tsx",
+                "App.tsx",
+                "src/components/modals/LegalPolicyModal.tsx"
+            ],
+            "evidence": "App.tsx:63 (module top-level) and App.tsx:414 automatically call TelemetryService.initialize() prior to any UI disclosure or user consent. TelemetryService.initialize() (src/services/telemetry/telemetryService.ts:86-97) configures @sentry/react-native with attachStacktrace: true, enableAutoSessionTracking: true, and tracesSampleRate: __DEV__ ? 1.0 : 0.2 (enabled when Env.SENTRY_DSN is set). App.tsx:421 binds user identity via TelemetryService.setUser() -> Sentry.setUser() (telemetryService.ts:144-160). Uncaught React errors in AppErrorBoundary.componentDidCatch() (src/components/common/AppErrorBoundary.tsx:45) and AuthContext.tsx:138,675 call TelemetryService.captureException() -> Sentry.captureException() (telemetryService.ts:199-201), transmitting stack traces and diagnostic context off-device. LegalPolicyModal.tsx does not disclose Sentry diagnostics or performance tracing and is not a gatekeeper.",
+            "recommendation": "Gate TelemetryService.initialize() and Sentry performance/crash reporting behind a prominent in-app disclosure and affirmative user consent before initializing Sentry or sending diagnostic traces off-device, and declare Diagnostics / Crash logs in the Google Play Data Safety form.",
+            "is_transferred": true,
+            "user_initiated": false,
+            "is_third_party": false,
+            "prominent_disclosure_status": "MISSING",
+            "purpose": "Analytics, Crash reporting and diagnostics",
+            "linked_to_user": true,
+            "worker_file": "worker_data_safety_part_8.json",
+            "finding_id": "22"
+        },
+        {
+            "psl_constant": "FINANCIAL_INFO_OTHER",
+            "policy_id": "data_safety_section",
+            "issue_summary": "Data Safety Compliant (Local-Only)",
+            "severity": "SUGGESTION",
+            "files_involved": [
+                "src/components/home/ThriveGenHub.tsx"
+            ],
+            "evidence": "False positive: In src/components/home/ThriveGenHub.tsx (lines 163-164), the word 'salary' appears only inside static course catalog subtitle text ('Behavioral STAR answers, corporate salary negotiation & mock drills.' / 'STAR \u099f\u09c7\u0995\u09a8\u09bf\u0995 \u0989\u09a4\u09cd\u09a4\u09b0, \u09b8\u09cd\u09af\u09be\u09b2\u09be\u09b0\u09bf \u09a8\u09c7\u0997\u09cb\u09b8\u09bf\u09af\u09bc\u09c7\u09b6\u09a8 \u0993 \u09ae\u0995 \u0987\u09a8\u09cd\u099f\u09be\u09b0\u09ad\u09bf\u0989\u0964') for the course 'How to Win an Interview: Skills to Succeed'. No user salary, debt, or other financial information is collected, stored, or transferred.",
+            "recommendation": "No action required. This is static UI copy describing course content and does not collect or transmit user financial data.",
+            "is_transferred": false,
+            "user_initiated": false,
+            "is_third_party": false,
+            "prominent_disclosure_status": "EXEMPT",
+            "purpose": "Local functionality only",
+            "linked_to_user": false,
+            "worker_file": "worker_data_safety_part_9.json",
+            "finding_id": "23"
+        },
+        {
+            "psl_constant": "OTHER_AUDIO",
+            "policy_id": "data_safety_section",
+            "issue_summary": "Data Safety Compliant (Local-Only)",
+            "severity": "SUGGESTION",
+            "files_involved": [
+                "src/components/home/ThriveGenHub.tsx"
+            ],
+            "evidence": "False positive: In src/components/home/ThriveGenHub.tsx (line 108), the word 'podcast' appears only inside static course catalog subtitle text ('Generate audio podcasts, synthesize term papers & cite sources.') for the course 'Mastering NotebookLM for Academic Research'. No user-created or user-provided audio files are accessed, recorded, or transferred.",
+            "recommendation": "No action required. This is static UI copy describing course content and does not collect or transmit user audio files.",
+            "is_transferred": false,
+            "user_initiated": false,
+            "is_third_party": false,
+            "prominent_disclosure_status": "EXEMPT",
+            "purpose": "Local functionality only",
+            "linked_to_user": false,
+            "worker_file": "worker_data_safety_part_9.json",
+            "finding_id": "24"
+        },
+        {
+            "psl_constant": "ADDRESS",
+            "policy_id": "data_safety_section",
+            "issue_summary": "User-Initiated Collection: Disclosure exempt, but must be declared in Play Store form.",
+            "severity": "IMPORTANT",
+            "files_involved": [
+                "src/components/modals/payment/usePaymentCheckout.ts",
+                "src/components/modals/payment/injectedCheckoutScript.ts",
+                "src/components/modals/PaymentModal.tsx"
+            ],
+            "evidence": "In src/components/modals/payment/usePaymentCheckout.ts (lines 86-98, 211-265), user-entered billing city and street address are stored locally in AsyncStorage (CHECKOUT_AUTOFILL_KEY) and city is synced via updateUserProfile({ phone, city }, true) when the user taps Proceed to Secure Checkout. In src/components/modals/PaymentModal.tsx (lines 110-120, 198-237) and src/components/modals/payment/injectedCheckoutScript.ts (lines 46-57), the user's billing_city and billing_address_1 are autofilled into the first-party WooCommerce checkout WebView at Env.SITE_URL (thrivingskill.com/checkout/) and submitted off-device upon user checkout.",
+            "recommendation": "Declare 'Address' (collected, user-initiated, linked to user) under 'Personal info' in the Google Play Console Data Safety form for app functionality / order processing. Prominent in-app disclosure is exempt because the transfer is explicitly user-initiated to a first-party checkout endpoint.",
+            "is_transferred": true,
+            "user_initiated": true,
+            "is_third_party": false,
+            "prominent_disclosure_status": "EXEMPT",
+            "purpose": "App functionality",
+            "linked_to_user": true,
+            "worker_file": "worker_data_safety_part_9.json",
+            "finding_id": "25"
+        },
+        {
+            "policy_id": "login_credentials",
+            "issue_summary": "Login Screen Detected: The app implements a mandatory authentication interface (AuthModal, AuthLoginForm, AuthRegisterForm) with no unauthenticated guest bypass.",
+            "severity": "IMPORTANT",
+            "files_involved": [
+                "D:\\Repo\\thrivingskill.app\\src\\components\\modals\\AuthModal.tsx",
+                "D:\\Repo\\thrivingskill.app\\src\\components\\modals\\auth\\AuthLoginForm.tsx",
+                "D:\\Repo\\thrivingskill.app\\src\\components\\modals\\auth\\AuthRegisterForm.tsx",
+                "D:\\Repo\\thrivingskill.app\\src\\context\\AuthContext.tsx",
+                "D:\\Repo\\thrivingskill.app\\src\\services\\api\\authService.ts"
+            ],
+            "evidence": "AuthModal.tsx (lines 76-200) and AuthLoginForm.tsx (lines 28-184) implement a WordPress/LearnPress credential login flow, and AuthContext.tsx (lines 296-298) enforces mandatory login with setIsGuest(false).",
+            "recommendation": "Administrative Console Requirements: Because your app implements a login flow, you MUST complete two manual setup steps in the Play Console dashboard to pass review:\n1. Reviewer Demo Credentials: Submit active, non-expiring test credentials so Google Play reviewers can access your gated features.\n2. Account Deletion Link: Submit a public-facing web link for account deletion to satisfy Google Play's data deletion policies.",
+            "worker_file": "worker_user_account.json",
+            "finding_id": "26"
+        }
+    ]
+}

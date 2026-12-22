@@ -1,0 +1,23 @@
+{
+    "app_dir": "d:\\Repo\\thrivingskill.app",
+    "app_label": "app_name",
+    "foreground_services": [
+        {
+            "name": "expo.modules.video.playbackService.ExpoVideoPlaybackService",
+            "type": "mediaPlayback"
+        }
+    ],
+    "package_name": "thrivingskill.app",
+    "permissions": [
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.INTERNET",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.VIBRATE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+    ],
+    "target_sdk": null
+}

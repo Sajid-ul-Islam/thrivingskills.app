@@ -1,0 +1,17 @@
+{
+  "2": {
+    "action": "VERIFIED",
+    "confidence": "High",
+    "critic_justification": "Verified in App.tsx (lines 62-63, 414, 690), src/services/telemetry/telemetryService.ts (lines 85-96, 144-160, 195-197), and src/services/telemetry/globalErrorHandlers.ts (lines 24-46). TelemetryService.initialize() and installGlobalErrorHandlers() execute at module load before any UI renders, configuring Sentry.init (when Env.SENTRY_DSN is set), binding user ID/non-phone username via Sentry.setUser, and transmitting unhandled errors via Sentry.captureException. LegalPolicyModal.tsx is an on-demand passive modal and does not gate telemetry initialization."
+  },
+  "4": {
+    "action": "VERIFIED",
+    "confidence": "High",
+    "critic_justification": "Verified in App.tsx (lines 62, 414, 421-423, 471-474) and src/services/telemetry/telemetryService.ts (lines 86-96, 144-159). TelemetryService.initialize() runs at startup before any consent gatekeeper UI, configuring Sentry.init with tracesSampleRate (__DEV__ ? 1.0 : 0.2) and enableAutoSessionTracking: true, while App.tsx binds user identity/role and records navigation breadcrumbs. LegalPolicyModal.tsx does not gate Sentry initialization."
+  },
+  "12": {
+    "action": "VERIFIED",
+    "confidence": "High",
+    "critic_justification": "Verified in src/services/checkout/checkoutHelpers.ts (lines 215-230), src/components/modals/payment/usePaymentCheckout.ts (lines 360-405), src/services/api/coursesService.ts (lines 870-895), and src/services/api/companionService.ts (lines 346-360). During user-initiated checkout completion, parseWooOrderFromUrl extracts orderId and orderKey, verifyCheckoutCompletionOnServer invokes CoursesService.verifyServerEnrollment, and CompanionService.checkServerEnrollment transmits order_id and order_key off-device via HttpClient.get(Endpoints.COMPANION.ENROLLMENTS, query) to the first-party backend with Bearer auth. Flags (user_initiated: true, is_third_party: false, linked_to_user: true, prominent_disclosure_status: EXEMPT) are accurate."
+  }
+}

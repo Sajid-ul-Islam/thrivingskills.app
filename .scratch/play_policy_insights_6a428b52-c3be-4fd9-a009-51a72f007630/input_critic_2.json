@@ -1,0 +1,68 @@
+{
+    "13": {
+        "psl_constant": "EMAIL",
+        "policy_id": "data_safety_section",
+        "issue_summary": "User-Initiated Collection: Disclosure exempt, but must be declared in Play Store form.",
+        "severity": "IMPORTANT",
+        "files_involved": [
+            "src/__tests__/authService.test.ts",
+            "src/__tests__/catalogAndReviews.test.ts",
+            "src/services/api/authService.ts",
+            "src/services/api/coursesService.ts"
+        ],
+        "evidence": "In src/__tests__/catalogAndReviews.test.ts (lines 72, 81), user_email in inbound review responses is stripped by CoursesService.getCourseReviews (src/services/api/coursesService.ts:414-425) and never stored or transmitted. In src/__tests__/authService.test.ts (lines 59, 417), user_email appears in the LearnPress JWT response of AuthService.login (src/services/api/authService.ts:127-166). Tracing AuthService in src/services/api/authService.ts, user-entered email addresses are transmitted off-device to the first-party thrivingskill.com backend via HttpClient.post in AuthService.login (lines 128-135, Endpoints.LEARNPRESS.TOKEN), AuthService.register (lines 289-339, Endpoints.COMPANION.REGISTER / Endpoints.LEARNPRESS.TOKEN_REGISTER), verifyRegistrationOtp (lines 382-391), resendRegistrationOtp (lines 422-429), and resetPassword (lines 461-466).",
+        "recommendation": "Declare Email address under Personal info in the Google Play Store Data Safety form as collected for Account management and App functionality, linked to the user's account. In-app prominent disclosure is exempt because authentication and registration transmissions are user-initiated and sent only to the first-party backend.",
+        "is_transferred": true,
+        "user_initiated": true,
+        "is_third_party": false,
+        "prominent_disclosure_status": "EXEMPT",
+        "purpose": "Account management and authentication",
+        "linked_to_user": true,
+        "worker_file": "worker_data_safety_part_5.json",
+        "finding_id": "13"
+    },
+    "14": {
+        "psl_constant": "EMAIL",
+        "policy_id": "data_safety_section",
+        "issue_summary": "User-Initiated Collection: Email address is collected from user input and transmitted to first-party backend APIs for account registration, OTP verification, and checkout. Disclosure exempt, but must be declared in Play Store Data Safety form.",
+        "severity": "IMPORTANT",
+        "files_involved": [
+            "src/__tests__/logoutTransition.test.tsx",
+            "src/services/api/authService.ts",
+            "src/components/modals/payment/BillingDetailsForm.tsx",
+            "src/components/modals/payment/usePaymentCheckout.ts"
+        ],
+        "evidence": "In src/__tests__/logoutTransition.test.tsx:209, 'user_email' appears in a mocked /learnpress/v1/token response. In src/services/api/authService.ts:285-353,382-390,422-427, AuthService.register, verifyRegistrationOtp, and resendRegistrationOtp transmit user email via HttpClient.post to first-party endpoints (Endpoints.COMPANION.REGISTER, VERIFY_REGISTRATION, RESEND_REGISTRATION, LEARNPRESS.TOKEN_REGISTER). In src/components/modals/payment/BillingDetailsForm.tsx:274-301, user email is collected for billing checkout.",
+        "recommendation": "Ensure 'Email address' is declared in the Google Play Store Data Safety form as collected for Account management and App functionality, linked to the user.",
+        "is_transferred": true,
+        "user_initiated": true,
+        "is_third_party": false,
+        "prominent_disclosure_status": "EXEMPT",
+        "purpose": "Account management, App functionality",
+        "linked_to_user": true,
+        "worker_file": "worker_data_safety_part_6.json",
+        "finding_id": "14"
+    },
+    "15": {
+        "psl_constant": "PHONE",
+        "policy_id": "data_safety_section",
+        "issue_summary": "User-Initiated Collection: Phone number is collected from user input in billing/registration forms and transmitted to first-party backend APIs. Disclosure exempt, but must be declared in Play Store Data Safety form.",
+        "severity": "IMPORTANT",
+        "files_involved": [
+            "src/__tests__/authService.test.ts",
+            "src/components/modals/payment/BillingDetailsForm.tsx",
+            "src/components/modals/payment/usePaymentCheckout.ts",
+            "src/services/api/authService.ts"
+        ],
+        "evidence": "In src/components/modals/payment/BillingDetailsForm.tsx:198-219, a TextInput (textContentType='telephoneNumber', autoComplete='tel') collects the user's phone number, which src/components/modals/payment/usePaymentCheckout.ts:234-243,289-294 sends to the first-party backend via updateUserProfile({ phone }). In src/services/api/authService.ts:296-304 (tested in src/__tests__/authService.test.ts:180-192), AuthService.register includes phone, phone_number, and billing_phone in the HttpClient.post payload when provided.",
+        "recommendation": "Ensure 'Phone number' is declared in the Google Play Store Data Safety form as collected (optional or required as applicable) for Account management and App functionality, linked to the user.",
+        "is_transferred": true,
+        "user_initiated": true,
+        "is_third_party": false,
+        "prominent_disclosure_status": "EXEMPT",
+        "purpose": "Account management, App functionality",
+        "linked_to_user": true,
+        "worker_file": "worker_data_safety_part_6.json",
+        "finding_id": "15"
+    }
+}

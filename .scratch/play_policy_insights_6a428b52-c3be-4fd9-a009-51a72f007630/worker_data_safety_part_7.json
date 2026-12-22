@@ -1,0 +1,59 @@
+{
+  "domain": "Data Safety and Privacy",
+  "findings": [
+    {
+      "psl_constant": "PERSONAL_INFO_OTHER",
+      "policy_id": "data_safety_section",
+      "issue_summary": "Data Safety Compliant (Local-Only)",
+      "severity": "SUGGESTION",
+      "files_involved": [
+        "src/screens/home/homeStyles.ts"
+      ],
+      "evidence": "False positive from keyword match 'salutation': src/screens/home/homeStyles.ts lines 45-46 define React Native StyleSheet layout and typography styles (salutationRow, salutationText) for the home screen greeting card, not personal information such as date of birth, gender identity, or veteran status. No PERSONAL_INFO_OTHER data is collected or transferred.",
+      "recommendation": "No action required. Confirm no other personal demographic fields are collected elsewhere in the app.",
+      "is_transferred": false,
+      "user_initiated": false,
+      "is_third_party": false,
+      "prominent_disclosure_status": "EXEMPT",
+      "purpose": "Local functionality only (UI styling false positive)",
+      "linked_to_user": false
+    },
+    {
+      "psl_constant": "PRECISE_LOCATION",
+      "policy_id": "data_safety_section",
+      "issue_summary": "Data Safety Compliant (Local-Only)",
+      "severity": "SUGGESTION",
+      "files_involved": [
+        "src/context/LearningContext.tsx",
+        "src/__tests__/certificateEligibility.test.ts",
+        "src/__tests__/persistenceAndEngagementSync.test.tsx"
+      ],
+      "evidence": "False positive from keyword match 'watchPosition': src/context/LearningContext.tsx lines 673-757 (recordWatchPosition, getWatchPosition, watchPositionsRef) and the corresponding test files track video lesson playback timestamps in seconds (clampedSec, lastWatchPositionSeconds), not GPS or device geolocation (navigator.geolocation.watchPosition / ACCESS_FINE_LOCATION). No PRECISE_LOCATION data is collected or transferred.",
+      "recommendation": "No action required for location permissions or Data Safety location declarations.",
+      "is_transferred": false,
+      "user_initiated": false,
+      "is_third_party": false,
+      "prominent_disclosure_status": "EXEMPT",
+      "purpose": "Local functionality only (video playback position false positive)",
+      "linked_to_user": false
+    },
+    {
+      "psl_constant": "RACE_ETHNICITY",
+      "policy_id": "data_safety_section",
+      "issue_summary": "Data Safety Compliant (Local-Only)",
+      "severity": "SUGGESTION",
+      "files_involved": [
+        "src/components/common/AppErrorBoundary.tsx",
+        "src/__tests__/companionHardening.test.tsx"
+      ],
+      "evidence": "False positive from substring match 'race': src/components/common/AppErrorBoundary.tsx line 50 contains the word 'trace' ('Component stack trace:'), and src/__tests__/companionHardening.test.tsx line 396 contains the word 'gracefully'. Neither file collects, processes, or transfers race or ethnicity information.",
+      "recommendation": "No action required.",
+      "is_transferred": false,
+      "user_initiated": false,
+      "is_third_party": false,
+      "prominent_disclosure_status": "EXEMPT",
+      "purpose": "Local functionality only (substring false positive)",
+      "linked_to_user": false
+    }
+  ]
+}

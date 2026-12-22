@@ -1,0 +1,59 @@
+{
+  "domain": "Data Safety and Privacy",
+  "findings": [
+    {
+      "psl_constant": "USER_ACCOUNT",
+      "policy_id": "data_safety_section",
+      "issue_summary": "Data Safety Compliant (Local-Only)",
+      "severity": "SUGGESTION",
+      "files_involved": [
+        "scripts/test_layer2_staging_integration.js"
+      ],
+      "evidence": "scripts/test_layer2_staging_integration.js (lines 535-551, 786) is a non-shipped Node.js staging QA/integration test runner that sends environment-provided test credentials (STAGING_TEST_USERNAME/STAGING_TEST_PASSWORD) to /wp-json/learnpress/v1/token during CI/developer testing. No production app user account transfer occurs in this file.",
+      "recommendation": "No action required for this test script; ensure any production AuthService login flows in shipped app code declare User ID / Account identifiers appropriately in the Play Store Data Safety form.",
+      "is_transferred": false,
+      "user_initiated": false,
+      "is_third_party": false,
+      "prominent_disclosure_status": "EXEMPT",
+      "purpose": "Local functionality only",
+      "linked_to_user": false
+    },
+    {
+      "psl_constant": "MUSIC",
+      "policy_id": "data_safety_section",
+      "issue_summary": "Data Safety Compliant (Local-Only)",
+      "severity": "SUGGESTION",
+      "files_involved": [
+        "scripts/test_paid_ebooks.js",
+        "scripts/verify_live_notifications_and_recommendations.js",
+        "src/__tests__/codebaseAuditFixes.test.tsx"
+      ],
+      "evidence": "False-positive pattern matches on 'track': scripts/test_paid_ebooks.js (line 40) checks AsyncStorage purchase tracking text; scripts/verify_live_notifications_and_recommendations.js (line 174) references a learning 'career track in AI'; src/__tests__/codebaseAuditFixes.test.tsx (line 144) calls AnalyticsService.trackRecommendationImpression in a Jest unit test. None access or transfer a user's music files.",
+      "recommendation": "No action required; the matched symbols do not relate to user music files.",
+      "is_transferred": false,
+      "user_initiated": false,
+      "is_third_party": false,
+      "prominent_disclosure_status": "EXEMPT",
+      "purpose": "Local functionality only",
+      "linked_to_user": false
+    },
+    {
+      "psl_constant": "NAME",
+      "policy_id": "data_safety_section",
+      "issue_summary": "Data Safety Compliant (Local-Only)",
+      "severity": "SUGGESTION",
+      "files_involved": [
+        "scripts/test_layer2_staging_integration.js",
+        "src/__tests__/authService.test.ts"
+      ],
+      "evidence": "scripts/test_layer2_staging_integration.js (line 495) is a non-shipped staging QA script sending a hardcoded dummy contact_name ('Test') for validation probing. src/__tests__/authService.test.ts (lines 60, 418, 453) is a Jest unit test using mocked fetch responses with fixture user_display_name values ('Sadia Rahman', 'Learner 55', 'Tanvir'). Neither transfers real user names from the shipped app.",
+      "recommendation": "No action required for these test/QA files; ensure production registration and profile update flows in shipped app code declare Name in the Play Store Data Safety form if collected off-device.",
+      "is_transferred": false,
+      "user_initiated": false,
+      "is_third_party": false,
+      "prominent_disclosure_status": "EXEMPT",
+      "purpose": "Local functionality only",
+      "linked_to_user": false
+    }
+  ]
+}

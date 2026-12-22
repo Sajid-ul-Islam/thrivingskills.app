@@ -1,0 +1,58 @@
+{
+  "domain": "Data Safety and Privacy",
+  "findings": [
+    {
+      "psl_constant": "FINANCIAL_INFO_OTHER",
+      "policy_id": "data_safety_section",
+      "issue_summary": "Data Safety Compliant (Local-Only)",
+      "severity": "SUGGESTION",
+      "files_involved": [
+        "src/components/home/ThriveGenHub.tsx"
+      ],
+      "evidence": "False positive: In src/components/home/ThriveGenHub.tsx (lines 163-164), the word 'salary' appears only inside static course catalog subtitle text ('Behavioral STAR answers, corporate salary negotiation & mock drills.' / 'STAR টেকনিক উত্তর, স্যালারি নেগোসিয়েশন ও মক ইন্টারভিউ।') for the course 'How to Win an Interview: Skills to Succeed'. No user salary, debt, or other financial information is collected, stored, or transferred.",
+      "recommendation": "No action required. This is static UI copy describing course content and does not collect or transmit user financial data.",
+      "is_transferred": false,
+      "user_initiated": false,
+      "is_third_party": false,
+      "prominent_disclosure_status": "EXEMPT",
+      "purpose": "Local functionality only",
+      "linked_to_user": false
+    },
+    {
+      "psl_constant": "OTHER_AUDIO",
+      "policy_id": "data_safety_section",
+      "issue_summary": "Data Safety Compliant (Local-Only)",
+      "severity": "SUGGESTION",
+      "files_involved": [
+        "src/components/home/ThriveGenHub.tsx"
+      ],
+      "evidence": "False positive: In src/components/home/ThriveGenHub.tsx (line 108), the word 'podcast' appears only inside static course catalog subtitle text ('Generate audio podcasts, synthesize term papers & cite sources.') for the course 'Mastering NotebookLM for Academic Research'. No user-created or user-provided audio files are accessed, recorded, or transferred.",
+      "recommendation": "No action required. This is static UI copy describing course content and does not collect or transmit user audio files.",
+      "is_transferred": false,
+      "user_initiated": false,
+      "is_third_party": false,
+      "prominent_disclosure_status": "EXEMPT",
+      "purpose": "Local functionality only",
+      "linked_to_user": false
+    },
+    {
+      "psl_constant": "ADDRESS",
+      "policy_id": "data_safety_section",
+      "issue_summary": "User-Initiated Collection: Disclosure exempt, but must be declared in Play Store form.",
+      "severity": "IMPORTANT",
+      "files_involved": [
+        "src/components/modals/payment/usePaymentCheckout.ts",
+        "src/components/modals/payment/injectedCheckoutScript.ts",
+        "src/components/modals/PaymentModal.tsx"
+      ],
+      "evidence": "In src/components/modals/payment/usePaymentCheckout.ts (lines 86-98, 211-265), user-entered billing city and street address are stored locally in AsyncStorage (CHECKOUT_AUTOFILL_KEY) and city is synced via updateUserProfile({ phone, city }, true) when the user taps Proceed to Secure Checkout. In src/components/modals/PaymentModal.tsx (lines 110-120, 198-237) and src/components/modals/payment/injectedCheckoutScript.ts (lines 46-57), the user's billing_city and billing_address_1 are autofilled into the first-party WooCommerce checkout WebView at Env.SITE_URL (thrivingskill.com/checkout/) and submitted off-device upon user checkout.",
+      "recommendation": "Declare 'Address' (collected, user-initiated, linked to user) under 'Personal info' in the Google Play Console Data Safety form for app functionality / order processing. Prominent in-app disclosure is exempt because the transfer is explicitly user-initiated to a first-party checkout endpoint.",
+      "is_transferred": true,
+      "user_initiated": true,
+      "is_third_party": false,
+      "prominent_disclosure_status": "EXEMPT",
+      "purpose": "App functionality",
+      "linked_to_user": true
+    }
+  ]
+}

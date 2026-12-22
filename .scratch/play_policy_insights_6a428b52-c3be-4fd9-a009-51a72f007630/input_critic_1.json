@@ -1,0 +1,73 @@
+{
+    "2": {
+        "psl_constant": "CRASH_LOGS",
+        "policy_id": "prominent_disclosure_policy",
+        "issue_summary": "Silent Background Transfer: Crash logs (Sentry) initialized and transmitted automatically at app startup without prior prominent disclosure or user consent.",
+        "severity": "CRITICAL",
+        "files_involved": [
+            "App.tsx",
+            "src/services/telemetry/telemetryService.ts",
+            "src/services/telemetry/globalErrorHandlers.ts",
+            "metro.config.js",
+            "plugins/withOnDeviceAi.js",
+            "app.json",
+            "src/components/modals/LegalPolicyModal.tsx"
+        ],
+        "evidence": "App.tsx lines 52-53 call TelemetryService.initialize() and installGlobalErrorHandlers() at module load before any UI renders, and line 690 wraps the root component with Sentry.wrap(App). In src/services/telemetry/telemetryService.ts (lines 79-91, 139-143, 183), Sentry.init, Sentry.setUser (binding user.id and non-phone username), and Sentry.captureException transmit crash stack traces, breadcrumbs, and user identifiers off-device to Sentry (https://sentry.io/ when EXPO_PUBLIC_SENTRY_DSN is set). LegalPolicyModal.tsx is an on-demand passive modal and does not gate TelemetryService initialization or obtain affirmative consent.",
+        "recommendation": "Declare Crash Logs (linked to user, used for App functionality / Analytics) in the Google Play Data Safety form, and either gate Sentry/TelemetryService initialization behind an affirmative prominent in-app disclosure and consent flow or ensure crash reporting is disabled/opt-in until consent is granted.",
+        "is_transferred": true,
+        "user_initiated": false,
+        "is_third_party": false,
+        "prominent_disclosure_status": "MISSING",
+        "purpose": "App functionality, Analytics",
+        "linked_to_user": true,
+        "worker_file": "worker_data_safety_part_1.json",
+        "finding_id": "2"
+    },
+    "4": {
+        "psl_constant": "OTHER_APP_PERFORMANCE",
+        "policy_id": "prominent_disclosure_policy",
+        "issue_summary": "Silent Background Transfer: App performance telemetry is transmitted off-device to Sentry at startup without prior prominent disclosure or user consent.",
+        "severity": "CRITICAL",
+        "files_involved": [
+            "App.tsx",
+            "src/services/telemetry/telemetryService.ts",
+            "src/components/modals/LegalPolicyModal.tsx"
+        ],
+        "evidence": "App.tsx:63 (top-level module load) and App.tsx:414 (on mount) invoke TelemetryService.initialize() before any consent gatekeeper UI is presented. In src/services/telemetry/telemetryService.ts:82-92, Sentry.init configures tracesSampleRate (__DEV__ ? 1.0 : 0.2) and enableAutoSessionTracking: true, transmitting performance traces and session telemetry to Sentry when Env.SENTRY_DSN is set. App.tsx:421-423 and telemetryService.ts:144-156 bind the authenticated user via Sentry.setUser and Sentry.setTag('user_role', ...), while App.tsx:470-473 records navigation breadcrumbs. LegalPolicyModal.tsx is a passive informational modal and does not gate TelemetryService.initialize().",
+        "recommendation": "Gate Sentry performance tracing (tracesSampleRate) and session/breadcrumb telemetry behind an affirmative prominent disclosure and consent dialog before calling TelemetryService.initialize(), and declare App Performance Data (and its linkage to user IDs) in the Google Play Data Safety form.",
+        "is_transferred": true,
+        "user_initiated": false,
+        "is_third_party": false,
+        "prominent_disclosure_status": "MISSING",
+        "purpose": "Analytics",
+        "linked_to_user": true,
+        "worker_file": "worker_data_safety_part_2.json",
+        "finding_id": "4"
+    },
+    "12": {
+        "psl_constant": "PURCHASE_HISTORY",
+        "policy_id": "data_safety_section",
+        "issue_summary": "User-Initiated Collection: Disclosure exempt, but must be declared in Play Store form.",
+        "severity": "IMPORTANT",
+        "files_involved": [
+            "src/__tests__/PaymentModal.test.tsx",
+            "src/__tests__/checkoutHelpers.test.ts",
+            "src/__tests__/companionHardening.test.tsx",
+            "src/services/checkout/checkoutHelpers.ts",
+            "src/components/modals/payment/usePaymentCheckout.ts",
+            "src/services/api/coursesService.ts",
+            "src/services/api/companionService.ts"
+        ],
+        "evidence": "Traced from orderId in src/__tests__/PaymentModal.test.tsx (line 311), src/__tests__/checkoutHelpers.test.ts (lines 163-179), and src/__tests__/companionHardening.test.tsx (lines 456, 476, 496). In production code, parseWooOrderFromUrl (src/services/checkout/checkoutHelpers.ts:207-220) extracts orderId and orderKey from trusted checkout completion URLs, verifyCheckoutCompletionOnServer (src/components/modals/payment/usePaymentCheckout.ts:383-404) passes orderInfo to CoursesService.verifyServerEnrollment (src/services/api/coursesService.ts:870-895), and CompanionService.checkServerEnrollment (src/services/api/companionService.ts:348-363) transmits query.order_id and query.order_key off-device via HttpClient.get(Endpoints.COMPANION.ENROLLMENTS, query) to the first-party thrivingskill.com backend using the user's Bearer token.",
+        "recommendation": "Declare Purchase history (order IDs / transaction verification) under Financial info in the Google Play Store Data Safety form as collected for App functionality and linked to the user's account. In-app prominent disclosure is exempt because the checkout and enrollment verification flow is user-initiated and first-party.",
+        "is_transferred": true,
+        "user_initiated": true,
+        "is_third_party": false,
+        "prominent_disclosure_status": "EXEMPT",
+        "purpose": "App functionality (purchase verification and course enrollment sync)",
+        "linked_to_user": true,
+        "worker_file": "worker_data_safety_part_5.json",
+        "finding_id": "12"
+    }
+}

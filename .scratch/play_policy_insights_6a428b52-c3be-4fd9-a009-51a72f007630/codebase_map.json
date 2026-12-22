@@ -1,0 +1,14 @@
+{
+    "key_files": {
+        "gradles": [
+            "d:\\Repo\\thrivingskill.app\\android\\build.gradle",
+            "d:\\Repo\\thrivingskill.app\\android\\settings.gradle",
+            "d:\\Repo\\thrivingskill.app\\android\\app\\build.gradle"
+        ],
+        "manifests": [
+            "d:\\Repo\\thrivingskill.app\\android\\app\\src\\debug\\AndroidManifest.xml",
+            "d:\\Repo\\thrivingskill.app\\android\\app\\src\\debugOptimized\\AndroidManifest.xml",
+            "d:\\Repo\\thrivingskill.app\\android\\app\\src\\main\\AndroidManifest.xml"
+        ]
+    }
+}

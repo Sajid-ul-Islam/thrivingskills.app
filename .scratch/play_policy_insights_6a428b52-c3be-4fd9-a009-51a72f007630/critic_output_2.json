@@ -1,0 +1,17 @@
+{
+  "13": {
+    "action": "VERIFIED",
+    "confidence": "High",
+    "critic_justification": "Verified in src/services/api/authService.ts: AuthService.login (lines 128-135), AuthService.register (lines 289-340), verifyRegistrationOtp (lines 382-391), resendRegistrationOtp (lines 422-429), and resetPassword (lines 461-466) transmit user-entered email/credentials via HttpClient.post to first-party LearnPress/Companion endpoints. Verified in src/services/api/coursesService.ts (lines 414-425) that inbound review responses strip user_email. Collection is user-initiated, first-party only (is_third_party: false), exempt from prominent disclosure, and must be declared in the Play Store Data Safety form."
+  },
+  "14": {
+    "action": "VERIFIED",
+    "confidence": "High",
+    "critic_justification": "Verified in src/services/api/authService.ts (lines 285-353, 382-390, 422-427) that AuthService.register, verifyRegistrationOtp, and resendRegistrationOtp transmit user email via HttpClient.post to first-party endpoints. Verified in src/components/modals/payment/BillingDetailsForm.tsx (lines 268-299) that user email is collected in the billing form (and cached in AsyncStorage in src/components/modals/payment/usePaymentCheckout.ts lines 261-271). User-initiated first-party collection is disclosure-exempt but requires Play Store Data Safety declaration."
+  },
+  "15": {
+    "action": "VERIFIED",
+    "confidence": "High",
+    "critic_justification": "Verified in src/components/modals/payment/BillingDetailsForm.tsx (lines 192-218) that a telephoneNumber TextInput collects the user's phone number, which src/components/modals/payment/usePaymentCheckout.ts (line 273, within handleProceedToCheckout) sends to the first-party backend via updateUserProfile({ phone: phone.trim(), city: city.trim() }, true). Also verified in src/services/api/authService.ts (lines 313-322) that AuthService.register transmits phone, phone_number, and billing_phone in the HttpClient.post payload when provided. User-initiated first-party collection is disclosure-exempt and requires Play Store Data Safety declaration."
+  }
+}

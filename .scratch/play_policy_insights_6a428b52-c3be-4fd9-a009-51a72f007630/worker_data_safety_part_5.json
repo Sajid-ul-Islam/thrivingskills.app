@@ -1,0 +1,66 @@
+{
+  "domain": "Data Safety and Privacy",
+  "findings": [
+    {
+      "psl_constant": "NAME",
+      "policy_id": "data_safety_section",
+      "issue_summary": "Data Safety Compliant (Local-Only)",
+      "severity": "SUGGESTION",
+      "files_involved": [
+        "src/__tests__/catalogAndReviews.test.ts",
+        "src/services/api/coursesService.ts"
+      ],
+      "evidence": "In src/__tests__/catalogAndReviews.test.ts (lines 71, 80), display_name is a mocked server response field for LearnPress course reviews. Tracing to CoursesService.getCourseReviews in src/services/api/coursesService.ts (line 418), item.display_name is read from the inbound GET response (Endpoints.LEARNPRESS.COURSE_REVIEWS), sanitized with cleanHtml(), mapped to Review.userName for UI display, and cached locally via CacheManager.set (line 440). It is not transmitted to any off-device sink from this flow.",
+      "recommendation": "No action needed for inbound review display_name handling. Note that if user-submitted profile/registration names (first_name, last_name, display_name in AuthService.register) are collected elsewhere, ensure Name is declared under Personal info in the Play Store Data Safety form.",
+      "is_transferred": false,
+      "user_initiated": false,
+      "is_third_party": false,
+      "prominent_disclosure_status": "EXEMPT",
+      "purpose": "App functionality (inbound course review display)",
+      "linked_to_user": true
+    },
+    {
+      "psl_constant": "PURCHASE_HISTORY",
+      "policy_id": "data_safety_section",
+      "issue_summary": "User-Initiated Collection: Disclosure exempt, but must be declared in Play Store form.",
+      "severity": "IMPORTANT",
+      "files_involved": [
+        "src/__tests__/PaymentModal.test.tsx",
+        "src/__tests__/checkoutHelpers.test.ts",
+        "src/__tests__/companionHardening.test.tsx",
+        "src/services/checkout/checkoutHelpers.ts",
+        "src/components/modals/payment/usePaymentCheckout.ts",
+        "src/services/api/coursesService.ts",
+        "src/services/api/companionService.ts"
+      ],
+      "evidence": "Traced from orderId in src/__tests__/PaymentModal.test.tsx (line 311), src/__tests__/checkoutHelpers.test.ts (lines 163-179), and src/__tests__/companionHardening.test.tsx (lines 456, 476, 496). In production code, parseWooOrderFromUrl (src/services/checkout/checkoutHelpers.ts:207-220) extracts orderId and orderKey from trusted checkout completion URLs, verifyCheckoutCompletionOnServer (src/components/modals/payment/usePaymentCheckout.ts:383-404) passes orderInfo to CoursesService.verifyServerEnrollment (src/services/api/coursesService.ts:870-895), and CompanionService.checkServerEnrollment (src/services/api/companionService.ts:348-363) transmits query.order_id and query.order_key off-device via HttpClient.get(Endpoints.COMPANION.ENROLLMENTS, query) to the first-party thrivingskill.com backend using the user's Bearer token.",
+      "recommendation": "Declare Purchase history (order IDs / transaction verification) under Financial info in the Google Play Store Data Safety form as collected for App functionality and linked to the user's account. In-app prominent disclosure is exempt because the checkout and enrollment verification flow is user-initiated and first-party.",
+      "is_transferred": true,
+      "user_initiated": true,
+      "is_third_party": false,
+      "prominent_disclosure_status": "EXEMPT",
+      "purpose": "App functionality (purchase verification and course enrollment sync)",
+      "linked_to_user": true
+    },
+    {
+      "psl_constant": "EMAIL",
+      "policy_id": "data_safety_section",
+      "issue_summary": "User-Initiated Collection: Disclosure exempt, but must be declared in Play Store form.",
+      "severity": "IMPORTANT",
+      "files_involved": [
+        "src/__tests__/authService.test.ts",
+        "src/__tests__/catalogAndReviews.test.ts",
+        "src/services/api/authService.ts",
+        "src/services/api/coursesService.ts"
+      ],
+      "evidence": "In src/__tests__/catalogAndReviews.test.ts (lines 72, 81), user_email in inbound review responses is stripped by CoursesService.getCourseReviews (src/services/api/coursesService.ts:414-425) and never stored or transmitted. In src/__tests__/authService.test.ts (lines 59, 417), user_email appears in the LearnPress JWT response of AuthService.login (src/services/api/authService.ts:127-166). Tracing AuthService in src/services/api/authService.ts, user-entered email addresses are transmitted off-device to the first-party thrivingskill.com backend via HttpClient.post in AuthService.login (lines 128-135, Endpoints.LEARNPRESS.TOKEN), AuthService.register (lines 289-339, Endpoints.COMPANION.REGISTER / Endpoints.LEARNPRESS.TOKEN_REGISTER), verifyRegistrationOtp (lines 382-391), resendRegistrationOtp (lines 422-429), and resetPassword (lines 461-466).",
+      "recommendation": "Declare Email address under Personal info in the Google Play Store Data Safety form as collected for Account management and App functionality, linked to the user's account. In-app prominent disclosure is exempt because authentication and registration transmissions are user-initiated and sent only to the first-party backend.",
+      "is_transferred": true,
+      "user_initiated": true,
+      "is_third_party": false,
+      "prominent_disclosure_status": "EXEMPT",
+      "purpose": "Account management and authentication",
+      "linked_to_user": true
+    }
+  ]
+}
