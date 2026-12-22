@@ -43,9 +43,27 @@ function makeCourse(overrides: Partial<Course> = {}): Course {
         id: 'm1',
         title: 'Module 1',
         lessons: [
-          { id: 'l1', title: 'Video 1', duration: '5:00', type: 'lesson', videoUrl: 'https://example.com/1.mp4' },
-          { id: 'l2', title: 'Video 2', duration: '5:00', type: 'lesson', videoUrl: 'https://example.com/2.mp4' },
-          { id: 'l3', title: 'Video 3', duration: '6:40', type: 'lesson', videoUrl: 'https://example.com/3.mp4' }, // 400s => total 1000s
+          {
+            id: 'l1',
+            title: 'Video 1',
+            duration: '5:00',
+            type: 'lesson',
+            videoUrl: 'https://example.com/1.mp4',
+          },
+          {
+            id: 'l2',
+            title: 'Video 2',
+            duration: '5:00',
+            type: 'lesson',
+            videoUrl: 'https://example.com/2.mp4',
+          },
+          {
+            id: 'l3',
+            title: 'Video 3',
+            duration: '6:40',
+            type: 'lesson',
+            videoUrl: 'https://example.com/3.mp4',
+          }, // 400s => total 1000s
         ],
       },
     ],
@@ -104,7 +122,13 @@ describe('certificateEligibility', () => {
           id: 'm1',
           title: 'Module 1',
           lessons: [
-            { id: 'l1', title: 'Video 1', duration: '10:00', type: 'lesson', videoUrl: 'https://example.com/1.mp4' },
+            {
+              id: 'l1',
+              title: 'Video 1',
+              duration: '10:00',
+              type: 'lesson',
+              videoUrl: 'https://example.com/1.mp4',
+            },
             { id: 'q1', title: 'Module Quiz', duration: '5:00', type: 'quiz', quizId: '9001' },
           ],
         },

@@ -271,6 +271,11 @@ export function useLessonPlayerState({
     activeVideoUrl && activeVideoUrl.match(/\.(mp4|m3u8|mpd|webm|aac|mp3|m4a)($|\?)/i)
   );
 
+  const completedLessonIdsRef = useRef<string[]>([]);
+  completedLessonIdsRef.current = progress?.completedLessonIds || [];
+  const currentLessonDurationRef = useRef<string | undefined>(undefined);
+  currentLessonDurationRef.current = currentLesson?.duration;
+
   useEffect(() => {
     let isMounted = true;
     if (currentLesson?.id) {
@@ -280,8 +285,8 @@ export function useLessonPlayerState({
         })
         .catch(() => {});
       const savedPos = getWatchPositionRef.current(courseId, currentLesson.id) || 0;
-      const isAlreadyDone = Boolean(progress?.completedLessonIds.includes(currentLesson.id));
-      const approxLessonDur = parseDurationToSeconds(currentLesson.duration);
+      const isAlreadyDone = Boolean(completedLessonIdsRef.current.includes(currentLesson.id));
+      const approxLessonDur = parseDurationToSeconds(currentLessonDurationRef.current);
       const isNearEnd = approxLessonDur > 0 && savedPos >= approxLessonDur * 0.9;
       // Completed lessons (or positions near the end of the video) always restart cleanly from 00:00 for rewatching.
       const startPos = isAlreadyDone || isNearEnd ? 0 : savedPos;

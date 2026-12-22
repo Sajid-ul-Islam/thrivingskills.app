@@ -246,443 +246,455 @@ export const SupportContactModal: React.FC<SupportContactModalProps> = ({
         keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
       >
         <View style={[styles.container, { backgroundColor: colors.background }]}>
-        {/* Header Bar */}
-        <View
-          style={[
-            styles.header,
-            {
-              backgroundColor: colors.surfaceCard,
-              borderBottomColor: colors.border,
-              paddingTop: Math.max(insets.top, 14),
-            },
-          ]}
-        >
-          <View style={styles.headerRow}>
-            <View style={[styles.headerIconBg, { backgroundColor: colors.primaryLight }]}>
-              <Ionicons name="headset" size={22} color={colors.primary} />
-            </View>
-            <View style={styles.headerTitleCol}>
-              <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
-                {isBangla ? 'অফিসিয়াল সিআরএম ও হেল্পডেস্ক' : 'Official CRM & Helpdesk'}
-              </Text>
-              <Text style={[styles.headerSubtitle, { color: colors.textMuted }]} numberOfLines={1}>
-                {isBangla
-                  ? 'হোয়াটসঅ্যাপ ও ফেসবুক মেসেঞ্জারে সরাসরি কথা বলুন'
-                  : 'Instant live support via WhatsApp & Messenger'}
-              </Text>
-            </View>
-            <TouchableOpacity
-              style={[styles.closeBtn, { backgroundColor: colors.surfaceSubtle }]}
-              onPress={() => {
-                triggerHaptic('light');
-                onClose();
-              }}
-              accessibilityRole="button"
-              accessibilityLabel="Close support desk"
-            >
-              <Ionicons name="close" size={20} color={colors.text} />
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
-          contentContainerStyle={[
-            styles.scrollContent,
-            { paddingBottom: Math.max(insets.bottom, 24) + 20 },
-          ]}
-        >
-          {/* Working Hours Badge */}
+          {/* Header Bar */}
           <View
             style={[
-              styles.statusBanner,
-              { backgroundColor: colors.surfaceCard, borderColor: colors.border },
+              styles.header,
+              {
+                backgroundColor: colors.surfaceCard,
+                borderBottomColor: colors.border,
+                paddingTop: Math.max(insets.top, 14),
+              },
             ]}
           >
-            <View style={styles.statusDot} />
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.statusTitle, { color: colors.text }]}>
-                {isBangla ? 'এডভাইজার টিম প্রস্তুত আছে' : 'Support Advisors Active'}
-              </Text>
-              <Text style={[styles.statusHours, { color: colors.textMuted }]}>
-                {isBangla ? CRM_CHANNELS.workingHoursBn : CRM_CHANNELS.workingHours}
-              </Text>
-            </View>
-            <View style={[styles.verifiedPill, { backgroundColor: colors.surfaceSubtle }]}>
-              <Ionicons name="shield-checkmark" size={14} color="#10B981" />
-              <Text style={styles.verifiedText}>Official</Text>
-            </View>
-          </View>
-
-          {/* Inquiry Topic Picker (Pre-populates WhatsApp text) */}
-          <View style={styles.sectionHeader}>
-            <Text style={[styles.sectionTitle, { color: colors.text }]}>
-              {isBangla ? '১. আপনার বিষয়টি নির্বাচন করুন' : '1. Select Your Inquiry Topic'}
-            </Text>
-            <Text style={[styles.sectionSub, { color: colors.textMuted }]}>
-              {isBangla
-                ? 'বিষয় অনুযায়ী আমাদের এক্সপার্ট টিম দ্রুত রেসপন্স করবে'
-                : 'Helps our advisors connect you to the right specialist faster'}
-            </Text>
-          </View>
-
-          <View style={styles.topicsGrid}>
-            {topicOptions.map((topic) => {
-              const isSelected = selectedTopic === topic.id;
-              return (
-                <TouchableOpacity
-                  key={topic.id}
-                  style={[
-                    styles.topicChip,
-                    {
-                      backgroundColor: isSelected ? colors.primaryLight : colors.surfaceCard,
-                      borderColor: isSelected ? colors.primary : colors.border,
-                    },
-                  ]}
-                  onPress={() => {
-                    triggerHaptic('selection');
-                    setSelectedTopic(topic.id);
-                  }}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: isSelected }}
+            <View style={styles.headerRow}>
+              <View style={[styles.headerIconBg, { backgroundColor: colors.primaryLight }]}>
+                <Ionicons name="headset" size={22} color={colors.primary} />
+              </View>
+              <View style={styles.headerTitleCol}>
+                <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
+                  {isBangla ? 'অফিসিয়াল সিআরএম ও হেল্পডেস্ক' : 'Official CRM & Helpdesk'}
+                </Text>
+                <Text
+                  style={[styles.headerSubtitle, { color: colors.textMuted }]}
+                  numberOfLines={1}
                 >
-                  <Ionicons
-                    name={topic.icon as any}
-                    size={16}
-                    color={isSelected ? colors.primary : colors.textMuted}
-                  />
-                  <Text
+                  {isBangla
+                    ? 'হোয়াটসঅ্যাপ ও ফেসবুক মেসেঞ্জারে সরাসরি কথা বলুন'
+                    : 'Instant live support via WhatsApp & Messenger'}
+                </Text>
+              </View>
+              <TouchableOpacity
+                style={[styles.closeBtn, { backgroundColor: colors.surfaceSubtle }]}
+                onPress={() => {
+                  triggerHaptic('light');
+                  onClose();
+                }}
+                accessibilityRole="button"
+                accessibilityLabel="Close support desk"
+              >
+                <Ionicons name="close" size={20} color={colors.text} />
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+            contentContainerStyle={[
+              styles.scrollContent,
+              { paddingBottom: Math.max(insets.bottom, 24) + 20 },
+            ]}
+          >
+            {/* Working Hours Badge */}
+            <View
+              style={[
+                styles.statusBanner,
+                { backgroundColor: colors.surfaceCard, borderColor: colors.border },
+              ]}
+            >
+              <View style={styles.statusDot} />
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.statusTitle, { color: colors.text }]}>
+                  {isBangla ? 'এডভাইজার টিম প্রস্তুত আছে' : 'Support Advisors Active'}
+                </Text>
+                <Text style={[styles.statusHours, { color: colors.textMuted }]}>
+                  {isBangla ? CRM_CHANNELS.workingHoursBn : CRM_CHANNELS.workingHours}
+                </Text>
+              </View>
+              <View style={[styles.verifiedPill, { backgroundColor: colors.surfaceSubtle }]}>
+                <Ionicons name="shield-checkmark" size={14} color="#10B981" />
+                <Text style={styles.verifiedText}>Official</Text>
+              </View>
+            </View>
+
+            {/* Inquiry Topic Picker (Pre-populates WhatsApp text) */}
+            <View style={styles.sectionHeader}>
+              <Text style={[styles.sectionTitle, { color: colors.text }]}>
+                {isBangla ? '১. আপনার বিষয়টি নির্বাচন করুন' : '1. Select Your Inquiry Topic'}
+              </Text>
+              <Text style={[styles.sectionSub, { color: colors.textMuted }]}>
+                {isBangla
+                  ? 'বিষয় অনুযায়ী আমাদের এক্সপার্ট টিম দ্রুত রেসপন্স করবে'
+                  : 'Helps our advisors connect you to the right specialist faster'}
+              </Text>
+            </View>
+
+            <View style={styles.topicsGrid}>
+              {topicOptions.map((topic) => {
+                const isSelected = selectedTopic === topic.id;
+                return (
+                  <TouchableOpacity
+                    key={topic.id}
                     style={[
-                      styles.topicChipText,
+                      styles.topicChip,
                       {
-                        color: isSelected ? colors.primary : colors.text,
-                        fontWeight: isSelected ? '700' : '500',
+                        backgroundColor: isSelected ? colors.primaryLight : colors.surfaceCard,
+                        borderColor: isSelected ? colors.primary : colors.border,
                       },
                     ]}
+                    onPress={() => {
+                      triggerHaptic('selection');
+                      setSelectedTopic(topic.id);
+                    }}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: isSelected }}
                   >
-                    {topic.label}
+                    <Ionicons
+                      name={topic.icon as any}
+                      size={16}
+                      color={isSelected ? colors.primary : colors.textMuted}
+                    />
+                    <Text
+                      style={[
+                        styles.topicChipText,
+                        {
+                          color: isSelected ? colors.primary : colors.text,
+                          fontWeight: isSelected ? '700' : '500',
+                        },
+                      ]}
+                    >
+                      {topic.label}
+                    </Text>
+                    {isSelected && (
+                      <Ionicons name="checkmark-circle" size={15} color={colors.primary} />
+                    )}
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+
+            {/* CRM Action Cards */}
+            <View style={styles.sectionHeader}>
+              <Text style={[styles.sectionTitle, { color: colors.text }]}>
+                {isBangla ? '২. যোগাযোগ মাধ্যম বেছে নিন' : '2. Choose Official Contact Channel'}
+              </Text>
+            </View>
+
+            {/* 1. Official WhatsApp Card */}
+            {activeWhatsapp ? (
+              <TouchableOpacity
+                style={[styles.channelCard, { backgroundColor: '#25D366' }]}
+                onPress={() => handleOpenWhatsApp()}
+                activeOpacity={0.88}
+                accessibilityRole="button"
+                accessibilityLabel={`Chat on WhatsApp at ${activeWhatsappDisplay}`}
+              >
+                <View style={styles.channelIconWrap}>
+                  <Ionicons name="logo-whatsapp" size={28} color="#FFFFFF" />
+                </View>
+                <View style={styles.channelTextCol}>
+                  <View style={styles.channelBadgeRow}>
+                    <Text style={styles.channelBadgeText}>RECOMMENDED & FASTEST</Text>
+                  </View>
+                  <Text style={styles.channelTitle}>WhatsApp Live Chat</Text>
+                  <Text style={styles.channelSubtitle}>
+                    {activeWhatsappDisplay} • Direct message to advisors
                   </Text>
-                  {isSelected && (
-                    <Ionicons name="checkmark-circle" size={15} color={colors.primary} />
-                  )}
-                </TouchableOpacity>
-              );
-            })}
-          </View>
+                </View>
+                <Ionicons name="arrow-forward-circle" size={26} color="#FFFFFF" />
+              </TouchableOpacity>
+            ) : null}
 
-          {/* CRM Action Cards */}
-          <View style={styles.sectionHeader}>
-            <Text style={[styles.sectionTitle, { color: colors.text }]}>
-              {isBangla ? '২. যোগাযোগ মাধ্যম বেছে নিন' : '2. Choose Official Contact Channel'}
-            </Text>
-          </View>
-
-          {/* 1. Official WhatsApp Card */}
-          {activeWhatsapp ? (
+            {/* 2. Official Messenger Card */}
             <TouchableOpacity
-              style={[styles.channelCard, { backgroundColor: '#25D366' }]}
-              onPress={() => handleOpenWhatsApp()}
+              style={[styles.channelCard, { backgroundColor: '#0084FF', marginTop: 12 }]}
+              onPress={handleOpenMessenger}
               activeOpacity={0.88}
               accessibilityRole="button"
-              accessibilityLabel={`Chat on WhatsApp at ${activeWhatsappDisplay}`}
+              accessibilityLabel="Chat on Messenger"
             >
               <View style={styles.channelIconWrap}>
-                <Ionicons name="logo-whatsapp" size={28} color="#FFFFFF" />
+                <MessengerIcon size={28} color="#FFFFFF" />
               </View>
               <View style={styles.channelTextCol}>
-                <View style={styles.channelBadgeRow}>
-                  <Text style={styles.channelBadgeText}>RECOMMENDED & FASTEST</Text>
+                <View
+                  style={[styles.channelBadgeRow, { backgroundColor: 'rgba(255, 255, 255, 0.25)' }]}
+                >
+                  <Text style={styles.channelBadgeText}>OFFICIAL COMMUNITY CRM</Text>
                 </View>
-                <Text style={styles.channelTitle}>WhatsApp Live Chat</Text>
+                <Text style={styles.channelTitle}>Messenger</Text>
                 <Text style={styles.channelSubtitle}>
-                  {activeWhatsappDisplay} • Direct message to advisors
+                  facebook.com/thrivingskills • @thrivingskills
                 </Text>
               </View>
               <Ionicons name="arrow-forward-circle" size={26} color="#FFFFFF" />
             </TouchableOpacity>
-          ) : null}
 
-          {/* 2. Official Messenger Card */}
-          <TouchableOpacity
-            style={[styles.channelCard, { backgroundColor: '#0084FF', marginTop: 12 }]}
-            onPress={handleOpenMessenger}
-            activeOpacity={0.88}
-            accessibilityRole="button"
-            accessibilityLabel="Chat on Messenger"
-          >
-            <View style={styles.channelIconWrap}>
-              <MessengerIcon size={28} color="#FFFFFF" />
-            </View>
-            <View style={styles.channelTextCol}>
-              <View
-                style={[styles.channelBadgeRow, { backgroundColor: 'rgba(255, 255, 255, 0.25)' }]}
-              >
-                <Text style={styles.channelBadgeText}>OFFICIAL COMMUNITY CRM</Text>
-              </View>
-              <Text style={styles.channelTitle}>Messenger</Text>
-              <Text style={styles.channelSubtitle}>
-                facebook.com/thrivingskills • @thrivingskills
-              </Text>
-            </View>
-            <Ionicons name="arrow-forward-circle" size={26} color="#FFFFFF" />
-          </TouchableOpacity>
+            {/* Secondary Actions Row: Direct Phone Call & Facebook Page */}
+            <View style={styles.secondaryRow}>
+              {/* Direct Phone Call */}
+              {activeHelpline ? (
+                <TouchableOpacity
+                  style={[
+                    styles.secondaryCard,
+                    { backgroundColor: colors.surfaceCard, borderColor: colors.border },
+                  ]}
+                  onPress={handleCall}
+                  activeOpacity={0.8}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Call official helpline at ${activeHelplineDisplay}`}
+                >
+                  <View style={[styles.secondaryIconBg, { backgroundColor: colors.primaryLight }]}>
+                    <Ionicons name="call" size={18} color={colors.primary} />
+                  </View>
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={[styles.secondaryTitle, { color: colors.text }]} numberOfLines={1}>
+                      {isBangla ? 'সরাসরি কল করুন' : 'Helpline Call'}
+                    </Text>
+                    <Text
+                      style={[styles.secondarySub, { color: colors.primary }]}
+                      numberOfLines={1}
+                    >
+                      {activeHelplineDisplay}
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+              ) : null}
 
-          {/* Secondary Actions Row: Direct Phone Call & Facebook Page */}
-          <View style={styles.secondaryRow}>
-            {/* Direct Phone Call */}
-            {activeHelpline ? (
+              {/* Visit Official Facebook Page */}
               <TouchableOpacity
                 style={[
                   styles.secondaryCard,
                   { backgroundColor: colors.surfaceCard, borderColor: colors.border },
                 ]}
-                onPress={handleCall}
+                onPress={handleOpenFacebookPage}
                 activeOpacity={0.8}
                 accessibilityRole="button"
-                accessibilityLabel={`Call official helpline at ${activeHelplineDisplay}`}
+                accessibilityLabel="Visit official Facebook page"
               >
-                <View style={[styles.secondaryIconBg, { backgroundColor: colors.primaryLight }]}>
-                  <Ionicons name="call" size={18} color={colors.primary} />
+                <View
+                  style={[styles.secondaryIconBg, { backgroundColor: 'rgba(24, 119, 242, 0.12)' }]}
+                >
+                  <Ionicons name="open-outline" size={18} color="#1877F2" />
                 </View>
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={[styles.secondaryTitle, { color: colors.text }]} numberOfLines={1}>
-                    {isBangla ? 'সরাসরি কল করুন' : 'Helpline Call'}
+                    {isBangla ? 'অফিসিয়াল পেজ' : 'FB Official Page'}
                   </Text>
-                  <Text style={[styles.secondarySub, { color: colors.primary }]} numberOfLines={1}>
-                    {activeHelplineDisplay}
+                  <Text style={[styles.secondarySub, { color: '#1877F2' }]} numberOfLines={1}>
+                    thrivingskills
                   </Text>
                 </View>
               </TouchableOpacity>
-            ) : null}
+            </View>
 
-            {/* Visit Official Facebook Page */}
-            <TouchableOpacity
-              style={[
-                styles.secondaryCard,
-                { backgroundColor: colors.surfaceCard, borderColor: colors.border },
-              ]}
-              onPress={handleOpenFacebookPage}
-              activeOpacity={0.8}
-              accessibilityRole="button"
-              accessibilityLabel="Visit official Facebook page"
-            >
-              <View
-                style={[styles.secondaryIconBg, { backgroundColor: 'rgba(24, 119, 242, 0.12)' }]}
-              >
-                <Ionicons name="open-outline" size={18} color="#1877F2" />
-              </View>
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={[styles.secondaryTitle, { color: colors.text }]} numberOfLines={1}>
-                  {isBangla ? 'অফিসিয়াল পেজ' : 'FB Official Page'}
-                </Text>
-                <Text style={[styles.secondarySub, { color: '#1877F2' }]} numberOfLines={1}>
-                  thrivingskills
-                </Text>
-              </View>
-            </TouchableOpacity>
-          </View>
-
-          {/* 3. In-App Tracked Support Tickets */}
-          <View style={styles.sectionHeader}>
-            <Text style={[styles.sectionTitle, { color: colors.text }]}>
-              {isBangla ? '৩. সাপোর্ট টিকেট জমা ও ট্র্যাক করুন' : '3. Submit & Track Support Ticket'}
-            </Text>
-            <Text style={[styles.sectionSub, { color: colors.textMuted }]}>
-              {isBangla
-                ? 'অফিসিয়াল রেফারেন্স আইডি সহ আপনার সমস্যার স্ট্যাটাস দেখুন'
-                : 'Log a tracked request with a reference ID & advisor status'}
-            </Text>
-          </View>
-
-          {!isAuthenticated ? (
-            <View
-              style={[
-                styles.ticketCard,
-                { backgroundColor: colors.surfaceCard, borderColor: colors.border },
-              ]}
-            >
-              <Text style={[styles.ticketHintText, { color: colors.textMuted }]}>
-                {isBangla
-                  ? 'সাপোর্ট টিকেট তৈরি ও স্ট্যাটাস ট্র্যাক করতে আপনার অ্যাকাউন্টে সাইন ইন করুন।'
-                  : 'Sign in to submit tracked support tickets and receive advisor replies in-app.'}
+            {/* 3. In-App Tracked Support Tickets */}
+            <View style={styles.sectionHeader}>
+              <Text style={[styles.sectionTitle, { color: colors.text }]}>
+                {isBangla ? '৩. সাপোর্ট টিকেট জমা ও ট্র্যাক করুন' : '3. Submit & Track Support Ticket'}
               </Text>
-              <TouchableOpacity
-                style={[styles.ticketSubmitBtn, { backgroundColor: colors.primary }]}
-                onPress={() => {
-                  triggerHaptic('light');
-                  onClose();
-                  setAuthModalVisible(true);
-                }}
-                accessibilityRole="button"
-                accessibilityLabel="Sign In to Track Tickets"
+              <Text style={[styles.sectionSub, { color: colors.textMuted }]}>
+                {isBangla
+                  ? 'অফিসিয়াল রেফারেন্স আইডি সহ আপনার সমস্যার স্ট্যাটাস দেখুন'
+                  : 'Log a tracked request with a reference ID & advisor status'}
+              </Text>
+            </View>
+
+            {!isAuthenticated ? (
+              <View
+                style={[
+                  styles.ticketCard,
+                  { backgroundColor: colors.surfaceCard, borderColor: colors.border },
+                ]}
               >
-                <Ionicons name="log-in-outline" size={18} color={colors.onPrimary} />
-                <Text style={[styles.ticketSubmitText, { color: colors.onPrimary }]}>
-                  {isBangla ? 'টিকেট ট্র্যাক করতে সাইন ইন করুন' : 'Sign In to Track Tickets'}
+                <Text style={[styles.ticketHintText, { color: colors.textMuted }]}>
+                  {isBangla
+                    ? 'সাপোর্ট টিকেট তৈরি ও স্ট্যাটাস ট্র্যাক করতে আপনার অ্যাকাউন্টে সাইন ইন করুন।'
+                    : 'Sign in to submit tracked support tickets and receive advisor replies in-app.'}
                 </Text>
-              </TouchableOpacity>
-            </View>
-          ) : (
-            <View
-              style={[
-                styles.ticketCard,
-                { backgroundColor: colors.surfaceCard, borderColor: colors.border },
-              ]}
-            >
-              <TextInput
-                style={[
-                  styles.ticketInput,
-                  {
-                    backgroundColor: colors.surfaceSubtle,
-                    borderColor: colors.border,
-                    color: colors.text,
-                  },
-                ]}
-                placeholder={
-                  isBangla
-                    ? 'সংক্ষিপ্ত শিরোনাম লিখুন (যেমন: পেমেন্ট, সার্টিফিকেট)'
-                    : 'Brief summary (e.g. certificate, playback)'
-                }
-                placeholderTextColor={colors.textLight}
-                value={ticketSubject}
-                onChangeText={setTicketSubject}
-              />
-
-              <TextInput
-                style={[
-                  styles.ticketArea,
-                  {
-                    backgroundColor: colors.surfaceSubtle,
-                    borderColor: colors.border,
-                    color: colors.text,
-                  },
-                ]}
-                placeholder={
-                  isBangla
-                    ? 'আপনার সমস্যাটি বিস্তারিত লিখুন (কমপক্ষে ১০ অক্ষর)...'
-                    : 'Describe your issue (min 10 characters)...'
-                }
-                placeholderTextColor={colors.textLight}
-                value={ticketMessage}
-                onChangeText={setTicketMessage}
-                multiline
-                textAlignVertical="top"
-              />
-
-              {ticketError ? (
-                <View
-                  style={[styles.errorBox, { backgroundColor: colors.accentLight }]}
-                  accessibilityRole="alert"
+                <TouchableOpacity
+                  style={[styles.ticketSubmitBtn, { backgroundColor: colors.primary }]}
+                  onPress={() => {
+                    triggerHaptic('light');
+                    onClose();
+                    setAuthModalVisible(true);
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel="Sign In to Track Tickets"
                 >
-                  <Ionicons name="alert-circle" size={16} color={colors.accent} />
-                  <Text style={[styles.errorText, { color: colors.accent }]}>{ticketError}</Text>
-                </View>
-              ) : null}
-
-              <TouchableOpacity
-                style={[styles.ticketSubmitBtn, { backgroundColor: colors.primary }]}
-                onPress={() => {
-                  Keyboard.dismiss();
-                  handleCreateTicket();
-                }}
-                disabled={isSubmittingTicket}
-                accessibilityRole="button"
-                accessibilityLabel="Submit Support Ticket"
+                  <Ionicons name="log-in-outline" size={18} color={colors.onPrimary} />
+                  <Text style={[styles.ticketSubmitText, { color: colors.onPrimary }]}>
+                    {isBangla ? 'টিকেট ট্র্যাক করতে সাইন ইন করুন' : 'Sign In to Track Tickets'}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            ) : (
+              <View
+                style={[
+                  styles.ticketCard,
+                  { backgroundColor: colors.surfaceCard, borderColor: colors.border },
+                ]}
               >
-                {isSubmittingTicket ? (
-                  <ActivityIndicator size="small" color={colors.onPrimary} />
-                ) : (
-                  <>
-                    <Ionicons name="paper-plane-outline" size={16} color={colors.onPrimary} />
-                    <Text style={[styles.ticketSubmitText, { color: colors.onPrimary }]}>
-                      {isBangla ? 'সাপোর্ট টিকেট পাঠান' : 'Submit Support Ticket'}
-                    </Text>
-                  </>
-                )}
-              </TouchableOpacity>
+                <TextInput
+                  style={[
+                    styles.ticketInput,
+                    {
+                      backgroundColor: colors.surfaceSubtle,
+                      borderColor: colors.border,
+                      color: colors.text,
+                    },
+                  ]}
+                  placeholder={
+                    isBangla
+                      ? 'সংক্ষিপ্ত শিরোনাম লিখুন (যেমন: পেমেন্ট, সার্টিফিকেট)'
+                      : 'Brief summary (e.g. certificate, playback)'
+                  }
+                  placeholderTextColor={colors.textLight}
+                  value={ticketSubject}
+                  onChangeText={setTicketSubject}
+                />
 
-              {isLoadingTickets ? (
-                <ActivityIndicator size="small" color={colors.primary} style={{ marginTop: 12 }} />
-              ) : tickets.length > 0 ? (
-                <View style={styles.ticketListWrap}>
-                  {tickets.slice(0, 5).map((item) => {
-                    const statusColor =
-                      item.status === 'resolved'
-                        ? colors.success
-                        : item.status === 'in_progress'
-                          ? colors.brandNavy
-                          : colors.brandRed;
-                    const statusTextColor =
-                      item.status === 'resolved' ? colors.onSuccess : '#FFFFFF';
-                    const statusLabel =
-                      item.status === 'resolved'
-                        ? isBangla
-                          ? 'সমাধান হয়েছে'
-                          : 'Resolved'
-                        : item.status === 'in_progress'
+                <TextInput
+                  style={[
+                    styles.ticketArea,
+                    {
+                      backgroundColor: colors.surfaceSubtle,
+                      borderColor: colors.border,
+                      color: colors.text,
+                    },
+                  ]}
+                  placeholder={
+                    isBangla
+                      ? 'আপনার সমস্যাটি বিস্তারিত লিখুন (কমপক্ষে ১০ অক্ষর)...'
+                      : 'Describe your issue (min 10 characters)...'
+                  }
+                  placeholderTextColor={colors.textLight}
+                  value={ticketMessage}
+                  onChangeText={setTicketMessage}
+                  multiline
+                  textAlignVertical="top"
+                />
+
+                {ticketError ? (
+                  <View
+                    style={[styles.errorBox, { backgroundColor: colors.accentLight }]}
+                    accessibilityRole="alert"
+                  >
+                    <Ionicons name="alert-circle" size={16} color={colors.accent} />
+                    <Text style={[styles.errorText, { color: colors.accent }]}>{ticketError}</Text>
+                  </View>
+                ) : null}
+
+                <TouchableOpacity
+                  style={[styles.ticketSubmitBtn, { backgroundColor: colors.primary }]}
+                  onPress={() => {
+                    Keyboard.dismiss();
+                    handleCreateTicket();
+                  }}
+                  disabled={isSubmittingTicket}
+                  accessibilityRole="button"
+                  accessibilityLabel="Submit Support Ticket"
+                >
+                  {isSubmittingTicket ? (
+                    <ActivityIndicator size="small" color={colors.onPrimary} />
+                  ) : (
+                    <>
+                      <Ionicons name="paper-plane-outline" size={16} color={colors.onPrimary} />
+                      <Text style={[styles.ticketSubmitText, { color: colors.onPrimary }]}>
+                        {isBangla ? 'সাপোর্ট টিকেট পাঠান' : 'Submit Support Ticket'}
+                      </Text>
+                    </>
+                  )}
+                </TouchableOpacity>
+
+                {isLoadingTickets ? (
+                  <ActivityIndicator
+                    size="small"
+                    color={colors.primary}
+                    style={{ marginTop: 12 }}
+                  />
+                ) : tickets.length > 0 ? (
+                  <View style={styles.ticketListWrap}>
+                    {tickets.slice(0, 5).map((item) => {
+                      const statusColor =
+                        item.status === 'resolved'
+                          ? colors.success
+                          : item.status === 'in_progress'
+                            ? colors.brandNavy
+                            : colors.brandRed;
+                      const statusTextColor =
+                        item.status === 'resolved' ? colors.onSuccess : '#FFFFFF';
+                      const statusLabel =
+                        item.status === 'resolved'
                           ? isBangla
-                            ? 'চলমান'
-                            : 'In Progress'
-                          : isBangla
-                            ? 'খোলা'
-                            : 'Open';
-                    return (
-                      <View
-                        key={item.ticketId}
-                        style={[
-                          styles.ticketItem,
-                          {
-                            backgroundColor: colors.surfaceSubtle,
-                            borderColor: colors.border,
-                          },
-                        ]}
-                      >
-                        <View style={styles.ticketHeaderRow}>
-                          <Text style={[styles.ticketIdText, { color: colors.primary }]}>
-                            {item.ticketId}
+                            ? 'সমাধান হয়েছে'
+                            : 'Resolved'
+                          : item.status === 'in_progress'
+                            ? isBangla
+                              ? 'চলমান'
+                              : 'In Progress'
+                            : isBangla
+                              ? 'খোলা'
+                              : 'Open';
+                      return (
+                        <View
+                          key={item.ticketId}
+                          style={[
+                            styles.ticketItem,
+                            {
+                              backgroundColor: colors.surfaceSubtle,
+                              borderColor: colors.border,
+                            },
+                          ]}
+                        >
+                          <View style={styles.ticketHeaderRow}>
+                            <Text style={[styles.ticketIdText, { color: colors.primary }]}>
+                              {item.ticketId}
+                            </Text>
+                            <View
+                              style={[styles.ticketStatusPill, { backgroundColor: statusColor }]}
+                            >
+                              <Text style={[styles.ticketStatusText, { color: statusTextColor }]}>
+                                {statusLabel}
+                              </Text>
+                            </View>
+                          </View>
+                          <Text style={[styles.ticketSubjectText, { color: colors.text }]}>
+                            {item.subject}
                           </Text>
-                          <View style={[styles.ticketStatusPill, { backgroundColor: statusColor }]}>
-                            <Text style={[styles.ticketStatusText, { color: statusTextColor }]}>
-                              {statusLabel}
-                            </Text>
-                          </View>
+                          {item.adminReply ? (
+                            <View
+                              style={[
+                                styles.ticketReplyBox,
+                                { backgroundColor: colors.surfaceCard, borderColor: colors.border },
+                              ]}
+                            >
+                              <Text style={[styles.ticketReplyText, { color: colors.textMuted }]}>
+                                Advisor: {item.adminReply}
+                              </Text>
+                            </View>
+                          ) : null}
                         </View>
-                        <Text style={[styles.ticketSubjectText, { color: colors.text }]}>
-                          {item.subject}
-                        </Text>
-                        {item.adminReply ? (
-                          <View
-                            style={[
-                              styles.ticketReplyBox,
-                              { backgroundColor: colors.surfaceCard, borderColor: colors.border },
-                            ]}
-                          >
-                            <Text style={[styles.ticketReplyText, { color: colors.textMuted }]}>
-                              Advisor: {item.adminReply}
-                            </Text>
-                          </View>
-                        ) : null}
-                      </View>
-                    );
-                  })}
-                </View>
-              ) : null}
-            </View>
-          )}
+                      );
+                    })}
+                  </View>
+                ) : null}
+              </View>
+            )}
 
-          {/* Confidence Note */}
-          <View style={[styles.footerNote, { backgroundColor: colors.surfaceSubtle }]}>
-            <Ionicons name="information-circle-outline" size={16} color={colors.textMuted} />
-            <Text style={[styles.footerNoteText, { color: colors.textMuted }]}>
-              {isBangla
-                ? 'থ্রাইভিং স্কিলসের সকল কোর্স, পেমেন্ট ও এনরোলমেন্ট সরাসরি https://thrivingskill.com এর অফিসিয়াল সিস্টেমের সাথে যুক্ত।'
-                : 'Official support for courses, certificates, and live workshops hosted by Thriving Skills Ltd.'}
-            </Text>
-          </View>
-        </ScrollView>
-      </View>
+            {/* Confidence Note */}
+            <View style={[styles.footerNote, { backgroundColor: colors.surfaceSubtle }]}>
+              <Ionicons name="information-circle-outline" size={16} color={colors.textMuted} />
+              <Text style={[styles.footerNoteText, { color: colors.textMuted }]}>
+                {isBangla
+                  ? 'থ্রাইভিং স্কিলসের সকল কোর্স, পেমেন্ট ও এনরোলমেন্ট সরাসরি https://thrivingskill.com এর অফিসিয়াল সিস্টেমের সাথে যুক্ত।'
+                  : 'Official support for courses, certificates, and live workshops hosted by Thriving Skills Ltd.'}
+              </Text>
+            </View>
+          </ScrollView>
+        </View>
       </KeyboardAvoidingView>
     </Modal>
   );

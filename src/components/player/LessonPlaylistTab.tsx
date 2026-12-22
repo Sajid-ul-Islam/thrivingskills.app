@@ -51,7 +51,7 @@ export const LessonPlaylistTab: React.FC<LessonPlaylistTabProps> = ({
       nestedScrollEnabled
     >
       {/* Certificate Collection Eligibility / Unlock Banner */}
-      {(isCourseCompleted || certificateEligibility?.canCollectCertificate) ? (
+      {isCourseCompleted || certificateEligibility?.canCollectCertificate ? (
         <View
           style={[
             styles.completionBanner,

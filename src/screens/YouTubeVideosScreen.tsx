@@ -29,7 +29,7 @@ interface YouTubeVideosScreenProps {
 type VideoCategory = 'all' | 'saved' | 'ai-tech' | 'business' | 'finance' | 'career';
 
 export const YouTubeVideosScreen: React.FC<YouTubeVideosScreenProps> = ({ onBack }) => {
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const { isBangla } = useLanguage();
   const { videos, savedVideos, isLoading, refreshVideos, playVideo } = useYouTube();
   const insets = useSafeAreaInsets();

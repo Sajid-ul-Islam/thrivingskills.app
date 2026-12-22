@@ -52,6 +52,8 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
 
   useEffect(() => {
     return () => {
+      // Mutable timer refs are populated in handlers after mount and must be read at unmount
+      // eslint-disable-next-line react-hooks/exhaustive-deps
       if (pdfTimerRef.current) clearTimeout(pdfTimerRef.current);
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     };

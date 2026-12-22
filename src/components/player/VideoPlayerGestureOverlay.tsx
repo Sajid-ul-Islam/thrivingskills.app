@@ -240,9 +240,7 @@ export const VideoPlayerGestureOverlay: React.FC<VideoPlayerGestureOverlayProps>
 
   const fsTopPad = isFullscreen ? Math.max(12, safeInsets?.top || 0) : 10;
   const fsBottomPad = isFullscreen ? Math.max(12, safeInsets?.bottom || 0) : 10;
-  const fsSidePad = isFullscreen
-    ? Math.max(18, safeInsets?.left || 0, safeInsets?.right || 0)
-    : 14;
+  const fsSidePad = isFullscreen ? Math.max(18, safeInsets?.left || 0, safeInsets?.right || 0) : 14;
 
   return (
     <View style={styles.overlayContainer} onLayout={onLayout} {...panResponder.panHandlers}>
@@ -324,10 +322,7 @@ export const VideoPlayerGestureOverlay: React.FC<VideoPlayerGestureOverlayProps>
           <View style={styles.controlsLayer} pointerEvents="box-none">
             {/* TOP BAR: Title, PiP, Screen Lock, Fullscreen */}
             <View
-              style={[
-                styles.topControlBar,
-                { paddingTop: fsTopPad, paddingHorizontal: fsSidePad },
-              ]}
+              style={[styles.topControlBar, { paddingTop: fsTopPad, paddingHorizontal: fsSidePad }]}
             >
               <View style={styles.topTitleCol}>
                 <Text style={styles.topLessonTitle} numberOfLines={1}>
@@ -446,7 +441,12 @@ export const VideoPlayerGestureOverlay: React.FC<VideoPlayerGestureOverlayProps>
               ]}
             >
               {scrubPreviewSeconds !== null && (
-                <View style={[styles.scrubPreviewPill, { left: `${Math.max(8, Math.min(82, percent))}%` }]}>
+                <View
+                  style={[
+                    styles.scrubPreviewPill,
+                    { left: `${Math.max(8, Math.min(82, percent))}%` },
+                  ]}
+                >
                   <Text style={styles.scrubPreviewText}>{formatSeconds(scrubPreviewSeconds)}</Text>
                 </View>
               )}

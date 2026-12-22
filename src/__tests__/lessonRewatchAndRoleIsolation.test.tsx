@@ -2,7 +2,10 @@ import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
 import { isUserAdmin } from '../context/AuthContext';
 import { EnrolledCoursesGrid } from '../screens/my-learning/MyLearningTabPanels';
-import { MAX_SYNC_ATTEMPTS, RETRY_DELAYS_MS } from '../components/modals/payment/usePaymentCheckout';
+import {
+  MAX_SYNC_ATTEMPTS,
+  RETRY_DELAYS_MS,
+} from '../components/modals/payment/usePaymentCheckout';
 import { Certificate, Course, UserProgress } from '../types';
 
 jest.mock('react-native-webview', () => ({
@@ -86,7 +89,9 @@ const mockColors = {
 describe('Student Role Isolation, Rewatch UX & Post-Payment Sync', () => {
   it('strictly classifies subscriber accounts as non-admin and administrator accounts as admin', () => {
     expect(isUserAdmin({ id: 5, username: 'student1', roles: ['subscriber'] } as any)).toBe(false);
-    expect(isUserAdmin({ id: 6, username: 'instructor1', roles: ['lp_teacher'] } as any)).toBe(false);
+    expect(isUserAdmin({ id: 6, username: 'instructor1', roles: ['lp_teacher'] } as any)).toBe(
+      false
+    );
     expect(isUserAdmin({ id: 1, username: 'admin', roles: ['administrator'] } as any)).toBe(true);
   });
 

@@ -2,16 +2,28 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-    <meta name="referrer" content="no-referrer" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="text-scale" content="scale" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>Thriving Skills</title>
     <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
     <style id="expo-reset">
+      :root {
+        color-scheme: light dark;
+      }
       /* These styles make the body full-height */
       html,
       body {
         height: 100%;
+      }
+      /* Restore crisp keyboard focus indicators on interactive controls */
+      button:focus-visible,
+      a:focus-visible,
+      [role='tab']:focus-visible,
+      [role='button']:focus-visible {
+        outline: 2px solid #e34234;
+        outline-offset: 2px;
       }
       /* These styles disable body scrolling if you are using <ScrollView> */
       body {

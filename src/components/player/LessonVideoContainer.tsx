@@ -1,5 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Linking, Platform } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ActivityIndicator,
+  Linking,
+  Platform,
+} from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { WebView } from 'react-native-webview';
 import { useTheme } from '../../context/ThemeContext';
@@ -59,9 +67,10 @@ export function buildLessonVideoHtml(
     const iframeSrcMatch = activeVideoIntro.match(/src=["']([^"']+)["']/i);
     const rawSrc = (iframeSrcMatch?.[1] || '')
       .replace(/&amp;|&#0*38;/gi, '&')
-      .replace(/&quot;/gi, '"');
+      .replace(/&quot;/gi, '"')
+      .trim();
     const isSafeIframe =
-      !iframeSrcMatch || (/^(https:)?\/\//i.test(rawSrc) && !/javascript:/i.test(rawSrc));
+      Boolean(iframeSrcMatch) && /^(https:)?\/\//i.test(rawSrc) && !/javascript:/i.test(rawSrc);
     if (isSafeIframe) {
       let normalizedSrc = rawSrc.replace(/^\/\//, 'https://');
       if (normalizedSrc.includes('vimeo.com')) {
@@ -91,12 +100,7 @@ export function buildLessonVideoHtml(
       }
       const escapedSrc = normalizedSrc.replace(/"/g, '&quot;');
       if (escapedSrc) {
-        embedMarkup = `<iframe id="tsPlayerFrame" src="${escapedSrc}" width="100%" height="100%" frameborder="0" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"></iframe>`;
-      } else {
-        embedMarkup = activeVideoIntro
-          .replace(/src=["']\/\//gi, 'src="https://')
-          .replace(/width="[^"]*"/gi, 'width="100%"')
-          .replace(/height="[^"]*"/gi, 'height="100%"');
+        embedMarkup = `<iframe id="tsPlayerFrame" title="Course video player" src="${escapedSrc}" width="100%" height="100%" frameborder="0" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"></iframe>`;
       }
     }
   } else if (activeVideoUrl) {
@@ -108,7 +112,7 @@ export function buildLessonVideoHtml(
         const vId = vMatch ? vMatch[1] : '';
         vSrc = vId ? `https://player.vimeo.com/video/${vId}` : '';
       }
-      if (vSrc) {
+      if (vSrc && vSrc.startsWith('https://')) {
         const vUrlWithParams = appendOrReplaceQueryParams(vSrc, {
           autoplay: '1',
           playsinline: '1',
@@ -117,7 +121,8 @@ export function buildLessonVideoHtml(
           portrait: '0',
           dnt: '1',
         });
-        embedMarkup = `<iframe id="tsPlayerFrame" src="${vUrlWithParams}" width="100%" height="100%" frameborder="0" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"></iframe>`;
+        const escapedVimeoUrl = vUrlWithParams.replace(/"/g, '&quot;');
+        embedMarkup = `<iframe id="tsPlayerFrame" title="Course video player" src="${escapedVimeoUrl}" width="100%" height="100%" frameborder="0" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"></iframe>`;
       }
     } else if (activeVideoUrl.includes('youtube.com') || activeVideoUrl.includes('youtu.be')) {
       detectedHost = 'youtube';
@@ -135,15 +140,23 @@ export function buildLessonVideoHtml(
             enablejsapi: '1',
             origin: 'https://thrivingskill.com',
           });
-      embedMarkup = `<iframe id="tsPlayerFrame" src="${ytSrc}" width="100%" height="100%" frameborder="0" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"></iframe>`;
+      if (ytSrc.startsWith('https://')) {
+        const escapedYtUrl = ytSrc.replace(/"/g, '&quot;');
+        embedMarkup = `<iframe id="tsPlayerFrame" title="Course video player" src="${escapedYtUrl}" width="100%" height="100%" frameborder="0" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"></iframe>`;
+      }
     } else if (activeVideoUrl.match(/\.(mp4|m3u8|mpd|webm)($|\?)/i)) {
       detectedHost = 'video';
-      embedMarkup = `<video id="media3Player" src="${activeVideoUrl}" controls playsinline webkit-playsinline autoplay style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;background:#000;"></video>`;
+      if (activeVideoUrl.startsWith('https://')) {
+        const escapedMediaUrl = activeVideoUrl.replace(/"/g, '&quot;');
+        embedMarkup = `<video id="media3Player" src="${escapedMediaUrl}" controls playsinline webkit-playsinline autoplay style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;background:#000;"></video>`;
+      } else {
+        embedMarkup = `<div style="color:#FFF;font-family:system-ui,sans-serif;text-align:center;padding:40px 20px;"><div style="font-size:32px;margin-bottom:8px;">🔒</div><div>Secure stream required (HTTPS only).</div></div>`;
+      }
     } else {
       const isSafeHttps = activeVideoUrl.startsWith('https://');
       if (isSafeHttps) {
         const escapedUrl = activeVideoUrl.replace(/"/g, '&quot;');
-        embedMarkup = `<iframe id="tsPlayerFrame" src="${escapedUrl}" width="100%" height="100%" frameborder="0" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"></iframe>`;
+        embedMarkup = `<iframe id="tsPlayerFrame" title="Course video player" src="${escapedUrl}" width="100%" height="100%" frameborder="0" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"></iframe>`;
       } else {
         embedMarkup = `<div style="color:#FFF;font-family:system-ui,sans-serif;text-align:center;padding:40px 20px;"><div style="font-size:32px;margin-bottom:8px;">🔒</div><div>Secure stream required (HTTPS only).</div></div>`;
       }

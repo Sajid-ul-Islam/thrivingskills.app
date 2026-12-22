@@ -1,12 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  Animated,
-  TouchableOpacity,
-  BackHandler,
-} from 'react-native';
+import { View, Text, StyleSheet, Animated, TouchableOpacity, BackHandler } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../../context/ThemeContext';
 import { PopupPayload, PopupType } from '../../context/FeedbackContext';
@@ -196,11 +189,7 @@ export const ModernPopup: React.FC<ModernPopupProps> = ({ popup, onDismiss }) =>
   };
 
   return (
-    <View
-      testID="modern-popup-overlay"
-      style={styles.overlayRoot}
-      accessibilityViewIsModal={true}
-    >
+    <View testID="modern-popup-overlay" style={styles.overlayRoot} accessibilityViewIsModal={true}>
       <Animated.View style={[styles.backdrop, { opacity: opacityAnim }]}>
         <TouchableOpacity
           style={StyleSheet.absoluteFill}

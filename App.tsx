@@ -62,17 +62,17 @@ import { StorageSanitizer } from './src/services/storage/storageSanitizer';
 import { Env } from './src/config/env';
 import { hydrateSplashCache } from './src/services/splash/splashCacheService';
 
-// Ensure browser omits external Referer on Web to prevent CDN hotlink blocks (Cloudflare 403)
+// Use strict-origin-when-cross-origin at document level; individual external images use no-referrer as needed
 if (Platform.OS === 'web' && typeof document !== 'undefined') {
   try {
     let meta = document.querySelector('meta[name="referrer"]');
     if (!meta) {
       meta = document.createElement('meta');
       meta.setAttribute('name', 'referrer');
-      meta.setAttribute('content', 'no-referrer');
+      meta.setAttribute('content', 'strict-origin-when-cross-origin');
       document.head.appendChild(meta);
     } else {
-      meta.setAttribute('content', 'no-referrer');
+      meta.setAttribute('content', 'strict-origin-when-cross-origin');
     }
   } catch {}
 }
@@ -416,6 +416,7 @@ const MainAppContent: React.FC = () => {
     let mounted = true;
     HabitNotificationQueue.resetStartupSession();
     StorageSanitizer.runStartupSanitization().catch(() => {});
+    installGlobalErrorHandlers();
 
     ConsentService.getConsentState()
       .then((saved) => {
@@ -424,7 +425,6 @@ const MainAppContent: React.FC = () => {
         setConsentLoaded(true);
         if (saved?.telemetryAndCrashConsent) {
           TelemetryService.initialize();
-          installGlobalErrorHandlers();
         }
         if (saved?.pushTokenConsent) {
           PushNotificationService.syncGrantedPushRegistration().catch(() => {});
@@ -644,9 +644,6 @@ const styles = StyleSheet.create({
     borderRadius: shape.full,
     ...Platform.select({
       web: {
-        outlineStyle: 'none' as any,
-        outlineWidth: 0 as any,
-        boxShadow: 'none' as any,
         userSelect: 'none' as any,
         WebkitTapHighlightColor: 'transparent' as any,
       },

@@ -506,7 +506,8 @@ export const ProfileCourseSummary: React.FC<ProfileCourseSummaryProps> = ({
                             },
                           ]}
                           onPress={() => {
-                            const firstLessonId = course.modules?.[0]?.lessons?.[0]?.id || targetLessonId;
+                            const firstLessonId =
+                              course.modules?.[0]?.lessons?.[0]?.id || targetLessonId;
                             if (firstLessonId && onNavigateToLesson) {
                               onNavigateToLesson(course.id, firstLessonId);
                             } else {

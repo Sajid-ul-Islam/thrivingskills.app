@@ -1,13 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SecureStorageService } from '../storage/secureStorage';
 
-export type ByokProvider =
-  | 'gemini'
-  | 'claude'
-  | 'openai'
-  | 'deepseek'
-  | 'groq'
-  | 'openrouter';
+export type ByokProvider = 'gemini' | 'claude' | 'openai' | 'deepseek' | 'groq' | 'openrouter';
 
 export interface ByokPublicConfig {
   provider: ByokProvider;
@@ -242,7 +236,11 @@ export class ByokAiService {
       const guessed = detectProviderFromKey(apiKey);
       if (guessed) candidates.push(guessed);
       // Both OpenAI and DeepSeek use `sk-` prefixes; probe DeepSeek automatically if OpenAI rejects `sk-`
-      if (apiKey.startsWith('sk-') && !apiKey.startsWith('sk-proj-') && !apiKey.startsWith('sk-ant-')) {
+      if (
+        apiKey.startsWith('sk-') &&
+        !apiKey.startsWith('sk-proj-') &&
+        !apiKey.startsWith('sk-ant-')
+      ) {
         if (!candidates.includes('deepseek')) candidates.push('deepseek');
       }
       if (candidates.length === 0) {
@@ -384,13 +382,12 @@ export class ByokAiService {
         throw new Error(`Claude API returned HTTP ${res.status}`);
       }
       const data = await res.json();
-      const text =
-        Array.isArray(data?.content)
-          ? data.content
-              .map((c: any) => (c?.type === 'text' ? c.text : ''))
-              .join('')
-              .trim()
-          : '';
+      const text = Array.isArray(data?.content)
+        ? data.content
+            .map((c: any) => (c?.type === 'text' ? c.text : ''))
+            .join('')
+            .trim()
+        : '';
       if (!text) throw new Error('Empty Claude response');
       return { text, providerLabel: config.providerLabel, model: config.model };
     }

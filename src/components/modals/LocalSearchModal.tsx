@@ -307,9 +307,7 @@ export const LocalSearchModal: React.FC<LocalSearchModalProps> = ({
                 <Text style={{ fontWeight: '800', color: '#059669' }}>{suggestedEnhancement}</Text>
               </Text>
               <View style={styles.nanoBadgeTag}>
-                <Text style={styles.nanoBadgeText}>
-                  {isBangla ? 'স্মার্ট ম্যাচ' : 'Smart Match'}
-                </Text>
+                <Text style={styles.nanoBadgeText}>{isBangla ? 'স্মার্ট ম্যাচ' : 'Smart Match'}</Text>
               </View>
             </TouchableOpacity>
           )}

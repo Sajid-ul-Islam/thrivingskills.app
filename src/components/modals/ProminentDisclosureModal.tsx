@@ -116,9 +116,7 @@ export const ProminentDisclosureModal: React.FC<ProminentDisclosureModalProps> =
               />
               <View style={{ flex: 1 }}>
                 <Text style={[styles.itemTitle, { color: colors.text }]}>
-                  {isBangla
-                    ? 'পুশ নোটিফিকেশন ও ডিভাইস টোকেন'
-                    : 'Push Notifications & Device Token'}
+                  {isBangla ? 'পুশ নোটিফিকেশন ও ডিভাইস টোকেন' : 'Push Notifications & Device Token'}
                 </Text>
                 <Text style={[styles.itemDesc, { color: colors.textMuted }]}>
                   {isBangla
@@ -144,9 +142,7 @@ export const ProminentDisclosureModal: React.FC<ProminentDisclosureModalProps> =
               }}
               activeOpacity={0.88}
               accessibilityRole="button"
-              accessibilityLabel={
-                isBangla ? 'সম্মতি দিন ও চালিয়ে যান' : 'Accept and continue'
-              }
+              accessibilityLabel={isBangla ? 'সম্মতি দিন ও চালিয়ে যান' : 'Accept and continue'}
             >
               <Ionicons name="checkmark-circle" size={18} color="#FFFFFF" />
               <Text style={styles.primaryBtnText}>

@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   View,
   Text,
-  LayoutAnimation,
   StyleSheet,
   Modal,
   ScrollView,

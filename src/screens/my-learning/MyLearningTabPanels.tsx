@@ -45,8 +45,7 @@ export const EnrolledCoursesGrid: React.FC<EnrolledCoursesGridProps> = ({
       const percent = getCourseProgressPercentage(course.id);
       const progress = userProgress[course.id];
       const firstLessonId = course.modules?.[0]?.lessons?.[0]?.id || '';
-      const targetLessonId =
-        progress?.lastAccessedLessonId || firstLessonId || '';
+      const targetLessonId = progress?.lastAccessedLessonId || firstLessonId || '';
       const rewatchLessonId = firstLessonId || targetLessonId;
       const courseStatus = getCourseStatus(course.id);
       const cert = certificates.find((c) => c.courseId === course.id);
@@ -206,7 +205,9 @@ export const EnrolledCoursesGrid: React.FC<EnrolledCoursesGridProps> = ({
                       activeScale={0.96}
                       accessibilityRole="button"
                       accessibilityLabel={
-                        isBangla ? `${course.title} এর সনদপত্র দেখুন` : `View certificate for ${course.title}`
+                        isBangla
+                          ? `${course.title} এর সনদপত্র দেখুন`
+                          : `View certificate for ${course.title}`
                       }
                     >
                       <Ionicons name="ribbon" size={14} color={colors.onAccent} />

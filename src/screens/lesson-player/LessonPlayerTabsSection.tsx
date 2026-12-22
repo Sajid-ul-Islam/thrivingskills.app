@@ -118,130 +118,132 @@ export const LessonPlayerTabsSection: React.FC<LessonPlayerTabsSectionProps> = (
 
   return (
     <>
-    <LessonActionBar
-      currentLesson={displayLesson}
-      course={course}
-      isLessonCompleted={isLessonCompleted}
-      onOpenFlashcards={onOpenFlashcards}
-      onOpenAiTutor={onOpenAiTutor}
-      onMarkComplete={onMarkComplete}
-    />
+      <LessonActionBar
+        currentLesson={displayLesson}
+        course={course}
+        isLessonCompleted={isLessonCompleted}
+        onOpenFlashcards={onOpenFlashcards}
+        onOpenAiTutor={onOpenAiTutor}
+        onMarkComplete={onMarkComplete}
+      />
 
-    <View style={[styles.tabsStrip, { borderBottomColor: colors.border }]}>
-      {tabs.map((tab, idx) => {
-        const isActive = activeTab === tab.id;
-        return (
-          <TouchableOpacity
-            key={tab.id}
-            style={[
-              styles.tabButton,
-              { borderBottomColor: isActive ? colors.primary : 'transparent' },
-            ]}
-            onPress={() => onTabPress(tab.id, idx)}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: isActive }}
-            accessibilityLabel={tab.label}
-          >
-            <Ionicons
-              name={tab.icon}
-              size={15}
-              color={isActive ? colors.primary : colors.textMuted}
-            />
-            <Text
+      <View style={[styles.tabsStrip, { borderBottomColor: colors.border }]}>
+        {tabs.map((tab, idx) => {
+          const isActive = activeTab === tab.id;
+          return (
+            <TouchableOpacity
+              key={tab.id}
               style={[
-                styles.tabButtonText,
-                {
-                  color: isActive ? colors.primary : colors.textMuted,
-                  fontWeight: isActive ? '700' : '500',
-                },
+                styles.tabButton,
+                { borderBottomColor: isActive ? colors.primary : 'transparent' },
               ]}
-              numberOfLines={1}
-              ellipsizeMode="tail"
+              onPress={() => onTabPress(tab.id, idx)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: isActive }}
+              accessibilityLabel={tab.label}
             >
-              {tab.label}
-            </Text>
-          </TouchableOpacity>
-        );
-      })}
-    </View>
-
-    <ScrollView
-      ref={tabScrollViewRef}
-      horizontal
-      pagingEnabled
-      showsHorizontalScrollIndicator={false}
-      onMomentumScrollEnd={onTabScrollEnd}
-      style={styles.horizontalPagingScroll}
-    >
-      <View style={{ width: screenWidth }}>
-        <LessonPlaylistTab
-          currentLessonId={currentLesson.id}
-          allLessons={allLessons}
-          completedLessonIds={completedLessonIds}
-          isCourseCompleted={isCourseCompleted}
-          certificateEligibility={certificateEligibility}
-          isEnrolled={isEnrolled}
-          isAdmin={isPrivileged}
-          insetsBottom={insetsBottom}
-          onSelectLesson={(nextLessonId) => onSelectLesson(courseId, nextLessonId)}
-          onOpenQuiz={onOpenQuiz}
-          onOpenCertModal={onOpenCertModal}
-        />
+              <Ionicons
+                name={tab.icon}
+                size={15}
+                color={isActive ? colors.primary : colors.textMuted}
+              />
+              <Text
+                style={[
+                  styles.tabButtonText,
+                  {
+                    color: isActive ? colors.primary : colors.textMuted,
+                    fontWeight: isActive ? '700' : '500',
+                  },
+                ]}
+                numberOfLines={1}
+                ellipsizeMode="tail"
+              >
+                {tab.label}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
       </View>
 
-      <View style={{ width: screenWidth }}>
-        <LessonNotesTab
-          lessonNotes={lessonNotes}
-          insetsBottom={insetsBottom}
-          isStudyGuideSaved={isStudyGuideSaved}
-          onSaveStudyGuideOffline={onSaveStudyGuideOffline}
-          onOpenNewNote={onOpenNotesFAB}
-          onSeekTo={onSeekTo}
-          onDeleteNote={onDeleteNote}
-          showToast={showToast}
-        />
-      </View>
-
-      <View style={{ width: screenWidth, flex: 1, paddingHorizontal: 16, paddingTop: 10 }}>
-        <LessonTranscriptTab
-          currentPositionSeconds={currentPositionSeconds}
-          lessonTitle={displayLesson.title}
-          instructorName={course.instructor.name}
-          lessonSummary={displayLesson.summary}
-          lessonContent={rawLessonContent}
-          durationSeconds={totalLessonSeconds}
-          onSeekTo={onSeekTo}
-        />
-      </View>
-
-      <View style={{ width: screenWidth }}>
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={[
-            styles.tabContentScroll,
-            { paddingBottom: Math.max(insetsBottom, 16) + 80 },
-          ]}
-          nestedScrollEnabled
-        >
-          <CourseQnATab courseId={course.id} currentLessonTitle={currentLesson.title} />
-        </ScrollView>
-      </View>
-    </ScrollView>
-
-    {!isKeyboardVisible && (
-      <TouchableOpacity
-        style={styles.notesFAB}
-        onPress={onOpenNotesFAB}
-        activeOpacity={0.88}
-        accessibilityRole="button"
-        accessibilityLabel={
-          isBangla ? 'বর্তমান ভিডিও টাইমস্ট্যাম্পে নোট যোগ করুন' : 'Add Note at current video timestamp'
-        }
+      <ScrollView
+        ref={tabScrollViewRef}
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        onMomentumScrollEnd={onTabScrollEnd}
+        style={styles.horizontalPagingScroll}
       >
-        <Ionicons name="create" size={18} color="#FFFFFF" />
-        <Text style={styles.notesFABText}>{isBangla ? '+ নোট' : '+ Note'}</Text>
-      </TouchableOpacity>
-    )}
-  </>
+        <View style={{ width: screenWidth }}>
+          <LessonPlaylistTab
+            currentLessonId={currentLesson.id}
+            allLessons={allLessons}
+            completedLessonIds={completedLessonIds}
+            isCourseCompleted={isCourseCompleted}
+            certificateEligibility={certificateEligibility}
+            isEnrolled={isEnrolled}
+            isAdmin={isPrivileged}
+            insetsBottom={insetsBottom}
+            onSelectLesson={(nextLessonId) => onSelectLesson(courseId, nextLessonId)}
+            onOpenQuiz={onOpenQuiz}
+            onOpenCertModal={onOpenCertModal}
+          />
+        </View>
+
+        <View style={{ width: screenWidth }}>
+          <LessonNotesTab
+            lessonNotes={lessonNotes}
+            insetsBottom={insetsBottom}
+            isStudyGuideSaved={isStudyGuideSaved}
+            onSaveStudyGuideOffline={onSaveStudyGuideOffline}
+            onOpenNewNote={onOpenNotesFAB}
+            onSeekTo={onSeekTo}
+            onDeleteNote={onDeleteNote}
+            showToast={showToast}
+          />
+        </View>
+
+        <View style={{ width: screenWidth, flex: 1, paddingHorizontal: 16, paddingTop: 10 }}>
+          <LessonTranscriptTab
+            currentPositionSeconds={currentPositionSeconds}
+            lessonTitle={displayLesson.title}
+            instructorName={course.instructor.name}
+            lessonSummary={displayLesson.summary}
+            lessonContent={rawLessonContent}
+            durationSeconds={totalLessonSeconds}
+            onSeekTo={onSeekTo}
+          />
+        </View>
+
+        <View style={{ width: screenWidth }}>
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={[
+              styles.tabContentScroll,
+              { paddingBottom: Math.max(insetsBottom, 16) + 80 },
+            ]}
+            nestedScrollEnabled
+          >
+            <CourseQnATab courseId={course.id} currentLessonTitle={currentLesson.title} />
+          </ScrollView>
+        </View>
+      </ScrollView>
+
+      {!isKeyboardVisible && (
+        <TouchableOpacity
+          style={styles.notesFAB}
+          onPress={onOpenNotesFAB}
+          activeOpacity={0.88}
+          accessibilityRole="button"
+          accessibilityLabel={
+            isBangla
+              ? 'বর্তমান ভিডিও টাইমস্ট্যাম্পে নোট যোগ করুন'
+              : 'Add Note at current video timestamp'
+          }
+        >
+          <Ionicons name="create" size={18} color="#FFFFFF" />
+          <Text style={styles.notesFABText}>{isBangla ? '+ নোট' : '+ Note'}</Text>
+        </TouchableOpacity>
+      )}
+    </>
   );
 };

@@ -409,6 +409,9 @@ export const LearningProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       .catch(() => {});
   };
 
+  const { coursesRef: enrollmentCatalogCoursesRef, loadCourseDetail: loadEnrollmentCourseDetail } =
+    catalog;
+
   /**
    * Records enrollment locally ONLY after server-side confirmation (no blind queue mutation).
    */
@@ -436,7 +439,7 @@ export const LearningProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         const next = { ...prev };
         for (const courseId of uniqueIds) {
           if (next[courseId]) continue;
-          const course = catalog.coursesRef.current.find((c) => c.id === courseId);
+          const course = enrollmentCatalogCoursesRef.current.find((c) => c.id === courseId);
           const firstLessonId = course?.modules?.[0]?.lessons?.[0]?.id || `les-${courseId}-1`;
           next[courseId] = {
             courseId,
@@ -456,16 +459,23 @@ export const LearningProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       // Immediately hydrate any newly enrolled courses (or bundle items) missing from the local catalog
       // so My Courses displays them right away without requiring an app restart.
       for (const enrolledId of uniqueIds) {
-        const existingCourse = catalog.coursesRef.current.find((c) => c.id === enrolledId);
+        const existingCourse = enrollmentCatalogCoursesRef.current.find((c) => c.id === enrolledId);
         if (!existingCourse || !existingCourse.modules || existingCourse.modules.length === 0) {
-          Promise.resolve(catalog.loadCourseDetail(enrolledId)).catch(() => {});
+          Promise.resolve(loadEnrollmentCourseDetail(enrolledId)).catch(() => {});
         }
       }
       if (user?.id && token && !isOfflineRef.current) {
         syncUserEnrollments().catch(() => {});
       }
     },
-    [catalog.coursesRef, catalog.loadCourseDetail, userScope, user?.id, token, syncUserEnrollments]
+    [
+      enrollmentCatalogCoursesRef,
+      loadEnrollmentCourseDetail,
+      userScope,
+      user?.id,
+      token,
+      syncUserEnrollments,
+    ]
   );
 
   const markLessonCompleted = (courseId: string, lessonId: string) => {

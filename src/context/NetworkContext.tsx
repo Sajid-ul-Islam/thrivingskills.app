@@ -230,7 +230,11 @@ export const NetworkProvider: React.FC<{ children: React.ReactNode }> = ({ child
         // Silently drain offline mutation queue when network recovers
         SyncQueueManager.processQueue().catch(() => {});
       } else {
-        if (Date.now() < dismissedUntilRef.current || isOfflineRef.current || isCheckingRef.current) {
+        if (
+          Date.now() < dismissedUntilRef.current ||
+          isOfflineRef.current ||
+          isCheckingRef.current
+        ) {
           return;
         }
         if (offlineDebounceRef.current) return;
