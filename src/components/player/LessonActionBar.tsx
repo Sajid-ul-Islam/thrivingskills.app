@@ -5,6 +5,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { SpringPressable } from '../common/SpringPressable';
 import { triggerHaptic } from '../../utils/haptics';
+import { MIN_TOUCH_TARGET } from '../../theme/typography';
 import { Lesson, Course } from '../../types';
 
 interface LessonActionBarProps {
@@ -94,6 +95,7 @@ export const LessonActionBar: React.FC<LessonActionBarProps> = ({
           onPress={onMarkComplete}
           activeScale={0.96}
           accessibilityRole="button"
+          accessibilityState={{ checked: isLessonCompleted }}
           accessibilityLabel={
             isLessonCompleted ? 'Lesson already completed' : 'Mark lesson as complete'
           }
@@ -115,7 +117,7 @@ export const LessonActionBar: React.FC<LessonActionBarProps> = ({
                 ? 'সম্পন্ন'
                 : 'Completed'
               : isBangla
-                ? 'সম্পন্ন'
+                ? 'সম্পন্ন করুন'
                 : 'Complete'}
           </Text>
         </SpringPressable>
@@ -154,10 +156,12 @@ const styles = StyleSheet.create({
   aiTutorBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 4,
-    paddingHorizontal: 9,
-    paddingVertical: 6,
-    borderRadius: 16,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    minHeight: MIN_TOUCH_TARGET,
+    borderRadius: 22,
     borderWidth: 1,
   },
   aiTutorBtnText: {
@@ -165,9 +169,9 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   headerActionBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: MIN_TOUCH_TARGET,
+    height: MIN_TOUCH_TARGET,
+    borderRadius: 22,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -175,10 +179,12 @@ const styles = StyleSheet.create({
   completeBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 5,
     paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 18,
+    paddingVertical: 8,
+    minHeight: MIN_TOUCH_TARGET,
+    borderRadius: 22,
   },
   completeBtnText: {
     fontSize: 12,

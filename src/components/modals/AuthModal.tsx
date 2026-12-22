@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   View,
   Text,
@@ -12,6 +12,7 @@ import {
   LayoutAnimation,
   Image,
   BackHandler,
+  Animated,
 } from 'react-native';
 import { WebView } from 'react-native-webview';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -91,10 +92,61 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   const isDismissible = dismissible !== undefined ? dismissible : isAuthenticated;
   const [regStep, setRegStep] = useState<1 | 2>(initialMode === 'set_password' ? 2 : 1);
+  const backdropOpacity = useRef(new Animated.Value(0)).current;
+  const sheetTranslateY = useRef(new Animated.Value(28)).current;
+  const isClosingRef = useRef<boolean>(false);
+
+  const handleAnimatedClose = useCallback(() => {
+    if (isClosingRef.current) return;
+    isClosingRef.current = true;
+    Keyboard.dismiss();
+
+    if (typeof process !== 'undefined' && process.env?.NODE_ENV === 'test') {
+      isClosingRef.current = false;
+      onClose();
+      return;
+    }
+
+    Animated.parallel([
+      Animated.timing(backdropOpacity, {
+        toValue: 0,
+        duration: 160,
+        useNativeDriver: true,
+      }),
+      Animated.timing(sheetTranslateY, {
+        toValue: 32,
+        duration: 160,
+        useNativeDriver: true,
+      }),
+    ]).start(() => {
+      isClosingRef.current = false;
+      onClose();
+    });
+  }, [backdropOpacity, sheetTranslateY, onClose]);
+
+  useEffect(() => {
+    if (!visible) return;
+    isClosingRef.current = false;
+    backdropOpacity.setValue(0);
+    sheetTranslateY.setValue(28);
+    Animated.parallel([
+      Animated.timing(backdropOpacity, {
+        toValue: 1,
+        duration: 200,
+        useNativeDriver: true,
+      }),
+      Animated.spring(sheetTranslateY, {
+        toValue: 0,
+        damping: 24,
+        stiffness: 260,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [visible, backdropOpacity, sheetTranslateY]);
 
   const state = useAuthModalState({
     visible,
-    onClose,
+    onClose: handleAnimatedClose,
     initialMode,
     initialResetKey,
     initialResetLogin,
@@ -115,21 +167,21 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       Keyboard.dismiss();
       if (isDismissible) {
-        onClose();
+        handleAnimatedClose();
       }
       return true;
     });
     return () => sub.remove();
-  }, [visible, isDismissible, onClose]);
+  }, [visible, isDismissible, handleAnimatedClose]);
 
   if (!visible) {
     return null;
   }
 
   return (
-    <View
+    <Animated.View
       testID="auth-modal-overlay"
-      style={styles.overlayRoot}
+      style={[styles.overlayRoot, { opacity: backdropOpacity }]}
       pointerEvents="box-none"
       accessibilityViewIsModal={true}
     >
@@ -143,7 +195,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           activeOpacity={1}
           onPress={() => {
             Keyboard.dismiss();
-            if (isDismissible) onClose();
+            if (isDismissible) handleAnimatedClose();
           }}
           accessibilityRole="button"
           accessibilityLabel="Close dialog"
@@ -249,7 +301,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             />
           </View>
         ) : (
-          <View
+          <Animated.View
             style={[
               styles.modalCard,
               isTablet && styles.modalCardTablet,
@@ -258,6 +310,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 borderColor: colors.border,
                 paddingBottom: state.isKeyboardVisible ? 12 : Math.max(insets.bottom, 20) + 12,
                 maxHeight: state.isKeyboardVisible ? '98%' : '92%',
+                transform: [{ translateY: sheetTranslateY }],
               },
             ]}
             accessibilityViewIsModal={true}
@@ -301,7 +354,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     styles.closeButtonInline,
                     { backgroundColor: isDark ? colors.surfaceSubtle : '#F1F5F9' },
                   ]}
-                  onPress={onClose}
+                  onPress={handleAnimatedClose}
                   accessibilityRole="button"
                   accessibilityLabel="Close dialog"
                 >
@@ -916,7 +969,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     }}
                     onEditRegistration={state.handleEditRegistration}
                     isDismissible={isDismissible}
-                    onClose={onClose}
+                    onClose={handleAnimatedClose}
                   />
                 ) : (
                   <AuthLoginForm
@@ -948,9 +1001,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 official LMS.
               </Text>
             </ScrollView>
-          </View>
+          </Animated.View>
         )}
       </KeyboardAvoidingView>
-    </View>
+    </Animated.View>
   );
 };

@@ -408,6 +408,7 @@ export const InstructorsModal: React.FC<InstructorsModalProps> = ({
 
         {/* Content */}
         <ScrollView
+          keyboardShouldPersistTaps="handled"
           contentContainerStyle={[
             styles.scrollContent,
             { paddingBottom: Math.max(insets.bottom, 24) + 20 },

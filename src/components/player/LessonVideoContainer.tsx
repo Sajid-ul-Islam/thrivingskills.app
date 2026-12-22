@@ -4,6 +4,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { WebView } from 'react-native-webview';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { useFeedbackActions } from '../../context/FeedbackContext';
 import { triggerHaptic } from '../../utils/haptics';
 import { MIN_TOUCH_TARGET } from '../../theme/typography';
 import {
@@ -282,8 +283,10 @@ export function buildLessonVideoHtml(
       if (videoEl) {
         videoEl.addEventListener('loadedmetadata', function() {
           var dur = Number(videoEl.duration) || 0;
+          var vw = Number(videoEl.videoWidth) || 0;
+          var vh = Number(videoEl.videoHeight) || 0;
           applyInitialSeekAndRate(dur);
-          post({ type: 'VIDEO_LOADED', duration: dur, provider: 'html5' });
+          post({ type: 'VIDEO_LOADED', duration: dur, videoWidth: vw, videoHeight: vh, provider: 'html5' });
         });
         videoEl.addEventListener('play', function() {
           post({ type: 'PLAY_STATE', playing: true, currentTime: Number(videoEl.currentTime) || 0, duration: Number(videoEl.duration) || 0 });
@@ -380,7 +383,16 @@ export function buildLessonVideoHtml(
                   }
                 },
                 onError: function(ev) {
-                  post({ type: 'VIDEO_ERROR', message: 'YouTube embed error (' + (ev && ev.data) + ')' });
+                  var code = ev && ev.data;
+                  var msg = 'YouTube embed error (' + code + ')';
+                  if (code === 101 || code === 150 || code === 152 || code === 153) {
+                    msg = 'This YouTube video restricts embedded playback. Tap "Open Browser" to watch directly in YouTube.';
+                  } else if (code === 100) {
+                    msg = 'This YouTube video is unavailable or private.';
+                  } else if (code === 5) {
+                    msg = 'HTML5 player error on this video. Try "Open Browser".';
+                  }
+                  post({ type: 'VIDEO_ERROR', message: msg });
                 }
               }
             });
@@ -456,6 +468,7 @@ interface LessonVideoContainerProps {
   onPlayStateChange: (playing: boolean) => void;
   onVideoEnded?: () => void;
   formatSeconds: (sec: number) => string;
+  safeInsets?: { top: number; bottom: number; left: number; right: number };
 }
 
 export const LessonVideoContainer: React.FC<LessonVideoContainerProps> = ({
@@ -514,9 +527,11 @@ export const LessonVideoContainer: React.FC<LessonVideoContainerProps> = ({
   onPlayStateChange,
   onVideoEnded,
   formatSeconds,
+  safeInsets,
 }) => {
   const { colors, isDark } = useTheme();
   const { isBangla } = useLanguage();
+  const { showToast } = useFeedbackActions();
   const effectiveHasVideo = hasVideo ?? Boolean(activeVideoUrl);
   const isPaidCourse = Boolean(
     (course.priceBdt && course.priceBdt > 0) || (course.price && course.price > 0)
@@ -527,6 +542,12 @@ export const LessonVideoContainer: React.FC<LessonVideoContainerProps> = ({
   const [webViewError, setWebViewError] = useState<string | null>(null);
   const [isWebViewLoading, setIsWebViewLoading] = useState<boolean>(false);
   const [webViewReloadKey, setWebViewReloadKey] = useState<number>(0);
+  const [videoAspectRatio, setVideoAspectRatio] = useState<number | null>(null);
+  const [contentFit, setContentFit] = useState<'contain' | 'cover'>('contain');
+
+  useEffect(() => {
+    setVideoAspectRatio(null);
+  }, [currentLesson.id, activeVideoUrl]);
 
   useEffect(() => {
     setWebViewError(null);
@@ -601,6 +622,14 @@ export const LessonVideoContainer: React.FC<LessonVideoContainerProps> = ({
         if (typeof msg.duration === 'number' && msg.duration > 0) {
           onDurationDetected?.(msg.duration);
         }
+        if (
+          typeof msg.videoWidth === 'number' &&
+          typeof msg.videoHeight === 'number' &&
+          msg.videoWidth > 0 &&
+          msg.videoHeight > 0
+        ) {
+          setVideoAspectRatio(msg.videoWidth / msg.videoHeight);
+        }
       } else if (msg.type === 'PLAY_STATE') {
         setIsWebViewLoading(false);
         onPlayStateChange(Boolean(msg.playing));
@@ -634,10 +663,34 @@ export const LessonVideoContainer: React.FC<LessonVideoContainerProps> = ({
     } catch {}
   };
 
+  const adaptivePortraitStyle = (() => {
+    if (isFullscreen || isCommuteMode || !videoAspectRatio) return undefined;
+    const clampedRatio = Math.max(0.85, Math.min(2.1, videoAspectRatio));
+    const maxHeight = Math.max(200, Math.round((windowDimensions.height || 800) * 0.44));
+    return { aspectRatio: clampedRatio, maxHeight };
+  })();
+
+  const handleToggleContentFit = () => {
+    const nextFit = contentFit === 'contain' ? 'cover' : 'contain';
+    setContentFit(nextFit);
+    showToast({
+      message:
+        nextFit === 'cover'
+          ? isBangla
+            ? 'পুরো স্ক্রিন জুড়ে ভিডিও দেখানো হচ্ছে (কালো অংশ অপসারিত)'
+            : 'Fill Screen: video scaled to fill available space'
+          : isBangla
+            ? 'মূল অনুপাতে ফিট করা হয়েছে'
+            : 'Fit Screen: original aspect ratio',
+      type: 'info',
+    });
+  };
+
   return (
     <View
       style={[
         styles.stickyPlayerFrame,
+        adaptivePortraitStyle,
         isCommuteMode && !isFullscreen && styles.commuteExpandedFrame,
         isFullscreen &&
           (isDeviceLandscape
@@ -868,7 +921,7 @@ export const LessonVideoContainer: React.FC<LessonVideoContainerProps> = ({
               <Text style={styles.comingSoonNextBtnText}>
                 {isBangla ? 'পরবর্তী লেসন' : 'Next Lesson'}
               </Text>
-              <Ionicons name="arrow-forward" size={15} color="#102F53" />
+              <Ionicons name="arrow-forward" size={15} color="#FFFFFF" />
             </TouchableOpacity>
           )}
         </View>
@@ -887,8 +940,14 @@ export const LessonVideoContainer: React.FC<LessonVideoContainerProps> = ({
                 playbackSpeed={parseFloat(playbackSpeed) || 1.0}
                 initialPositionSeconds={initialPositionSeconds}
                 isCommuteMode={isCommuteMode}
+                contentFit={contentFit}
                 onProgress={onProgressUpdate}
                 onPlayStateChange={onPlayStateChange}
+                onVideoDimensions={(w, h) => {
+                  if (w > 0 && h > 0) {
+                    setVideoAspectRatio(w / h);
+                  }
+                }}
                 onEnd={onVideoEnded || onMarkComplete}
                 onError={(msg) => setWebViewError(msg)}
                 onPictureInPictureStart={onPictureInPictureStart}
@@ -1038,6 +1097,10 @@ export const LessonVideoContainer: React.FC<LessonVideoContainerProps> = ({
               subtitle={moduleTitle}
               isLocked={isScreenLocked}
               onToggleLock={onToggleScreenLock}
+              contentFit={contentFit}
+              onToggleContentFit={handleToggleContentFit}
+              isBangla={isBangla}
+              safeInsets={safeInsets}
             />
           ) : (
             /* Minimalist Floating Controls for Embedded Video (Vimeo / YouTube) */
@@ -1132,34 +1195,31 @@ export const LessonVideoContainer: React.FC<LessonVideoContainerProps> = ({
                 style={[
                   styles.autoplayCard,
                   {
-                    backgroundColor: isDark ? '#1E1B4B' : '#EEF2FF',
-                    borderColor: '#6366F1',
+                    backgroundColor: isDark ? colors.surfaceCard : '#102F53',
+                    borderColor: '#E34234',
                   },
                 ]}
               >
                 <View
                   style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}
                 >
-                  <Ionicons name="play-forward-circle" size={18} color="#6366F1" />
+                  <Ionicons name="play-forward-circle" size={18} color="#E34234" />
                   <Text style={styles.autoplayBadgeText}>
                     {isBangla ? 'স্বয়ংক্রিয় পরবর্তী পাঠ শুরু হচ্ছে' : 'CONTINUOUS AUTO-PLAY'}
                   </Text>
                 </View>
                 <Text style={styles.autoplayCountdownSec}>{autoplayCountdown}s</Text>
-                <Text
-                  style={[styles.autoplayNextTitle, { color: isDark ? '#FFFFFF' : '#1F2937' }]}
-                  numberOfLines={1}
-                >
+                <Text style={[styles.autoplayNextTitle, { color: '#FFFFFF' }]} numberOfLines={1}>
                   {nextLessonTitle || 'Next Lesson'}
                 </Text>
                 <View style={styles.autoplayActionsRow}>
                   <TouchableOpacity
-                    style={[styles.autoplayCancelBtn, { borderColor: colors.border }]}
+                    style={[styles.autoplayCancelBtn, { borderColor: 'rgba(255,255,255,0.35)' }]}
                     onPress={onCancelAutoplay}
                     accessibilityRole="button"
                     accessibilityLabel={isBangla ? 'স্বয়ংক্রিয় প্লেব্যাক বাতিল' : 'Cancel auto-play'}
                   >
-                    <Text style={[styles.autoplayCancelText, { color: colors.textMuted }]}>
+                    <Text style={[styles.autoplayCancelText, { color: 'rgba(255,255,255,0.85)' }]}>
                       {isBangla ? 'বাতিল' : 'Cancel'}
                     </Text>
                   </TouchableOpacity>
@@ -1315,10 +1375,12 @@ const styles = StyleSheet.create({
   lockedPurchaseBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 6,
     backgroundColor: '#E34234',
     paddingHorizontal: 14,
-    paddingVertical: 9,
+    paddingVertical: 10,
+    minHeight: MIN_TOUCH_TARGET,
     borderRadius: 8,
   },
   lockedPurchaseBtnText: {
@@ -1329,11 +1391,13 @@ const styles = StyleSheet.create({
   lockedPreviewBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 5,
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.4)',
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingVertical: 10,
+    minHeight: MIN_TOUCH_TARGET,
     borderRadius: 8,
   },
   lockedPreviewBtnText: {
@@ -1372,9 +1436,11 @@ const styles = StyleSheet.create({
   quizHeroBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 6,
     paddingHorizontal: 16,
-    paddingVertical: 9,
+    paddingVertical: 10,
+    minHeight: MIN_TOUCH_TARGET,
     borderRadius: 8,
   },
   quizHeroBtnText: {
@@ -1418,11 +1484,13 @@ const styles = StyleSheet.create({
   serverPlayerActionBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 4,
     backgroundColor: 'rgba(0,0,0,0.65)',
-    paddingHorizontal: 9,
-    paddingVertical: 6,
-    borderRadius: 14,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    minHeight: MIN_TOUCH_TARGET,
+    borderRadius: 16,
   },
   serverPlayerActionBtnActive: {
     backgroundColor: '#102F53',
@@ -1447,13 +1515,15 @@ const styles = StyleSheet.create({
   unlockPill: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 6,
     backgroundColor: '#102F53',
     borderColor: '#E34234',
     borderWidth: 1,
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    borderRadius: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    minHeight: MIN_TOUCH_TARGET,
+    borderRadius: 22,
   },
   unlockPillText: {
     color: '#FFFFFF',
@@ -1525,7 +1595,7 @@ const styles = StyleSheet.create({
     width: '85%',
   },
   autoplayBadgeText: {
-    color: '#6366F1',
+    color: '#E34234',
     fontSize: 10,
     fontWeight: '800',
     letterSpacing: 0.5,
@@ -1533,7 +1603,7 @@ const styles = StyleSheet.create({
   autoplayCountdownSec: {
     fontSize: 26,
     fontWeight: '900',
-    color: '#6366F1',
+    color: '#FFFFFF',
     marginVertical: 4,
     fontVariant: ['tabular-nums'],
   },
@@ -1549,8 +1619,11 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   autoplayCancelBtn: {
-    paddingHorizontal: 12,
-    paddingVertical: 7,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    minHeight: MIN_TOUCH_TARGET,
+    justifyContent: 'center',
+    alignItems: 'center',
     borderRadius: 8,
     borderWidth: 1,
   },
@@ -1561,10 +1634,12 @@ const styles = StyleSheet.create({
   autoplayPlayNowBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 4,
-    backgroundColor: '#6366F1',
-    paddingHorizontal: 14,
-    paddingVertical: 7,
+    backgroundColor: '#E34234',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    minHeight: MIN_TOUCH_TARGET,
     borderRadius: 8,
   },
   autoplayPlayNowText: {

@@ -77,7 +77,7 @@ export const LearnPressStatsGrid: React.FC<LearnPressStatsGridProps> = ({
       labelBn: 'সম্পন্ন',
       count: stats.finishedCount,
       icon: 'ribbon-outline',
-      color: '#4F46E5',
+      color: '#E34234',
     },
     {
       id: 'passed',
@@ -219,9 +219,9 @@ export const LearnPressStatsGrid: React.FC<LearnPressStatsGridProps> = ({
       titleBn: 'সম্পন্ন কোর্স',
       count: stats.finishedCount,
       iconName: 'ribbon-outline',
-      color: '#4F46E5', // Indigo
-      lightBg: 'rgba(79, 70, 229, 0.12)',
-      darkBg: 'rgba(79, 70, 229, 0.22)',
+      color: '#E34234',
+      lightBg: 'rgba(227, 66, 52, 0.12)',
+      darkBg: 'rgba(227, 66, 52, 0.22)',
     },
     {
       id: 'passed',

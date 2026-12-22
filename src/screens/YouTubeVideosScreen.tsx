@@ -9,15 +9,13 @@ import {
   Linking,
   ScrollView,
   RefreshControl,
-  Platform,
-  StatusBar as RNStatusBar,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useYouTube } from '../context/YouTubeContext';
-import { YouTubeCard, StateView } from '../components';
+import { Header, YouTubeCard, StateView } from '../components';
 import { YouTubeVideo, YOUTUBE_CHANNEL } from '../data/youtubeVideos';
 import { triggerHaptic } from '../utils/haptics';
 import { shape } from '../theme/shapes';
@@ -35,10 +33,6 @@ export const YouTubeVideosScreen: React.FC<YouTubeVideosScreenProps> = ({ onBack
   const { isBangla } = useLanguage();
   const { videos, savedVideos, isLoading, refreshVideos, playVideo } = useYouTube();
   const insets = useSafeAreaInsets();
-  const topInset = Math.max(
-    insets.top,
-    Platform.OS === 'android' ? RNStatusBar.currentHeight || 24 : 0
-  );
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<VideoCategory>('all');
@@ -139,66 +133,25 @@ export const YouTubeVideosScreen: React.FC<YouTubeVideosScreenProps> = ({ onBack
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      {/* Top Header */}
-      <View
-        style={[
-          styles.header,
-          {
-            backgroundColor: colors.surface,
-            borderBottomColor: colors.border,
-            paddingTop: topInset + 6,
-          },
-        ]}
-      >
-        <TouchableOpacity
-          style={[styles.backBtn, { backgroundColor: isDark ? '#2C2C2E' : '#F3F4F6' }]}
-          onPress={() => {
-            triggerHaptic('light');
-            onBack();
-          }}
-          accessibilityRole="button"
-          accessibilityLabel={isBangla ? 'ফিরে যান' : 'Back'}
-          hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-        >
-          <Ionicons
-            name={Platform.OS === 'ios' ? 'chevron-back' : 'arrow-back'}
-            size={22}
-            color={colors.text}
-          />
-        </TouchableOpacity>
-
-        <View style={styles.headerTitleContainer}>
-          <View style={styles.headerLogoRow}>
-            <Ionicons name="logo-youtube" size={20} color="#FF0000" />
-            <Text
-              style={[styles.headerTitle, { color: colors.text }]}
-              numberOfLines={1}
-              ellipsizeMode="tail"
-            >
-              {isBangla ? 'ইউটিউব শোকেস' : 'YouTube Showcase'}
-            </Text>
-          </View>
-          <Text
-            style={[styles.headerSubtitle, { color: colors.textMuted }]}
-            numberOfLines={1}
-            ellipsizeMode="tail"
+      <Header
+        showBack
+        onBack={onBack}
+        title={isBangla ? 'ইউটিউব শোকেস' : 'YouTube Showcase'}
+        subtitle={YOUTUBE_CHANNEL.handle}
+        rightAction={
+          <TouchableOpacity
+            style={styles.subscribeBtn}
+            onPress={() => {
+              triggerHaptic('selection');
+              handleOpenChannel();
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={isBangla ? 'ইউটিউবে সাবস্ক্রাইব করুন' : 'Subscribe on YouTube'}
           >
-            {YOUTUBE_CHANNEL.handle}
-          </Text>
-        </View>
-
-        <TouchableOpacity
-          style={styles.subscribeBtn}
-          onPress={() => {
-            triggerHaptic('selection');
-            handleOpenChannel();
-          }}
-          accessibilityRole="button"
-          accessibilityLabel={isBangla ? 'ইউটিউবে সাবস্ক্রাইব করুন' : 'Subscribe on YouTube'}
-        >
-          <Text style={styles.subscribeBtnText}>{isBangla ? 'সাবস্ক্রাইব' : 'Subscribe'}</Text>
-        </TouchableOpacity>
-      </View>
+            <Text style={styles.subscribeBtnText}>{isBangla ? 'সাবস্ক্রাইব' : 'Subscribe'}</Text>
+          </TouchableOpacity>
+        }
+      />
 
       {/* Search Bar & View Mode Toggle */}
       <View style={styles.searchSection}>

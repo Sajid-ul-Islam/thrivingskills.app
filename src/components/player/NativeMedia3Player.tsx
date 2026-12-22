@@ -1,6 +1,6 @@
 import { useRef, useImperativeHandle, forwardRef, useEffect, useState } from 'react';
 import { View, StyleSheet, ActivityIndicator, StyleProp, ViewStyle, Text } from 'react-native';
-import { useVideoPlayer, VideoView } from 'expo-video';
+import { useVideoPlayer, VideoView, VideoContentFit } from 'expo-video';
 import { useEventListener } from 'expo';
 
 export interface NativeMedia3PlayerProps {
@@ -8,8 +8,10 @@ export interface NativeMedia3PlayerProps {
   playbackSpeed?: number;
   initialPositionSeconds?: number;
   isCommuteMode?: boolean; // Background audio mode
+  contentFit?: VideoContentFit;
   onProgress?: (currentTime: number, duration: number) => void;
   onPlayStateChange?: (isPlaying: boolean) => void;
+  onVideoDimensions?: (width: number, height: number) => void;
   onEnd?: () => void;
   onError?: (message: string) => void;
   onPictureInPictureStart?: () => void;
@@ -37,8 +39,10 @@ export const NativeMedia3Player = forwardRef<NativeMedia3PlayerRef, NativeMedia3
       playbackSpeed = 1.0,
       initialPositionSeconds = 0,
       isCommuteMode = false,
+      contentFit = 'contain',
       onProgress,
       onPlayStateChange,
+      onVideoDimensions,
       onEnd,
       onError,
       onPictureInPictureStart,
@@ -102,6 +106,21 @@ export const NativeMedia3Player = forwardRef<NativeMedia3PlayerRef, NativeMedia3
     // Handle play to end
     useEventListener(player, 'playToEnd', () => {
       onEnd?.();
+    });
+
+    // Detect natural video dimensions for adaptive aspect-ratio sizing
+    useEventListener(player, 'videoTrackChange', ({ videoTrack }) => {
+      const size = videoTrack?.size;
+      if (size && size.width > 0 && size.height > 0) {
+        onVideoDimensions?.(size.width, size.height);
+      }
+    });
+
+    useEventListener(player, 'sourceLoad', ({ availableVideoTracks }) => {
+      const size = player.videoTrack?.size || availableVideoTracks?.[0]?.size;
+      if (size && size.width > 0 && size.height > 0) {
+        onVideoDimensions?.(size.width, size.height);
+      }
     });
 
     // Handle status change for buffering, initial resume seek, and honest stream error surfacing
@@ -189,7 +208,7 @@ export const NativeMedia3Player = forwardRef<NativeMedia3PlayerRef, NativeMedia3
           style={styles.videoView}
           allowsPictureInPicture
           startsPictureInPictureAutomatically={!isCommuteMode}
-          contentFit="contain"
+          contentFit={contentFit}
           nativeControls={false}
           onPictureInPictureStart={onPictureInPictureStart}
           onPictureInPictureStop={onPictureInPictureStop}

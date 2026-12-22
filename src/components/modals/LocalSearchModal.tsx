@@ -634,7 +634,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: shape.full,
     borderWidth: 1,
-    minHeight: 32,
+    minHeight: 44,
     justifyContent: 'center',
     alignItems: 'center',
   },

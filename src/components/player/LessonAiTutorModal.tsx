@@ -492,6 +492,7 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
           <ScrollView
             ref={scrollRef}
             style={styles.messagesScroll}
+            keyboardShouldPersistTaps="handled"
             contentContainerStyle={styles.messagesContent}
             showsVerticalScrollIndicator={false}
           >

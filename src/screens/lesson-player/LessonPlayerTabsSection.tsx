@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -6,8 +6,11 @@ import {
   TouchableOpacity,
   NativeSyntheticEvent,
   NativeScrollEvent,
+  Keyboard,
+  Platform,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { useLanguage } from '../../context/LanguageContext';
 import {
   LessonActionBar,
   LessonPlaylistTab,
@@ -94,8 +97,27 @@ export const LessonPlayerTabsSection: React.FC<LessonPlayerTabsSectionProps> = (
   onSeekTo,
   onDeleteNote,
   showToast,
-}) => (
-  <>
+}) => {
+  const { isBangla } = useLanguage();
+  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
+
+  useEffect(() => {
+    const showSub = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
+      () => setIsKeyboardVisible(true)
+    );
+    const hideSub = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
+      () => setIsKeyboardVisible(false)
+    );
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
+
+  return (
+    <>
     <LessonActionBar
       currentLesson={displayLesson}
       course={course}
@@ -117,6 +139,7 @@ export const LessonPlayerTabsSection: React.FC<LessonPlayerTabsSectionProps> = (
             ]}
             onPress={() => onTabPress(tab.id, idx)}
             accessibilityRole="tab"
+            accessibilityState={{ selected: isActive }}
             accessibilityLabel={tab.label}
           >
             <Ionicons
@@ -205,15 +228,20 @@ export const LessonPlayerTabsSection: React.FC<LessonPlayerTabsSectionProps> = (
       </View>
     </ScrollView>
 
-    <TouchableOpacity
-      style={styles.notesFAB}
-      onPress={onOpenNotesFAB}
-      activeOpacity={0.88}
-      accessibilityRole="button"
-      accessibilityLabel="Add Note at current video timestamp"
-    >
-      <Ionicons name="create" size={18} color="#FFFFFF" />
-      <Text style={styles.notesFABText}>+ Note</Text>
-    </TouchableOpacity>
+    {!isKeyboardVisible && (
+      <TouchableOpacity
+        style={styles.notesFAB}
+        onPress={onOpenNotesFAB}
+        activeOpacity={0.88}
+        accessibilityRole="button"
+        accessibilityLabel={
+          isBangla ? 'বর্তমান ভিডিও টাইমস্ট্যাম্পে নোট যোগ করুন' : 'Add Note at current video timestamp'
+        }
+      >
+        <Ionicons name="create" size={18} color="#FFFFFF" />
+        <Text style={styles.notesFABText}>{isBangla ? '+ নোট' : '+ Note'}</Text>
+      </TouchableOpacity>
+    )}
   </>
-);
+  );
+};

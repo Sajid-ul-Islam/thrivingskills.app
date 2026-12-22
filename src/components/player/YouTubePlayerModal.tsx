@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -57,6 +57,16 @@ export const YouTubePlayerModal: React.FC<YouTubePlayerModalProps> = ({
   const [playerLoading, setPlayerLoading] = useState<boolean>(true);
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
   const [playerError, setPlayerError] = useState<string | null>(null);
+  const loadingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (loadingTimeoutRef.current) {
+        clearTimeout(loadingTimeoutRef.current);
+        loadingTimeoutRef.current = null;
+      }
+    };
+  }, []);
 
   // Sync state if prop changes
   React.useEffect(() => {
@@ -66,6 +76,10 @@ export const YouTubePlayerModal: React.FC<YouTubePlayerModalProps> = ({
       setIsPlaying(true);
       setPlayerError(null);
       setPlayerLoading(true);
+      if (loadingTimeoutRef.current) clearTimeout(loadingTimeoutRef.current);
+      loadingTimeoutRef.current = setTimeout(() => {
+        setPlayerLoading(false);
+      }, 6000);
     }
   }, [video]);
 
@@ -218,18 +232,29 @@ export const YouTubePlayerModal: React.FC<YouTubePlayerModalProps> = ({
             ) : (
               <View style={{ width: playerWidth, height: playerHeight, position: 'relative' }}>
                 <YoutubePlayer
+                  key={cleanVideoId}
                   height={playerHeight}
                   width={playerWidth}
                   play={isPlaying}
                   videoId={cleanVideoId}
                   playbackRate={playbackSpeed}
-                  useLocalHTML={false}
+                  useLocalHTML={true}
                   baseUrlOverride="https://thrivingskill.com"
-                  onReady={() => setPlayerLoading(false)}
+                  onReady={() => {
+                    if (loadingTimeoutRef.current) {
+                      clearTimeout(loadingTimeoutRef.current);
+                      loadingTimeoutRef.current = null;
+                    }
+                    setPlayerLoading(false);
+                  }}
                   onChangeState={(state: string) => {
                     if (state === 'ended') setIsPlaying(false);
                   }}
                   onError={(error: string) => {
+                    if (loadingTimeoutRef.current) {
+                      clearTimeout(loadingTimeoutRef.current);
+                      loadingTimeoutRef.current = null;
+                    }
                     setPlayerError(error);
                     setPlayerLoading(false);
                   }}
@@ -246,6 +271,7 @@ export const YouTubePlayerModal: React.FC<YouTubePlayerModalProps> = ({
                   webViewProps={{
                     androidLayerType: 'hardware',
                     allowsInlineMediaPlayback: true,
+                    mediaPlaybackRequiresUserAction: false,
                     originWhitelist: ['*'],
                     headers: {
                       Referer: 'https://thrivingskill.com',

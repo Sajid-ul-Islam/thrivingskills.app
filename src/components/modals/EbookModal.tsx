@@ -389,6 +389,7 @@ export const EbookModal: React.FC<EbookModalProps> = ({
 
         {/* eBook Items */}
         <ScrollView
+          keyboardShouldPersistTaps="handled"
           contentContainerStyle={[
             styles.scrollContent,
             { paddingBottom: Math.max(insets.bottom, 24) + 20 },
@@ -596,7 +597,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: shape.full,
     borderWidth: 1.5,
-    minHeight: 32,
+    minHeight: 44,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -8,6 +8,9 @@ import {
   ScrollView,
   TextInput,
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  Keyboard,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -237,7 +240,12 @@ export const SupportContactModal: React.FC<SupportContactModalProps> = ({
       presentationStyle="pageSheet"
       onRequestClose={onClose}
     >
-      <View style={[styles.container, { backgroundColor: colors.background }]}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+      >
+        <View style={[styles.container, { backgroundColor: colors.background }]}>
         {/* Header Bar */}
         <View
           style={[
@@ -279,6 +287,8 @@ export const SupportContactModal: React.FC<SupportContactModalProps> = ({
 
         <ScrollView
           showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
           contentContainerStyle={[
             styles.scrollContent,
             { paddingBottom: Math.max(insets.bottom, 24) + 20 },
@@ -573,7 +583,10 @@ export const SupportContactModal: React.FC<SupportContactModalProps> = ({
 
               <TouchableOpacity
                 style={[styles.ticketSubmitBtn, { backgroundColor: colors.primary }]}
-                onPress={handleCreateTicket}
+                onPress={() => {
+                  Keyboard.dismiss();
+                  handleCreateTicket();
+                }}
                 disabled={isSubmittingTicket}
                 accessibilityRole="button"
                 accessibilityLabel="Submit Support Ticket"
@@ -670,6 +683,7 @@ export const SupportContactModal: React.FC<SupportContactModalProps> = ({
           </View>
         </ScrollView>
       </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 };

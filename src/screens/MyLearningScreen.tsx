@@ -14,6 +14,7 @@ import { useGamification } from '../context/GamificationContext';
 import { useLearning } from '../context/LearningContext';
 import { useAuth } from '../context/AuthContext';
 import { useYouTube } from '../context/YouTubeContext';
+import { triggerHaptic } from '../utils/haptics';
 import {
   Header,
   CertificateModal,
@@ -219,7 +220,10 @@ export const MyLearningScreen: React.FC<MyLearningScreenProps> = ({
                   styles.tabItem,
                   isActive && { borderBottomColor: colors.primary, borderBottomWidth: 2 },
                 ]}
-                onPress={() => setActiveTab(tab.id as TabMode)}
+                onPress={() => {
+                  triggerHaptic('selection');
+                  setActiveTab(tab.id as TabMode);
+                }}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: isActive }}
                 accessibilityLabel={isBangla ? `${tab.label} ট্যাব` : `${tab.label} tab`}

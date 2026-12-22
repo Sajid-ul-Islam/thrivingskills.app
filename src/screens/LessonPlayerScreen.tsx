@@ -9,6 +9,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useFeedbackActions } from '../context/FeedbackContext';
 import { Header, StateView, LessonVideoContainer, buildLessonVideoHtml } from '../components';
 import { triggerHaptic } from '../utils/haptics';
+import { MIN_TOUCH_TARGET } from '../theme/typography';
 import { LessonsService } from '../services/api/lessonsService';
 import { Lesson } from '../types';
 import { lessonPlayerStyles as styles } from './lesson-player/lessonPlayerStyles';
@@ -49,16 +50,20 @@ export const LessonPlayerScreen: React.FC<LessonPlayerScreenProps> = ({
   if (!course || !currentLesson) {
     return (
       <View style={[styles.container, { backgroundColor: colors.background }]}>
-        <Header showBack onBack={onBack} title="Lesson Player" />
+        <Header showBack onBack={onBack} title={isBangla ? 'লেসন প্লেয়ার' : 'Lesson Player'} />
         <View style={[styles.centerContainer, { paddingHorizontal: 20 }]}>
           {p.isLoadingCourseDetail ? (
             <ActivityIndicator size="large" color={colors.primary} />
           ) : (
             <StateView
               mode="error"
-              title="Lesson not found"
-              message="This lecture could not be loaded right now. Return to the course syllabus to choose another lesson."
-              primaryActionLabel="Go Back"
+              title={isBangla ? 'লেসন পাওয়া যায়নি' : 'Lesson not found'}
+              message={
+                isBangla
+                  ? 'এই লেকচারটি এখন লোড করা যায়নি। অন্য লেসন বেছে নিতে কোর্স সিলেবাসে ফিরে যান।'
+                  : 'This lecture could not be loaded right now. Return to the course syllabus to choose another lesson.'
+              }
+              primaryActionLabel={isBangla ? 'ফিরে যান' : 'Go Back'}
               onPrimaryAction={onBack}
             />
           )}
@@ -104,12 +109,13 @@ export const LessonPlayerScreen: React.FC<LessonPlayerScreenProps> = ({
                   {
                     flexDirection: 'row',
                     alignItems: 'center',
+                    justifyContent: 'center',
                     gap: 4,
-                    paddingHorizontal: 8,
-                    paddingVertical: 5,
-                    borderRadius: 14,
+                    paddingHorizontal: 10,
+                    paddingVertical: 6,
+                    borderRadius: 22,
                     borderWidth: 1,
-                    minHeight: 32,
+                    minHeight: MIN_TOUCH_TARGET,
                   },
                   p.isFocusMode
                     ? { backgroundColor: 'rgba(227, 66, 52, 0.12)', borderColor: '#E34234' }
@@ -130,6 +136,7 @@ export const LessonPlayerScreen: React.FC<LessonPlayerScreenProps> = ({
                   });
                 }}
                 accessibilityRole="button"
+                accessibilityState={{ selected: p.isFocusMode }}
                 accessibilityLabel="Toggle focus mode"
               >
                 <Ionicons
@@ -144,7 +151,7 @@ export const LessonPlayerScreen: React.FC<LessonPlayerScreenProps> = ({
                     color: p.isFocusMode ? '#E34234' : colors.text,
                   }}
                 >
-                  Focus
+                  {isBangla ? 'ফোকাস' : 'Focus'}
                 </Text>
               </TouchableOpacity>
 
@@ -176,6 +183,7 @@ export const LessonPlayerScreen: React.FC<LessonPlayerScreenProps> = ({
                   });
                 }}
                 accessibilityRole="button"
+                accessibilityState={{ selected: p.isCommuteMode }}
                 accessibilityLabel="Toggle commute background audio mode"
               >
                 <Ionicons
@@ -262,7 +270,13 @@ export const LessonPlayerScreen: React.FC<LessonPlayerScreenProps> = ({
             triggerHaptic('light');
             p.setIsScreenLocked(!p.isScreenLocked);
             showToast({
-              message: !p.isScreenLocked ? 'Screen Touches Locked' : 'Screen Unlocked',
+              message: !p.isScreenLocked
+                ? isBangla
+                  ? 'স্ক্রিন টাচ লক করা হয়েছে'
+                  : 'Screen Touches Locked'
+                : isBangla
+                  ? 'স্ক্রিন আনলক করা হয়েছে'
+                  : 'Screen Unlocked',
               type: 'info',
             });
           }}
@@ -323,6 +337,7 @@ export const LessonPlayerScreen: React.FC<LessonPlayerScreenProps> = ({
           }}
           onPlayStateChange={p.setIsPlaying}
           formatSeconds={formatSeconds}
+          safeInsets={insets}
         />
       </View>
 
@@ -401,12 +416,15 @@ export const LessonPlayerScreen: React.FC<LessonPlayerScreenProps> = ({
               onDeleteNote={(n) => {
                 deleteNote(n.id);
                 showToast({
-                  message: 'Note deleted',
+                  message: isBangla ? 'নোট মুছে ফেলা হয়েছে' : 'Note deleted',
                   type: 'info',
                   actionLabel: 'Undo',
                   onAction: () => {
                     restoreNote(n);
-                    showToast({ message: 'Note restored', type: 'success' });
+                    showToast({
+                      message: isBangla ? 'নোট পুনরুদ্ধার হয়েছে' : 'Note restored',
+                      type: 'success',
+                    });
                   },
                 });
               }}

@@ -146,6 +146,7 @@ export const LessonTranscriptTab: React.FC<LessonTranscriptTabProps> = ({
       {/* Transcript Items List */}
       <ScrollView
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.scrollList}
         nestedScrollEnabled
       >

@@ -3,6 +3,7 @@ import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { triggerHaptic } from '../../utils/haptics';
 import { shape } from '../../theme/shapes';
+import { MIN_TOUCH_TARGET } from '../../theme/typography';
 import { formatSeconds } from './lessonHelpers';
 
 interface LessonFocusPanelProps {
@@ -72,10 +73,12 @@ export const LessonFocusPanel: React.FC<LessonFocusPanelProps> = ({
             style={{
               flexDirection: 'row',
               alignItems: 'center',
+              justifyContent: 'center',
               gap: 4,
-              paddingHorizontal: 10,
-              paddingVertical: 5,
-              borderRadius: 12,
+              paddingHorizontal: 12,
+              paddingVertical: 8,
+              minHeight: MIN_TOUCH_TARGET,
+              borderRadius: 22,
               borderWidth: 1,
               borderColor: colors.border,
               backgroundColor: colors.surfaceSubtle,
@@ -120,7 +123,7 @@ export const LessonFocusPanel: React.FC<LessonFocusPanelProps> = ({
               {formatSeconds(currentPositionSeconds)} / {formatSeconds(totalLessonSeconds)}
             </Text>
             <Text style={{ fontSize: 12, fontWeight: '700', color: '#E34234' }}>
-              {progressPct}% Complete
+              {isBangla ? `${progressPct}% সম্পন্ন` : `${progressPct}% Complete`}
             </Text>
           </View>
         </View>

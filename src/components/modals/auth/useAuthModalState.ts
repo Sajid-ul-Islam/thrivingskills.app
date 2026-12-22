@@ -91,12 +91,18 @@ export function useAuthModalState({
   const resendTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
-    if (initialMode) setMode(initialMode);
-    if (initialResetKey) setResetKey(initialResetKey);
-    if (initialResetLogin) setResetLogin(initialResetLogin);
-    if (visible && initialInfoMessage) {
+    if (visible) {
+      if (initialMode) setMode(initialMode);
+      if (initialResetKey) setResetKey(initialResetKey);
+      if (initialResetLogin) setResetLogin(initialResetLogin);
+      if (initialInfoMessage) {
+        setErrorMessage(null);
+        setInfoMessage(initialInfoMessage);
+      }
+    } else {
+      setMode(initialMode || 'login');
       setErrorMessage(null);
-      setInfoMessage(initialInfoMessage);
+      setInfoMessage(null);
     }
   }, [initialMode, initialResetKey, initialResetLogin, initialInfoMessage, visible]);
 
@@ -199,34 +205,59 @@ export function useAuthModalState({
   const handleLogin = async () => {
     setTouched({ username: true, password: true });
     if (!username.trim() || !password.trim()) {
-      setErrorMessage('Please enter both username/email and password.');
+      setErrorMessage(
+        isBangla
+          ? 'অনুগ্রহ করে ইমেইল/ইউজারনেম এবং পাসওয়ার্ড লিখুন।'
+          : 'Please enter both username/email and password.'
+      );
       triggerHaptic('warning');
       return;
     }
 
+    Keyboard.dismiss();
     setErrorMessage(null);
     try {
-      await login(username.trim(), password);
-      showToast({ message: 'Signed in successfully!', type: 'success' });
+      await login(username.trim(), password, false);
+      triggerHaptic('success');
+      showToast({
+        message: isBangla ? 'সফলভাবে সাইন ইন হয়েছে!' : 'Signed in successfully!',
+        type: 'success',
+      });
       setInfoMessage(null);
       setUsername('');
       setPassword('');
       setTouched({});
       onClose();
     } catch (err: any) {
+      triggerHaptic('error');
       const code = String(err?.code || err?.data?.code || '');
       const message = String(err?.message || '');
 
       if (code.includes('invalid_username')) {
         setErrorMessage(
-          'Username or email is not registered. Please check spelling or create an account.'
+          isBangla
+            ? 'এই ইউজারনেম বা ইমেইলটি নিবন্ধিত নয়। বানান যাচাই করুন অথবা নতুন অ্যাকাউন্ট তৈরি করুন।'
+            : 'Username or email is not registered. Please check spelling or create an account.'
         );
       } else if (code.includes('incorrect_password')) {
-        setErrorMessage("Incorrect password. Please try again or tap 'Forgot Password' below.");
+        setErrorMessage(
+          isBangla
+            ? "পাসওয়ার্ডটি সঠিক নয়। আবার চেষ্টা করুন অথবা 'পাসওয়ার্ড ভুলে গেছেন' এ ট্যাপ করুন।"
+            : "Incorrect password. Please try again or tap 'Forgot Password' below."
+        );
       } else if (code.includes('empty_username')) {
-        setErrorMessage('Please enter your username or email address.');
+        setErrorMessage(
+          isBangla
+            ? 'অনুগ্রহ করে আপনার ইউজারনেম বা ইমেইল লিখুন।'
+            : 'Please enter your username or email address.'
+        );
       } else {
-        setErrorMessage(message || 'Authentication failed. Please check your credentials.');
+        setErrorMessage(
+          message ||
+            (isBangla
+              ? 'সাইন ইন ব্যর্থ হয়েছে। আপনার তথ্য যাচাই করে আবার চেষ্টা করুন।'
+              : 'Authentication failed. Please check your credentials.')
+        );
       }
     }
   };
@@ -527,12 +558,15 @@ export function useAuthModalState({
       return;
     }
 
+    Keyboard.dismiss();
     setErrorMessage(null);
     setIsSettingPassword(true);
     try {
       await confirmPasswordReset(resetLogin.trim(), resetKey.trim(), newPassword);
       showToast({
-        message: 'Password set successfully! Welcome to Thriving Skills 🎉',
+        message: isBangla
+          ? 'পাসওয়ার্ড সফলভাবে সেট হয়েছে! থ্রাইভিং স্কিলসে স্বাগতম 🎉'
+          : 'Password set successfully! Welcome to Thriving Skills 🎉',
         type: 'success',
       });
       triggerHaptic('success');
@@ -563,6 +597,7 @@ export function useAuthModalState({
       return;
     }
 
+    Keyboard.dismiss();
     setErrorMessage(null);
     setIsVerifyingEmailOtp(true);
     try {
@@ -576,6 +611,7 @@ export function useAuthModalState({
       setRegUsername('');
       setRegEmail('');
       setRegPhone('');
+      setRegPassword('');
       setRegOtpCode('');
       setStagingOtpHint(null);
       setRequiresEmailOtp(false);

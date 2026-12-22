@@ -397,13 +397,13 @@ const BrandDrawerContent: React.FC<
               <View
                 style={[
                   styles.navIconBg,
-                  { backgroundColor: isDark ? 'rgba(139, 92, 246, 0.18)' : '#F5F3FF' },
+                  { backgroundColor: isDark ? 'rgba(16, 47, 83, 0.35)' : '#E8EEF5' },
                 ]}
               >
                 <Ionicons
                   name="newspaper-outline"
                   size={18}
-                  color={isDark ? '#A78BFA' : '#8B5CF6'}
+                  color={isDark ? '#FFFFFF' : '#102F53'}
                 />
               </View>
               <View style={{ flex: 1 }}>
@@ -508,13 +508,13 @@ const BrandDrawerContent: React.FC<
               <View
                 style={[
                   styles.navIconBg,
-                  { backgroundColor: isDark ? 'rgba(139, 92, 246, 0.18)' : '#F5F3FF' },
+                  { backgroundColor: isDark ? 'rgba(16, 47, 83, 0.35)' : '#E8EEF5' },
                 ]}
               >
                 <Ionicons
                   name="analytics-outline"
                   size={18}
-                  color={isDark ? '#A78BFA' : '#8B5CF6'}
+                  color={isDark ? '#FFFFFF' : '#102F53'}
                 />
               </View>
               <Text style={[styles.navLabel, { color: colors.text }]}>Skill Assessment Center</Text>
@@ -721,7 +721,11 @@ const BrandDrawerContent: React.FC<
             {/* 14. HELP */}
             <TouchableOpacity style={styles.actionRow} onPress={() => setHelpFaqModalVisible(true)}>
               <View style={styles.actionLeft}>
-                <Ionicons name="help-circle-outline" size={18} color="#6366F1" />
+                <Ionicons
+                  name="help-circle-outline"
+                  size={18}
+                  color={isDark ? '#FFFFFF' : '#102F53'}
+                />
                 <Text style={[styles.actionLabel, { color: colors.text }]}>
                   {isBangla ? 'হেল্প ও এফএকিউ (HELP)' : 'HELP'}
                 </Text>

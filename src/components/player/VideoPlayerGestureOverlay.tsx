@@ -32,6 +32,10 @@ export interface VideoPlayerGestureOverlayProps {
   subtitle?: string;
   isLocked: boolean;
   onToggleLock: () => void;
+  contentFit?: 'contain' | 'cover';
+  onToggleContentFit?: () => void;
+  isBangla?: boolean;
+  safeInsets?: { top: number; bottom: number; left: number; right: number };
 }
 
 const formatSeconds = (sec: number): string => {
@@ -59,6 +63,10 @@ export const VideoPlayerGestureOverlay: React.FC<VideoPlayerGestureOverlayProps>
   subtitle,
   isLocked,
   onToggleLock,
+  contentFit = 'contain',
+  onToggleContentFit,
+  isBangla = false,
+  safeInsets,
 }) => {
   const [controlsVisible, setControlsVisible] = useState<boolean>(true);
   const [dimensions, setDimensions] = useState<{ width: number; height: number }>({
@@ -67,6 +75,7 @@ export const VideoPlayerGestureOverlay: React.FC<VideoPlayerGestureOverlayProps>
   });
   const [scrubWidth, setScrubWidth] = useState<number>(300);
   const scrubWidthRef = useRef<number>(300);
+  const [scrubPreviewSeconds, setScrubPreviewSeconds] = useState<number | null>(null);
 
   // Ripple feedback states for double-tap seek
   const [leftRippleActive, setLeftRippleActive] = useState<boolean>(false);
@@ -74,41 +83,19 @@ export const VideoPlayerGestureOverlay: React.FC<VideoPlayerGestureOverlayProps>
   const leftRippleAnim = useRef(new Animated.Value(0)).current;
   const rightRippleAnim = useRef(new Animated.Value(0)).current;
 
-  // Edge gesture states: brightness (left) & volume (right)
-  const [brightnessLevel, setBrightnessLevel] = useState<number>(75);
-  const [volumeLevel, setVolumeLevel] = useState<number>(80);
-  const [hudType, setHudType] = useState<'brightness' | 'volume' | null>(null);
-
   // Timer refs conforming to AGENTS.md Rule 3
   const controlsTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const hudTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const singleTapTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastTapRef = useRef<{ time: number; x: number }>({ time: 0, x: 0 });
-  const touchStartRef = useRef<{
-    x: number;
-    y: number;
-    edge: 'left' | 'right' | 'none';
-    initialVal: number;
-  }>({
-    x: 0,
-    y: 0,
-    edge: 'none',
-    initialVal: 0,
-  });
 
   // Keep state refs up to date
   const isLockedRef = useRef<boolean>(isLocked);
   isLockedRef.current = isLocked;
-  const brightnessRef = useRef<number>(brightnessLevel);
-  brightnessRef.current = brightnessLevel;
-  const volumeRef = useRef<number>(volumeLevel);
-  volumeRef.current = volumeLevel;
 
   // Teardown timers on unmount
   useEffect(() => {
     return () => {
       if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
-      if (hudTimeoutRef.current) clearTimeout(hudTimeoutRef.current);
       if (singleTapTimeoutRef.current) clearTimeout(singleTapTimeoutRef.current);
     };
   }, []);
@@ -146,14 +133,6 @@ export const VideoPlayerGestureOverlay: React.FC<VideoPlayerGestureOverlayProps>
       controlsTimeoutRef.current = null;
     }
   }, [controlsVisible, isPlaying, isLocked]);
-
-  const showHud = (type: 'brightness' | 'volume') => {
-    setHudType(type);
-    if (hudTimeoutRef.current) clearTimeout(hudTimeoutRef.current);
-    hudTimeoutRef.current = setTimeout(() => {
-      setHudType(null);
-    }, 1400);
-  };
 
   const triggerDoubleTapSeek = (isLeft: boolean) => {
     triggerHaptic('light');
@@ -199,43 +178,8 @@ export const VideoPlayerGestureOverlay: React.FC<VideoPlayerGestureOverlayProps>
   const panResponder = useRef(
     PanResponder.create({
       onStartShouldSetPanResponder: () => true,
-      onMoveShouldSetPanResponder: (_, gestureState) => {
-        return Math.abs(gestureState.dy) > 10;
-      },
-      onPanResponderGrant: (evt) => {
-        const { locationX, locationY } = evt.nativeEvent;
-        const width = dimensionsRef.current.width || 360;
-        const isLeftEdge = locationX < width * 0.35;
-        const isRightEdge = locationX > width * 0.65;
-
-        touchStartRef.current = {
-          x: locationX,
-          y: locationY,
-          edge: isLeftEdge ? 'left' : isRightEdge ? 'right' : 'none',
-          initialVal: isLeftEdge ? brightnessRef.current : isRightEdge ? volumeRef.current : 0,
-        };
-      },
-      onPanResponderMove: (_, gestureState) => {
-        if (isLockedRef.current) return;
-
-        const { edge, initialVal } = touchStartRef.current;
-        if (edge === 'none') return;
-
-        // Vertical swipe sensitivity: -dy increases value, +dy decreases
-        const height = dimensionsRef.current.height || 200;
-        const deltaPercent = Math.round((-gestureState.dy / height) * 100);
-        const newVal = Math.max(0, Math.min(100, initialVal + deltaPercent));
-
-        if (edge === 'left') {
-          setBrightnessLevel(newVal);
-          showHud('brightness');
-        } else if (edge === 'right') {
-          setVolumeLevel(newVal);
-          showHud('volume');
-        }
-      },
       onPanResponderRelease: (evt, gestureState) => {
-        const isSwipe = Math.abs(gestureState.dy) > 10 || Math.abs(gestureState.dx) > 10;
+        const isSwipe = Math.abs(gestureState.dy) > 14 || Math.abs(gestureState.dx) > 14;
         if (isSwipe) return;
 
         // Handle Tap / Double Tap
@@ -281,10 +225,24 @@ export const VideoPlayerGestureOverlay: React.FC<VideoPlayerGestureOverlayProps>
     }
   };
 
+  const displayPositionSeconds =
+    scrubPreviewSeconds !== null ? scrubPreviewSeconds : currentPositionSeconds;
   const percent =
     totalDurationSeconds > 0
-      ? Math.min(100, Math.max(0, (currentPositionSeconds / totalDurationSeconds) * 100))
+      ? Math.min(100, Math.max(0, (displayPositionSeconds / totalDurationSeconds) * 100))
       : 0;
+
+  const computeSeekFromLocationX = (locationX: number): number => {
+    const trackW = scrubWidthRef.current > 0 ? scrubWidthRef.current : scrubWidth;
+    const ratio = Math.max(0, Math.min(1, locationX / Math.max(1, trackW)));
+    return Math.round(ratio * totalDurationSeconds);
+  };
+
+  const fsTopPad = isFullscreen ? Math.max(12, safeInsets?.top || 0) : 10;
+  const fsBottomPad = isFullscreen ? Math.max(12, safeInsets?.bottom || 0) : 10;
+  const fsSidePad = isFullscreen
+    ? Math.max(18, safeInsets?.left || 0, safeInsets?.right || 0)
+    : 14;
 
   return (
     <View style={styles.overlayContainer} onLayout={onLayout} {...panResponder.panHandlers}>
@@ -338,42 +296,6 @@ export const VideoPlayerGestureOverlay: React.FC<VideoPlayerGestureOverlayProps>
         </Animated.View>
       )}
 
-      {/* VERTICAL EDGE SWIPE HUD (BRIGHTNESS / VOLUME) */}
-      {hudType !== null && (
-        <View style={styles.hudOverlay} pointerEvents="none">
-          <View style={styles.hudCard}>
-            <Ionicons
-              name={
-                hudType === 'brightness'
-                  ? brightnessLevel > 50
-                    ? 'sunny'
-                    : 'sunny-outline'
-                  : volumeLevel === 0
-                    ? 'volume-mute'
-                    : volumeLevel > 50
-                      ? 'volume-high'
-                      : 'volume-medium'
-              }
-              size={22}
-              color="#FFFFFF"
-            />
-            <View style={styles.hudProgressBarTrack}>
-              <View
-                style={[
-                  styles.hudProgressBarFill,
-                  {
-                    height: `${hudType === 'brightness' ? brightnessLevel : volumeLevel}%`,
-                  },
-                ]}
-              />
-            </View>
-            <Text style={styles.hudPercentText}>
-              {hudType === 'brightness' ? brightnessLevel : volumeLevel}%
-            </Text>
-          </View>
-        </View>
-      )}
-
       {/* SCREEN LOCKED FLOATING PADLOCK BADGE */}
       {isLocked ? (
         <View style={styles.lockedContainer}>
@@ -384,10 +306,16 @@ export const VideoPlayerGestureOverlay: React.FC<VideoPlayerGestureOverlayProps>
               onToggleLock();
             }}
             accessibilityRole="button"
-            accessibilityLabel="Screen is locked. Tap to unlock screen controls."
+            accessibilityLabel={
+              isBangla
+                ? 'স্ক্রিন লক করা আছে। আনলক করতে ট্যাপ করুন।'
+                : 'Screen is locked. Tap to unlock screen controls.'
+            }
           >
             <Ionicons name="lock-closed" size={22} color="#E34234" />
-            <Text style={styles.padlockUnlockText}>Screen Locked • Tap to Unlock</Text>
+            <Text style={styles.padlockUnlockText}>
+              {isBangla ? 'স্ক্রিন লকড • আনলক করতে ট্যাপ করুন' : 'Screen Locked • Tap to Unlock'}
+            </Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -395,7 +323,12 @@ export const VideoPlayerGestureOverlay: React.FC<VideoPlayerGestureOverlayProps>
         controlsVisible && (
           <View style={styles.controlsLayer} pointerEvents="box-none">
             {/* TOP BAR: Title, PiP, Screen Lock, Fullscreen */}
-            <View style={styles.topControlBar}>
+            <View
+              style={[
+                styles.topControlBar,
+                { paddingTop: fsTopPad, paddingHorizontal: fsSidePad },
+              ]}
+            >
               <View style={styles.topTitleCol}>
                 <Text style={styles.topLessonTitle} numberOfLines={1}>
                   {title}
@@ -505,8 +438,19 @@ export const VideoPlayerGestureOverlay: React.FC<VideoPlayerGestureOverlayProps>
               </TouchableOpacity>
             </View>
 
-            {/* BOTTOM BAR: Progress Bar, Time, Speed Pill, Media3 Quality Pill */}
-            <View style={styles.bottomControlBar}>
+            {/* BOTTOM BAR: Progress Bar, Time, Fit/Fill, Quality, Speed */}
+            <View
+              style={[
+                styles.bottomControlBar,
+                { paddingBottom: fsBottomPad, paddingHorizontal: fsSidePad },
+              ]}
+            >
+              {scrubPreviewSeconds !== null && (
+                <View style={[styles.scrubPreviewPill, { left: `${Math.max(8, Math.min(82, percent))}%` }]}>
+                  <Text style={styles.scrubPreviewText}>{formatSeconds(scrubPreviewSeconds)}</Text>
+                </View>
+              )}
+
               {/* Interactive Scrub Track */}
               <View
                 style={styles.progressTrackContainer}
@@ -517,36 +461,84 @@ export const VideoPlayerGestureOverlay: React.FC<VideoPlayerGestureOverlayProps>
                     setScrubWidth(w);
                   }
                 }}
+                hitSlop={{ top: 8, bottom: 8, left: 0, right: 0 }}
                 onStartShouldSetResponder={() => true}
-                onResponderRelease={(e) => {
+                onMoveShouldSetResponder={() => true}
+                onResponderGrant={(e) => {
                   if (totalDurationSeconds <= 0) return;
-                  const trackW = scrubWidthRef.current > 0 ? scrubWidthRef.current : scrubWidth;
-                  const ratio = Math.max(0, Math.min(1, e.nativeEvent.locationX / trackW));
+                  setScrubPreviewSeconds(computeSeekFromLocationX(e.nativeEvent.locationX));
+                }}
+                onResponderMove={(e) => {
+                  if (totalDurationSeconds <= 0) return;
+                  setScrubPreviewSeconds(computeSeekFromLocationX(e.nativeEvent.locationX));
+                }}
+                onResponderRelease={(e) => {
+                  setScrubPreviewSeconds(null);
+                  if (totalDurationSeconds <= 0) return;
                   triggerHaptic('selection');
-                  onSeekTo(Math.round(ratio * totalDurationSeconds));
+                  onSeekTo(computeSeekFromLocationX(e.nativeEvent.locationX));
                   resetControlsTimer();
                 }}
+                onResponderTerminate={() => setScrubPreviewSeconds(null)}
                 accessible={true}
                 accessibilityRole="adjustable"
                 accessibilityLabel="Seek video timeline"
                 accessibilityValue={{
                   min: 0,
                   max: Math.max(1, totalDurationSeconds),
-                  now: currentPositionSeconds,
+                  now: displayPositionSeconds,
                 }}
               >
                 <View style={styles.progressTrackBg}>
                   <View style={[styles.progressTrackFill, { width: `${percent}%` }]} />
                 </View>
+                <View style={[styles.progressThumb, { left: `${percent}%` }]} />
               </View>
 
               <View style={styles.bottomMetaRow}>
                 {/* Time Display */}
                 <Text style={styles.timeText}>
-                  {formatSeconds(currentPositionSeconds)} / {formatSeconds(totalDurationSeconds)}
+                  {formatSeconds(displayPositionSeconds)} / {formatSeconds(totalDurationSeconds)}
                 </Text>
 
                 <View style={styles.bottomRightPills}>
+                  {onToggleContentFit && (
+                    <TouchableOpacity
+                      style={[styles.qualityPill, contentFit === 'cover' && styles.speedPillActive]}
+                      onPress={() => {
+                        triggerHaptic('light');
+                        onToggleContentFit();
+                        resetControlsTimer();
+                      }}
+                      hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
+                      accessibilityRole="button"
+                      accessibilityLabel={
+                        contentFit === 'cover'
+                          ? isBangla
+                            ? 'ফিট স্ক্রিনে পরিবর্তন করুন'
+                            : 'Switch to fit screen'
+                          : isBangla
+                            ? 'পুরো স্ক্রিন জুড়ে দেখুন'
+                            : 'Fill screen to remove black bars'
+                      }
+                    >
+                      <Ionicons
+                        name={contentFit === 'cover' ? 'contract' : 'expand'}
+                        size={12}
+                        color="#FFFFFF"
+                      />
+                      <Text style={styles.qualityPillText}>
+                        {contentFit === 'cover'
+                          ? isBangla
+                            ? 'ফিল'
+                            : 'Fill'
+                          : isBangla
+                            ? 'ফিট'
+                            : 'Fit'}
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+
                   {/* Media3 ExoPlayer Quality Pill */}
                   <TouchableOpacity
                     style={styles.qualityPill}
@@ -554,6 +546,7 @@ export const VideoPlayerGestureOverlay: React.FC<VideoPlayerGestureOverlayProps>
                       triggerHaptic('light');
                       onOpenQualityModal();
                     }}
+                    hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
                     accessibilityRole="button"
                     accessibilityLabel={`Video streaming quality: ${videoQuality}`}
                   >
@@ -569,6 +562,7 @@ export const VideoPlayerGestureOverlay: React.FC<VideoPlayerGestureOverlayProps>
                       onCycleSpeed();
                       resetControlsTimer();
                     }}
+                    hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
                     accessibilityRole="button"
                     accessibilityLabel={`Playback speed: ${playbackSpeed}. Tap to cycle speed.`}
                   >
@@ -667,14 +661,34 @@ const styles = StyleSheet.create({
   bottomControlBar: {
     paddingHorizontal: 14,
     paddingBottom: 10,
+    position: 'relative',
+  },
+  scrubPreviewPill: {
+    position: 'absolute',
+    top: -26,
+    transform: [{ translateX: -22 }],
+    backgroundColor: '#102F53',
+    borderColor: '#E34234',
+    borderWidth: 1,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: shape.small,
+    zIndex: 25,
+  },
+  scrubPreviewText: {
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontWeight: '800',
+    fontVariant: ['tabular-nums'],
   },
   progressTrackContainer: {
-    height: 14,
+    height: 28,
     justifyContent: 'center',
-    marginBottom: 4,
+    marginBottom: 2,
+    position: 'relative',
   },
   progressTrackBg: {
-    height: 3,
+    height: 4,
     backgroundColor: 'rgba(255, 255, 255, 0.3)',
     borderRadius: 2,
     overflow: 'hidden',
@@ -682,6 +696,17 @@ const styles = StyleSheet.create({
   progressTrackFill: {
     height: '100%',
     backgroundColor: '#E34234',
+  },
+  progressThumb: {
+    position: 'absolute',
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: '#E34234',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    marginLeft: -6,
+    top: 8,
   },
   bottomMetaRow: {
     flexDirection: 'row',
@@ -693,6 +718,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '600',
     color: '#FFFFFF',
+    fontVariant: ['tabular-nums'],
   },
   bottomRightPills: {
     flexDirection: 'row',
@@ -702,13 +728,14 @@ const styles = StyleSheet.create({
   qualityPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(16, 47, 83, 0.75)',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(16, 47, 83, 0.78)',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.35)',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    paddingHorizontal: 9,
+    paddingVertical: 5,
     borderRadius: shape.medium,
-    minHeight: 28,
+    minHeight: 34,
     gap: 4,
   },
   qualityPillText: {
@@ -717,13 +744,13 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
   speedPill: {
-    backgroundColor: 'rgba(16, 47, 83, 0.75)',
+    backgroundColor: 'rgba(16, 47, 83, 0.78)',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.35)',
-    paddingHorizontal: 9,
-    paddingVertical: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
     borderRadius: shape.medium,
-    minHeight: 28,
+    minHeight: 34,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -736,7 +763,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#E34234',
     borderColor: '#E34234',
     borderRadius: shape.medium,
-    minHeight: 28,
+    minHeight: 34,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -764,41 +791,6 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '800',
     marginTop: 2,
-  },
-  hudOverlay: {
-    position: 'absolute',
-    top: '20%',
-    alignSelf: 'center',
-    zIndex: 35,
-  },
-  hudCard: {
-    backgroundColor: 'rgba(16, 47, 83, 0.94)',
-    borderRadius: shape.large,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    alignItems: 'center',
-    width: 68,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.25)',
-    gap: 8,
-  },
-  hudProgressBarTrack: {
-    width: 8,
-    height: 70,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
-    borderRadius: shape.extraSmall,
-    justifyContent: 'flex-end',
-    overflow: 'hidden',
-  },
-  hudProgressBarFill: {
-    width: '100%',
-    backgroundColor: '#E34234',
-    borderRadius: shape.extraSmall,
-  },
-  hudPercentText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#FFFFFF',
   },
   lockedContainer: {
     ...StyleSheet.absoluteFill,

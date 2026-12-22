@@ -8,6 +8,8 @@ import {
   PanResponder,
   useWindowDimensions,
   TouchableWithoutFeedback,
+  Keyboard,
+  Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -116,6 +118,7 @@ export const FloatingCrmWidget: React.FC<FloatingCrmWidgetProps> = React.memo(
     const defaultY = initialBounds.maxY;
 
     const [expanded, setExpanded] = useState(false);
+    const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
     const activeChannelRef = useRef<CrmChannel>('whatsapp');
     const [isDragging, setIsDragging] = useState(false);
     // Sticks to right edge by default per mobile UX best practices
@@ -485,7 +488,23 @@ export const FloatingCrmWidget: React.FC<FloatingCrmWidgetProps> = React.memo(
       })
     ).current;
 
-    if (isDismissed) {
+    // Hide floating CRM widget while soft keyboard is open so it never overlaps focused inputs
+    useEffect(() => {
+      const showSub = Keyboard.addListener(
+        Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
+        () => setIsKeyboardVisible(true)
+      );
+      const hideSub = Keyboard.addListener(
+        Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
+        () => setIsKeyboardVisible(false)
+      );
+      return () => {
+        showSub.remove();
+        hideSub.remove();
+      };
+    }, []);
+
+    if (isDismissed || isKeyboardVisible) {
       return null;
     }
 
