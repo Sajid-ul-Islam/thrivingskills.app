@@ -87,6 +87,7 @@ export class CacheManager {
       if (isFresh || allowStale) {
         return memoryEntry.data;
       }
+      this.memoryCache.delete(key);
     }
 
     // 2. Check persistent AsyncStorage
@@ -95,13 +96,12 @@ export class CacheManager {
       if (!raw) return null;
 
       const entry: CacheEntry<T> = JSON.parse(raw);
-      // Hydrate memory cache
-      this.memoryCache.set(key, entry);
-
       const isFresh = now - entry.timestamp < entry.ttl;
       if (isFresh || allowStale) {
+        this.memoryCache.set(key, entry);
         return entry.data;
       }
+      void AsyncStorage.removeItem(`@ts_cache_${key}`).catch(() => {});
     } catch {
       return null;
     }

@@ -458,7 +458,7 @@ export const LearningProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       for (const enrolledId of uniqueIds) {
         const existingCourse = catalog.coursesRef.current.find((c) => c.id === enrolledId);
         if (!existingCourse || !existingCourse.modules || existingCourse.modules.length === 0) {
-          catalog.loadCourseDetail(enrolledId).catch(() => {});
+          Promise.resolve(catalog.loadCourseDetail(enrolledId)).catch(() => {});
         }
       }
       if (user?.id && token && !isOfflineRef.current) {
@@ -810,7 +810,19 @@ export const LearningProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   );
 
   const isRsvpd = useCallback((workshopId: string) => rsvpSet.has(workshopId), [rsvpSet]);
-  const getCourseById = useCallback((courseId: string) => coursesById.get(courseId), [coursesById]);
+  const getCourseById = useCallback(
+    (courseId: string) => {
+      const cleanId = String(courseId || '').trim();
+      if (!cleanId) return undefined;
+      return (
+        coursesById.get(cleanId) ||
+        catalog.courses.find(
+          (c) => c.id === cleanId || (c.slug && c.slug.toLowerCase() === cleanId.toLowerCase())
+        )
+      );
+    },
+    [coursesById, catalog.courses]
+  );
   const getWorkshopById = useCallback(
     (workshopId: string) => catalog.workshops.find((w) => w.id === workshopId),
     [catalog.workshops]

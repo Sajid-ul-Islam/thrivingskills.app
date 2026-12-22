@@ -154,9 +154,10 @@ export const CourseDetailScreen: React.FC<CourseDetailScreenProps> = ({
               primaryActionLabel={isBangla ? 'আবার চেষ্টা করুন' : 'Retry'}
               onPrimaryAction={() => {
                 setLoadingDetail(true);
-                loadCourseDetail(courseId)
-                  .catch(() => {})
-                  .finally(() => setLoadingDetail(false));
+                Promise.all([
+                  loadCourseDetail(courseId).catch(() => null),
+                  refreshCourses().catch(() => null),
+                ]).finally(() => setLoadingDetail(false));
               }}
               secondaryActionLabel={isBangla ? 'ফিরে যান' : 'Go Back'}
               onSecondaryAction={onBack}

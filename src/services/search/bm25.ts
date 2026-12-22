@@ -62,7 +62,7 @@ export function tokenizeSearchText(text?: string, removeStopwords: boolean = fal
   const rawTokens = text
     .toLowerCase()
     .replace(/<[^>]+>/g, ' ')
-    .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?"'|[\]\\+]/g, ' ')
+    .replace(/[।॥.,\/#!$%\^&\*;:{}=\-_`~()?"'|[\]\\+]/g, ' ')
     .split(/\s+/)
     .filter((token) => token.length >= 2);
 

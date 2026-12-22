@@ -344,11 +344,36 @@ export class CoursesService {
     courseId: string | number,
     forceRefresh: boolean = false
   ): Promise<Course> {
-    const cacheKey = `course_detail_${courseId}`;
+    const normalizedId = String(courseId).trim();
+    const cacheKey = `course_detail_${normalizedId}`;
 
     const fetchDetailFromNetwork = async (): Promise<Course> => {
+      // LearnPress /courses/<id> only accepts numeric IDs; resolve slugs via ?slug=... first
+      if (!/^\d+$/.test(normalizedId)) {
+        const slugMatches = await HttpClient.get<any[]>(
+          Endpoints.LEARNPRESS.COURSES,
+          { slug: normalizedId, per_page: 1, _t: Date.now() },
+          { retries: 1 }
+        );
+        const resolvedNumericId = Array.isArray(slugMatches) ? slugMatches[0]?.id : undefined;
+        if (!resolvedNumericId) {
+          throw new Error(`Course "${normalizedId}" not found`);
+        }
+        const rawBySlug = await HttpClient.get<any>(
+          Endpoints.LEARNPRESS.COURSE_DETAIL(resolvedNumericId),
+          { _t: Date.now() },
+          {
+            headers: {
+              'Cache-Control': 'no-cache, no-store, must-revalidate',
+              Pragma: 'no-cache',
+            },
+          }
+        );
+        return transformWpCourse(rawBySlug);
+      }
+
       const raw = await HttpClient.get<any>(
-        Endpoints.LEARNPRESS.COURSE_DETAIL(courseId),
+        Endpoints.LEARNPRESS.COURSE_DETAIL(normalizedId),
         { _t: Date.now() },
         {
           headers: {

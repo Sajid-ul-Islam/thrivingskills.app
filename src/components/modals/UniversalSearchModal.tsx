@@ -21,6 +21,7 @@ import { useYouTube } from '../../context/YouTubeContext';
 import { Course } from '../../types';
 import { YouTubeVideo } from '../../data/youtubeVideos';
 import { GeminiNanoService } from '../../services/ai/geminiNanoService';
+import { computeBm25Scores, tokenizeSearchText } from '../../services/search/bm25';
 import { triggerHaptic } from '../../utils/haptics';
 import { shape } from '../../theme/shapes';
 import { typography, MIN_TOUCH_TARGET } from '../../theme/typography';
@@ -171,66 +172,81 @@ export const UniversalSearchModal: React.FC<UniversalSearchModalProps> = ({
     const trimmed = query.trim().toLowerCase();
     if (!trimmed) return [];
 
-    const results: UnifiedSearchResult[] = [];
+    const queryTokens = tokenizeSearchText(trimmed, true);
+    const candidates: { item: UnifiedSearchResult; searchableText: string }[] = [];
 
-    // Search Courses
     if (activeFilter === 'all' || activeFilter === 'courses') {
       courses.forEach((c) => {
-        if (
-          c.title.toLowerCase().includes(trimmed) ||
-          c.subtitle.toLowerCase().includes(trimmed) ||
-          c.instructor.name.toLowerCase().includes(trimmed) ||
-          (c.category && c.category.toLowerCase().includes(trimmed))
-        ) {
-          results.push({
+        candidates.push({
+          item: {
             type: 'course',
             id: `course-${c.id}`,
             data: c,
             title: c.title,
             subtitle: `${c.instructor.name} • ${c.durationHours}h • ${c.level}`,
             thumbnail: c.thumbnail,
-          });
-        }
+          },
+          searchableText: `${c.title} ${c.subtitle} ${c.instructor.name} ${c.category || ''}`,
+        });
       });
     }
 
-    // Search YouTube Masterclasses
     if (activeFilter === 'all' || activeFilter === 'youtube') {
       videos.forEach((v) => {
-        if (v.title.toLowerCase().includes(trimmed)) {
-          results.push({
+        candidates.push({
+          item: {
             type: 'youtube',
             id: `yt-${v.id}`,
             data: v,
             title: v.title,
             subtitle: `@ThrivingSkills • Masterclass Video`,
             thumbnail: v.thumbnail,
-          });
-        }
+          },
+          searchableText: v.title,
+        });
       });
     }
 
-    // Search Real Live Workshops & Masterclasses
     if (activeFilter === 'all' || activeFilter === 'workshops') {
       workshops.forEach((w) => {
-        if (
-          w.title.toLowerCase().includes(trimmed) ||
-          w.description.toLowerCase().includes(trimmed) ||
-          w.speaker.name.toLowerCase().includes(trimmed)
-        ) {
-          results.push({
+        candidates.push({
+          item: {
             type: 'workshop',
             id: `workshop-${w.id}`,
             data: w,
             title: w.title,
             subtitle: `${w.speaker.name} • ${w.duration} • ${w.date}`,
             thumbnail: w.thumbnail,
-          });
-        }
+          },
+          searchableText: `${w.title} ${w.description} ${w.speaker.name}`,
+        });
       });
     }
 
-    return results;
+    if (queryTokens.length === 0) {
+      return candidates
+        .filter((c) => c.searchableText.toLowerCase().includes(trimmed))
+        .map((c) => c.item);
+    }
+
+    const docs = candidates.map((c) => ({
+      id: c.item.id,
+      tokens: tokenizeSearchText(c.searchableText, true),
+    }));
+    const bm25Scores = computeBm25Scores(queryTokens, docs, { allowPrefixMatch: true });
+
+    const scored: { item: UnifiedSearchResult; score: number }[] = [];
+    for (const c of candidates) {
+      const lower = c.searchableText.toLowerCase();
+      const exactMatch = lower.includes(trimmed);
+      const bm25 = bm25Scores.get(c.item.id);
+      if (!exactMatch && !bm25) continue;
+      const rankScore = (exactMatch ? 10 : 0) + (bm25?.score || 0);
+      scored.push({ item: c.item, score: rankScore });
+    }
+
+    scored.sort((a, b) => b.score - a.score);
+    return scored.map((s) => s.item);
   }, [query, activeFilter, courses, workshops, videos]);
 
   const handleSelectItem = (item: UnifiedSearchResult) => {
@@ -720,10 +736,12 @@ const styles = StyleSheet.create({
   filterBar: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexWrap: 'wrap',
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderBottomWidth: 1,
     gap: 8,
+    rowGap: 6,
   },
   filterPill: {
     minHeight: MIN_TOUCH_TARGET,

@@ -13,6 +13,7 @@ import {
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../context/ThemeContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { useLearning } from '../../context/LearningContext';
 import { triggerHaptic } from '../../utils/haptics';
 import {
@@ -41,6 +42,7 @@ export const LocalSearchModal: React.FC<LocalSearchModalProps> = ({
   onSelectLesson,
 }) => {
   const { colors, isDark } = useTheme();
+  const { isBangla } = useLanguage();
   const insets = useSafeAreaInsets();
   const { courses, notes } = useLearning();
 
@@ -248,7 +250,11 @@ export const LocalSearchModal: React.FC<LocalSearchModalProps> = ({
               <TextInput
                 ref={inputRef}
                 style={[styles.searchInput, { color: colors.text }]}
-                placeholder="Search courses, lessons, notes & flashcards..."
+                placeholder={
+                  isBangla
+                    ? 'কোর্স, লেসন, নোটস ও ফ্ল্যাশকার্ড খুঁজুন...'
+                    : 'Search courses, lessons, notes & flashcards...'
+                }
                 placeholderTextColor={colors.textMuted}
                 value={query}
                 onChangeText={(text) => handleSearch(text, filterType)}
@@ -261,7 +267,7 @@ export const LocalSearchModal: React.FC<LocalSearchModalProps> = ({
                   style={styles.clearBtn}
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                   accessibilityRole="button"
-                  accessibilityLabel="Clear search input"
+                  accessibilityLabel={isBangla ? 'সার্চ মুছুন' : 'Clear search input'}
                 >
                   <Ionicons name="close-circle" size={18} color={colors.textMuted} />
                 </TouchableOpacity>
@@ -272,9 +278,11 @@ export const LocalSearchModal: React.FC<LocalSearchModalProps> = ({
               onPress={onClose}
               style={[styles.cancelBtn, { minHeight: MIN_TOUCH_TARGET }]}
               accessibilityRole="button"
-              accessibilityLabel="Cancel search"
+              accessibilityLabel={isBangla ? 'সার্চ বাতিল করুন' : 'Cancel search'}
             >
-              <Text style={[styles.cancelBtnText, { color: colors.primary }]}>Cancel</Text>
+              <Text style={[styles.cancelBtnText, { color: colors.primary }]}>
+                {isBangla ? 'বাতিল' : 'Cancel'}
+              </Text>
             </TouchableOpacity>
           </View>
 
@@ -295,11 +303,13 @@ export const LocalSearchModal: React.FC<LocalSearchModalProps> = ({
             >
               <Ionicons name="sparkles" size={14} color="#059669" />
               <Text style={[styles.nanoEnhanceText, { color: colors.text }]}>
-                Search instead for:{' '}
+                {isBangla ? 'সংশোধিত সার্চ:' : 'Search instead for:'}{' '}
                 <Text style={{ fontWeight: '800', color: '#059669' }}>{suggestedEnhancement}</Text>
               </Text>
               <View style={styles.nanoBadgeTag}>
-                <Text style={styles.nanoBadgeText}>Smart Match</Text>
+                <Text style={styles.nanoBadgeText}>
+                  {isBangla ? 'স্মার্ট ম্যাচ' : 'Smart Match'}
+                </Text>
               </View>
             </TouchableOpacity>
           )}
@@ -314,7 +324,7 @@ export const LocalSearchModal: React.FC<LocalSearchModalProps> = ({
                 contentContainerStyle={styles.suggestionsScroll}
               >
                 <Text style={[styles.suggestionHeader, { color: colors.textMuted }]}>
-                  Predictions:
+                  {isBangla ? 'সাজেশন:' : 'Predictions:'}
                 </Text>
                 {autoSuggestions.map((suggestion) => (
                   <TouchableOpacity

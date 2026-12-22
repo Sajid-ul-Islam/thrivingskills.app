@@ -14,6 +14,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../context/ThemeContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { useFeedback } from '../../context/FeedbackContext';
 import { useLearning } from '../../context/LearningContext';
 import { useNetwork } from '../../context/NetworkContext';
@@ -42,6 +43,7 @@ interface StorageManagerModalProps {
 
 export const StorageManagerModal: React.FC<StorageManagerModalProps> = ({ visible, onClose }) => {
   const { colors, isDark } = useTheme();
+  const { isBangla } = useLanguage();
   const insets = useSafeAreaInsets();
   const { showToast } = useFeedback();
   const { pendingSyncCount, isSyncingOffline, syncOfflineData } = useLearning();
@@ -129,12 +131,14 @@ export const StorageManagerModal: React.FC<StorageManagerModalProps> = ({ visibl
   const handleClearCache = async () => {
     triggerHaptic('warning');
     Alert.alert(
-      'Clear Cache',
-      'This will remove cached course listings and temporary images to free up storage space. Your personal progress, certificates, and lecture notes will NOT be affected.',
+      isBangla ? 'ক্যাশ মুছে ফেলুন' : 'Clear Cache',
+      isBangla
+        ? 'এটি স্টোরেজ খালি করতে ক্যাশ করা কোর্স তালিকা ও অস্থায়ী ছবি মুছে ফেলবে। আপনার প্রগ্রেস, সার্টিফিকেট এবং নোটস সুরক্ষিত থাকবে।'
+        : 'This will remove cached course listings and temporary images to free up storage space. Your personal progress, certificates, and lecture notes will NOT be affected.',
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: isBangla ? 'বাতিল' : 'Cancel', style: 'cancel' },
         {
-          text: 'Clear Cache',
+          text: isBangla ? 'ক্যাশ মুছুন' : 'Clear Cache',
           style: 'destructive',
           onPress: async () => {
             setIsClearingCache(true);
@@ -157,12 +161,14 @@ export const StorageManagerModal: React.FC<StorageManagerModalProps> = ({ visibl
   const handleClearOfflineDownloads = async () => {
     triggerHaptic('warning');
     Alert.alert(
-      'Remove Saved Study Guides',
-      'Are you sure you want to delete all saved offline study notes? Videos remain available via online streaming anytime.',
+      isBangla ? 'সংরক্ষিত স্টাডি গাইড মুছুন' : 'Remove Saved Study Guides',
+      isBangla
+        ? 'আপনি কি নিশ্চিত যে সব সংরক্ষিত অফলাইন স্টাডি নোট মুছে ফেলতে চান? ভিডিওগুলো যেকোনো সময় অনলাইনে দেখা যাবে।'
+        : 'Are you sure you want to delete all saved offline study notes? Videos remain available via online streaming anytime.',
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: isBangla ? 'বাতিল' : 'Cancel', style: 'cancel' },
         {
-          text: 'Delete All',
+          text: isBangla ? 'সব মুছুন' : 'Delete All',
           style: 'destructive',
           onPress: async () => {
             const downloaded = await OfflineManager.getDownloadedLessonIds();
@@ -171,7 +177,12 @@ export const StorageManagerModal: React.FC<StorageManagerModalProps> = ({ visibl
             }
             await calculateStorage();
             triggerHaptic('success');
-            showToast({ message: 'All saved study guides removed.', type: 'info' });
+            showToast({
+              message: isBangla
+                ? 'সব সংরক্ষিত স্টাডি গাইড মুছে ফেলা হয়েছে।'
+                : 'All saved study guides removed.',
+              type: 'info',
+            });
           },
         },
       ]
@@ -565,7 +576,9 @@ export const StorageManagerModal: React.FC<StorageManagerModalProps> = ({ visibl
                       { color: stats.downloadedCount > 0 ? colors.text : colors.textMuted },
                     ]}
                   >
-                    Remove All Saved Study Guides ({stats.downloadedCount})
+                    {isBangla
+                      ? `সব সংরক্ষিত স্টাডি গাইড মুছুন (${stats.downloadedCount})`
+                      : `Remove All Saved Study Guides (${stats.downloadedCount})`}
                   </Text>
                   <Text style={[styles.subtext, { color: colors.textMuted }]}>
                     Frees up {formatSize(stats.offlineSizeKb)} from cached study notes.

@@ -35,6 +35,11 @@ export const NetworkProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [isChecking, setIsChecking] = useState<boolean>(false);
   const [lastErrorMessage, setLastErrorMessage] = useState<string | null>(null);
   const isMountedRef = useRef<boolean>(true);
+  const isCheckingRef = useRef<boolean>(false);
+  const isOfflineRef = useRef<boolean>(isOffline);
+  isOfflineRef.current = isOffline;
+  const dismissedUntilRef = useRef<number>(0);
+  const offlineDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const reachabilityTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
   const fallbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -42,6 +47,10 @@ export const NetworkProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const checkSeqRef = useRef<number>(0);
 
   const clearPendingProbes = useCallback(() => {
+    if (offlineDebounceRef.current) {
+      clearTimeout(offlineDebounceRef.current);
+      offlineDebounceRef.current = null;
+    }
     if (reachabilityTimerRef.current) {
       clearTimeout(reachabilityTimerRef.current);
       reachabilityTimerRef.current = null;
@@ -70,7 +79,11 @@ export const NetworkProvider: React.FC<{ children: React.ReactNode }> = ({ child
       return false;
     }
 
+    if (isCheckingRef.current) {
+      return !isOfflineRef.current;
+    }
     const seq = ++checkSeqRef.current;
+    isCheckingRef.current = true;
     if (isMountedRef.current) setIsChecking(true);
     clearPendingProbes();
 
@@ -192,6 +205,9 @@ export const NetworkProvider: React.FC<{ children: React.ReactNode }> = ({ child
         return false;
       }
     } finally {
+      if (checkSeqRef.current === seq) {
+        isCheckingRef.current = false;
+      }
       if (isMountedRef.current && checkSeqRef.current === seq) {
         setIsChecking(false);
       }
@@ -203,21 +219,35 @@ export const NetworkProvider: React.FC<{ children: React.ReactNode }> = ({ child
     HttpClient.setConnectivityListener((online, errorMsg) => {
       if (!isMountedRef.current) return;
       if (online) {
-        setIsOffline(false);
-        setLastErrorMessage(null);
+        if (offlineDebounceRef.current) {
+          clearTimeout(offlineDebounceRef.current);
+          offlineDebounceRef.current = null;
+        }
+        if (isOfflineRef.current) {
+          setIsOffline(false);
+          setLastErrorMessage(null);
+        }
         // Silently drain offline mutation queue when network recovers
         SyncQueueManager.processQueue().catch(() => {});
       } else {
-        // Double-check reachability before immediately locking into offline mode from transient errors
-        checkReachability()
-          .then((reachable) => {
-            if (!isMountedRef.current) return;
-            if (!reachable) {
-              setIsOffline(true);
-              setLastErrorMessage(errorMsg || 'Limited connectivity.');
-            }
-          })
-          .catch(() => {});
+        if (Date.now() < dismissedUntilRef.current || isOfflineRef.current || isCheckingRef.current) {
+          return;
+        }
+        if (offlineDebounceRef.current) return;
+        // Debounce transient single-request failures to prevent OfflineBanner layout blinking
+        offlineDebounceRef.current = setTimeout(() => {
+          offlineDebounceRef.current = null;
+          if (!isMountedRef.current || Date.now() < dismissedUntilRef.current) return;
+          checkReachability()
+            .then((reachable) => {
+              if (!isMountedRef.current) return;
+              if (!reachable && Date.now() >= dismissedUntilRef.current) {
+                setIsOffline(true);
+                setLastErrorMessage(errorMsg || 'Limited connectivity.');
+              }
+            })
+            .catch(() => {});
+        }, 1500);
       }
     });
 
@@ -268,6 +298,7 @@ export const NetworkProvider: React.FC<{ children: React.ReactNode }> = ({ child
   );
 
   const dismissOfflineBanner = useCallback(() => {
+    dismissedUntilRef.current = Date.now() + 60000;
     setIsOffline(false);
   }, []);
 
