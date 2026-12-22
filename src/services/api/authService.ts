@@ -121,6 +121,24 @@ function isTimeoutError(err: any): boolean {
   return err?.status === 408 || err?.code === 'REQUEST_TIMEOUT';
 }
 
+function isServerBlockedError(err: any): boolean {
+  const msg = String(err?.message || '').toLowerCase();
+  const dataStr = typeof err?.data === 'string' ? err.data.toLowerCase() : '';
+  return (
+    err?.status === 403 &&
+    (msg.includes('just a moment') ||
+      msg.includes('cloudflare') ||
+      msg.includes('enable javascript') ||
+      msg.includes('html') ||
+      dataStr.includes('cf-mitigated') ||
+      dataStr.includes('just a moment'))
+  );
+}
+
+function isPluginUnavailableError(err: any): boolean {
+  return err?.status === 404 || err?.code === 'rest_no_route';
+}
+
 export class AuthService {
   /**
    * CR-04: Log in user using WordPress credentials via Native LearnPress JWT token endpoint.
@@ -191,6 +209,22 @@ export class AuthService {
           'No internet connection. Please check your connection and try again.',
           0,
           'NETWORK_ERROR',
+          err
+        );
+      }
+      if (isServerBlockedError(err)) {
+        throw new ApiError(
+          'Server security check (Cloudflare) is blocking app requests. Please try again later or sign in via the website.',
+          403,
+          'SERVER_BLOCKED',
+          err
+        );
+      }
+      if (isPluginUnavailableError(err)) {
+        throw new ApiError(
+          'Login service is not connected on the server. Please sign in via the website.',
+          404,
+          'PLUGIN_UNAVAILABLE',
           err
         );
       }
@@ -462,11 +496,47 @@ export class AuthService {
    * Request password reset
    */
   static async resetPassword(email: string): Promise<any> {
-    return HttpClient.post(
-      Endpoints.LEARNPRESS.USER_RESET_PASSWORD,
-      { user_login: email.trim() },
-      { skipAuth: true, timeoutMs: AUTH_MAIL_TIMEOUT_MS }
-    );
+    try {
+      return await HttpClient.post(
+        Endpoints.LEARNPRESS.USER_RESET_PASSWORD,
+        { user_login: email.trim() },
+        { skipAuth: true, timeoutMs: AUTH_MAIL_TIMEOUT_MS }
+      );
+    } catch (err: any) {
+      if (isTimeoutError(err)) {
+        throw new ApiError(
+          'Connection timed out. Please check your internet connection and try again.',
+          408,
+          'REQUEST_TIMEOUT',
+          err
+        );
+      }
+      if (isNetworkFailureError(err)) {
+        throw new ApiError(
+          'No internet connection. Please check your connection and try again.',
+          0,
+          'NETWORK_ERROR',
+          err
+        );
+      }
+      if (isServerBlockedError(err)) {
+        throw new ApiError(
+          'Server security check (Cloudflare) is blocking password reset requests. Please reset your password via the website.',
+          403,
+          'SERVER_BLOCKED',
+          err
+        );
+      }
+      if (isPluginUnavailableError(err)) {
+        throw new ApiError(
+          'Password reset service is not connected on the server. Please reset your password via the website.',
+          404,
+          'PLUGIN_UNAVAILABLE',
+          err
+        );
+      }
+      throw err;
+    }
   }
 
   /**

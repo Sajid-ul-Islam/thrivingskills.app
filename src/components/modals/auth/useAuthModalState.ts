@@ -251,6 +251,19 @@ export function useAuthModalState({
             ? 'অনুগ্রহ করে আপনার ইউজারনেম বা ইমেইল লিখুন।'
             : 'Please enter your username or email address.'
         );
+      } else if (code === 'SERVER_BLOCKED' || code === 'PLUGIN_UNAVAILABLE') {
+        setErrorMessage(message);
+        Alert.alert(
+          isBangla ? 'সার্ভার সংযোগ সমস্যা' : 'Server Connection Unavailable',
+          message,
+          [
+            { text: isBangla ? 'বাতিল' : 'Cancel', style: 'cancel' },
+            {
+              text: isBangla ? 'ওয়েবসাইটে সাইন ইন করুন' : 'Sign In on Website',
+              onPress: () => Linking.openURL('https://thrivingskill.com/profile/').catch(() => {}),
+            },
+          ]
+        );
       } else {
         setErrorMessage(
           message ||
@@ -507,13 +520,21 @@ export function useAuthModalState({
 
     try {
       const res = await AuthService.resetPassword(userLogin);
-      if (res?.code === 'success' || !res?.code) {
+      if (res?.mail_sent === false) {
+        const mailFailMsg =
+          res?.message ||
+          'The server could not send the password reset email. Please try again later or reset your password on the website.';
+        setErrorMessage(mailFailMsg);
+        Alert.alert('Email Not Sent', mailFailMsg);
+      } else if (res?.code === 'success' || res?.status === 'success' || res?.message) {
         const successMsg =
           'A link to set/reset your password has been emailed to you. When you tap the link, it will open directly in this app!';
         setInfoMessage(successMsg);
         Alert.alert('Verification Link Sent 📧', successMsg);
       } else {
-        setInfoMessage(res.message || 'Password reset request submitted successfully.');
+        const unknownMsg =
+          'Could not confirm password reset email delivery. Please try resetting your password on the website.';
+        setErrorMessage(unknownMsg);
       }
     } catch (err: any) {
       const code = String(err?.code || err?.data?.code || '');
@@ -526,6 +547,18 @@ export function useAuthModalState({
         const notFoundMsg = 'No account found with this username or email address.';
         setErrorMessage(notFoundMsg);
         Alert.alert('User Not Found', notFoundMsg);
+      } else if (code === 'SERVER_BLOCKED' || code === 'PLUGIN_UNAVAILABLE') {
+        setErrorMessage(msg);
+        Alert.alert('Server Connection Unavailable', msg, [
+          { text: 'Cancel', style: 'cancel' },
+          {
+            text: 'Reset on Website',
+            onPress: () =>
+              Linking.openURL('https://thrivingskill.com/wp-login.php?action=lostpassword').catch(
+                () => {}
+              ),
+          },
+        ]);
       } else {
         setErrorMessage(msg || 'Failed to send password reset email. Please try again.');
       }
