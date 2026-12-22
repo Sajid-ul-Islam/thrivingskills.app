@@ -132,12 +132,14 @@ export class TelemetryService {
     }
 
     try {
-      Sentry.addBreadcrumb({
-        category: entry.category,
-        message: entry.message,
-        data: entry.data,
-        timestamp: entry.timestamp / 1000,
-      });
+      if (this.isInitialized) {
+        Sentry.addBreadcrumb({
+          category: entry.category,
+          message: entry.message,
+          data: entry.data,
+          timestamp: entry.timestamp / 1000,
+        });
+      }
     } catch {}
   }
 
@@ -148,18 +150,20 @@ export class TelemetryService {
     this.currentUser = user;
     AnalyticsService.setUser(user);
     try {
-      if (!user) {
-        Sentry.setUser(null);
-      } else {
-        const safeUsername =
-          user.username &&
-          !isPhoneNumberUsername(user.username) &&
-          !user.username.endsWith('@phone.thrivingskill.com')
-            ? user.username
-            : undefined;
-        Sentry.setUser(safeUsername ? { id: user.id, username: safeUsername } : { id: user.id });
-        if (user.role) {
-          Sentry.setTag('user_role', user.role);
+      if (this.isInitialized) {
+        if (!user) {
+          Sentry.setUser(null);
+        } else {
+          const safeUsername =
+            user.username &&
+            !isPhoneNumberUsername(user.username) &&
+            !user.username.endsWith('@phone.thrivingskill.com')
+              ? user.username
+              : undefined;
+          Sentry.setUser(safeUsername ? { id: user.id, username: safeUsername } : { id: user.id });
+          if (user.role) {
+            Sentry.setTag('user_role', user.role);
+          }
         }
       }
     } catch {}
@@ -200,7 +204,7 @@ export class TelemetryService {
     this.persistCrashLocally(crashEvent);
 
     try {
-      if (this.isSentryConfigured()) {
+      if (this.isInitialized && this.isSentryConfigured()) {
         Sentry.captureException(normalizedError, context ? { extra: context } : undefined);
       }
     } catch {}

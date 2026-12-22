@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLanguage } from '../../../context/LanguageContext';
 import { useAuth } from '../../../context/AuthContext';
 import { useLearning } from '../../../context/LearningContext';
+import { useFeedbackActions } from '../../../context/FeedbackContext';
 import { Course } from '../../../types';
 import { CoursesService } from '../../../services/api/coursesService';
 import { CompanionService } from '../../../services/api/companionService';
@@ -32,6 +33,7 @@ export function usePaymentCheckout({
   onSuccess: (courseId: string) => void;
 }) {
   const { t, isBangla } = useLanguage();
+  const { showToast } = useFeedbackActions();
   const { user, isAuthenticated, setAuthModalVisible, updateUserProfile } = useAuth();
   const { courses, confirmServerEnrollments, refreshCourses } = useLearning();
 
@@ -272,12 +274,27 @@ export function usePaymentCheckout({
       updateUserProfile({ phone: phone.trim(), city: city.trim() }, true).catch(() => {});
 
       const fallbackCheckoutUrl = `${Env.SITE_URL}/checkout/?add-to-cart=${course.id}`;
-      const handoff = await CompanionService.createWebViewHandoffUrl({
-        courseId: course.id,
-        redirectPath: `/checkout/?add-to-cart=${course.id}`,
-      });
+      let resolvedCheckoutUrl = fallbackCheckoutUrl;
+      try {
+        const handoff = await CompanionService.createWebViewHandoffUrl({
+          courseId: course.id,
+          redirectPath: `/checkout/?add-to-cart=${course.id}`,
+        });
+        if (handoff?.loginUrl) {
+          resolvedCheckoutUrl = handoff.loginUrl;
+        }
+      } catch (handoffErr: any) {
+        if (handoffErr?.code === 'tsmb_handoff_forbidden_role' || handoffErr?.status === 403) {
+          showToast({
+            message: isBangla
+              ? 'অ্যাডমিন অ্যাকাউন্টের জন্য ওয়েব চেকআউটে ম্যানুয়ালি সাইন ইন করতে হবে।'
+              : 'Admin accounts must sign in manually on web checkout for security.',
+            type: 'info',
+          });
+        }
+      }
       if (!isMountedRef.current || isCancelledRef.current) return;
-      setCheckoutWebUrl(handoff?.loginUrl || fallbackCheckoutUrl);
+      setCheckoutWebUrl(resolvedCheckoutUrl);
     } catch (err: any) {
       Alert.alert(
         isBangla ? 'ত্রুটি' : 'Checkout Error',

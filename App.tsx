@@ -24,7 +24,7 @@ import { GamificationProvider, useGamification } from './src/context/Gamificatio
 import { YouTubeProvider, useYouTube } from './src/context/YouTubeContext';
 import { FeedbackProvider, useFeedback, useFeedbackActions } from './src/context/FeedbackContext';
 import { NetworkProvider } from './src/context/NetworkContext';
-import { ModalProvider, useModalActions } from './src/context/ModalContext';
+import { ModalProvider, useModal, useModalActions } from './src/context/ModalContext';
 import { triggerHaptic } from './src/utils/haptics';
 import { RootTab } from './src/types';
 import {
@@ -50,18 +50,17 @@ import {
   BrandSplashScreen,
 } from './src/components';
 import { AppModalHost } from './src/components/common/AppModalHost';
+import { ProminentDisclosureModal } from './src/components/modals/ProminentDisclosureModal';
 import { AppUpdateService } from './src/services/appUpdateService';
 import * as Sentry from '@sentry/react-native';
 import { TelemetryService } from './src/services/telemetry/telemetryService';
 import { installGlobalErrorHandlers } from './src/services/telemetry/globalErrorHandlers';
+import { ConsentService, type PrivacyConsentState } from './src/services/privacy/consentService';
 import { PushNotificationService } from './src/services/notifications/pushNotificationService';
 import { HabitNotificationQueue } from './src/services/notifications/habitNotificationQueue';
 import { StorageSanitizer } from './src/services/storage/storageSanitizer';
 import { Env } from './src/config/env';
 import { hydrateSplashCache } from './src/services/splash/splashCacheService';
-
-TelemetryService.initialize();
-installGlobalErrorHandlers();
 
 // Ensure browser omits external Referer on Web to prevent CDN hotlink blocks (Cloudflare 403)
 if (Platform.OS === 'web' && typeof document !== 'undefined') {
@@ -403,29 +402,84 @@ const NotificationPanelHost: React.FC = React.memo(function NotificationPanelHos
 const MainAppContent: React.FC = () => {
   const { colors, isDark } = useTheme();
   const { user, isAuthenticated } = useAuth();
+  const { isSplashVisible } = useModal();
   const { showToast } = useFeedbackActions();
 
   const [currentRouteName, setCurrentRouteName] = useState<keyof RootStackParamList>('MainTabs');
+  const [consentLoaded, setConsentLoaded] = useState<boolean>(false);
+  const [consentState, setConsentState] = useState<PrivacyConsentState | null>(null);
   const updateTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hasCheckedUpdateRef = useRef<boolean>(false);
 
-  // Telemetry & Permitted Push Registration (NEVER requests OS push permission at launch)
+  // Hydrate affirmative privacy consent before initializing Sentry telemetry or push token sync
   useEffect(() => {
-    TelemetryService.initialize();
-    PushNotificationService.syncGrantedPushRegistration().catch(() => {});
+    let mounted = true;
     HabitNotificationQueue.resetStartupSession();
     StorageSanitizer.runStartupSanitization().catch(() => {});
+
+    ConsentService.getConsentState()
+      .then((saved) => {
+        if (!mounted) return;
+        setConsentState(saved);
+        setConsentLoaded(true);
+        if (saved?.telemetryAndCrashConsent) {
+          TelemetryService.initialize();
+          installGlobalErrorHandlers();
+        }
+        if (saved?.pushTokenConsent) {
+          PushNotificationService.syncGrantedPushRegistration().catch(() => {});
+        }
+      })
+      .catch(() => {
+        if (mounted) setConsentLoaded(true);
+      });
+
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   useEffect(() => {
-    TelemetryService.setUser(
-      user ? { id: String(user.id), username: user.username, role: user.roles?.[0] } : null
-    );
+    if (consentState?.telemetryAndCrashConsent) {
+      TelemetryService.setUser(
+        user ? { id: String(user.id), username: user.username, role: user.roles?.[0] } : null
+      );
+    }
     if (isAuthenticated && user?.id) {
-      PushNotificationService.syncGrantedPushRegistration(String(user.id)).catch(() => {});
+      if (consentState?.pushTokenConsent) {
+        PushNotificationService.syncGrantedPushRegistration(String(user.id)).catch(() => {});
+      }
       PushNotificationService.scheduleDailyStreakNudge().catch(() => {});
     }
+  }, [isAuthenticated, user, consentState]);
+
+  const handleAcceptDisclosure = useCallback(async () => {
+    const saved = await ConsentService.saveConsentState({
+      telemetryAndCrashConsent: true,
+      pushTokenConsent: true,
+    });
+    setConsentState(saved);
+    TelemetryService.initialize();
+    installGlobalErrorHandlers();
+    if (user) {
+      TelemetryService.setUser({
+        id: String(user.id),
+        username: user.username,
+        role: user.roles?.[0],
+      });
+    }
+    PushNotificationService.syncGrantedPushRegistration(
+      isAuthenticated && user?.id ? String(user.id) : undefined
+    ).catch(() => {});
   }, [isAuthenticated, user]);
+
+  const handleDeclineOptionalDisclosure = useCallback(async () => {
+    const saved = await ConsentService.saveConsentState({
+      telemetryAndCrashConsent: false,
+      pushTokenConsent: false,
+    });
+    setConsentState(saved);
+  }, []);
 
   useEffect(() => {
     if (hasCheckedUpdateRef.current) return;
@@ -500,6 +554,12 @@ const MainAppContent: React.FC = () => {
       <FeedbackOverlayHost isMainTabs={isMainTabs} />
 
       <NotificationPanelHost />
+
+      <ProminentDisclosureModal
+        visible={consentLoaded && consentState === null && !isSplashVisible}
+        onAcceptAll={handleAcceptDisclosure}
+        onDeclineOptional={handleDeclineOptionalDisclosure}
+      />
     </SafeAreaView>
   );
 };

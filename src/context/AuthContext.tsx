@@ -7,7 +7,7 @@ import React, {
   useCallback,
   useMemo,
 } from 'react';
-import { AppState } from 'react-native';
+import { AppState, NativeModules } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { WpUser } from '../types';
 import { Env } from '../config/env';
@@ -130,6 +130,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       AsyncStorage.removeItem(AUTH_ADMIN_BYPASS_KEY),
       AsyncStorage.removeItem(ALT_ADMIN_BYPASS_KEY),
     ]);
+    try {
+      NativeModules.Networking?.clearCookies?.(() => {});
+    } catch {}
     const failure = results.find(
       (result): result is PromiseRejectedResult => result.status === 'rejected'
     );
