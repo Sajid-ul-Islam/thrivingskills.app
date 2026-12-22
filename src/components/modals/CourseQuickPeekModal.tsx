@@ -524,10 +524,12 @@ const styles = StyleSheet.create({
   },
   instructorTextCol: {
     flex: 1,
+    minWidth: 0,
   },
   instructorNameRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexWrap: 'wrap',
   },
   instructorName: {
     fontSize: 14,
@@ -570,11 +572,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 8,
     marginBottom: 16,
   },
   priceInfoCol: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexWrap: 'wrap',
+    flexShrink: 1,
   },
   priceLabel: {
     fontSize: 13,

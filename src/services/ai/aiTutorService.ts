@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { GeminiNanoService, GeminiNanoStatus } from './geminiNanoService';
+import { ByokAiService } from './byokAiService';
 import { rankSentencesBm25 } from '../search/bm25';
 
 export interface AiTutorContext {
@@ -24,7 +25,7 @@ export interface TutorMessage {
 export interface AiTutorResponse {
   available: boolean;
   text: string;
-  source: 'gemini-nano' | 'lesson-search' | 'unavailable';
+  source: 'byok' | 'gemini-nano' | 'lesson-search' | 'unavailable';
 }
 
 const STORAGE_KEY_PREFIX = '@thrivingskill_ai_tutor_';
@@ -53,7 +54,32 @@ export class AiTutorService {
       };
     }
 
-    // 1. Try genuinely available On-Device Gemini Nano (AICore)
+    // 1. Try user-provided BYOK API key (Gemini, Claude, GPT, DeepSeek, Groq, OpenRouter)
+    const byokConfig = await ByokAiService.getConfig();
+    if (byokConfig) {
+      try {
+        const byokRes = await ByokAiService.askLectureQuestion({
+          question: trimmed,
+          courseTitle: context.courseTitle,
+          lessonTitle: context.lessonTitle,
+          lessonSummary: context.lessonSummary,
+          instructorName: context.instructorName,
+          history: _conversationHistory,
+          isBangla,
+        });
+        if (byokRes?.text) {
+          return {
+            available: true,
+            text: byokRes.text,
+            source: 'byok',
+          };
+        }
+      } catch {
+        // Fall through to on-device / local search if BYOK network call fails
+      }
+    }
+
+    // 2. Try genuinely available On-Device Gemini Nano (AICore)
     if (await GeminiNanoService.isAvailable()) {
       try {
         const nanoRes = await GeminiNanoService.generateText(trimmed, {

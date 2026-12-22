@@ -837,7 +837,7 @@ const styles = StyleSheet.create({
     height: 48,
   },
   titleContainer: {
-    height: 38,
+    minHeight: 38,
     width: '100%',
     justifyContent: 'center',
     alignItems: 'center',
@@ -849,7 +849,7 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   countPillContainer: {
-    height: 22,
+    minHeight: 22,
     alignItems: 'center',
     justifyContent: 'center',
     width: '100%',

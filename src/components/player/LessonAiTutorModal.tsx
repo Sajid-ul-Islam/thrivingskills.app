@@ -17,7 +17,14 @@ import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { triggerHaptic } from '../../utils/haptics';
 import { AiTutorService, AiTutorContext, TutorMessage } from '../../services/ai/aiTutorService';
+import {
+  ByokAiService,
+  ByokProvider,
+  ByokPublicConfig,
+  detectProviderFromKey,
+} from '../../services/ai/byokAiService';
 import { AiAssessmentService } from '../../services/ai/aiAssessmentService';
+import { MIN_TOUCH_TARGET } from '../../theme/typography';
 import { Course, Lesson } from '../../types';
 
 interface LessonAiTutorModalProps {
@@ -43,6 +50,13 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
   const [isThinking, setIsThinking] = useState(false);
   const [nanoStatus, setNanoStatus] = useState<string>('Study Assistant');
   const [isNanoOfflineReady, setIsNanoOfflineReady] = useState(false);
+  const [byokConfig, setByokConfig] = useState<ByokPublicConfig | null>(null);
+  const [showByokPanel, setShowByokPanel] = useState(false);
+  const [byokKeyInput, setByokKeyInput] = useState('');
+  const [showByokKey, setShowByokKey] = useState(false);
+  const [selectedProvider, setSelectedProvider] = useState<ByokProvider | 'auto'>('auto');
+  const [isSavingByok, setIsSavingByok] = useState(false);
+  const [byokError, setByokError] = useState<string | null>(null);
   const [smartReplies, setSmartReplies] = useState<string[]>([]);
   const scrollRef = useRef<React.ElementRef<typeof ScrollView> | null>(null);
   const scrollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -70,17 +84,21 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
     if (!visible) return;
     let active = true;
 
-    AiTutorService.getExecutionStatus()
-      .then((status) => {
+    Promise.all([AiTutorService.getExecutionStatus(), ByokAiService.getConfig()])
+      .then(([status, savedByok]) => {
         if (!active) return;
+        setByokConfig(savedByok);
         const ready = Boolean(status.isAvailable);
-        setIsNanoOfflineReady(ready);
+        const aiActive = Boolean(savedByok) || ready;
+        setIsNanoOfflineReady(aiActive);
         setNanoStatus(
-          ready
-            ? 'Gemini Nano (On-Device)'
-            : isBangla
-              ? 'স্টাডি সহায়ক (AI অনুপলব্ধ)'
-              : 'Study Assistant (AI Unavailable)'
+          savedByok
+            ? `${savedByok.providerLabel} • ${savedByok.model}`
+            : ready
+              ? 'Gemini Nano (On-Device)'
+              : isBangla
+                ? 'স্টাডি সহায়ক (AI অনুপলব্ধ)'
+                : 'Study Assistant (AI Unavailable)'
         );
         AiTutorService.getSmartReplies('', isBangla)
           .then((replies) => {
@@ -98,13 +116,17 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
                 const welcomeMsg: TutorMessage = {
                   id: 'welcome',
                   role: 'assistant',
-                  content: ready
+                  content: savedByok
                     ? isBangla
-                      ? `স্বাগতম! আপনার ডিভাইসে অন-ডিভাইস Gemini Nano সক্রিয় আছে।\n\n"${context.lessonTitle}" লেকচার নিয়ে যেকোনো প্রশ্ন লিখুন বা দ্রুত বাটন ব্যবহার করুন।`
-                      : `Welcome! On-device Gemini Nano is active on your device.\n\nAsk anything about "${context.lessonTitle}" or use the quick study tools below.`
-                    : isBangla
-                      ? `এই ডিভাইসে অন-ডিভাইস AI চ্যাট (Gemini Nano) সাপোর্ট নেই।\n\nতবুও আপনি "${context.lessonTitle}" পাঠের লিখিত বিবরণ সার্চ করতে, মূল পয়েন্ট বের করতে বা প্রাসঙ্গিক কুইজ ও ফ্ল্যাশকার্ড অনুশীলন করতে পারবেন।`
-                      : `On-device AI Tutor chat (Gemini Nano) is unavailable on this device.\n\nYou can still search published notes for "${context.lessonTitle}", extract real lesson takeaways, or practice verified quizzes.`,
+                      ? `স্বাগতম! আপনার নিজস্ব ${savedByok.providerLabel} (${savedByok.model}) সক্রিয় আছে।\n\n"${context.lessonTitle}" লেকচার নিয়ে যেকোনো প্রশ্ন লিখুন।`
+                      : `Welcome! Your ${savedByok.providerLabel} (${savedByok.model}) key is active.\n\nAsk anything about "${context.lessonTitle}" below.`
+                    : ready
+                      ? isBangla
+                        ? `স্বাগতম! আপনার ডিভাইসে অন-ডিভাইস Gemini Nano সক্রিয় আছে।\n\n"${context.lessonTitle}" লেকচার নিয়ে যেকোনো প্রশ্ন লিখুন বা দ্রুত বাটন ব্যবহার করুন।`
+                        : `Welcome! On-device Gemini Nano is active on your device.\n\nAsk anything about "${context.lessonTitle}" or use the quick study tools below.`
+                      : isBangla
+                        ? `এই ডিভাইসে অন-ডিভাইস AI চ্যাট (Gemini Nano) সাপোর্ট নেই।\n\nউপরের কী (🔑) আইকনে ট্যাপ করে আপনার নিজস্ব Gemini, Claude, GPT বা DeepSeek API কী যুক্ত করতে পারেন, অথবা নিচের কুইজ ও ফ্ল্যাশকার্ড ব্যবহার করুন।`
+                        : `On-device AI Tutor chat (Gemini Nano) is unavailable on this device.\n\nTap the key icon (🔑) above to connect your own Gemini, Claude, GPT, or DeepSeek API key, or practice with verified quizzes and flashcards below.`,
                   timestamp: Date.now(),
                 };
                 setMessages([welcomeMsg]);
@@ -365,6 +387,8 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
                         styles.aiBadgeText,
                         { color: isNanoOfflineReady ? '#059669' : colors.textMuted },
                       ]}
+                      numberOfLines={1}
+                      ellipsizeMode="tail"
                     >
                       {nanoStatus}
                     </Text>
@@ -377,6 +401,29 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
             </View>
 
             <View style={styles.headerRight}>
+              <TouchableOpacity
+                onPress={() => {
+                  triggerHaptic('light');
+                  setByokError(null);
+                  setShowByokPanel((prev) => !prev);
+                }}
+                style={[
+                  styles.headerActionBtn,
+                  byokConfig && {
+                    backgroundColor: 'rgba(16, 185, 129, 0.14)',
+                    borderRadius: 22,
+                  },
+                ]}
+                accessibilityRole="button"
+                accessibilityLabel={isBangla ? 'নিজস্ব API কী সেটিংস' : 'Configure own API key'}
+                hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+              >
+                <Ionicons
+                  name={byokConfig ? 'key' : 'key-outline'}
+                  size={18}
+                  color={byokConfig ? '#059669' : colors.textMuted}
+                />
+              </TouchableOpacity>
               <TouchableOpacity
                 onPress={handleClearHistory}
                 style={styles.headerActionBtn}
@@ -397,6 +444,194 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
               </TouchableOpacity>
             </View>
           </View>
+
+          {showByokPanel && (
+            <View
+              style={[
+                styles.byokPanel,
+                { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
+              ]}
+            >
+              <View style={styles.byokHeaderRow}>
+                <Text style={[styles.byokTitle, { color: colors.text }]}>
+                  {isBangla ? 'নিজস্ব AI API কী (BYOK)' : 'Bring Your Own API Key (BYOK)'}
+                </Text>
+                {byokKeyInput.trim().length >= 3 && (
+                  <Text style={styles.byokDetectedText}>
+                    {(() => {
+                      const guessed =
+                        selectedProvider !== 'auto'
+                          ? selectedProvider
+                          : detectProviderFromKey(byokKeyInput);
+                      return guessed
+                        ? `${isBangla ? 'সনাক্ত:' : 'Detected:'} ${ByokAiService.getProviderLabel(guessed)}`
+                        : isBangla
+                          ? 'অটো-ডিটেক্ট'
+                          : 'Auto-detect';
+                    })()}
+                  </Text>
+                )}
+              </View>
+
+              {byokConfig && (
+                <View
+                  style={[
+                    styles.byokActiveCard,
+                    { backgroundColor: colors.surfaceCard, borderColor: colors.border },
+                  ]}
+                >
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.byokActiveLabel, { color: colors.text }]}>
+                      {byokConfig.providerLabel} • {byokConfig.model}
+                    </Text>
+                    <Text style={[styles.byokMaskedText, { color: colors.textMuted }]}>
+                      {byokConfig.maskedKey}
+                    </Text>
+                  </View>
+                  <TouchableOpacity
+                    style={styles.byokRemoveBtn}
+                    onPress={async () => {
+                      triggerHaptic('light');
+                      await ByokAiService.clearKey();
+                      setByokConfig(null);
+                      const status = await AiTutorService.getExecutionStatus();
+                      const ready = Boolean(status.isAvailable);
+                      setIsNanoOfflineReady(ready);
+                      setNanoStatus(
+                        ready
+                          ? 'Gemini Nano (On-Device)'
+                          : isBangla
+                            ? 'স্টাডি সহায়ক (AI অনুপলব্ধ)'
+                            : 'Study Assistant (AI Unavailable)'
+                      );
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel="Remove saved API key"
+                  >
+                    <Text style={styles.byokRemoveText}>{isBangla ? 'মুছুন' : 'Remove'}</Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.byokProviderRow}
+              >
+                {(
+                  [
+                    { id: 'auto', label: isBangla ? 'অটো' : 'Auto' },
+                    { id: 'gemini', label: 'Gemini' },
+                    { id: 'claude', label: 'Claude' },
+                    { id: 'openai', label: 'GPT' },
+                    { id: 'deepseek', label: 'DeepSeek' },
+                    { id: 'groq', label: 'Groq' },
+                    { id: 'openrouter', label: 'OpenRouter' },
+                  ] as const
+                ).map((item) => {
+                  const active = selectedProvider === item.id;
+                  return (
+                    <TouchableOpacity
+                      key={item.id}
+                      style={[
+                        styles.byokProviderChip,
+                        {
+                          backgroundColor: active ? '#102F53' : colors.surfaceCard,
+                          borderColor: active ? '#102F53' : colors.border,
+                        },
+                      ]}
+                      onPress={() => {
+                        triggerHaptic('selection');
+                        setSelectedProvider(item.id);
+                      }}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: active }}
+                    >
+                      <Text
+                        style={[
+                          styles.byokProviderChipText,
+                          { color: active ? '#FFFFFF' : colors.text },
+                        ]}
+                      >
+                        {item.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </ScrollView>
+
+              <View
+                style={[
+                  styles.byokInputWrap,
+                  { backgroundColor: colors.surfaceCard, borderColor: colors.border },
+                ]}
+              >
+                <TextInput
+                  style={[styles.byokInput, { color: colors.text }]}
+                  placeholder="AIza..., sk-ant-..., sk-..., gsk_..."
+                  placeholderTextColor={colors.textLight}
+                  value={byokKeyInput}
+                  onChangeText={(t) => {
+                    setByokKeyInput(t);
+                    if (byokError) setByokError(null);
+                  }}
+                  secureTextEntry={!showByokKey}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                />
+                <TouchableOpacity
+                  onPress={() => setShowByokKey((v) => !v)}
+                  style={styles.byokEyeBtn}
+                  accessibilityRole="button"
+                  accessibilityLabel={showByokKey ? 'Hide API key' : 'Show API key'}
+                >
+                  <Ionicons
+                    name={showByokKey ? 'eye-off-outline' : 'eye-outline'}
+                    size={18}
+                    color={colors.textMuted}
+                  />
+                </TouchableOpacity>
+              </View>
+
+              {byokError ? <Text style={styles.byokErrorText}>{byokError}</Text> : null}
+
+              <TouchableOpacity
+                style={[styles.byokSaveBtn, isSavingByok && { opacity: 0.7 }]}
+                disabled={isSavingByok || !byokKeyInput.trim()}
+                onPress={async () => {
+                  setIsSavingByok(true);
+                  setByokError(null);
+                  try {
+                    const saved = await ByokAiService.detectAndSaveKey(
+                      byokKeyInput,
+                      selectedProvider
+                    );
+                    triggerHaptic('success');
+                    setByokConfig(saved);
+                    setIsNanoOfflineReady(true);
+                    setNanoStatus(`${saved.providerLabel} • ${saved.model}`);
+                    setByokKeyInput('');
+                    setShowByokPanel(false);
+                  } catch (err: any) {
+                    triggerHaptic('error');
+                    setByokError(err?.message || 'Failed to verify API key.');
+                  } finally {
+                    setIsSavingByok(false);
+                  }
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={isBangla ? 'যাচাই ও সংরক্ষণ করুন' : 'Verify and save API key'}
+              >
+                {isSavingByok ? (
+                  <ActivityIndicator size="small" color="#FFFFFF" />
+                ) : (
+                  <Text style={styles.byokSaveBtnText}>
+                    {isBangla ? 'মডেল সনাক্ত ও সংরক্ষণ করুন' : 'Auto-Detect Model & Save Key'}
+                  </Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          )}
 
           {/* Quick Prompt Suggestions */}
           <ScrollView
@@ -690,10 +925,12 @@ const styles = StyleSheet.create({
   },
   headerTitleWrap: {
     flex: 1,
+    minWidth: 0,
   },
   headerBadgeRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexWrap: 'wrap',
     gap: 6,
   },
   botName: {
@@ -701,16 +938,21 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   aiBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: '#E34234',
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 6,
+    flexShrink: 1,
+    maxWidth: '100%',
   },
   aiBadgeText: {
     color: '#FFFFFF',
     fontSize: 9,
     fontWeight: '800',
     letterSpacing: 0.5,
+    flexShrink: 1,
   },
   lessonSub: {
     fontSize: 11,
@@ -722,7 +964,111 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   headerActionBtn: {
-    padding: 6,
+    minWidth: MIN_TOUCH_TARGET,
+    minHeight: MIN_TOUCH_TARGET,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  byokPanel: {
+    marginHorizontal: 16,
+    marginBottom: 8,
+    padding: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    gap: 8,
+  },
+  byokHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  byokTitle: {
+    fontSize: 13,
+    fontWeight: '800',
+  },
+  byokDetectedText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#059669',
+  },
+  byokActiveCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    padding: 10,
+    borderRadius: 10,
+    borderWidth: 1,
+  },
+  byokActiveLabel: {
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  byokMaskedText: {
+    fontSize: 11,
+    marginTop: 2,
+  },
+  byokRemoveBtn: {
+    paddingHorizontal: 10,
+    minHeight: MIN_TOUCH_TARGET,
+    justifyContent: 'center',
+  },
+  byokRemoveText: {
+    color: '#E34234',
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  byokProviderRow: {
+    gap: 6,
+    paddingVertical: 2,
+  },
+  byokProviderChip: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    minHeight: 34,
+    borderRadius: 16,
+    borderWidth: 1,
+    justifyContent: 'center',
+  },
+  byokProviderChipText: {
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  byokInputWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingLeft: 10,
+  },
+  byokInput: {
+    flex: 1,
+    fontSize: 12.5,
+    minHeight: MIN_TOUCH_TARGET,
+  },
+  byokEyeBtn: {
+    width: MIN_TOUCH_TARGET,
+    height: MIN_TOUCH_TARGET,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  byokErrorText: {
+    color: '#E34234',
+    fontSize: 11.5,
+    fontWeight: '600',
+  },
+  byokSaveBtn: {
+    backgroundColor: '#E34234',
+    minHeight: MIN_TOUCH_TARGET,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 14,
+  },
+  byokSaveBtnText: {
+    color: '#FFFFFF',
+    fontSize: 12.5,
+    fontWeight: '800',
   },
   quickPromptScroll: {
     paddingHorizontal: 16,

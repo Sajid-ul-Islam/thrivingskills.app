@@ -168,4 +168,43 @@ export class SecureStorageService {
     // Always clear legacy/fallback key as well
     await AsyncStorage.removeItem(LEGACY_ASYNC_TOKEN_KEY).catch(() => {});
   }
+
+  /**
+   * Store an arbitrary secret (such as a user-provided BYOK AI API key) in hardware-backed SecureStore.
+   */
+  public static async setSecretItem(key: string, value: string): Promise<void> {
+    const cleanKey = key.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const isSecAvail = await this.isAvailable();
+    if (isSecAvail) {
+      try {
+        await SecureStore.setItemAsync(cleanKey, value, {
+          keychainAccessible: SecureStore.WHEN_UNLOCKED,
+        });
+        return;
+      } catch {}
+    }
+    await AsyncStorage.setItem(`@ts_sec_${cleanKey}`, value);
+  }
+
+  public static async getSecretItem(key: string): Promise<string | null> {
+    const cleanKey = key.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const isSecAvail = await this.isAvailable();
+    if (isSecAvail) {
+      try {
+        return await SecureStore.getItemAsync(cleanKey);
+      } catch {}
+    }
+    return AsyncStorage.getItem(`@ts_sec_${cleanKey}`);
+  }
+
+  public static async removeSecretItem(key: string): Promise<void> {
+    const cleanKey = key.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const isSecAvail = await this.isAvailable();
+    if (isSecAvail) {
+      try {
+        await SecureStore.deleteItemAsync(cleanKey);
+      } catch {}
+    }
+    await AsyncStorage.removeItem(`@ts_sec_${cleanKey}`).catch(() => {});
+  }
 }

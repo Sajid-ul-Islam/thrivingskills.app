@@ -389,6 +389,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     flex: 1,
+    minWidth: 0,
     marginRight: 6,
   },
   authorAvatarCircle: {

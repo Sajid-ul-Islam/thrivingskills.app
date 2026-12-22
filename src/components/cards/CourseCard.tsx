@@ -326,7 +326,7 @@ const CourseCardComponent: React.FC<CourseCardProps> = ({
 
         <View style={styles.content}>
           <View style={styles.topInfo}>
-            <View style={[styles.titleContainer, { height: isBangla ? 46 : 42 }]}>
+            <View style={[styles.titleContainer, { minHeight: isBangla ? 46 : 42 }]}>
               <Text
                 style={[
                   styles.cardTitle,
@@ -573,10 +573,9 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   titleContainer: {
-    height: 42,
+    minHeight: 42,
     justifyContent: 'flex-start',
     marginBottom: 4,
-    overflow: 'hidden',
   },
   cardTitle: {
     fontSize: 15,
@@ -584,10 +583,9 @@ const styles = StyleSheet.create({
     letterSpacing: -0.2,
   },
   instructorContainer: {
-    height: 16,
+    minHeight: 16,
     marginBottom: 8,
     justifyContent: 'center',
-    overflow: 'hidden',
   },
   instructorName: {
     fontSize: 12,
@@ -596,10 +594,10 @@ const styles = StyleSheet.create({
   statsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    flexWrap: 'nowrap',
-    height: 20,
+    flexWrap: 'wrap',
+    minHeight: 20,
+    rowGap: 4,
     marginBottom: 12,
-    overflow: 'hidden',
   },
   ratingBadge: {
     flexDirection: 'row',
@@ -627,10 +625,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    flexWrap: 'nowrap',
-    height: 38,
+    flexWrap: 'wrap',
     minHeight: 38,
-    maxHeight: 38,
+    rowGap: 6,
     paddingTop: 8,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: 'rgba(150, 150, 150, 0.2)',
@@ -668,9 +665,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   progressContainer: {
-    height: 38,
     minHeight: 38,
-    maxHeight: 38,
     justifyContent: 'center',
     paddingTop: 4,
     borderTopWidth: StyleSheet.hairlineWidth,

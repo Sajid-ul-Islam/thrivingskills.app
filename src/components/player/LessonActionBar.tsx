@@ -31,7 +31,7 @@ export const LessonActionBar: React.FC<LessonActionBarProps> = ({
   return (
     <View style={[styles.lessonHeaderCard, { borderBottomColor: colors.border }]}>
       <View style={styles.titleCol}>
-        <Text style={[styles.lessonTitle, { color: colors.text }]} numberOfLines={1}>
+        <Text style={[styles.lessonTitle, { color: colors.text }]} numberOfLines={2}>
           {currentLesson.title}
         </Text>
         <Text style={[styles.lessonInstructor, { color: colors.textMuted }]}>
@@ -131,14 +131,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    flexWrap: 'wrap',
     paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingVertical: 12,
     borderBottomWidth: 1,
-    gap: 12,
+    columnGap: 12,
+    rowGap: 8,
   },
   titleCol: {
     flex: 1,
-    minWidth: 0,
+    minWidth: 150,
   },
   lessonTitle: {
     fontSize: 15,
