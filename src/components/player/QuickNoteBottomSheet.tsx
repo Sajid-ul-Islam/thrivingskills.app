@@ -106,11 +106,20 @@ export const QuickNoteBottomSheet: React.FC<QuickNoteBottomSheetProps> = ({
     onClose();
   };
 
-  const quickTags = ['📌 Key Concept', '💡 Insight', '❓ Review Later', '⚙️ Workflow'];
+  const quickTags: Array<{
+    label: string;
+    insert: string;
+    icon: React.ComponentProps<typeof Ionicons>['name'];
+  }> = [
+    { label: 'Key Concept', insert: '[Key Concept]', icon: 'bookmark-outline' },
+    { label: 'Insight', insert: '[Insight]', icon: 'bulb-outline' },
+    { label: 'Review Later', insert: '[Review Later]', icon: 'help-circle-outline' },
+    { label: 'Workflow', insert: '[Workflow]', icon: 'git-branch-outline' },
+  ];
 
-  const addTag = (tag: string) => {
+  const addTag = (tagInsert: string) => {
     triggerHaptic('light');
-    setNoteText((prev) => (prev ? `${prev} ${tag}` : tag));
+    setNoteText((prev) => (prev ? `${prev} ${tagInsert}` : tagInsert));
   };
 
   return (
@@ -188,11 +197,12 @@ export const QuickNoteBottomSheet: React.FC<QuickNoteBottomSheetProps> = ({
                 styles.tagChip,
                 { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
               ]}
-              onPress={() => addTag(tag)}
+              onPress={() => addTag(tag.insert)}
               accessibilityRole="button"
-              accessibilityLabel={`Add tag: ${tag}`}
+              accessibilityLabel={`Add tag: ${tag.label}`}
             >
-              <Text style={[styles.tagText, { color: colors.text }]}>{tag}</Text>
+              <Ionicons name={tag.icon} size={12} color={colors.primary} />
+              <Text style={[styles.tagText, { color: colors.text }]}>{tag.label}</Text>
             </TouchableOpacity>
           ))}
         </View>
@@ -357,6 +367,9 @@ const styles = StyleSheet.create({
     marginVertical: 10,
   },
   tagChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     borderWidth: 1,
     paddingHorizontal: 8,
     paddingVertical: 4,

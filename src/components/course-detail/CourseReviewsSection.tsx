@@ -113,8 +113,8 @@ export const CourseReviewsSection: React.FC<CourseReviewsSectionProps> = ({
         >
           {isEnrolled
             ? isBangla
-              ? 'আপনার মূল্যবান রিভিউ ও রেটিং দিন ★'
-              : 'Rate & Write a Review ★'
+              ? 'আপনার মূল্যবান রিভিউ ও রেটিং দিন'
+              : 'Rate & Write a Review'
             : isBangla
               ? 'রিভিউ দিতে কোর্সে এনরোল করুন (লকড)'
               : 'Enroll in Course to Leave a Review (Locked)'}

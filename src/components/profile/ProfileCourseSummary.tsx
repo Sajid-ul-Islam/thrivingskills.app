@@ -104,6 +104,7 @@ export const ProfileCourseSummary: React.FC<ProfileCourseSummaryProps> = ({
               style={[styles.guestLoginBtn, { backgroundColor: colors.primary }]}
               onPress={onOpenAuthModal}
               accessibilityRole="button"
+              accessibilityLabel={isBangla ? 'সাইন ইন / রেজিস্ট্রেশন' : 'Sign In or Register'}
             >
               <Ionicons name="log-in-outline" size={15} color={colors.onPrimary} />
               <Text style={[styles.guestLoginBtnText, { color: colors.onPrimary }]}>
@@ -207,6 +208,12 @@ export const ProfileCourseSummary: React.FC<ProfileCourseSummaryProps> = ({
             <TouchableOpacity
               onPress={() => onSelectCertificate(certificates[0])}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              accessibilityRole="button"
+              accessibilityLabel={
+                isBangla
+                  ? `সবগুলো সনদপত্র দেখুন (${certificates.length}টি)`
+                  : `View all ${certificates.length} certificates`
+              }
             >
               <Text style={[styles.headerActionLink, { color: colors.primary }]}>
                 {isBangla
@@ -256,6 +263,12 @@ export const ProfileCourseSummary: React.FC<ProfileCourseSummaryProps> = ({
                 <View style={[styles.certActionRow, { borderTopColor: colors.borderSubtle }]}>
                   <TouchableOpacity
                     style={[styles.certBtn, { backgroundColor: colors.primary }]}
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                      isBangla
+                        ? `${cert.courseTitle} সনদ দেখুন`
+                        : `View certificate for ${cert.courseTitle}`
+                    }
                     onPress={() => {
                       triggerHaptic('light');
                       onSelectCertificate(cert);
@@ -275,12 +288,19 @@ export const ProfileCourseSummary: React.FC<ProfileCourseSummaryProps> = ({
                       styles.certShareBtn,
                       { borderColor: colors.border, backgroundColor: colors.surfaceSubtle },
                     ]}
+                    hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                      isBangla
+                        ? `${cert.courseTitle} সনদ শেয়ার করুন`
+                        : `Share certificate for ${cert.courseTitle}`
+                    }
                     onPress={() => {
                       triggerHaptic('light');
                       onSelectCertificate(cert);
                     }}
                   >
-                    <Ionicons name="share-social-outline" size={13} color={colors.text} />
+                    <Ionicons name="share-social-outline" size={14} color={colors.text} />
                   </TouchableOpacity>
                 </View>
               </View>
@@ -343,17 +363,24 @@ export const ProfileCourseSummary: React.FC<ProfileCourseSummaryProps> = ({
                 <Text style={[styles.badgeTitle, { color: colors.text }]} numberOfLines={1}>
                   {isBangla ? b.banglaTitle : b.title}
                 </Text>
-                <Text
-                  style={[styles.badgeStatus, { color: b.isUnlocked ? b.color : colors.textMuted }]}
-                >
-                  {b.isUnlocked
-                    ? isBangla
-                      ? '✓ আনলক'
-                      : '✓ Unlocked'
-                    : isBangla
-                      ? '🔒 লক'
-                      : '🔒 Locked'}
-                </Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 2 }}>
+                  <Ionicons
+                    name={b.isUnlocked ? 'checkmark-circle' : 'lock-closed'}
+                    size={11}
+                    color={b.isUnlocked ? b.color : colors.textMuted}
+                  />
+                  <Text
+                    style={[styles.badgeStatus, { color: b.isUnlocked ? b.color : colors.textMuted }]}
+                  >
+                    {b.isUnlocked
+                      ? isBangla
+                        ? 'আনলক'
+                        : 'Unlocked'
+                      : isBangla
+                        ? 'লক'
+                        : 'Locked'}
+                  </Text>
+                </View>
               </View>
             ))}
           </ScrollView>
@@ -372,6 +399,8 @@ export const ProfileCourseSummary: React.FC<ProfileCourseSummaryProps> = ({
           <TouchableOpacity
             onPress={() => onNavigateTab('MyLearning')}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            accessibilityRole="button"
+            accessibilityLabel={isBangla ? 'লার্নিং হাবে যান' : 'Go to Learning Hub'}
           >
             <Text style={[styles.headerActionLink, { color: colors.primary }]}>
               {isBangla ? 'লার্নিং হাব →' : 'Learning Hub →'}
@@ -412,6 +441,7 @@ export const ProfileCourseSummary: React.FC<ProfileCourseSummaryProps> = ({
               style={[styles.browseCatalogBtn, { backgroundColor: colors.primary }]}
               onPress={() => onNavigateTab('Courses')}
               accessibilityRole="button"
+              accessibilityLabel={isBangla ? 'কোর্স ক্যাটালগ দেখুন' : 'Explore Courses'}
             >
               <Text style={[styles.browseCatalogText, { color: colors.onPrimary }]}>
                 {isBangla ? 'কোর্স ক্যাটালগ দেখুন' : 'Explore Courses'}
@@ -529,6 +559,12 @@ export const ProfileCourseSummary: React.FC<ProfileCourseSummaryProps> = ({
                         <TouchableOpacity
                           style={[styles.cardActionBtn, { backgroundColor: '#E34234' }]}
                           onPress={() => onSelectCertificate(cert)}
+                          accessibilityRole="button"
+                          accessibilityLabel={
+                            isBangla
+                              ? `${course.title} সনদপত্র দেখুন`
+                              : `View certificate for ${course.title}`
+                          }
                         >
                           <Ionicons name="ribbon" size={12} color="#FFFFFF" />
                           <Text style={[styles.cardActionBtnText, { color: '#FFFFFF' }]}>
@@ -542,6 +578,12 @@ export const ProfileCourseSummary: React.FC<ProfileCourseSummaryProps> = ({
                             triggerHaptic('selection');
                             onOpenMandatoryReview(course);
                           }}
+                          accessibilityRole="button"
+                          accessibilityLabel={
+                            isBangla
+                              ? `${course.title} সার্টিফিকেট সংগ্রহ করুন`
+                              : `Collect certificate for ${course.title}`
+                          }
                         >
                           <Ionicons name="ribbon-outline" size={12} color="#FFFFFF" />
                           <Text style={[styles.cardActionBtnText, { color: '#FFFFFF' }]}>
@@ -558,6 +600,10 @@ export const ProfileCourseSummary: React.FC<ProfileCourseSummaryProps> = ({
                               onNavigateToCourse?.(course.id);
                             }
                           }}
+                          accessibilityRole="button"
+                          accessibilityLabel={
+                            isBangla ? `${course.title} চালিয়ে যান` : `Continue ${course.title}`
+                          }
                         >
                           <Ionicons name="play" size={11} color={colors.onPrimary} />
                           <Text style={[styles.cardActionBtnText, { color: colors.onPrimary }]}>
@@ -579,6 +625,16 @@ export const ProfileCourseSummary: React.FC<ProfileCourseSummaryProps> = ({
                   { borderColor: colors.border, backgroundColor: colors.surfaceSubtle },
                 ]}
                 onPress={toggleExpand}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  isExpanded
+                    ? isBangla
+                      ? 'কোর্স তালিকা সংক্ষিপ্ত করুন'
+                      : 'Show fewer courses'
+                    : isBangla
+                      ? `আরও ${displayedCourses.length - 2}টি কোর্স দেখুন`
+                      : `Show all ${displayedCourses.length} courses`
+                }
               >
                 <Text style={[styles.toggleExpandText, { color: colors.primary }]}>
                   {isExpanded
@@ -776,9 +832,9 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   certShareBtn: {
-    width: 28,
-    height: 28,
-    borderRadius: 6,
+    width: 36,
+    height: 36,
+    borderRadius: 8,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',

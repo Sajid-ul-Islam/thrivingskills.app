@@ -424,7 +424,7 @@ export function usePaymentCheckout({
           onClose();
           onSuccess(course.id);
           Alert.alert(
-            isBangla ? 'ভর্তি সফল হয়েছে! 🎉' : 'Enrollment Successful! 🎉',
+            isBangla ? 'ভর্তি সফল হয়েছে!' : 'Enrollment Successful!',
             isBangla
               ? `অভিনন্দন! "${course.title}" কোর্সটি স্বয়ংক্রিয়ভাবে আপনার "My Courses" তালিকায় যুক্ত হয়েছে। এখনই শেখা শুরু করুন।`
               : `Congratulations! "${course.title}" has been automatically added to My Courses. Let's begin learning!`,

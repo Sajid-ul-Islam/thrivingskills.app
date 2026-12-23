@@ -291,19 +291,25 @@ export const CorporateInquiryModal: React.FC<CorporateInquiryModalProps> = ({
                   const isDone = step > sNum;
                   const isCurrent = step === sNum;
                   return (
-                    <Text
+                    <View
                       key={lbl}
-                      style={[
-                        typography.caption,
-                        {
-                          color: isCurrent || isDone ? colors.primary : colors.textMuted,
-                          fontWeight: isCurrent ? '700' : '500',
-                        },
-                      ]}
+                      style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
                     >
-                      {isDone ? '✓ ' : `${sNum}. `}
-                      {lbl}
-                    </Text>
+                      {isDone && (
+                        <Ionicons name="checkmark-circle" size={13} color={colors.primary} />
+                      )}
+                      <Text
+                        style={[
+                          typography.caption,
+                          {
+                            color: isCurrent || isDone ? colors.primary : colors.textMuted,
+                            fontWeight: isCurrent ? '700' : '500',
+                          },
+                        ]}
+                      >
+                        {isDone ? lbl : `${sNum}. ${lbl}`}
+                      </Text>
+                    </View>
                   );
                 })}
               </View>

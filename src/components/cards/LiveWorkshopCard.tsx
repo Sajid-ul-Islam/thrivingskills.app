@@ -102,7 +102,7 @@ export const LiveWorkshopCard: React.FC<LiveWorkshopCardProps> = ({ workshop }) 
               {workshop.isLive
                 ? isBangla
                   ? 'সরাসরি লাইভ'
-                  : '🔴 LIVE BROADCASTING'
+                  : 'LIVE BROADCASTING'
                 : isBangla
                   ? 'আসন্ন মাস্টারক্লাস'
                   : 'UPCOMING MASTERCLASS'}

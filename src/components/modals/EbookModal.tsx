@@ -467,15 +467,20 @@ export const EbookModal: React.FC<EbookModalProps> = ({
                         </Text>
                       ) : null}
                     </View>
-                    <Text style={[styles.priceTagSubtext, { color: colors.textMuted }]}>
-                      {isPurchased
-                        ? isBangla
-                          ? '✓ আপনার সংগ্রহে রয়েছে'
-                          : '✓ In Your Library'
-                        : isBangla
+                    {isPurchased ? (
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                        <Ionicons name="checkmark-circle" size={13} color="#10B981" />
+                        <Text style={[styles.priceTagSubtext, { color: colors.textMuted }]}>
+                          {isBangla ? 'আপনার সংগ্রহে রয়েছে' : 'In Your Library'}
+                        </Text>
+                      </View>
+                    ) : (
+                      <Text style={[styles.priceTagSubtext, { color: colors.textMuted }]}>
+                        {isBangla
                           ? 'এককালীন ক্রয় • লাইফটাইম অ্যাক্সেস'
                           : 'One-time purchase • Lifetime access'}
-                    </Text>
+                      </Text>
+                    )}
                   </View>
 
                   {/* Dynamic Paid CTA — Buy vs Read */}

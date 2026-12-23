@@ -184,7 +184,7 @@ export const LessonPlayerModals: React.FC<LessonPlayerModalsProps> = ({
               onMarkLessonCompleted(course.id, passedQuizId);
             }
             Alert.alert(
-              isBangla ? 'কুইজ সম্পন্ন! 🏆' : 'Quiz Passed! 🏆',
+              isBangla ? 'কুইজ সম্পন্ন!' : 'Quiz Passed!',
               isBangla
                 ? 'অধ্যায় সফলভাবে সম্পন্ন হয়েছে এবং অগ্রগতি সংরক্ষিত হয়েছে।'
                 : 'Chapter completed and progress saved.'
@@ -219,7 +219,7 @@ export const LessonPlayerModals: React.FC<LessonPlayerModalsProps> = ({
           onSuccess={() => {
             setPaymentModalVisible(false);
             Alert.alert(
-              isBangla ? 'ভর্তি সফল হয়েছে! 🎓' : 'Enrollment Successful! 🎓',
+              isBangla ? 'ভর্তি সফল হয়েছে!' : 'Enrollment Successful!',
               isBangla
                 ? 'কোর্সের সকল ভিডিও এখন আনলক করা হয়েছে।'
                 : 'All course videos are now unlocked.'

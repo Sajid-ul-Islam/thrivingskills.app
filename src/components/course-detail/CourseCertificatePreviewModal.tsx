@@ -94,7 +94,7 @@ export const CourseCertificatePreviewModal: React.FC<CourseCertificatePreviewMod
 
     Linking.openURL(linkedinUrl).catch(() => {
       Alert.alert(
-        'LinkedIn Credential 🔗',
+        'LinkedIn Credential',
         `Visit ${verifyUrl} to verify or share credential #${certId}.`
       );
     });

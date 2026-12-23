@@ -154,30 +154,30 @@ export const IosActionNotificationPanel: React.FC<IosActionNotificationPanelProp
     switch (type) {
       case 'offer':
         return {
-          label: '🔥 SPECIAL OFFER',
+          label: 'SPECIAL OFFER',
           bg: '#FEF2F2',
           text: '#DC2626',
           icon: 'flame' as const,
         };
       case 'course':
-        return { label: '🎓 NEW COURSE', bg: '#EEF2FF', text: '#4F46E5', icon: 'school' as const };
+        return { label: 'NEW COURSE', bg: '#EEF2FF', text: '#4F46E5', icon: 'school' as const };
       case 'recommendation':
         return {
-          label: '✨ RECOMMENDED',
+          label: 'RECOMMENDED',
           bg: '#FEE2E2',
           text: '#E34234',
           icon: 'sparkles' as const,
         };
       case 'update':
         return {
-          label: '📢 PLATFORM UPDATE',
+          label: 'PLATFORM UPDATE',
           bg: '#F0FDF4',
           text: '#16A34A',
           icon: 'megaphone' as const,
         };
       default:
         return {
-          label: '🔔 NOTIFICATION',
+          label: 'NOTIFICATION',
           bg: '#F1F5F9',
           text: '#475569',
           icon: 'notifications' as const,
@@ -252,7 +252,13 @@ export const IosActionNotificationPanel: React.FC<IosActionNotificationPanelProp
             <Text style={[styles.timeNow, { color: isDark ? '#94A3B8' : '#64748B' }]}>now</Text>
           </View>
 
-          <View style={[styles.typeBadgePill, { backgroundColor: badge.bg }]}>
+          <View
+            style={[
+              styles.typeBadgePill,
+              { backgroundColor: badge.bg, flexDirection: 'row', alignItems: 'center', gap: 4 },
+            ]}
+          >
+            <Ionicons name={badge.icon} size={11} color={badge.text} />
             <Text style={[styles.typeBadgeText, { color: badge.text }]}>{badge.label}</Text>
           </View>
         </View>

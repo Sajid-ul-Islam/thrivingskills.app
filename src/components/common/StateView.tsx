@@ -38,8 +38,8 @@ const DEFAULT_META: Record<AdaptiveStateMode, { icon: string; title: string; mes
   },
   error: {
     icon: 'alert-circle-outline',
-    title: 'Something went wrong',
-    message: 'We could not load this content right now. Please try again.',
+    title: 'Could not load this content',
+    message: 'Check your internet connection and tap Retry to try again.',
   },
 };
 

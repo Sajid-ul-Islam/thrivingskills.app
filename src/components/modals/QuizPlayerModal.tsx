@@ -273,7 +273,7 @@ export const QuizPlayerModal: React.FC<QuizPlayerModalProps> = ({
     if (score >= 70) {
       unlockBadge('quiz_master');
       triggerCelebration({
-        title: isBangla ? 'কুইজ সম্পন্ন! 🏆' : 'Quiz Passed! 🏆',
+        title: isBangla ? 'কুইজ সম্পন্ন!' : 'Quiz Passed!',
         subtitle: isBangla
           ? `স্কোর ${score}% • জ্ঞান অর্জন সফলভাবে যাচাই করা হয়েছে`
           : `Scored ${score}% • Knowledge Milestone Achieved`,
@@ -600,7 +600,7 @@ export const QuizPlayerModal: React.FC<QuizPlayerModalProps> = ({
                   <Text style={[styles.resultTitle, { color: colors.text }]}>
                     {passed
                       ? isBangla
-                        ? 'অভিনন্দন! আপনি কুইজে উত্তীর্ণ হয়েছেন 🎉'
+                        ? 'অভিনন্দন! আপনি কুইজে উত্তীর্ণ হয়েছেন'
                         : t('passed')
                       : isBangla
                         ? 'আবার চেষ্টা করুন (পাস মার্ক ৭০%)'
@@ -637,9 +637,12 @@ export const QuizPlayerModal: React.FC<QuizPlayerModalProps> = ({
                             {qIdx + 1}: {q.question}
                           </Text>
                         </View>
-                        <Text style={[styles.correctAnswerText, { color: '#059669' }]}>
-                          ✓ {isBangla ? 'সঠিক উত্তর' : 'Correct Answer'}: {q.options[q.correctIndex]}
-                        </Text>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                          <Ionicons name="checkmark-circle" size={14} color="#059669" />
+                          <Text style={[styles.correctAnswerText, { color: '#059669' }]}>
+                            {isBangla ? 'সঠিক উত্তর' : 'Correct Answer'}: {q.options[q.correctIndex]}
+                          </Text>
+                        </View>
                         <Text style={[styles.explanationNote, { color: colors.textMuted }]}>
                           {q.explanation}
                         </Text>

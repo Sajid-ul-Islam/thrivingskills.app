@@ -124,12 +124,12 @@ export const HomeGreetingCard: React.FC<HomeGreetingCardProps> = ({
     triggerHaptic('light');
     Alert.alert(
       title,
-      `${isBangla ? '• টানা স্ট্রিক' : '• Streak'}: ${streakDays} ${isBangla ? 'দিন' : 'Days'} 🔥\n` +
+      `${isBangla ? '• টানা স্ট্রিক' : '• Streak'}: ${streakDays} ${isBangla ? 'দিন' : 'Days'}\n` +
         `${isBangla ? '• আজকের স্টাডি' : '• Today'}: ${dailyMinutesSpent}m / ${dailyTargetMinutes}m (${currentGoalPercent}% ${isBangla ? 'সম্পন্ন' : 'completed'})\n\n` +
         (isGoalAchieved
           ? isBangla
-            ? 'অভিনন্দন! আজকের লক্ষ্য অর্জিত হয়েছে 🎉'
-            : "Awesome! You hit today's learning goal 🎉"
+            ? 'অভিনন্দন! আজকের লক্ষ্য অর্জিত হয়েছে!'
+            : "Awesome! You hit today's learning goal."
           : isBangla
             ? `আর মাত্র ${Math.max(0, dailyTargetMinutes - dailyMinutesSpent)} মিনিট স্টাডি করলেই আজকের লক্ষ্য সম্পন্ন!`
             : `Only ${Math.max(0, dailyTargetMinutes - dailyMinutesSpent)} minutes left to complete today's goal!`),
@@ -181,7 +181,7 @@ export const HomeGreetingCard: React.FC<HomeGreetingCardProps> = ({
                 {renderProBadge()}
               </View>
               <Text style={[styles.tabletGreetingTitle, { color: colors.text }]} numberOfLines={1}>
-                {learnerDisplayName} 👋
+                {learnerDisplayName}
               </Text>
               <Text
                 style={[styles.tabletGreetingSubtitle, { color: colors.textMuted }]}
@@ -203,7 +203,7 @@ export const HomeGreetingCard: React.FC<HomeGreetingCardProps> = ({
               },
             ]}
             onPress={() =>
-              showGoalAlert(isBangla ? 'দৈনিক লার্নিং মোমেন্টাম 🔥' : 'Learning Momentum 🔥')
+              showGoalAlert(isBangla ? 'দৈনিক লার্নিং মোমেন্টাম' : 'Learning Momentum')
             }
             accessibilityRole="button"
             accessibilityLabel={
@@ -215,7 +215,7 @@ export const HomeGreetingCard: React.FC<HomeGreetingCardProps> = ({
             activeScale={0.95}
           >
             <View style={styles.tabletWidgetIconCircle}>
-              <Text style={{ fontSize: 20 }}>🔥</Text>
+              <Ionicons name="flame" size={20} color="#F97316" />
             </View>
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={[styles.tabletWidgetTitle, { color: '#F97316' }]} numberOfLines={1}>
@@ -239,7 +239,7 @@ export const HomeGreetingCard: React.FC<HomeGreetingCardProps> = ({
             ]}
             activeOpacity={0.85}
             onPress={() =>
-              showGoalAlert(isBangla ? 'দৈনিক লক্ষ্য ও মোমেন্টাম 🎯' : 'Daily Study Goal 🎯')
+              showGoalAlert(isBangla ? 'দৈনিক লক্ষ্য ও মোমেন্টাম' : 'Daily Study Goal')
             }
             accessibilityRole="button"
             accessibilityLabel={`Daily Goal: ${dailyMinutesSpent} of ${dailyTargetMinutes} minutes completed`}
@@ -252,17 +252,11 @@ export const HomeGreetingCard: React.FC<HomeGreetingCardProps> = ({
               progressColor={isGoalAchieved ? colors.success : colors.accent}
               showText={false}
               centerContent={
-                <Text
-                  style={[
-                    styles.radialCenterIcon,
-                    {
-                      color: isGoalAchieved ? colors.success : colors.accent,
-                      fontSize: 10,
-                    },
-                  ]}
-                >
-                  {isGoalAchieved ? '✓' : '⚡'}
-                </Text>
+                <Ionicons
+                  name={isGoalAchieved ? 'checkmark' : 'flash'}
+                  size={14}
+                  color={isGoalAchieved ? colors.success : colors.accent}
+                />
               }
             />
             <View style={{ flex: 1, minWidth: 0 }}>
@@ -294,7 +288,7 @@ export const HomeGreetingCard: React.FC<HomeGreetingCardProps> = ({
                 {renderProBadge()}
               </View>
               <Text style={[styles.greetingTitle, { color: colors.text }]} numberOfLines={1}>
-                {learnerDisplayName} 👋
+                {learnerDisplayName}
               </Text>
             </TouchableOpacity>
 
@@ -308,7 +302,7 @@ export const HomeGreetingCard: React.FC<HomeGreetingCardProps> = ({
               ]}
               onPress={() =>
                 showGoalAlert(
-                  isBangla ? 'দৈনিক লার্নিং মোমেন্টাম ও লক্ষ্য 🎯' : 'Learning Momentum & Goal 🎯'
+                  isBangla ? 'দৈনিক লার্নিং মোমেন্টাম ও লক্ষ্য' : 'Learning Momentum & Goal'
                 )
               }
               accessibilityRole="button"
@@ -321,7 +315,7 @@ export const HomeGreetingCard: React.FC<HomeGreetingCardProps> = ({
               activeScale={0.94}
             >
               <View style={styles.momentumItem}>
-                <Text style={styles.flameEmoji}>🔥</Text>
+                <Ionicons name="flame" size={14} color="#F97316" />
                 <Text style={[styles.momentumValue, { color: '#F97316' }]}>{streakDays}d</Text>
               </View>
               <View style={[styles.momentumDivider, { backgroundColor: colors.border }]} />
@@ -334,17 +328,11 @@ export const HomeGreetingCard: React.FC<HomeGreetingCardProps> = ({
                   progressColor={isGoalAchieved ? colors.success : colors.accent}
                   showText={false}
                   centerContent={
-                    <Text
-                      style={[
-                        styles.radialCenterIcon,
-                        {
-                          color: isGoalAchieved ? colors.success : colors.accent,
-                          fontSize: 7.5,
-                        },
-                      ]}
-                    >
-                      {isGoalAchieved ? '✓' : '⚡'}
-                    </Text>
+                    <Ionicons
+                      name={isGoalAchieved ? 'checkmark' : 'flash'}
+                      size={9}
+                      color={isGoalAchieved ? colors.success : colors.accent}
+                    />
                   }
                 />
                 <Text style={[styles.momentumValue, { color: colors.primary }]}>

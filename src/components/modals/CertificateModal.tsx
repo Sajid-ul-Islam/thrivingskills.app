@@ -540,8 +540,8 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
             triggerHaptic('success');
             showToast({
               message: isBangla
-                ? '🎉 রিভিউ সম্পন্ন হয়েছে! সার্টিফিকেট সফলভাবে আনলক হয়েছে।'
-                : '🎉 Review submitted! Certificate unlocked.',
+                ? 'রিভিউ সম্পন্ন হয়েছে! সার্টিফিকেট সফলভাবে আনলক হয়েছে।'
+                : 'Review submitted! Certificate unlocked.',
               type: 'success',
             });
           }}

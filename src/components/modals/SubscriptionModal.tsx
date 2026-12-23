@@ -764,7 +764,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    height: 42,
+    minHeight: 44,
     borderRadius: 12,
     marginTop: 4,
   },

@@ -1023,7 +1023,7 @@ export const ProfilePreferencesSection: React.FC<ProfilePreferencesSectionProps>
         </View>
       </View>
 
-      {/* Account Actions (Isolated destructive/auth controls per Fitts's Law error prevention) */}
+      {/* Account Actions (Routine sign-in / sign-out controls) */}
       <View style={styles.section}>
         <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>
           {isBangla ? 'অ্যাকাউন্ট অ্যাকশন' : 'ACCOUNT ACTIONS'}
@@ -1034,28 +1034,6 @@ export const ProfilePreferencesSection: React.FC<ProfilePreferencesSectionProps>
             { backgroundColor: colors.surfaceCard, borderColor: colors.border },
           ]}
         >
-          {isAuthenticated && (
-            <TouchableOpacity
-              style={[styles.settingRow, { borderBottomColor: colors.borderSubtle }]}
-              onPress={() => {
-                triggerHaptic('warning');
-                onDeleteAccount();
-              }}
-              accessibilityRole="button"
-              accessibilityLabel={t('deleteAccount')}
-            >
-              <View style={styles.settingLeft}>
-                <Ionicons name="trash-outline" size={20} color={colors.danger} />
-                <View style={styles.settingTextCol}>
-                  <Text style={[styles.settingLabel, { color: colors.danger, fontWeight: '700' }]}>
-                    {t('deleteAccount')}
-                  </Text>
-                </View>
-              </View>
-              <Ionicons name="chevron-forward" size={16} color={colors.danger} />
-            </TouchableOpacity>
-          )}
-
           {/* Auth Action Row - Sign Out Button in Signature Accent Red (#E34234) */}
           {isAuthenticated ? (
             <TouchableOpacity
@@ -1065,7 +1043,6 @@ export const ProfilePreferencesSection: React.FC<ProfilePreferencesSectionProps>
                   borderBottomWidth: 0,
                   backgroundColor: isDark ? 'rgba(227, 66, 52, 0.12)' : 'rgba(227, 66, 52, 0.08)',
                   borderRadius: 12,
-                  marginTop: 6,
                   borderColor: 'rgba(227, 66, 52, 0.35)',
                   borderWidth: 1,
                 },
@@ -1073,10 +1050,10 @@ export const ProfilePreferencesSection: React.FC<ProfilePreferencesSectionProps>
               onPress={() => {
                 triggerHaptic('warning');
                 showPopup({
-                  title: isBangla ? 'সাইন আউট করবেন?' : 'Sign Out?',
+                  title: isBangla ? 'সাইন আউট করবেন?' : 'Sign out of this device?',
                   message: isBangla
-                    ? 'আপনি কি নিশ্চিত যে আপনার অ্যাকাউন্ট থেকে সাইন আউট করতে চান?'
-                    : 'Are you sure you want to sign out of your account on this device?',
+                    ? 'সাইন আউট করলে এই ডিভাইস থেকে আপনার সেশন বন্ধ হবে। ডাউনলোড করা অফলাইন লেসন সংরক্ষিত থাকবে এবং যেকোনো সময় আবার সাইন ইন করতে পারবেন।'
+                    : 'Signing out removes your active session from this device. Downloaded offline lessons stay saved, and you can sign back in anytime.',
                   primaryLabel: isBangla ? 'সাইন আউট' : 'Sign Out',
                   secondaryLabel: isBangla ? 'বাতিল' : 'Cancel',
                   isDestructive: true,
@@ -1132,6 +1109,51 @@ export const ProfilePreferencesSection: React.FC<ProfilePreferencesSectionProps>
           )}
         </View>
       </View>
+
+      {/* Danger Zone — Spatially isolated irreversible account deletion (Error Prevention) */}
+      {isAuthenticated && (
+        <View style={[styles.section, { marginTop: 28 }]}>
+          <Text style={[styles.sectionTitle, { color: colors.danger }]}>
+            {isBangla ? 'ডেঞ্জার জোন' : 'DANGER ZONE'}
+          </Text>
+          <View
+            style={[
+              styles.cardGroup,
+              {
+                backgroundColor: colors.surfaceCard,
+                borderColor: colors.danger + '40',
+                borderLeftWidth: 3,
+                borderLeftColor: colors.danger,
+              },
+            ]}
+          >
+            <TouchableOpacity
+              style={[styles.settingRow, { borderBottomWidth: 0 }]}
+              onPress={() => {
+                triggerHaptic('warning');
+                onDeleteAccount();
+              }}
+              accessibilityRole="button"
+              accessibilityLabel={t('deleteAccount')}
+            >
+              <View style={styles.settingLeft}>
+                <Ionicons name="trash-outline" size={20} color={colors.danger} />
+                <View style={styles.settingTextCol}>
+                  <Text style={[styles.settingLabel, { color: colors.danger, fontWeight: '700' }]}>
+                    {t('deleteAccount')}
+                  </Text>
+                  <Text style={[styles.settingSubtext, { color: colors.textMuted }]}>
+                    {isBangla
+                      ? 'অ্যাকাউন্ট, অগ্রগতি ও সার্টিফিকেট স্থায়ীভাবে মুছে ফেলে'
+                      : 'Permanently erases your account, progress, and certificates'}
+                  </Text>
+                </View>
+              </View>
+              <Ionicons name="chevron-forward" size={16} color={colors.danger} />
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
     </>
   );
 };

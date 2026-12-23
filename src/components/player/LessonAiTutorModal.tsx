@@ -133,8 +133,8 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
                         ? `স্বাগতম! আপনার ডিভাইসে অন-ডিভাইস Gemini Nano সক্রিয় আছে।\n\n"${context.lessonTitle}" লেকচার নিয়ে যেকোনো প্রশ্ন লিখুন বা দ্রুত বাটন ব্যবহার করুন।`
                         : `Welcome! On-device Gemini Nano is active on your device.\n\nAsk anything about "${context.lessonTitle}" or use the quick study tools below.`
                       : isBangla
-                        ? `এই ডিভাইসে অন-ডিভাইস AI চ্যাট (Gemini Nano) সাপোর্ট নেই।\n\nউপরের কী (🔑) আইকনে ট্যাপ করে আপনার নিজস্ব Gemini, Claude, GPT বা DeepSeek API কী যুক্ত করতে পারেন, অথবা নিচের কুইজ ও ফ্ল্যাশকার্ড ব্যবহার করুন।`
-                        : `On-device AI Tutor chat (Gemini Nano) is unavailable on this device.\n\nTap the key icon (🔑) above to connect your own Gemini, Claude, GPT, or DeepSeek API key, or practice with verified quizzes and flashcards below.`,
+                        ? `এই ডিভাইসে অন-ডিভাইস AI চ্যাট (Gemini Nano) সাপোর্ট নেই।\n\nউপরের কী আইকনে ট্যাপ করে আপনার নিজস্ব Gemini, Claude, GPT বা DeepSeek API কী যুক্ত করতে পারেন, অথবা নিচের কুইজ ও ফ্ল্যাশকার্ড ব্যবহার করুন।`
+                        : `On-device AI Tutor chat (Gemini Nano) is unavailable on this device.\n\nTap the key icon above to connect your own Gemini, Claude, GPT, or DeepSeek API key, or practice with verified quizzes and flashcards below.`,
                   timestamp: Date.now(),
                 };
                 setMessages([welcomeMsg]);
@@ -236,11 +236,11 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
         ? `"${context.lessonTitle}" পাঠের লিখিত বিবরণ না থাকায় মূল পয়েন্ট বের করা যায়নি। অনুগ্রহ করে লেকচার নোটসে নিজের নোট যোগ করুন।`
         : `No published lesson summary is available for "${context.lessonTitle}" to extract takeaways from yet.`
       : isBangla
-        ? `📋 **"${sheet.lessonTitle}" পাঠের মূল পয়েন্ট:**\n\n` +
+        ? `**"${sheet.lessonTitle}" পাঠের মূল পয়েন্ট:**\n\n` +
           `${sheet.takeaways.map((t) => `• ${t}`).join('\n')}\n\n` +
           `**কোর্স:** ${sheet.practicalFormula}\n\n` +
           `**অ্যাকশন স্টেপ:** ${sheet.actionItem}`
-        : `📋 **"${sheet.lessonTitle}" Key Takeaways:**\n\n` +
+        : `**"${sheet.lessonTitle}" Key Takeaways:**\n\n` +
           `${sheet.takeaways.map((t) => `• ${t}`).join('\n')}\n\n` +
           `**Course:** ${sheet.practicalFormula}\n\n` +
           `**Next Step:** ${sheet.actionItem}`;
@@ -272,7 +272,7 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
             ? `"${context.lessonTitle}" পাঠের জন্য কোনো অনুশীলন কুইজ এখনো যুক্ত করা হয়নি।`
             : `No practice quiz questions are available for "${context.lessonTitle}" yet.`
           : isBangla
-            ? `🎯 **"${context.lessonTitle}" অনুশীলন কুইজ (${quiz.length}টি প্রশ্ন):**\n\n` +
+            ? `**"${context.lessonTitle}" অনুশীলন কুইজ (${quiz.length}টি প্রশ্ন):**\n\n` +
               quiz
                 .map(
                   (q, i) =>
@@ -283,7 +283,7 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
                     `\n*সঠিক উত্তর:* ${String.fromCharCode(65 + q.correctIndex)}) ${q.options[q.correctIndex]}\n*ব্যাখ্যা:* ${q.explanation}`
                 )
                 .join('\n\n')
-            : `🎯 **"${context.lessonTitle}" Practice Quiz (${quiz.length} Questions):**\n\n` +
+            : `**"${context.lessonTitle}" Practice Quiz (${quiz.length} Questions):**\n\n` +
               quiz
                 .map(
                   (q, i) =>
@@ -715,7 +715,7 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
             >
               <Ionicons name="sparkles" size={12} color="#059669" />
               <Text style={[styles.quickPromptText, { color: '#059669', fontWeight: '700' }]}>
-                {isBangla ? '⚡ লেকচার সামারি' : '⚡ Summarize'}
+                {isBangla ? 'লেকচার সামারি' : 'Summarize'}
               </Text>
             </TouchableOpacity>
 
@@ -735,7 +735,7 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
             >
               <Ionicons name="document-text" size={12} color="#6366F1" />
               <Text style={[styles.quickPromptText, { color: '#6366F1', fontWeight: '700' }]}>
-                {isBangla ? '📋 চিটশিট' : '📋 Cheat-Sheet'}
+                {isBangla ? 'চিটশিট' : 'Cheat-Sheet'}
               </Text>
             </TouchableOpacity>
 
@@ -755,7 +755,7 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
             >
               <Ionicons name="help-circle" size={12} color="#8B5CF6" />
               <Text style={[styles.quickPromptText, { color: '#8B5CF6', fontWeight: '700' }]}>
-                {isBangla ? '🎯 টেস্ট কুইজ' : '🎯 Quick Quiz'}
+                {isBangla ? 'টেস্ট কুইজ' : 'Quick Quiz'}
               </Text>
             </TouchableOpacity>
 
@@ -1213,9 +1213,9 @@ const styles = StyleSheet.create({
     maxHeight: 80,
   },
   sendBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
   },

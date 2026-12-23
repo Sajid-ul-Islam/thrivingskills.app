@@ -159,14 +159,14 @@ export const CourseWriteReviewModal: React.FC<CourseWriteReviewModalProps> = ({
             </View>
             <Text style={[styles.ratingFeedbackLabel, { color: colors.primary }]}>
               {rating === 5
-                ? '★★★★★ Outstanding / 5.0'
+                ? '5.0 / 5 — Outstanding'
                 : rating === 4
-                  ? '★★★★ Very Good / 4.0'
+                  ? '4.0 / 5 — Very Good'
                   : rating === 3
-                    ? '★★★ Good / 3.0'
+                    ? '3.0 / 5 — Good'
                     : rating === 2
-                      ? '★★ Fair / 2.0'
-                      : '★ Needs Improvement / 1.0'}
+                      ? '2.0 / 5 — Fair'
+                      : '1.0 / 5 — Needs Improvement'}
             </Text>
 
             {/* Comment Input */}

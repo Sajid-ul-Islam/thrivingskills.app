@@ -10,13 +10,17 @@ interface SearchSpotlightBarProps {
   onSelectTag?: (tag: string) => void;
 }
 
-const TRENDING_TAGS = [
-  { label: '🤖 Agentic AI', query: 'agentic' },
-  { label: '💼 AI for Business', query: 'ai' },
-  { label: '📊 Power BI Data', query: 'power bi' },
-  { label: '📈 Financial Modeling', query: 'finance' },
-  { label: '🌱 ESG Strategy', query: 'esg' },
-  { label: '🚀 Growth Marketing', query: 'marketing' },
+const TRENDING_TAGS: Array<{
+  label: string;
+  query: string;
+  icon: React.ComponentProps<typeof Ionicons>['name'];
+}> = [
+  { label: 'Agentic AI', query: 'agentic', icon: 'hardware-chip-outline' },
+  { label: 'AI for Business', query: 'ai', icon: 'briefcase-outline' },
+  { label: 'Power BI Data', query: 'power bi', icon: 'bar-chart-outline' },
+  { label: 'Financial Modeling', query: 'finance', icon: 'trending-up-outline' },
+  { label: 'ESG Strategy', query: 'esg', icon: 'leaf-outline' },
+  { label: 'Growth Marketing', query: 'marketing', icon: 'rocket-outline' },
 ];
 
 export const SearchSpotlightBar: React.FC<SearchSpotlightBarProps> = ({ onPress, onSelectTag }) => {
@@ -38,6 +42,8 @@ export const SearchSpotlightBar: React.FC<SearchSpotlightBarProps> = ({ onPress,
         ]}
         onPress={onPress}
         activeOpacity={0.85}
+        accessibilityRole="button"
+        accessibilityLabel={isBangla ? 'কোর্স ও টপিক সার্চ করুন' : 'Search courses and topics'}
       >
         <Ionicons name="search" size={isTablet ? 20 : 18} color={colors.primary} />
         <Text
@@ -77,7 +83,10 @@ export const SearchSpotlightBar: React.FC<SearchSpotlightBarProps> = ({ onPress,
               onPress={() => (onSelectTag ? onSelectTag(tag.query) : onPress())}
               activeOpacity={0.7}
               hitSlop={{ top: 12, bottom: 12, left: 6, right: 6 }}
+              accessibilityRole="button"
+              accessibilityLabel={tag.label}
             >
+              <Ionicons name={tag.icon} size={12} color={colors.primary} />
               <Text style={[styles.tagText, { color: colors.text }]}>{tag.label}</Text>
             </TouchableOpacity>
           ))}
@@ -144,6 +153,9 @@ const styles = StyleSheet.create({
     marginRight: 2,
   },
   tagPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
     paddingHorizontal: 11,
     paddingVertical: 5,
     borderRadius: shape.full,

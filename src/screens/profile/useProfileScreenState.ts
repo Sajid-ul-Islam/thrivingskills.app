@@ -394,7 +394,7 @@ export function useProfileScreenState(onNavigateTab: (tab: any) => void) {
       setConfirmPass('');
       setChangePasswordModalVisible(false);
       Alert.alert(
-        isBangla ? 'পাসওয়ার্ড পরিবর্তিত হয়েছে! 🔒' : 'Password Changed! 🔒',
+        isBangla ? 'পাসওয়ার্ড পরিবর্তিত হয়েছে!' : 'Password Changed!',
         res.message ||
           (isBangla
             ? 'আপনার অ্যাকাউন্টের পাসওয়ার্ড সফলভাবে আপডেট করা হয়েছে।'

@@ -126,15 +126,22 @@ export const CourseStickyBottomBar: React.FC<CourseStickyBottomBarProps> = ({
                 >
                   {isBangla ? `এনরোল্ড (${progressPercent}%)` : `Enrolled (${progressPercent}%)`}
                 </Text>
-                <Text style={[styles.enrolledStatus, { color: colors.textMuted }]}>
-                  {isCompleted
-                    ? isBangla
-                      ? 'সম্পন্ন 🎓'
-                      : 'Completed 🎓'
-                    : isBangla
-                      ? 'চলমান ⏳'
-                      : 'In Progress ⏳'}
-                </Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                  <Ionicons
+                    name={isCompleted ? 'school-outline' : 'time-outline'}
+                    size={12}
+                    color={colors.textMuted}
+                  />
+                  <Text style={[styles.enrolledStatus, { color: colors.textMuted }]}>
+                    {isCompleted
+                      ? isBangla
+                        ? 'সম্পন্ন'
+                        : 'Completed'
+                      : isBangla
+                        ? 'চলমান'
+                        : 'In Progress'}
+                  </Text>
+                </View>
               </View>
             </View>
           </View>

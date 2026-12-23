@@ -252,6 +252,7 @@ export const CoursesResultMetaBar: React.FC<{
                   hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
                   accessibilityRole="tab"
                   accessibilityState={{ selected: isSelected }}
+                  accessibilityLabel={pfLabel}
                 >
                   <Text
                     style={[
@@ -273,6 +274,7 @@ export const CoursesResultMetaBar: React.FC<{
             ]}
             onPress={onSortToggle}
             accessibilityRole="button"
+            accessibilityLabel={isBangla ? `সর্ট করুন: ${sortLabel}` : `Sort by ${sortLabel}`}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
             <Ionicons name="swap-vertical" size={13} color={colors.primary} />
@@ -296,6 +298,11 @@ export const CoursesResultMetaBar: React.FC<{
                 ]}
                 onPress={onClearSearch}
                 accessibilityRole="button"
+                accessibilityLabel={
+                  isBangla
+                    ? `সার্চ ফিল্টার "${searchQuery}" মুছুন`
+                    : `Remove search filter ${searchQuery}`
+                }
                 hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
               >
                 <Text style={[styles.activeFilterChipText, { color: colors.text }]}>
@@ -312,6 +319,7 @@ export const CoursesResultMetaBar: React.FC<{
                 ]}
                 onPress={onClearCategory}
                 accessibilityRole="button"
+                accessibilityLabel={isBangla ? 'ক্যাটাগরি ফিল্টার মুছুন' : 'Remove category filter'}
                 hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
               >
                 <Text style={[styles.activeFilterChipText, { color: colors.text }]}>
@@ -332,6 +340,9 @@ export const CoursesResultMetaBar: React.FC<{
                 ]}
                 onPress={onClearLevel}
                 accessibilityRole="button"
+                accessibilityLabel={
+                  isBangla ? `লেভেল ফিল্টার ${selectedLevel} মুছুন` : `Remove level filter ${selectedLevel}`
+                }
                 hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
               >
                 <Text style={[styles.activeFilterChipText, { color: colors.text }]}>
@@ -348,6 +359,7 @@ export const CoursesResultMetaBar: React.FC<{
                 ]}
                 onPress={onClearDuration}
                 accessibilityRole="button"
+                accessibilityLabel={isBangla ? 'সময়কাল ফিল্টার মুছুন' : 'Remove duration filter'}
                 hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
               >
                 <Text style={[styles.activeFilterChipText, { color: colors.text }]}>
@@ -370,6 +382,7 @@ export const CoursesResultMetaBar: React.FC<{
                 ]}
                 onPress={() => onSelectPriceFilter('all')}
                 accessibilityRole="button"
+                accessibilityLabel={isBangla ? 'মূল্য ফিল্টার মুছুন' : 'Remove price filter'}
                 hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
               >
                 <Text style={[styles.activeFilterChipText, { color: colors.text }]}>
@@ -388,6 +401,7 @@ export const CoursesResultMetaBar: React.FC<{
               style={styles.clearAllFiltersBtn}
               onPress={onClearAllFilters}
               accessibilityRole="button"
+              accessibilityLabel={isBangla ? 'সকল ফিল্টার মুছুন' : 'Clear all filters'}
               hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
             >
               <Text style={[styles.clearAllFiltersText, { color: colors.primary }]}>
@@ -451,6 +465,7 @@ export const CoursesEmptyView: React.FC<{
             ]}
             onPress={() => onSelectSuggestion(topic.q)}
             accessibilityRole="button"
+            accessibilityLabel={topic.label}
           >
             <Text style={[styles.suggestionText, { color: colors.text }]}>{topic.label}</Text>
           </TouchableOpacity>
@@ -460,6 +475,7 @@ export const CoursesEmptyView: React.FC<{
         style={[styles.resetBtn, { backgroundColor: colors.primary }]}
         onPress={onClearAllFilters}
         accessibilityRole="button"
+        accessibilityLabel={isBangla ? 'সকল ফিল্টার রিসেট করুন' : 'Reset All Filters'}
       >
         <Ionicons name="refresh" size={15} color={colors.onPrimary} />
         <Text style={[styles.resetBtnText, { color: colors.onPrimary }]}>

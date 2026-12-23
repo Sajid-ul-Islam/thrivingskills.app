@@ -622,7 +622,7 @@ export function useLessonPlayerState({
       addXP(50);
       unlockBadge('streak_champ');
       triggerCelebration({
-        title: isBangla ? 'পাঠ সম্পন্ন হয়েছে! 🎉' : 'Lesson Mastered! 🎉',
+        title: isBangla ? 'পাঠ সম্পন্ন হয়েছে!' : 'Lesson Mastered!',
         subtitle: `${currentLesson.title} • +50 XP`,
         xpAwarded: 50,
         icon: 'checkmark-circle',

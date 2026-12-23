@@ -40,7 +40,7 @@ export const translations = {
     dailyGoal: 'Daily Goal',
     minutesOf: 'mins of',
     minsTarget: 'mins target',
-    goalComplete: 'Goal Achieved! 🎉',
+    goalComplete: 'Goal Achieved!',
 
     // Course Detail & Curriculum
     curriculum: 'Curriculum',
@@ -72,7 +72,7 @@ export const translations = {
     walletNumber: 'Mobile Wallet Number',
     enterWalletNumber: 'e.g. 01712345678',
     confirmPayment: 'Complete Payment',
-    paymentSuccessTitle: 'Payment Successful! 🎉',
+    paymentSuccessTitle: 'Payment Successful!',
     paymentSuccessMsg: 'Your course has been activated. Start learning now!',
 
     // Web Checkout Bridge (Approach 1 - Google Play Compliant)
@@ -88,7 +88,7 @@ export const translations = {
     openInBrowser: 'Opens secure web portal in browser',
     alreadyPaidSync: 'I Already Paid — Sync Enrollment',
     syncingEnrollment: 'Verifying enrollment with servers...',
-    syncSuccessTitle: 'Enrollment Confirmed! 🎉',
+    syncSuccessTitle: 'Enrollment Confirmed!',
     syncSuccessMsg: 'Your course enrollment has been confirmed. You now have full access!',
     syncPendingTitle: 'Enrollment Not Detected Yet',
     syncPendingMsg:
@@ -118,7 +118,7 @@ export const translations = {
     submitAnswer: 'Submit Quiz',
     timeRemaining: 'Time Left',
     score: 'Your Score',
-    passed: 'Congratulations! You Passed 🎉',
+    passed: 'Congratulations! You Passed',
     failed: 'Keep Practicing! Review materials and try again.',
     reviewExplanations: 'Answer Explanations',
     claimCertificate: 'Claim Certificate',
@@ -179,7 +179,7 @@ export const translations = {
     dailyGoal: 'দৈনিক লক্ষ্য',
     minutesOf: 'মিনিট /',
     minsTarget: 'মিনিট টার্গেট',
-    goalComplete: 'লক্ষ্য পূরণ হয়েছে! 🎉',
+    goalComplete: 'লক্ষ্য পূরণ হয়েছে!',
 
     // Course Detail & Curriculum
     curriculum: 'কোর্স সিলেবাস',
@@ -211,7 +211,7 @@ export const translations = {
     walletNumber: 'মোবাইল ওয়ালেট নম্বর',
     enterWalletNumber: 'যেমনঃ ০১৭১২৩৪৫৬৭৮',
     confirmPayment: 'পেমেন্ট নিশ্চিত করুন',
-    paymentSuccessTitle: 'পেমেন্ট সফল হয়েছে! 🎉',
+    paymentSuccessTitle: 'পেমেন্ট সফল হয়েছে!',
     paymentSuccessMsg: 'আপনার কোর্সটি সক্রিয় হয়েছে। এখনই শেখা শুরু করুন!',
 
     // Web Checkout Bridge (Approach 1 - Google Play Compliant)
@@ -227,7 +227,7 @@ export const translations = {
     openInBrowser: 'ব্রাউজারে সুরক্ষিত পোর্টাল ওপেন হবে',
     alreadyPaidSync: 'পেমেন্ট করেছি — এনরোলমেন্ট সিঙ্ক করুন',
     syncingEnrollment: 'সার্ভারের সাথে এনরোলমেন্ট যাচাই করা হচ্ছে...',
-    syncSuccessTitle: 'এনরোলমেন্ট নিশ্চিত হয়েছে! 🎉',
+    syncSuccessTitle: 'এনরোলমেন্ট নিশ্চিত হয়েছে!',
     syncSuccessMsg: 'আপনার কোর্স এনরোলমেন্ট সফলভাবে সম্পন্ন হয়েছে। এখনই শেখা শুরু করুন!',
     syncPendingTitle: 'এনরোলমেন্ট এখনও পাওয়া যায়নি',
     syncPendingMsg:
@@ -257,7 +257,7 @@ export const translations = {
     submitAnswer: 'কুইজ জমা দিন',
     timeRemaining: 'বাকি সময়',
     score: 'প্রাপ্ত নম্বর',
-    passed: 'অভিনন্দন! আপনি উত্তীর্ণ হয়েছেন 🎉',
+    passed: 'অভিনন্দন! আপনি উত্তীর্ণ হয়েছেন',
     failed: 'পুনরায় চেষ্টা করুন। লেসনটি আরেকবার দেখে কুইজ দিন।',
     reviewExplanations: 'প্রশ্নের সঠিক ব্যাখ্যা',
     claimCertificate: 'সার্টিফিকেট গ্রহণ করুন',

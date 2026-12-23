@@ -404,6 +404,12 @@ export const FullProfileModal: React.FC<FullProfileModalProps> = ({
                         styles.certItemCard,
                         { backgroundColor: colors.surfaceCard, borderColor: colors.border },
                       ]}
+                      accessibilityRole="button"
+                      accessibilityLabel={
+                        isBangla
+                          ? `${cert.courseTitle} সনদ দেখুন`
+                          : `View certificate for ${cert.courseTitle}`
+                      }
                       onPress={() => {
                         triggerHaptic('light');
                         onClose();
@@ -570,7 +576,12 @@ export const FullProfileModal: React.FC<FullProfileModalProps> = ({
                 {phone ? (
                   <Ionicons name="checkmark-circle" size={16} color="#10B981" />
                 ) : (
-                  <TouchableOpacity onPress={handleEditPress}>
+                  <TouchableOpacity
+                    onPress={handleEditPress}
+                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                    accessibilityRole="button"
+                    accessibilityLabel={isBangla ? 'ফোন নম্বর যোগ করুন' : 'Add Phone Number'}
+                  >
                     <Text style={{ fontSize: 11, fontWeight: '700', color: '#E34234' }}>
                       {isBangla ? 'যোগ করুন' : 'Add'}
                     </Text>
@@ -657,6 +668,8 @@ export const FullProfileModal: React.FC<FullProfileModalProps> = ({
                   {user.social.facebook ? (
                     <TouchableOpacity
                       style={styles.socialBtn}
+                      accessibilityRole="link"
+                      accessibilityLabel="Open Facebook Social Profile"
                       onPress={() =>
                         user.social?.facebook &&
                         Linking.openURL(user.social.facebook).catch(() => {})
@@ -669,6 +682,8 @@ export const FullProfileModal: React.FC<FullProfileModalProps> = ({
                   {user.social.linkedin ? (
                     <TouchableOpacity
                       style={styles.socialBtn}
+                      accessibilityRole="link"
+                      accessibilityLabel="Open LinkedIn profile"
                       onPress={() =>
                         user.social?.linkedin &&
                         Linking.openURL(user.social.linkedin).catch(() => {})
@@ -681,6 +696,8 @@ export const FullProfileModal: React.FC<FullProfileModalProps> = ({
                   {user.social.youtube ? (
                     <TouchableOpacity
                       style={styles.socialBtn}
+                      accessibilityRole="link"
+                      accessibilityLabel="Open YouTube channel"
                       onPress={() =>
                         user.social?.youtube && Linking.openURL(user.social.youtube).catch(() => {})
                       }
@@ -767,9 +784,9 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   closeBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,

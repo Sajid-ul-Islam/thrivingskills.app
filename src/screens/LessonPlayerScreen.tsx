@@ -310,8 +310,8 @@ export const LessonPlayerScreen: React.FC<LessonPlayerScreenProps> = ({
                 p.setQuizPlayerVisible(true);
                 showToast({
                   message: isBangla
-                    ? '🎯 ইন-ভিডিও চেকপয়েন্ট কুইজ! সঠিক উত্তর দিয়ে এগিয়ে যান।'
-                    : '🎯 In-video checkpoint! Test your understanding before continuing.',
+                    ? 'ইন-ভিডিও চেকপয়েন্ট কুইজ! সঠিক উত্তর দিয়ে এগিয়ে যান।'
+                    : 'In-video checkpoint! Test your understanding before continuing.',
                   type: 'info',
                 });
               }

@@ -255,14 +255,19 @@ export const AuthRegisterForm: React.FC<Props> = ({
           {isBangla ? 'পাসওয়ার্ড * (কমপক্ষে ১২ অক্ষর)' : 'Password * (Min 12 characters)'}
         </Text>
         {regPassword.length > 0 && (
-          <Text
-            style={[
-              styles.charCountPill,
-              { color: regPassword.length >= 12 ? '#10B981' : colors.textMuted },
-            ]}
-          >
-            {regPassword.length}/12 {regPassword.length >= 12 ? '✓' : ''}
-          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+            <Text
+              style={[
+                styles.charCountPill,
+                { color: regPassword.length >= 12 ? '#10B981' : colors.textMuted },
+              ]}
+            >
+              {regPassword.length}/12
+            </Text>
+            {regPassword.length >= 12 && (
+              <Ionicons name="checkmark-circle" size={14} color="#10B981" />
+            )}
+          </View>
         )}
       </View>
       <View

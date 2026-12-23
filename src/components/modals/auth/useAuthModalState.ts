@@ -320,8 +320,8 @@ export function useAuthModalState({
       triggerHaptic('success');
       showToast({
         message: isBangla
-          ? '🎉 অ্যাকাউন্ট তৈরি ও সাইন ইন সম্পন্ন হয়েছে!'
-          : '🎉 Account created and signed in!',
+          ? 'অ্যাকাউন্ট তৈরি ও সাইন ইন সম্পন্ন হয়েছে!'
+          : 'Account created and signed in!',
         type: 'success',
       });
       onClose();
@@ -351,10 +351,10 @@ export function useAuthModalState({
       message: isBangla
         ? needsOtp
           ? 'ইমেইলে ৬-ডিজিটের ভেরিফিকেশন কোড পাঠানো হয়েছে।'
-          : '🎉 রেজিস্ট্রেশন সম্পন্ন হয়েছে! নিশ্চিতকরণ ইমেইল পাঠানো হয়েছে।'
+          : 'রেজিস্ট্রেশন সম্পন্ন হয়েছে! নিশ্চিতকরণ ইমেইল পাঠানো হয়েছে।'
         : needsOtp
           ? 'Check your email inbox for the 6-digit verification code.'
-          : '🎉 Registration completed! Confirmation email sent.',
+          : 'Registration completed! Confirmation email sent.',
       type: 'success',
     });
   };
@@ -530,7 +530,7 @@ export function useAuthModalState({
         const successMsg =
           'A link to set/reset your password has been emailed to you. When you tap the link, it will open directly in this app!';
         setInfoMessage(successMsg);
-        Alert.alert('Verification Link Sent 📧', successMsg);
+        Alert.alert('Verification Link Sent', successMsg);
       } else {
         const unknownMsg =
           'Could not confirm password reset email delivery. Please try resetting your password on the website.';
@@ -598,8 +598,8 @@ export function useAuthModalState({
       await confirmPasswordReset(resetLogin.trim(), resetKey.trim(), newPassword);
       showToast({
         message: isBangla
-          ? 'পাসওয়ার্ড সফলভাবে সেট হয়েছে! থ্রাইভিং স্কিলসে স্বাগতম 🎉'
-          : 'Password set successfully! Welcome to Thriving Skills 🎉',
+          ? 'পাসওয়ার্ড সফলভাবে সেট হয়েছে! থ্রাইভিং স্কিলসে স্বাগতম'
+          : 'Password set successfully! Welcome to Thriving Skills',
         type: 'success',
       });
       triggerHaptic('success');

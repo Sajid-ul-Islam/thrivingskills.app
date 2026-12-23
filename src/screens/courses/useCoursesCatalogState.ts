@@ -135,7 +135,7 @@ export function useCoursesCatalogState(onOpenSearch?: () => void) {
     if (!list.some((d) => d.id === 'career-track')) {
       list.unshift({
         id: 'career-track',
-        title: isBangla ? '🚀 ক্যারিয়ার ট্র্যাক প্রোগ্রাম' : '🚀 Flagship Career Tracks',
+        title: isBangla ? 'ক্যারিয়ার ট্র্যাক প্রোগ্রাম' : 'Flagship Career Tracks',
         slug: 'career-track',
         count: careerTracks.length,
         courses: careerTracks,
@@ -151,7 +151,7 @@ export function useCoursesCatalogState(onOpenSearch?: () => void) {
       if (bestsellers.length >= 3) {
         list.unshift({
           id: 'bestsellers-spotlight',
-          title: isBangla ? '🌟 জনপ্রিয় ও টপ-রেটেড কোর্স' : '🌟 Bestsellers & Top Rated',
+          title: isBangla ? 'জনপ্রিয় ও টপ-রেটেড কোর্স' : 'Bestsellers & Top Rated',
           slug: 'bestsellers',
           count: bestsellers.length,
           courses: bestsellers,

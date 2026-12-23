@@ -207,7 +207,7 @@ export const CourseDetailScreen: React.FC<CourseDetailScreenProps> = ({
     if (cert) {
       setCertPreviewVisible(true);
       Alert.alert(
-        isBangla ? 'সার্টিফিকেট আনলক হয়েছে! 🎓' : 'Certificate Unlocked! 🎓',
+        isBangla ? 'সার্টিফিকেট আনলক হয়েছে!' : 'Certificate Unlocked!',
         isBangla
           ? 'আপনার রিভিউ সফলভাবে যুক্ত হয়েছে এবং সার্টিফিকেট আনলক করা হয়েছে।'
           : 'Thank you for your review! Your official verified certificate is now unlocked.'
@@ -287,7 +287,7 @@ export const CourseDetailScreen: React.FC<CourseDetailScreenProps> = ({
       confirmServerEnrollments([course.id], { conversionType: 'free_enrollment_confirmed' });
       refreshCourses().catch(() => {});
       Alert.alert(
-        isBangla ? 'সফলভাবে ভর্তি সম্পন্ন হয়েছে! 🎉' : 'Enrolled Successfully! 🎉',
+        isBangla ? 'সফলভাবে ভর্তি সম্পন্ন হয়েছে!' : 'Enrolled Successfully!',
         isBangla
           ? `আপনি সফলভাবে "${course.title}" কোর্সে যুক্ত হয়েছেন। চলুন প্রথম লেকচার শুরু করি!`
           : `You have been enrolled in "${course.title}". Let's start the first lesson!`,
@@ -367,7 +367,7 @@ export const CourseDetailScreen: React.FC<CourseDetailScreenProps> = ({
       setWriteReviewModalVisible(false);
       setReviewComment('');
       Alert.alert(
-        isBangla ? 'রিভিউ জমা দেওয়া হয়েছে! 🌟' : 'Review Submitted! 🌟',
+        isBangla ? 'রিভিউ জমা দেওয়া হয়েছে!' : 'Review Submitted!',
         isBangla
           ? 'আপনার রেটিং এবং মতামত সার্ভারে সংরক্ষিত হয়েছে।'
           : 'Thank you! Your rating and review have been saved to your account.'

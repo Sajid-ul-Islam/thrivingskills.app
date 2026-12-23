@@ -95,8 +95,8 @@ export function useHomeDashboard({
     }
     if (streakDays > 1) {
       return isBangla
-        ? `🔥 ${streakDays} দিনের স্ট্রিক! মোমেন্টাম ধরে রাখুন`
-        : `🔥 ${streakDays}-day streak! Keep up your habit`;
+        ? `${streakDays} দিনের স্ট্রিক! মোমেন্টাম ধরে রাখুন`
+        : `${streakDays}-day streak! Keep up your habit`;
     }
     return isBangla ? 'আজকে আপনি কোন নতুন স্কিল শিখবেন?' : 'What skill will you master today?';
   }, [activeCourse, activeProgressPercent, isBangla, streakDays]);

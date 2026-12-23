@@ -37,6 +37,7 @@ export const PiPFloatingPlayer: React.FC<PiPFloatingPlayerProps> = ({
           <View style={styles.windowControls}>
             <TouchableOpacity
               style={styles.controlIconBtn}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               onPress={() => {
                 triggerHaptic('light');
                 onMaximize();
@@ -48,6 +49,7 @@ export const PiPFloatingPlayer: React.FC<PiPFloatingPlayerProps> = ({
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.controlIconBtn}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               onPress={() => {
                 triggerHaptic('light');
                 onClose();
@@ -76,6 +78,7 @@ export const PiPFloatingPlayer: React.FC<PiPFloatingPlayerProps> = ({
 
           <TouchableOpacity
             style={styles.playPausePill}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             onPress={(e) => {
               e.stopPropagation();
               triggerHaptic('light');
@@ -141,9 +144,9 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   controlIconBtn: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     backgroundColor: 'rgba(255, 255, 255, 0.2)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -172,9 +175,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 6,
     right: 6,
-    width: 26,
-    height: 26,
-    borderRadius: 13,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     backgroundColor: '#E34234',
     alignItems: 'center',
     justifyContent: 'center',

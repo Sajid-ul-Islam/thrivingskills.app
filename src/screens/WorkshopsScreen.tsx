@@ -170,7 +170,7 @@ export const WorkshopsScreen: React.FC<WorkshopsScreenProps> = ({
               <View style={styles.liveBadgeRow}>
                 <View style={styles.livePulseDot} />
                 <Text style={styles.liveBadgeText}>
-                  {isBangla ? 'এখন সরাসরি সম্প্রচার চলছে' : '🔴 STREAMING LIVE NOW'}
+                  {isBangla ? 'এখন সরাসরি সম্প্রচার চলছে' : 'STREAMING LIVE NOW'}
                 </Text>
               </View>
               {liveWorkshopNow.liveViewerCount && (

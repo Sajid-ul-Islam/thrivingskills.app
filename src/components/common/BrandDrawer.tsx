@@ -362,6 +362,8 @@ const BrandDrawerContent: React.FC<
             <TouchableOpacity
               style={styles.navItem}
               onPress={() => handleNav(() => onNavigateTab('Courses'))}
+              accessibilityRole="button"
+              accessibilityLabel={isBangla ? 'সকল কোর্স ও বান্ডেল' : 'All Courses and Bundles'}
             >
               <View style={[styles.navIconBg, { backgroundColor: colors.primaryLight }]}>
                 <Ionicons name="compass-outline" size={18} color={colors.primary} />
@@ -373,7 +375,12 @@ const BrandDrawerContent: React.FC<
             </TouchableOpacity>
 
             {/* 1. eBook */}
-            <TouchableOpacity style={styles.navItem} onPress={() => setEbookModalVisible(true)}>
+            <TouchableOpacity
+              style={styles.navItem}
+              onPress={() => setEbookModalVisible(true)}
+              accessibilityRole="button"
+              accessibilityLabel={isBangla ? 'ই-বুক লাইব্রেরি খুলুন' : 'Open free eBook library'}
+            >
               <View
                 style={[
                   styles.navIconBg,
@@ -393,7 +400,12 @@ const BrandDrawerContent: React.FC<
             </TouchableOpacity>
 
             {/* 2. Blog */}
-            <TouchableOpacity style={styles.navItem} onPress={() => setBlogModalVisible(true)}>
+            <TouchableOpacity
+              style={styles.navItem}
+              onPress={() => setBlogModalVisible(true)}
+              accessibilityRole="button"
+              accessibilityLabel={isBangla ? 'ব্লগ পড়ুন' : 'Read Blog'}
+            >
               <View
                 style={[
                   styles.navIconBg,
@@ -418,6 +430,10 @@ const BrandDrawerContent: React.FC<
             <TouchableOpacity
               style={styles.navItem}
               onPress={() => setInstructorsModalVisible(true)}
+              accessibilityRole="button"
+              accessibilityLabel={
+                isBangla ? 'আমাদের কোর্স ইন্সট্রাক্টর দেখুন' : 'View Our Course Authors and Faculty'
+              }
             >
               <View
                 style={[
@@ -448,6 +464,8 @@ const BrandDrawerContent: React.FC<
               onPress={() =>
                 Linking.openURL(`${Env.SITE_URL}/become-an-instructor/`).catch(() => {})
               }
+              accessibilityRole="link"
+              accessibilityLabel={isBangla ? 'ইন্সট্রাক্টর হিসেবে আবেদন করুন' : 'Become an Instructor'}
             >
               <View
                 style={[
@@ -469,6 +487,8 @@ const BrandDrawerContent: React.FC<
             <TouchableOpacity
               style={styles.navItem}
               onPress={() => handleNav(() => onNavigateTab('Workshops'))}
+              accessibilityRole="button"
+              accessibilityLabel={isBangla ? 'লাইভ ক্লাস ও সামিট দেখুন' : 'Open Live Class and Summits'}
             >
               <View
                 style={[
@@ -488,6 +508,8 @@ const BrandDrawerContent: React.FC<
             <TouchableOpacity
               style={styles.navItem}
               onPress={() => handleNav(() => onOpenYouTube?.())}
+              accessibilityRole="button"
+              accessibilityLabel="Open YouTube Masterclasses"
             >
               <View
                 style={[
@@ -504,6 +526,8 @@ const BrandDrawerContent: React.FC<
             <TouchableOpacity
               style={styles.navItem}
               onPress={() => handleNav(() => onOpenAssessment?.())}
+              accessibilityRole="button"
+              accessibilityLabel="Open Skill Assessment Center"
             >
               <View
                 style={[
@@ -535,6 +559,8 @@ const BrandDrawerContent: React.FC<
                 setServicesInitialId(undefined);
                 setServicesModalVisible(true);
               }}
+              accessibilityRole="button"
+              accessibilityLabel={isBangla ? 'সার্ভিসসমূহ দেখুন' : 'Explore Services'}
             >
               <View
                 style={[
@@ -575,6 +601,8 @@ const BrandDrawerContent: React.FC<
                   Linking.openURL(`${Env.SITE_URL}/buyforyourteam/`).catch(() => {});
                 }
               }}
+              accessibilityRole="button"
+              accessibilityLabel={isBangla ? 'টিমের জন্য সাবস্ক্রিপশন কিনুন' : 'Buy For Team'}
             >
               <View
                 style={[
@@ -605,6 +633,10 @@ const BrandDrawerContent: React.FC<
                 setServicesInitialId('business-consultancy');
                 setServicesModalVisible(true);
               }}
+              accessibilityRole="button"
+              accessibilityLabel={
+                isBangla ? 'বিজনেস কনসালট্যান্সি দেখুন' : 'Open Business Consultancy'
+              }
             >
               <View
                 style={[
@@ -630,6 +662,8 @@ const BrandDrawerContent: React.FC<
             <TouchableOpacity
               style={styles.navItem}
               onPress={() => Linking.openURL(`${Env.SITE_URL}/affiliate/`).catch(() => {})}
+              accessibilityRole="link"
+              accessibilityLabel={isBangla ? 'অ্যাফিলিয়েট প্রোগ্রাম খুলুন' : 'Open Affiliate Program'}
             >
               <View
                 style={[
@@ -663,6 +697,8 @@ const BrandDrawerContent: React.FC<
                 setAboutInitialTab('overview');
                 setAboutModalVisible(true);
               }}
+              accessibilityRole="button"
+              accessibilityLabel={isBangla ? 'আমাদের সম্পর্কে জানুন' : 'About Thriving Skills'}
             >
               <View style={styles.actionLeft}>
                 <Ionicons name="information-circle-outline" size={18} color={colors.primary} />
@@ -681,6 +717,8 @@ const BrandDrawerContent: React.FC<
                 setAboutInitialTab('leadership');
                 setAboutModalVisible(true);
               }}
+              accessibilityRole="button"
+              accessibilityLabel="Founders and Leadership"
             >
               <View style={styles.actionLeft}>
                 <Ionicons name="people-outline" size={18} color="#E34234" />
@@ -704,6 +742,8 @@ const BrandDrawerContent: React.FC<
                   handleCallHelpline();
                 }
               }}
+              accessibilityRole="button"
+              accessibilityLabel={isBangla ? 'সাপোর্টে যোগাযোগ করুন' : 'Contact Support'}
             >
               <View style={styles.actionLeft}>
                 <Ionicons name="call-outline" size={18} color="#10B981" />
@@ -719,7 +759,12 @@ const BrandDrawerContent: React.FC<
             </TouchableOpacity>
 
             {/* 14. HELP */}
-            <TouchableOpacity style={styles.actionRow} onPress={() => setHelpFaqModalVisible(true)}>
+            <TouchableOpacity
+              style={styles.actionRow}
+              onPress={() => setHelpFaqModalVisible(true)}
+              accessibilityRole="button"
+              accessibilityLabel={isBangla ? 'হেল্প ও এফএকিউ খুলুন' : 'Open Help and FAQ'}
+            >
               <View style={styles.actionLeft}>
                 <Ionicons
                   name="help-circle-outline"
@@ -737,6 +782,8 @@ const BrandDrawerContent: React.FC<
             <TouchableOpacity
               style={styles.actionRow}
               onPress={() => Linking.openURL('https://wa.me/8801312100288').catch(() => {})}
+              accessibilityRole="link"
+              accessibilityLabel="Open WhatsApp Live Support"
             >
               <View style={styles.actionLeft}>
                 <Ionicons name="logo-whatsapp" size={18} color="#25D366" />
@@ -753,6 +800,8 @@ const BrandDrawerContent: React.FC<
             <TouchableOpacity
               style={styles.actionRow}
               onPress={() => Linking.openURL('https://m.me/thrivingskills').catch(() => {})}
+              accessibilityRole="link"
+              accessibilityLabel="Open Messenger Support"
             >
               <View style={styles.actionLeft}>
                 <MessengerIcon size={18} color="#0084FF" />
@@ -780,6 +829,8 @@ const BrandDrawerContent: React.FC<
                 setLegalPrivacyLang('en');
                 setLegalModalVisible(true);
               }}
+              accessibilityRole="button"
+              accessibilityLabel="View Privacy Policy in English"
             >
               <View style={styles.actionLeft}>
                 <Ionicons name="shield-outline" size={18} color={colors.textMuted} />
@@ -798,6 +849,8 @@ const BrandDrawerContent: React.FC<
                 setLegalPrivacyLang('bn');
                 setLegalModalVisible(true);
               }}
+              accessibilityRole="button"
+              accessibilityLabel="প্রাইভেসি পলিসি বাংলায় দেখুন"
             >
               <View style={styles.actionLeft}>
                 <Ionicons name="shield-checkmark-outline" size={18} color={colors.textMuted} />
@@ -817,6 +870,8 @@ const BrandDrawerContent: React.FC<
                 setLegalInitialTab('terms');
                 setLegalModalVisible(true);
               }}
+              accessibilityRole="button"
+              accessibilityLabel="View Terms and Conditions"
             >
               <View style={styles.actionLeft}>
                 <Ionicons name="document-text-outline" size={18} color={colors.textMuted} />
@@ -835,7 +890,13 @@ const BrandDrawerContent: React.FC<
             </Text>
 
             {/* Dark Mode Toggle Row */}
-            <TouchableOpacity style={styles.actionRow} onPress={toggleTheme}>
+            <TouchableOpacity
+              style={styles.actionRow}
+              onPress={toggleTheme}
+              accessibilityRole="switch"
+              accessibilityState={{ checked: isDark }}
+              accessibilityLabel={isDark ? 'Dark Theme enabled' : 'Light Theme enabled'}
+            >
               <View style={styles.actionLeft}>
                 <Ionicons
                   name={isDark ? 'moon' : 'sunny'}
@@ -857,6 +918,8 @@ const BrandDrawerContent: React.FC<
             <TouchableOpacity
               style={styles.actionRow}
               onPress={() => setLanguage(language === 'en' ? 'bn' : 'en')}
+              accessibilityRole="button"
+              accessibilityLabel={`Switch Language, currently ${isBangla ? 'Bangla' : 'English'}`}
             >
               <View style={styles.actionLeft}>
                 <Ionicons name="globe-outline" size={18} color={colors.primary} />
@@ -873,6 +936,8 @@ const BrandDrawerContent: React.FC<
             <TouchableOpacity
               style={styles.actionRow}
               onPress={() => handleNav(() => onOpenUpdate?.())}
+              accessibilityRole="button"
+              accessibilityLabel="Check OTA Updates"
             >
               <View style={styles.actionLeft}>
                 <Ionicons name="cloud-download-outline" size={18} color="#10B981" />
@@ -922,6 +987,8 @@ const BrandDrawerContent: React.FC<
                     onClose();
                     setAuthModalVisible(true);
                   }}
+                  accessibilityRole="button"
+                  accessibilityLabel={isBangla ? 'লগইন বা সাইন আপ করুন' : 'Sign In or Register'}
                 >
                   <Ionicons name="log-in-outline" size={18} color={colors.onPrimary} />
                   <Text style={[styles.sessionBtnText, { color: colors.onPrimary }]}>

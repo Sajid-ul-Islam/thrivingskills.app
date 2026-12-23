@@ -72,11 +72,11 @@ export const LessonPlaylistTab: React.FC<LessonPlaylistTabProps> = ({
               >
                 {certificateEligibility?.isCertificateIssued
                   ? isBangla
-                    ? 'কোর্স সম্পন্ন ও সনদপত্র প্রস্তুত! 🎓'
-                    : 'Course Completed & Certificate Ready! 🎓'
+                    ? 'কোর্স সম্পন্ন ও সনদপত্র প্রস্তুত!'
+                    : 'Course Completed & Certificate Ready!'
                   : isBangla
-                    ? 'সার্টিফিকেট সংগ্রহ আনলক হয়েছে! 🎓'
-                    : 'Certificate Collection Unlocked! 🎓'}
+                    ? 'সার্টিফিকেট সংগ্রহ আনলক হয়েছে!'
+                    : 'Certificate Collection Unlocked!'}
               </Text>
               <View style={styles.completionXpBadge}>
                 <Text style={styles.completionXpText}>+150 XP</Text>

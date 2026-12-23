@@ -95,7 +95,7 @@ const INITIAL_TEAM_MEMBERS: TeamMember[] = [];
 const INITIAL_NOTIFICATIONS: SaaSNotification[] = [
   {
     id: 'notif-welcome',
-    title: 'Welcome to Thriving Skills 🎓',
+    title: 'Welcome to Thriving Skills',
     message:
       'Explore executive masterclasses, live training sessions, and verifiable certifications.',
     type: 'ai',

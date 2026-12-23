@@ -181,7 +181,7 @@ export class SiteSyncNotificationService {
         } else {
           const priceText = price ? ` (৳${price})` : '';
           await HabitNotificationQueue.enqueueOrDispatch(
-            isBangla ? '🎓 নতুন কোর্স প্রকাশিত হয়েছে!' : '🎓 New Course Published!',
+            isBangla ? 'নতুন কোর্স প্রকাশিত হয়েছে!' : 'New Course Published!',
             isBangla
               ? `"${title}" কোর্সটি এখন উপলব্ধ${priceText}। পেশাগত দক্ষতায় এক ধাপ এগিয়ে যান!`
               : `"${title}" is now available${priceText}. Enroll now to level up your career!`,
@@ -221,8 +221,8 @@ export class SiteSyncNotificationService {
               await HabitNotificationQueue.recordDelivery();
             } else {
               const offerTitle = isBangla
-                ? `🔥 বিশেষ ছাড়: ${discountPercent}% ছাড়!`
-                : `🔥 Special Offer: ${discountPercent}% OFF!`;
+                ? `বিশেষ ছাড়: ${discountPercent}% ছাড়!`
+                : `Special Offer: ${discountPercent}% OFF!`;
               const offerBody = isBangla
                 ? `"${title}" এখন মাত্র ৳${price} (পূর্বে ছিল ৳${origPrice})। অফারটি সীমিত সময়ের জন্য!`
                 : `Get "${title}" for only ৳${price} (Regular: ৳${origPrice}). Limited time discount!`;
@@ -288,7 +288,7 @@ export class SiteSyncNotificationService {
           await HabitNotificationQueue.recordDelivery();
         } else {
           await HabitNotificationQueue.enqueueOrDispatch(
-            isBangla ? '📢 নতুন আর্টিকেল ও ক্যারিয়ার আপডেট' : '📢 Career Insight & Platform Update',
+            isBangla ? 'নতুন আর্টিকেল ও ক্যারিয়ার আপডেট' : 'Career Insight & Platform Update',
             isBangla
               ? `"${title}" – থ্রাইভিং স্কিলস-এর নতুন ব্লগ পোস্টটি পড়ুন এবং জানুন গুরুত্বপূর্ণ ইনসাইট!`
               : `"${title}" – Read the latest expert insights and skills guide on Thriving Skills.`,
@@ -418,7 +418,7 @@ export class SiteSyncNotificationService {
         );
         await HabitNotificationQueue.recordDelivery();
       } else {
-        const recomTitle = isBangla ? '✨ আপনার জন্য বিশেষ কোর্স পরামর্শ' : '✨ Recommended For You';
+        const recomTitle = isBangla ? 'আপনার জন্য বিশেষ কোর্স পরামর্শ' : 'Recommended For You';
         const recomBody = isBangla
           ? `${reason}: "${title}" কোর্সটি দিয়ে আপনার দক্ষতা একধাপ এগিয়ে নিন।`
           : `${reason}: Accelerate your learning journey with "${title}".`;

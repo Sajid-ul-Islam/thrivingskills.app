@@ -517,7 +517,7 @@ export const GamificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
     if (existing && !existing.isUnlocked) {
       triggerCelebration({
-        title: `Badge Unlocked: ${existing.title}! 🏆`,
+        title: `Badge Unlocked: ${existing.title}!`,
         subtitle: existing.description,
         xpAwarded: 100,
         icon: existing.icon,

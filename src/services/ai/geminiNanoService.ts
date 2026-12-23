@@ -161,8 +161,8 @@ export class GeminiNanoService {
     }
 
     const header = isBangla
-      ? '📌 **লেকচারের মূল সারসংক্ষেপ (পাঠের তথ্য থেকে):**\n\n'
-      : '📌 **Lecture Key Excerpts (From Lesson Content):**\n\n';
+      ? '**লেকচারের মূল সারসংক্ষেপ (পাঠের তথ্য থেকে):**\n\n'
+      : '**Lecture Key Excerpts (From Lesson Content):**\n\n';
     const bullets = sentences
       .slice(0, 3)
       .map((s, idx) => `${idx + 1}. ${s}`)

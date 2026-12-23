@@ -249,7 +249,7 @@ const styles = StyleSheet.create({
   },
   secondaryBtn: {
     width: '100%',
-    height: 40,
+    minHeight: 44,
     borderRadius: 10,
     flexDirection: 'row',
     justifyContent: 'center',

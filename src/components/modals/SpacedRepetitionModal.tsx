@@ -131,7 +131,7 @@ export const SpacedRepetitionModal: React.FC<SpacedRepetitionModalProps> = ({
       triggerHaptic('success');
       recordStudyTime(5); // Award 5 minutes of focused recall time
       showToast({
-        message: 'Active Recall Session Complete! +30 XP awarded 🧠',
+        message: 'Active Recall Session Complete! +30 XP awarded',
         type: 'success',
       });
     }
@@ -239,7 +239,7 @@ export const SpacedRepetitionModal: React.FC<SpacedRepetitionModalProps> = ({
                 <Ionicons name="trophy" size={48} color={colors.accent} />
               </View>
               <Text style={[styles.completeTitle, { color: colors.text }]}>
-                Session Complete! 🎉
+                Session Complete!
               </Text>
               <Text style={[styles.completeDesc, { color: colors.textMuted }]}>
                 You reviewed {reviewedCount} flashcards. SM-2 has dynamically scheduled their next

@@ -622,20 +622,68 @@ export const UniversalSearchModal: React.FC<UniversalSearchModalProps> = ({
                 <View style={styles.trendingPillsGrid}>
                   {(isBangla
                     ? [
-                        { label: '🤖 এজেন্টিক এআই ও অটোমেশন', q: 'agentic' },
-                        { label: '💼 বিজনেস লিডারদের জন্য এআই', q: 'ai' },
-                        { label: '📊 পাওয়ার বিআই ও ডেটা স্টোরিটেলিং', q: 'power bi' },
-                        { label: '📈 ফাইন্যান্সিয়াল মডেলিং ও ডিসিএফ', q: 'financial' },
-                        { label: '🌱 ইএসজি ও সাসটেইনেবল স্ট্র্যাটেজি', q: 'esg' },
-                        { label: '🚀 গ্রোথ ও পারফরম্যান্স মার্কেটিং', q: 'marketing' },
+                        {
+                          label: 'এজেন্টিক এআই ও অটোমেশন',
+                          q: 'agentic',
+                          icon: 'hardware-chip-outline' as const,
+                        },
+                        {
+                          label: 'বিজনেস লিডারদের জন্য এআই',
+                          q: 'ai',
+                          icon: 'briefcase-outline' as const,
+                        },
+                        {
+                          label: 'পাওয়ার বিআই ও ডেটা স্টোরিটেলিং',
+                          q: 'power bi',
+                          icon: 'bar-chart-outline' as const,
+                        },
+                        {
+                          label: 'ফাইন্যান্সিয়াল মডেলিং ও ডিসিএফ',
+                          q: 'financial',
+                          icon: 'trending-up-outline' as const,
+                        },
+                        {
+                          label: 'ইএসজি ও সাসটেইনেবল স্ট্র্যাটেজি',
+                          q: 'esg',
+                          icon: 'leaf-outline' as const,
+                        },
+                        {
+                          label: 'গ্রোথ ও পারফরম্যান্স মার্কেটিং',
+                          q: 'marketing',
+                          icon: 'rocket-outline' as const,
+                        },
                       ]
                     : [
-                        { label: '🤖 Agentic AI & Workflows', q: 'agentic' },
-                        { label: '💼 AI for Business Leaders', q: 'ai' },
-                        { label: '📊 Power BI & Storytelling', q: 'power bi' },
-                        { label: '📈 Financial Modeling & DCF', q: 'financial' },
-                        { label: '🌱 ESG & Sustainable Strategy', q: 'esg' },
-                        { label: '🚀 Growth & Performance', q: 'marketing' },
+                        {
+                          label: 'Agentic AI & Workflows',
+                          q: 'agentic',
+                          icon: 'hardware-chip-outline' as const,
+                        },
+                        {
+                          label: 'AI for Business Leaders',
+                          q: 'ai',
+                          icon: 'briefcase-outline' as const,
+                        },
+                        {
+                          label: 'Power BI & Storytelling',
+                          q: 'power bi',
+                          icon: 'bar-chart-outline' as const,
+                        },
+                        {
+                          label: 'Financial Modeling & DCF',
+                          q: 'financial',
+                          icon: 'trending-up-outline' as const,
+                        },
+                        {
+                          label: 'ESG & Sustainable Strategy',
+                          q: 'esg',
+                          icon: 'leaf-outline' as const,
+                        },
+                        {
+                          label: 'Growth & Performance',
+                          q: 'marketing',
+                          icon: 'rocket-outline' as const,
+                        },
                       ]
                   ).map((item, idx) => (
                     <TouchableOpacity
@@ -653,9 +701,12 @@ export const UniversalSearchModal: React.FC<UniversalSearchModalProps> = ({
                         isBangla ? `${item.label} টপিক সার্চ করুন` : `Search for ${item.label}`
                       }
                     >
-                      <Text style={[styles.trendingModalPillText, { color: colors.text }]}>
-                        {item.label}
-                      </Text>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
+                        <Ionicons name={item.icon} size={15} color={colors.primary} />
+                        <Text style={[styles.trendingModalPillText, { color: colors.text }]}>
+                          {item.label}
+                        </Text>
+                      </View>
                       <Ionicons name="arrow-forward" size={13} color={colors.primary} />
                     </TouchableOpacity>
                   ))}

@@ -167,8 +167,8 @@ export class AiTutorService {
     }
 
     const header = isBangla
-      ? '🔎 **লেকচার নোট থেকে পাওয়া অংশ (অফলাইন কীওয়ার্ড সার্চ):**\n\n'
-      : '🔎 **Matching Excerpts From This Lesson (Keyword Search):**\n\n';
+      ? '**লেকচার নোট থেকে পাওয়া অংশ (অফলাইন কীওয়ার্ড সার্চ):**\n\n'
+      : '**Matching Excerpts From This Lesson (Keyword Search):**\n\n';
     return `${header}${best.map((b) => `• ${b.sentence}`).join('\n')}`;
   }
 

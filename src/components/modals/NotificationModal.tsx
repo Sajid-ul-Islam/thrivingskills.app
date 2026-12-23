@@ -329,12 +329,12 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
             accessibilityRole="tablist"
           >
             {[
-              { id: 'all', label: 'All' },
-              { id: 'offers', label: '🔥 Offers' },
-              { id: 'courses', label: '🎓 Courses' },
-              { id: 'recommendations', label: '✨ For You' },
-              { id: 'updates', label: '📢 Insights' },
-              { id: 'campus', label: '📅 Sessions' },
+              { id: 'all', label: 'All', icon: null },
+              { id: 'offers', label: 'Offers', icon: 'flame-outline' as const },
+              { id: 'courses', label: 'Courses', icon: 'school-outline' as const },
+              { id: 'recommendations', label: 'For You', icon: 'sparkles-outline' as const },
+              { id: 'updates', label: 'Insights', icon: 'megaphone-outline' as const },
+              { id: 'campus', label: 'Sessions', icon: 'calendar-outline' as const },
             ].map((f) => (
               <TouchableOpacity
                 key={f.id}
@@ -353,6 +353,13 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                   setFilterType(f.id);
                 }}
               >
+                {f.icon && (
+                  <Ionicons
+                    name={f.icon}
+                    size={13}
+                    color={filterType === f.id ? colors.onPrimary : colors.textMuted}
+                  />
+                )}
                 <Text
                   style={[
                     styles.filterText,
@@ -541,8 +548,8 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   syncBtn: {
-    width: 36,
-    height: 36,
+    width: MIN_TOUCH_TARGET,
+    height: MIN_TOUCH_TARGET,
     borderRadius: shape.full,
     alignItems: 'center',
     justifyContent: 'center',
@@ -581,7 +588,10 @@ const styles = StyleSheet.create({
   },
   filterPill: {
     minHeight: 38,
+    flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'center',
+    gap: 5,
     paddingHorizontal: 14,
     paddingVertical: 6,
     borderRadius: shape.small,

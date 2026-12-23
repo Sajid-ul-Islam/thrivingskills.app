@@ -224,25 +224,25 @@ export const IOS_NOTIFICATION_CATEGORIES = {
   RECOMMENDATION: {
     identifier: 'TS_RECOMMENDATION_ACTION_CATEGORY',
     actions: [
-      { identifier: 'VIEW_COURSE', title: 'View Course 🚀', options: { foreground: true } },
-      { identifier: 'BOOKMARK', title: 'Save for Later 🔖', options: { foreground: false } },
-      { identifier: 'DISMISS', title: 'Dismiss ✕', options: { destructive: true } },
+      { identifier: 'VIEW_COURSE', title: 'View Course', options: { foreground: true } },
+      { identifier: 'BOOKMARK', title: 'Save for Later', options: { foreground: false } },
+      { identifier: 'DISMISS', title: 'Dismiss', options: { destructive: true } },
     ],
   },
   OFFER: {
     identifier: 'TS_OFFER_ACTION_CATEGORY',
     actions: [
-      { identifier: 'CLAIM_OFFER', title: 'Claim Offer 🔥', options: { foreground: true } },
-      { identifier: 'BOOKMARK', title: 'Bookmark 🔖', options: { foreground: false } },
-      { identifier: 'DISMISS', title: 'Dismiss ✕', options: { destructive: true } },
+      { identifier: 'CLAIM_OFFER', title: 'Claim Offer', options: { foreground: true } },
+      { identifier: 'BOOKMARK', title: 'Bookmark', options: { foreground: false } },
+      { identifier: 'DISMISS', title: 'Dismiss', options: { destructive: true } },
     ],
   },
   COURSE: {
     identifier: 'TS_COURSE_ACTION_CATEGORY',
     actions: [
-      { identifier: 'EXPLORE_COURSE', title: 'Explore 🎓', options: { foreground: true } },
-      { identifier: 'BOOKMARK', title: 'Save 🔖', options: { foreground: false } },
-      { identifier: 'DISMISS', title: 'Dismiss ✕', options: { destructive: true } },
+      { identifier: 'EXPLORE_COURSE', title: 'Explore', options: { foreground: true } },
+      { identifier: 'BOOKMARK', title: 'Save', options: { foreground: false } },
+      { identifier: 'DISMISS', title: 'Dismiss', options: { destructive: true } },
     ],
   },
 } as const;
@@ -671,7 +671,7 @@ export class PushNotificationService {
     if (!settings.courseUpdates) return null;
 
     const priceText = course.priceBdt ? ` (৳${course.priceBdt})` : '';
-    const title = isBangla ? '🎓 নতুন কোর্স প্রকাশিত হয়েছে!' : '🎓 New Course Published!';
+    const title = isBangla ? 'নতুন কোর্স প্রকাশিত হয়েছে!' : 'New Course Published!';
     const body = isBangla
       ? `"${course.title}" কোর্সটি এখন উপলব্ধ${priceText}। পেশাগত দক্ষতায় এক ধাপ এগিয়ে যান!`
       : `"${course.title}" is now available${priceText}. Enroll now to level up your career!`;
@@ -709,8 +709,8 @@ export class PushNotificationService {
     if (!settings.promotionalOffers) return null;
 
     const title = isBangla
-      ? `🔥 বিশেষ ছাড়: ${course.discountPercent}% ছাড়!`
-      : `🔥 Special Offer: ${course.discountPercent}% OFF!`;
+      ? `বিশেষ ছাড়: ${course.discountPercent}% ছাড়!`
+      : `Special Offer: ${course.discountPercent}% OFF!`;
     const body = isBangla
       ? `"${course.title}" এখন মাত্র ৳${course.priceBdt} (পূর্বে ছিল ৳${course.originalPriceBdt})। অফারটি সীমিত সময়ের জন্য!`
       : `Get "${course.title}" for only ৳${course.priceBdt} (Regular: ৳${course.originalPriceBdt}). Limited time discount!`;
@@ -743,8 +743,8 @@ export class PushNotificationService {
     if (!settings.courseUpdates) return null;
 
     const title = isBangla
-      ? '📢 নতুন আর্টিকেল ও ক্যারিয়ার আপডেট'
-      : '📢 Career Insight & Platform Update';
+      ? 'নতুন আর্টিকেল ও ক্যারিয়ার আপডেট'
+      : 'Career Insight & Platform Update';
     const body = isBangla
       ? `"${post.title}" – থ্রাইভিং স্কিলস-এর নতুন ব্লগ পোস্টটি পড়ুন এবং জানুন গুরুত্বপূর্ণ ইনসাইট!`
       : `"${post.title}" – Read the latest expert insights and skills guide on Thriving Skills.`;
@@ -774,7 +774,7 @@ export class PushNotificationService {
     const settings = await this.getSettings();
     if (!settings.recommendations) return null;
 
-    const title = isBangla ? '✨ আপনার জন্য বিশেষ কোর্স পরামর্শ' : '✨ Recommended For You';
+    const title = isBangla ? 'আপনার জন্য বিশেষ কোর্স পরামর্শ' : 'Recommended For You';
     const body = isBangla
       ? `${course.reason}: "${course.title}" কোর্সটি দিয়ে আপনার দক্ষতা একধাপ এগিয়ে নিন।`
       : `${course.reason}: Accelerate your learning journey with "${course.title}".`;
@@ -863,8 +863,8 @@ export class PushNotificationService {
       const scheduledId = await Notifications.scheduleNotificationAsync({
         content: {
           title: isBangla
-            ? '🔥 আপনার স্টাডি স্ট্রিক ধরে রাখুন!'
-            : '🔥 Keep Your Daily Learning Streak!',
+            ? 'আপনার স্টাডি স্ট্রিক ধরে রাখুন!'
+            : 'Keep Your Daily Learning Streak!',
           body: isBangla
             ? 'প্রতিদিন মাত্র ১০ মিনিট শিখে পেশাগত দক্ষতার শীর্ষে থাকুন। আজকের লেকচার শুরু করুন!'
             : 'Dedicate just 10 minutes today to maintain your executive learning streak.',
@@ -895,7 +895,7 @@ export class PushNotificationService {
     isBangla: boolean = false
   ): Promise<void> {
     await this.dispatchNotification(
-      isBangla ? '🎓 ভেরিফাইড সার্টিফিকেট প্রস্তুত!' : '🎓 Verified Certificate Ready!',
+      isBangla ? 'ভেরিফাইড সার্টিফিকেট প্রস্তুত!' : 'Verified Certificate Ready!',
       isBangla
         ? `অভিনন্দন! "${courseTitle}" কোর্সের অফিসিয়াল সার্টিফিকেট এখন লিংকডইনে শেয়ারের জন্য প্রস্তুত।`
         : `Congratulations! Your verified credential for "${courseTitle}" is ready to share on LinkedIn.`,
