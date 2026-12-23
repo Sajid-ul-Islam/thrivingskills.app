@@ -240,11 +240,6 @@ const AppBottomTabBar: React.FC<BottomTabBarProps> = React.memo(function AppBott
                 triggerHaptic('selection');
                 navigation.navigate(tab.id);
               }}
-              android_ripple={{
-                color: isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(16, 47, 83, 0.08)',
-                borderless: true,
-                radius: 32,
-              }}
               accessibilityRole="tab"
               accessibilityState={{ selected: isActive }}
               accessibilityLabel={tab.label}
