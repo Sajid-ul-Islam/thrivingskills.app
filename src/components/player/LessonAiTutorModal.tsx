@@ -700,8 +700,8 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
               style={[
                 styles.quickPromptPill,
                 {
-                  backgroundColor: isDark ? '#064E3B' : '#ECFDF5',
-                  borderColor: isDark ? '#059669' : '#A7F3D0',
+                  backgroundColor: isDark ? colors.surfaceSubtle : '#ECFDF5',
+                  borderColor: isDark ? colors.border : '#A7F3D0',
                 },
               ]}
               onPress={handleSummarizeLecture}
@@ -711,8 +711,13 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
                 isBangla ? 'অন-ডিভাইস লেকচার সামারি' : 'On-Device Lecture Summary'
               }
             >
-              <Ionicons name="sparkles" size={12} color="#059669" />
-              <Text style={[styles.quickPromptText, { color: '#059669', fontWeight: '700' }]}>
+              <Ionicons name="sparkles" size={12} color={isDark ? '#34D399' : '#059669'} />
+              <Text
+                style={[
+                  styles.quickPromptText,
+                  { color: isDark ? '#34D399' : '#059669', fontWeight: '700' },
+                ]}
+              >
                 {isBangla ? 'লেকচার সামারি' : 'Summarize'}
               </Text>
             </TouchableOpacity>
@@ -722,8 +727,8 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
               style={[
                 styles.quickPromptPill,
                 {
-                  backgroundColor: isDark ? '#312E81' : '#EEF2FF',
-                  borderColor: isDark ? '#4338CA' : '#C7D2FE',
+                  backgroundColor: isDark ? colors.surfaceSubtle : '#EEF2FF',
+                  borderColor: isDark ? colors.border : '#C7D2FE',
                 },
               ]}
               onPress={handleGenerateCheatSheet}
@@ -731,8 +736,13 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
               accessibilityRole="button"
               accessibilityLabel={isBangla ? 'লেকচার চিটশিট' : 'Lecture Cheat-Sheet'}
             >
-              <Ionicons name="document-text" size={12} color="#6366F1" />
-              <Text style={[styles.quickPromptText, { color: '#6366F1', fontWeight: '700' }]}>
+              <Ionicons name="document-text" size={12} color={isDark ? '#93C5FD' : '#4F46E5'} />
+              <Text
+                style={[
+                  styles.quickPromptText,
+                  { color: isDark ? '#93C5FD' : '#4F46E5', fontWeight: '700' },
+                ]}
+              >
                 {isBangla ? 'চিটশিট' : 'Cheat-Sheet'}
               </Text>
             </TouchableOpacity>
@@ -742,8 +752,8 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
               style={[
                 styles.quickPromptPill,
                 {
-                  backgroundColor: isDark ? '#4C1D95' : '#F5F3FF',
-                  borderColor: isDark ? '#6D28D9' : '#DDD6FE',
+                  backgroundColor: isDark ? colors.surfaceSubtle : '#F5F3FF',
+                  borderColor: isDark ? colors.border : '#DDD6FE',
                 },
               ]}
               onPress={handleDiagnosticQuiz}
@@ -751,8 +761,13 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
               accessibilityRole="button"
               accessibilityLabel={isBangla ? 'ডায়াগনস্টিক কুইজ' : 'Diagnostic Quiz'}
             >
-              <Ionicons name="help-circle" size={12} color="#8B5CF6" />
-              <Text style={[styles.quickPromptText, { color: '#8B5CF6', fontWeight: '700' }]}>
+              <Ionicons name="help-circle" size={12} color={isDark ? '#C4B5FD' : '#7C3AED'} />
+              <Text
+                style={[
+                  styles.quickPromptText,
+                  { color: isDark ? '#C4B5FD' : '#7C3AED', fontWeight: '700' },
+                ]}
+              >
                 {isBangla ? 'টেস্ট কুইজ' : 'Quick Quiz'}
               </Text>
             </TouchableOpacity>
@@ -762,8 +777,8 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
               style={[
                 styles.quickPromptPill,
                 {
-                  backgroundColor: isDark ? '#7C2D12' : '#FFF7ED',
-                  borderColor: isDark ? '#C2410C' : '#FED7AA',
+                  backgroundColor: isDark ? colors.surfaceSubtle : '#FFF7ED',
+                  borderColor: isDark ? colors.border : '#FED7AA',
                 },
               ]}
               onPress={() =>
@@ -777,8 +792,13 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
               accessibilityRole="button"
               accessibilityLabel={isBangla ? 'প্র্যাকটিস কোচ' : 'Practice Coach'}
             >
-              <Ionicons name="chatbubbles" size={12} color="#EA580C" />
-              <Text style={[styles.quickPromptText, { color: '#EA580C', fontWeight: '700' }]}>
+              <Ionicons name="chatbubbles" size={12} color={isDark ? '#FDBA74' : '#EA580C'} />
+              <Text
+                style={[
+                  styles.quickPromptText,
+                  { color: isDark ? '#FDBA74' : '#EA580C', fontWeight: '700' },
+                ]}
+              >
                 {isBangla ? 'প্র্যাকটিস কোচ' : 'Practice Coach'}
               </Text>
             </TouchableOpacity>
