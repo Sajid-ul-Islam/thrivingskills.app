@@ -123,15 +123,21 @@ function isTimeoutError(err: any): boolean {
 
 function isServerBlockedError(err: any): boolean {
   const msg = String(err?.message || '').toLowerCase();
+  const code = String(err?.code || '');
   const dataStr = typeof err?.data === 'string' ? err.data.toLowerCase() : '';
   return (
     err?.status === 403 &&
-    (msg.includes('just a moment') ||
+    (code === 'HTTP_403' ||
+      msg.includes('just a moment') ||
       msg.includes('cloudflare') ||
       msg.includes('enable javascript') ||
       msg.includes('html') ||
       dataStr.includes('cf-mitigated') ||
-      dataStr.includes('just a moment'))
+      dataStr.includes('just a moment') ||
+      dataStr.includes('cloudflare') ||
+      dataStr.includes('challenge-platform') ||
+      dataStr.includes('<!doctype') ||
+      dataStr.includes('<html'))
   );
 }
 
