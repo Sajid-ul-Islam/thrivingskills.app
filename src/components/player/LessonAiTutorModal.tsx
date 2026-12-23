@@ -415,11 +415,7 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
               <View style={styles.headerTitleWrap}>
                 <View style={styles.headerBadgeRow}>
                   <Text style={[styles.botName, { color: colors.text }]}>
-                    {isNanoOfflineReady
-                      ? 'SkillBot Copilot'
-                      : isBangla
-                        ? 'স্টাডি সহায়ক'
-                        : 'Study Assistant'}
+                    {isBangla ? 'স্কিল অ্যাসিস্ট্যান্ট' : 'Skill Assistant'}
                   </Text>
                   <View
                     testID="ai-tutor-status-badge"
