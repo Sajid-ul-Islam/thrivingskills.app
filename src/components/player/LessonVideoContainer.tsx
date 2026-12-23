@@ -1256,7 +1256,7 @@ export const LessonVideoContainer: React.FC<LessonVideoContainerProps> = ({
           )}
         </View>
       )}
-      {!isFullscreen && !isDirectNativeVideo && (
+      {!isFullscreen && !isDirectStream && (
         <View style={styles.serverPlayerDockedBar}>
           <View style={styles.serverPlayerTopBar}>
             <View style={styles.serverPlayerTitleBadge}>
