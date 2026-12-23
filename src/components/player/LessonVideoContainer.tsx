@@ -1259,8 +1259,8 @@ export const LessonVideoContainer: React.FC<LessonVideoContainerProps> = ({
       {!isFullscreen && !isDirectStream && (
         <View style={styles.serverPlayerDockedBar}>
           <View style={styles.serverPlayerTopBar}>
-            <View style={styles.serverPlayerTitleBadge}>
-              <Ionicons name="play-circle" size={14} color="#E34234" />
+            <View style={[styles.serverPlayerTitleBadge, { backgroundColor: 'transparent', paddingHorizontal: 2 }]}>
+              <Ionicons name="play-circle" size={15} color="#E34234" />
               <Text style={styles.serverPlayerTitleText} numberOfLines={1}>
                 {currentLesson.title}
               </Text>
@@ -1270,6 +1270,7 @@ export const LessonVideoContainer: React.FC<LessonVideoContainerProps> = ({
               <TouchableOpacity
                 style={[
                   styles.serverPlayerActionBtn,
+                  { backgroundColor: 'transparent', paddingHorizontal: 8 },
                   playbackSpeed !== '1.0x' && styles.serverPlayerActionBtnActive,
                 ]}
                 onPress={onCycleSpeed}
@@ -1280,28 +1281,25 @@ export const LessonVideoContainer: React.FC<LessonVideoContainerProps> = ({
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={styles.serverPlayerActionBtn}
+                style={[styles.serverPlayerActionBtn, { backgroundColor: 'transparent', paddingHorizontal: 8 }]}
                 onPress={onToggleScreenLock}
                 accessibilityRole="button"
                 accessibilityLabel="Lock or unlock screen touches"
               >
                 <Ionicons
                   name={isScreenLocked ? 'lock-closed' : 'lock-open-outline'}
-                  size={16}
+                  size={17}
                   color={isScreenLocked ? '#E34234' : '#FFFFFF'}
                 />
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={styles.serverPlayerActionBtn}
+                style={[styles.serverPlayerActionBtn, { backgroundColor: 'transparent', paddingHorizontal: 8 }]}
                 onPress={onToggleFullscreen}
                 accessibilityRole="button"
                 accessibilityLabel="Enter landscape mode"
               >
                 <Ionicons name="scan-outline" size={17} color="#FFFFFF" />
-                <Text style={styles.landscapePillText}>
-                  {isBangla ? 'ল্যান্ডস্কেপ' : 'Landscape'}
-                </Text>
               </TouchableOpacity>
             </View>
           </View>
