@@ -272,7 +272,11 @@ export const QuickNoteBottomSheet: React.FC<QuickNoteBottomSheetProps> = ({
 
 const styles = StyleSheet.create({
   sheetOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
     backgroundColor: 'rgba(15, 23, 42, 0.45)',
     justifyContent: 'flex-end',
     zIndex: 90,

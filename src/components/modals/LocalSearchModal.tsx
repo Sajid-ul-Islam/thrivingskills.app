@@ -616,7 +616,7 @@ export const LocalSearchModal: React.FC<LocalSearchModalProps> = ({
               })
             )}
           </ScrollView>
-        </View>
+        </Animated.View>
       </KeyboardAvoidingView>
     </Modal>
   );

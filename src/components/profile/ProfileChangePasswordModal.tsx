@@ -374,7 +374,7 @@ export const ProfileChangePasswordModal: React.FC<ProfileChangePasswordModalProp
               </TouchableOpacity>
             </View>
           </ScrollView>
-        </View>
+        </Animated.View>
       </KeyboardAvoidingView>
     </Modal>
   );

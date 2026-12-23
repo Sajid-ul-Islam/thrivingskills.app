@@ -157,7 +157,9 @@ export const SpacedRepetitionModal: React.FC<SpacedRepetitionModalProps> = ({
       visible={visible}
       transparent
       animationType="slide"
-      onRequestClose={handleBackOrDismiss}
+      onRequestClose={() => {
+        handleBackOrDismiss();
+      }}
     >
       <View style={styles.overlay}>
         <BottomDrawerBackdrop onPress={onClose} accessibilityLabel="Close Flashcards" />
@@ -404,7 +406,7 @@ export const SpacedRepetitionModal: React.FC<SpacedRepetitionModalProps> = ({
               )}
             </View>
           )}
-        </View>
+        </Animated.View>
       </View>
     </Modal>
   );

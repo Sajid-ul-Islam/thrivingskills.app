@@ -227,7 +227,7 @@ export const CourseWriteReviewModal: React.FC<CourseWriteReviewModalProps> = ({
               </TouchableOpacity>
             </View>
           </ScrollView>
-        </View>
+        </Animated.View>
       </KeyboardAvoidingView>
     </Modal>
   );

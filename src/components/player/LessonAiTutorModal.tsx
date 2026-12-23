@@ -368,7 +368,9 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
       visible={visible}
       transparent
       animationType="slide"
-      onRequestClose={handleBackOrDismiss}
+      onRequestClose={() => {
+        handleBackOrDismiss();
+      }}
     >
       <KeyboardAvoidingView
         style={styles.modalOverlay}
@@ -937,7 +939,7 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
               />
             </TouchableOpacity>
           </View>
-        </View>
+        </Animated.View>
       </KeyboardAvoidingView>
     </Modal>
   );

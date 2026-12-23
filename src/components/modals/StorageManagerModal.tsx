@@ -616,7 +616,7 @@ export const StorageManagerModal: React.FC<StorageManagerModalProps> = ({ visibl
               </TouchableOpacity>
             </View>
           </ScrollView>
-        </View>
+        </Animated.View>
       </View>
     </Modal>
   );

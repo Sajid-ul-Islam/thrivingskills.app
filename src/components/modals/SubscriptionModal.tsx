@@ -481,7 +481,7 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({ visible, o
               </TouchableOpacity>
             </View>
           </ScrollView>
-        </View>
+        </Animated.View>
       </View>
     </Modal>
   );

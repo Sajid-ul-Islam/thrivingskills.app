@@ -497,7 +497,7 @@ export const CourseQnATab: React.FC<CourseQnATabProps> = ({ courseId, currentLes
                 </TouchableOpacity>
               </View>
             </ScrollView>
-          </View>
+          </Animated.View>
         </KeyboardAvoidingView>
       </Modal>
     </View>

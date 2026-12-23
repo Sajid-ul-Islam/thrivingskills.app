@@ -327,7 +327,9 @@ export const QuizPlayerModal: React.FC<QuizPlayerModalProps> = ({
       visible={visible}
       transparent
       animationType="slide"
-      onRequestClose={handleBackOrDismiss}
+      onRequestClose={() => {
+        handleBackOrDismiss();
+      }}
     >
       <View style={styles.backdrop}>
         <BottomDrawerBackdrop onPress={onClose} accessibilityLabel="Close quiz" />
@@ -692,7 +694,7 @@ export const QuizPlayerModal: React.FC<QuizPlayerModalProps> = ({
               )}
             </ScrollView>
           )}
-        </View>
+        </Animated.View>
       </View>
     </Modal>
   );

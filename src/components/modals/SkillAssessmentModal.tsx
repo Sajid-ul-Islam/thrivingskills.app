@@ -384,7 +384,9 @@ export const SkillAssessmentModal: React.FC<SkillAssessmentModalProps> = ({
       visible={visible}
       animationType="slide"
       transparent
-      onRequestClose={handleBackOrDismiss}
+      onRequestClose={() => {
+        handleBackOrDismiss();
+      }}
     >
       <View style={styles.overlay}>
         <BottomDrawerBackdrop onPress={onClose} accessibilityLabel="Close diagnostic" />
@@ -698,7 +700,7 @@ export const SkillAssessmentModal: React.FC<SkillAssessmentModalProps> = ({
               </View>
             )}
           </ScrollView>
-        </View>
+        </Animated.View>
       </View>
     </Modal>
   );

@@ -221,7 +221,7 @@ export const ProfileDeleteAccountModal: React.FC<ProfileDeleteAccountModalProps>
               {t('dataDeletionRequestWeb')} →
             </Text>
           </TouchableOpacity>
-        </View>
+        </Animated.View>
       </KeyboardAvoidingView>
     </Modal>
   );

@@ -345,7 +345,7 @@ export const MandatoryReviewModal: React.FC<MandatoryReviewModalProps> = ({
               </TouchableOpacity>
             )}
           </ScrollView>
-        </View>
+        </Animated.View>
       </KeyboardAvoidingView>
     </Modal>
   );

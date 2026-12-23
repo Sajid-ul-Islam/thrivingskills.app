@@ -160,7 +160,11 @@ export const BottomDrawerLeftAction: React.FC<BottomDrawerLeftActionProps> = ({
 
 const styles = StyleSheet.create({
   backdropTouch: {
-    ...StyleSheet.absoluteFillObject,
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
   },
   handleZone: {
     width: '100%',

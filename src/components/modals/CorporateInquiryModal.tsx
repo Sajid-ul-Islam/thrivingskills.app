@@ -217,7 +217,9 @@ export const CorporateInquiryModal: React.FC<CorporateInquiryModalProps> = ({
       animationType="slide"
       transparent
       statusBarTranslucent={true}
-      onRequestClose={handleBackOrDismiss}
+      onRequestClose={() => {
+        handleBackOrDismiss();
+      }}
     >
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -766,7 +768,7 @@ export const CorporateInquiryModal: React.FC<CorporateInquiryModalProps> = ({
               </>
             )}
           </ScrollView>
-        </View>
+        </Animated.View>
       </KeyboardAvoidingView>
     </Modal>
   );

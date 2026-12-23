@@ -176,7 +176,7 @@ export const ProfileOrdersModal: React.FC<ProfileOrdersModalProps> = ({
               })
             )}
           </ScrollView>
-        </View>
+        </Animated.View>
       </View>
     </Modal>
   );

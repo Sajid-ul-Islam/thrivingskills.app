@@ -96,7 +96,9 @@ export const OfflineStudyDeckModal: React.FC<OfflineStudyDeckModalProps> = ({
       visible={visible}
       transparent
       animationType="slide"
-      onRequestClose={handleBackOrDismiss}
+      onRequestClose={() => {
+        handleBackOrDismiss();
+      }}
     >
       <View style={styles.overlay}>
         <BottomDrawerBackdrop onPress={onClose} accessibilityLabel="Close Offline Study Deck" />
@@ -353,7 +355,7 @@ export const OfflineStudyDeckModal: React.FC<OfflineStudyDeckModalProps> = ({
               ))}
             </ScrollView>
           )}
-        </View>
+        </Animated.View>
       </View>
     </Modal>
   );

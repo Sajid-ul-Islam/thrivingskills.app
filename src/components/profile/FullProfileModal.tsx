@@ -729,7 +729,7 @@ export const FullProfileModal: React.FC<FullProfileModalProps> = ({
               </Text>
             </TouchableOpacity>
           </ScrollView>
-        </View>
+        </Animated.View>
       </View>
     </Modal>
   );

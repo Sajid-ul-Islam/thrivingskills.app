@@ -502,7 +502,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
               })
             )}
           </ScrollView>
-        </View>
+        </Animated.View>
       </View>
     </Modal>
   );

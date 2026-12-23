@@ -399,7 +399,7 @@ export const DeveloperOptionsModal: React.FC<DeveloperOptionsModalProps> = ({
               <Text style={styles.lockBtnText}>Lock & Hide Developer Options</Text>
             </TouchableOpacity>
           </ScrollView>
-        </View>
+        </Animated.View>
       </View>
     </Modal>
   );

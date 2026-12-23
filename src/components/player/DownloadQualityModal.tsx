@@ -151,7 +151,7 @@ export const DownloadQualityModal: React.FC<DownloadQualityModalProps> = ({
               );
             })}
           </View>
-        </View>
+        </Animated.View>
       </View>
     </Modal>
   );

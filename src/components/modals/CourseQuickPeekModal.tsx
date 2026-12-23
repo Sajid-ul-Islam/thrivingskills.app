@@ -406,7 +406,7 @@ export const CourseQuickPeekModal: React.FC<CourseQuickPeekModalProps> = ({
               />
             </SpringPressable>
           </View>
-        </View>
+        </Animated.View>
       </View>
     </Modal>
   );

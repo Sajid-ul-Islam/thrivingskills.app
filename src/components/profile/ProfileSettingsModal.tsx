@@ -211,7 +211,9 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
       transparent
       animationType="slide"
       statusBarTranslucent={true}
-      onRequestClose={handleBackOrDismiss}
+      onRequestClose={() => {
+        handleBackOrDismiss();
+      }}
     >
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -1104,7 +1106,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
               </View>
             )}
           </ScrollView>
-        </View>
+        </Animated.View>
       </KeyboardAvoidingView>
     </Modal>
   );

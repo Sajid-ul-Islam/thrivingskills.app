@@ -277,7 +277,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 backgroundColor: isDark ? '#0F172A' : '#FFFFFF',
               }}
             />
-          </View>
+          </Animated.View>
         </View>
       </Modal>
     );
@@ -593,7 +593,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
               />
             )}
           </ScrollView>
-        </View>
+        </Animated.View>
       </KeyboardAvoidingView>
     </Modal>
   );

@@ -288,7 +288,7 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({ visible, onClose
           <Text style={[styles.hint, { color: colors.textMuted }]}>
             Updates also apply automatically each time you open the app.
           </Text>
-        </View>
+        </Animated.View>
       </View>
     </Modal>
   );
