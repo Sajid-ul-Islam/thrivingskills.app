@@ -757,6 +757,32 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
               </Text>
             </TouchableOpacity>
 
+            {/* Practice Coach / Roleplay Button */}
+            <TouchableOpacity
+              style={[
+                styles.quickPromptPill,
+                {
+                  backgroundColor: isDark ? '#7C2D12' : '#FFF7ED',
+                  borderColor: isDark ? '#C2410C' : '#FED7AA',
+                },
+              ]}
+              onPress={() =>
+                handleSendMessage(
+                  isBangla
+                    ? `"${context.lessonTitle}" লেকচারের ওপর ভিত্তি করে আমাকে ১টি বাস্তবভিত্তিক বা ইন্টারভিউ প্রশ্ন করুন। আমার উত্তর দেওয়ার পর ফিডব্যাক দিন।`
+                    : `Act as a practical coach for "${context.lessonTitle}". Ask me 1 realistic scenario or interview question based on this lesson, wait for my answer, and then give concise feedback.`
+                )
+              }
+              activeOpacity={0.75}
+              accessibilityRole="button"
+              accessibilityLabel={isBangla ? 'প্র্যাকটিস কোচ' : 'Practice Coach'}
+            >
+              <Ionicons name="chatbubbles" size={12} color="#EA580C" />
+              <Text style={[styles.quickPromptText, { color: '#EA580C', fontWeight: '700' }]}>
+                {isBangla ? 'প্র্যাকটিস কোচ' : 'Practice Coach'}
+              </Text>
+            </TouchableOpacity>
+
             {isNanoOfflineReady &&
               QUICK_PROMPTS.map((p, idx) => (
                 <TouchableOpacity

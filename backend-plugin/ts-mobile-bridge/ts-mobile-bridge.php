@@ -1978,6 +1978,14 @@ class TSMB_Rest_API
         }
 
         $raw_duration = get_post_meta($lesson_id, '_lp_duration', true);
+        $raw_transcript = '';
+        foreach (['_tsmb_transcript', 'tsmb_transcript', '_lp_lesson_transcript', 'transcript'] as $t_key) {
+            $val = get_post_meta($lesson_id, $t_key, true);
+            if (is_string($val) && trim($val) !== '') {
+                $raw_transcript = wp_strip_all_tags($val);
+                break;
+            }
+        }
 
         return rest_ensure_response([
             'id'          => $lesson_id,
@@ -1985,6 +1993,7 @@ class TSMB_Rest_API
             'content'     => wp_strip_all_tags($post->post_content),
             'summary'     => wp_strip_all_tags($post->post_excerpt ?: ''),
             'raw_content' => $post->post_content,
+            'transcript'  => $raw_transcript !== '' ? $raw_transcript : null,
             'video_intro' => !empty($video_intro) ? (string) $video_intro : null,
             'video_url'   => $parsed_video_url ? set_url_scheme($parsed_video_url, 'https') : null,
             'video_id'    => $video_id,

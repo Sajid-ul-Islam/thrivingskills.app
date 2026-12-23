@@ -7,10 +7,13 @@ export interface AiTutorContext {
   courseId: string;
   courseTitle: string;
   courseCategory?: string;
+  courseDescription?: string;
   moduleTitle: string;
   lessonId: string;
   lessonTitle: string;
   lessonSummary?: string;
+  transcript?: string;
+  studentNotes?: string[];
   instructorName: string;
   currentTimestamp?: string;
 }
@@ -61,8 +64,13 @@ export class AiTutorService {
         const byokRes = await ByokAiService.askLectureQuestion({
           question: trimmed,
           courseTitle: context.courseTitle,
+          courseCategory: context.courseCategory,
+          courseDescription: context.courseDescription,
+          moduleTitle: context.moduleTitle,
           lessonTitle: context.lessonTitle,
           lessonSummary: context.lessonSummary,
+          transcript: context.transcript,
+          studentNotes: context.studentNotes,
           instructorName: context.instructorName,
           history: _conversationHistory,
           isBangla,

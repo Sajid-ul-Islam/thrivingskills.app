@@ -292,8 +292,13 @@ export class ByokAiService {
   static async askLectureQuestion(params: {
     question: string;
     courseTitle: string;
+    courseCategory?: string;
+    courseDescription?: string;
+    moduleTitle?: string;
     lessonTitle: string;
     lessonSummary?: string;
+    transcript?: string;
+    studentNotes?: string[];
     instructorName: string;
     history: { role: 'user' | 'assistant' | 'system'; content: string }[];
     isBangla: boolean;
@@ -310,12 +315,34 @@ export class ByokAiService {
       .trim()
       .slice(0, 3500);
 
+    const cleanCourseDesc = (params.courseDescription || '')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 1000);
+
+    const cleanTranscript = (params.transcript || '')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 4500);
+
+    const notesBlock =
+      params.studentNotes && params.studentNotes.length > 0
+        ? `Student's personal notes:\n${params.studentNotes.slice(0, 8).map((n) => `- ${n}`).join('\n')}`
+        : '';
+
     const systemPrompt = [
-      `You are the Thriving Skills Study Assistant helping a student learn "${params.lessonTitle}" in the course "${params.courseTitle}" by ${params.instructorName}.`,
+      `You are the Thriving Skills Skill Assistant helping a student master "${params.lessonTitle}"${params.moduleTitle ? ` (${params.moduleTitle})` : ''} in the course "${params.courseTitle}"${params.courseCategory ? ` [${params.courseCategory}]` : ''} by ${params.instructorName}.`,
       params.isBangla
-        ? 'Respond clearly and concisely in Bengali (Bangla), using simple examples.'
-        : 'Respond clearly and concisely in English with practical examples.',
-      cleanSummary ? `Lesson notes context:\n${cleanSummary}` : '',
+        ? 'Respond clearly and concisely in Bengali (Bangla), using practical, job-ready examples.'
+        : 'Respond clearly and concisely in English with practical, job-ready examples.',
+      cleanCourseDesc ? `Course overview:\n${cleanCourseDesc}` : '',
+      cleanSummary ? `Lesson notes & content:\n${cleanSummary}` : '',
+      cleanTranscript
+        ? `Video/Audio transcript (cite timestamps if present):\n${cleanTranscript}`
+        : '',
+      notesBlock,
     ]
       .filter(Boolean)
       .join('\n\n');
