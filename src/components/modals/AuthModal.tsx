@@ -29,6 +29,7 @@ import { AuthForgotPasswordForm } from './auth/AuthForgotPasswordForm';
 import { AuthRegisterForm } from './auth/AuthRegisterForm';
 import { AuthRegisterSuccessView } from './auth/AuthRegisterSuccessView';
 import { AuthLoginForm } from './auth/AuthLoginForm';
+import { LegalPolicyModal, LegalTabKey } from './LegalPolicyModal';
 import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
 import { BottomDrawerGrabHandle, BottomDrawerLeftAction } from '../common/BottomDrawerControls';
 
@@ -93,6 +94,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   const isDismissible = dismissible !== undefined ? dismissible : isAuthenticated;
   const [regStep, setRegStep] = useState<1 | 2>(initialMode === 'set_password' ? 2 : 1);
+  const [legalModalVisible, setLegalModalVisible] = useState(false);
+  const [legalInitialTab, setLegalInitialTab] = useState<LegalTabKey>('terms');
   const backdropOpacity = useRef(new Animated.Value(0)).current;
   const sheetTranslateY = useRef(new Animated.Value(28)).current;
   const isClosingRef = useRef<boolean>(false);
@@ -1053,10 +1056,74 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 Protected by TLS encryption. Connected to {Env.SITE_URL.replace(/^https?:\/\//, '')}{' '}
                 official LMS.
               </Text>
+
+              <View
+                style={{
+                  flexDirection: 'row',
+                  flexWrap: 'wrap',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  gap: 10,
+                  marginTop: 6,
+                }}
+              >
+                <TouchableOpacity
+                  onPress={() => {
+                    triggerHaptic('light');
+                    setLegalInitialTab('terms');
+                    setLegalModalVisible(true);
+                  }}
+                  hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
+                  accessibilityRole="button"
+                  accessibilityLabel={isBangla ? 'ব্যবহারের শর্তাবলি' : 'Terms of Service'}
+                >
+                  <Text
+                    style={{
+                      fontSize: 12,
+                      color: colors.primary,
+                      textDecorationLine: 'underline',
+                      fontWeight: '600',
+                    }}
+                  >
+                    {isBangla ? 'ব্যবহারের শর্তাবলি' : 'Terms of Service'}
+                  </Text>
+                </TouchableOpacity>
+                <Text style={{ fontSize: 12, color: colors.textMuted }}>•</Text>
+                <TouchableOpacity
+                  onPress={() => {
+                    triggerHaptic('light');
+                    setLegalInitialTab('privacy');
+                    setLegalModalVisible(true);
+                  }}
+                  hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
+                  accessibilityRole="button"
+                  accessibilityLabel={isBangla ? 'গোপনীয়তা নীতি' : 'Privacy Policy'}
+                >
+                  <Text
+                    style={{
+                      fontSize: 12,
+                      color: colors.primary,
+                      textDecorationLine: 'underline',
+                      fontWeight: '600',
+                    }}
+                  >
+                    {isBangla ? 'গোপনীয়তা নীতি' : 'Privacy Policy'}
+                  </Text>
+                </TouchableOpacity>
+              </View>
             </ScrollView>
           </Animated.View>
         )}
       </KeyboardAvoidingView>
+
+      {legalModalVisible && (
+        <LegalPolicyModal
+          visible={legalModalVisible}
+          initialTab={legalInitialTab}
+          initialPrivacyLang={isBangla ? 'bn' : 'en'}
+          onClose={() => setLegalModalVisible(false)}
+        />
+      )}
     </Animated.View>
   );
 };

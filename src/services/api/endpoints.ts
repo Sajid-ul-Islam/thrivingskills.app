@@ -80,6 +80,7 @@ export const Endpoints = {
   // --------------------------------------------------------------------------
   COMPANION: {
     CONFIG: '/thrivingskill/v1/config',
+    APP_UPDATE: '/thrivingskill/v1/app-update',
     FEED: '/thrivingskill/v1/feed',
     LESSON_DETAIL: (id: string | number) => `/thrivingskill/v1/lessons/${id}`,
     ENROLLMENTS: '/thrivingskill/v1/enrollments',

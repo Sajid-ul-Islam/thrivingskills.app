@@ -1255,6 +1255,12 @@ class TSMB_Rest_API
             'permission_callback' => '__return_true',
         ]);
 
+        register_rest_route(self::NAMESPACE, '/app-update', [
+            'methods'             => 'GET',
+            'callback'            => [__CLASS__, 'get_app_update'],
+            'permission_callback' => '__return_true',
+        ]);
+
         register_rest_route(self::NAMESPACE, '/feed', [
             'methods'             => 'GET',
             'callback'            => [__CLASS__, 'get_feed'],
@@ -1639,6 +1645,33 @@ class TSMB_Rest_API
             ],
             'server_time'      => wp_date('Y-m-d H:i:s', $now_ts, $wp_tz),
             'server_timestamp' => $now_ts,
+        ]);
+    }
+
+    public static function get_app_update()
+    {
+        $latest_version = trim((string) get_option('tsmb_latest_app_version', TSMB_VERSION)) ?: TSMB_VERSION;
+        $version_code   = intval(get_option('tsmb_latest_apk_version_code', 10400));
+        if ($version_code <= 0) {
+            $version_code = 10400;
+        }
+        $apk_url_raw = trim((string) get_option('tsmb_latest_apk_url', ''));
+        $apk_url     = home_url('/downloads/thrivingskill-latest.apk');
+        if ($apk_url_raw !== '') {
+            $cleaned = esc_url_raw($apk_url_raw, ['https', 'http']);
+            if (is_string($cleaned) && preg_match('#^https?://#i', $cleaned)) {
+                $apk_url = set_url_scheme($cleaned, 'https');
+            }
+        }
+        $changelog = trim((string) get_option('tsmb_latest_apk_changelog', ''));
+
+        return rest_ensure_response([
+            'status'        => 'success',
+            'version'       => $latest_version,
+            'latestVersion' => $latest_version,
+            'versionCode'   => $version_code,
+            'apkUrl'        => $apk_url,
+            'changelog'     => $changelog !== '' ? $changelog : null,
         ]);
     }
 

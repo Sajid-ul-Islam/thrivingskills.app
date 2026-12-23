@@ -10,6 +10,7 @@ import {
   NativeSyntheticEvent,
   NativeScrollEvent,
   RefreshControl,
+  Share,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -37,6 +38,7 @@ import { findRelatedVideoForCourse } from '../services/youtubeService';
 import { CoursesService } from '../services/api/coursesService';
 import { triggerHaptic } from '../utils/haptics';
 import { useResponsive } from '../theme/responsive';
+import { Env } from '../config/env';
 import { Lesson } from '../types';
 
 interface CourseDetailScreenProps {
@@ -414,41 +416,66 @@ export const CourseDetailScreen: React.FC<CourseDetailScreenProps> = ({
         title={showHeaderTitle ? course.title : isBangla ? 'কোর্স বিবরণ' : 'Course Overview'}
         subtitle={showHeaderTitle ? (isBangla ? 'কোর্স বিবরণ' : 'Course Overview') : undefined}
         rightAction={
-          <TouchableOpacity
-            style={[styles.headerBookmark, { backgroundColor: colors.surfaceSubtle }]}
-            onPress={() => {
-              const wasBookmarked = bookmarked;
-              toggleBookmark(course.id);
-              showToast({
-                message: wasBookmarked
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <TouchableOpacity
+              style={[styles.headerBookmark, { backgroundColor: colors.surfaceSubtle }]}
+              onPress={async () => {
+                triggerHaptic('selection');
+                const courseUrl = `${Env.SITE_URL}/courses/${encodeURIComponent(
+                  course.slug || course.id
+                )}/`;
+                try {
+                  await Share.share({
+                    title: course.title,
+                    message: isBangla
+                      ? `থ্রাইভিং স্কিলসে "${course.title}" কোর্সটি দেখুন: ${courseUrl}`
+                      : `Check out "${course.title}" on Thriving Skills: ${courseUrl}`,
+                    url: courseUrl,
+                  });
+                } catch {}
+              }}
+              accessibilityRole="button"
+              accessibilityLabel={isBangla ? 'কোর্স শেয়ার করুন' : 'Share course'}
+            >
+              <Ionicons name="share-social-outline" size={20} color={colors.text} />
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.headerBookmark, { backgroundColor: colors.surfaceSubtle }]}
+              onPress={() => {
+                const wasBookmarked = bookmarked;
+                toggleBookmark(course.id);
+                showToast({
+                  message: wasBookmarked
+                    ? isBangla
+                      ? 'সংরক্ষিত তালিকা থেকে সরানো হয়েছে'
+                      : 'Removed from Saved'
+                    : isBangla
+                      ? 'কোর্সটি সংরক্ষণ করা হয়েছে'
+                      : 'Saved course to My Hub',
+                  type: wasBookmarked ? 'info' : 'success',
+                  actionLabel: wasBookmarked ? (isBangla ? 'পূর্বাবস্থায়' : 'Undo') : undefined,
+                  onAction: wasBookmarked ? () => toggleBookmark(course.id) : undefined,
+                });
+              }}
+              accessibilityRole="button"
+              accessibilityLabel={
+                bookmarked
                   ? isBangla
-                    ? 'সংরক্ষিত তালিকা থেকে সরানো হয়েছে'
-                    : 'Removed from Saved'
+                    ? 'বুকমার্ক সরান'
+                    : 'Remove bookmark'
                   : isBangla
-                    ? 'কোর্সটি সংরক্ষণ করা হয়েছে'
-                    : 'Saved course to My Hub',
-                type: wasBookmarked ? 'info' : 'success',
-                actionLabel: wasBookmarked ? (isBangla ? 'পূর্বাবস্থায়' : 'Undo') : undefined,
-                onAction: wasBookmarked ? () => toggleBookmark(course.id) : undefined,
-              });
-            }}
-            accessibilityRole="button"
-            accessibilityLabel={
-              bookmarked
-                ? isBangla
-                  ? 'বুকমার্ক সরান'
-                  : 'Remove bookmark'
-                : isBangla
-                  ? 'কোর্স বুকমার্ক করুন'
-                  : 'Save course bookmark'
-            }
-          >
-            <Ionicons
-              name={bookmarked ? 'bookmark' : 'bookmark-outline'}
-              size={20}
-              color={bookmarked ? colors.primary : colors.text}
-            />
-          </TouchableOpacity>
+                    ? 'কোর্স বুকমার্ক করুন'
+                    : 'Save course bookmark'
+              }
+            >
+              <Ionicons
+                name={bookmarked ? 'bookmark' : 'bookmark-outline'}
+                size={20}
+                color={bookmarked ? colors.primary : colors.text}
+              />
+            </TouchableOpacity>
+          </View>
         }
       />
 
