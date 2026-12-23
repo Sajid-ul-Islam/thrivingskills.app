@@ -947,7 +947,9 @@ const styles = StyleSheet.create({
   },
   courseBtnRow: {
     flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'flex-end',
+    gap: 8,
   },
   cardActionBtn: {
     flexDirection: 'row',
