@@ -8,6 +8,7 @@ import {
   ScrollView,
   Platform,
   ActivityIndicator,
+  Animated,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -21,6 +22,12 @@ import { getDomainQuestionsForCourse } from '../../data/domainQuizBank';
 import { triggerHaptic } from '../../utils/haptics';
 import { typography, MIN_TOUCH_TARGET } from '../../theme/typography';
 import { shape } from '../../theme/shapes';
+import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
+import {
+  BottomDrawerBackdrop,
+  BottomDrawerGrabHandle,
+  BottomDrawerLeftAction,
+} from '../common/BottomDrawerControls';
 
 export interface QuizItem {
   id: string;
@@ -307,21 +314,49 @@ export const QuizPlayerModal: React.FC<QuizPlayerModalProps> = ({
   const score = isSubmitted ? calculateScore() : 0;
   const passed = score >= 70;
 
+  const canStepBackQuiz = !isSubmitted && !isLoadingQuiz && currentIndex > 0;
+  const { panTranslateY, panHandlers, handleBackOrDismiss } = useBottomSheetDismiss({
+    visible,
+    onDismiss: onClose,
+    canGoBack: canStepBackQuiz,
+    onBack: () => setCurrentIndex((prev) => Math.max(0, prev - 1)),
+  });
+
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType="slide"
+      onRequestClose={handleBackOrDismiss}
+    >
       <View style={styles.backdrop}>
-        <View
+        <BottomDrawerBackdrop onPress={onClose} accessibilityLabel="Close quiz" />
+        <Animated.View
           style={[
             styles.card,
             {
               backgroundColor: colors.surfaceCard,
               borderColor: colors.border,
               paddingBottom: Math.max(insets.bottom, Platform.OS === 'ios' ? 24 : 16),
+              transform: [{ translateY: panTranslateY }],
             },
           ]}
         >
+          <BottomDrawerGrabHandle
+            panHandlers={panHandlers}
+            onPress={onClose}
+            accessibilityLabel="Swipe down or tap to close quiz"
+          />
+
           {/* Header */}
           <View style={[styles.topRow, { borderBottomColor: colors.border }]}>
+            <BottomDrawerLeftAction
+              canGoBack={canStepBackQuiz}
+              onBack={() => setCurrentIndex((prev) => Math.max(0, prev - 1))}
+              onMinimize={onClose}
+              backLabel={isBangla ? 'পূর্ববর্তী প্রশ্ন' : 'Previous question'}
+              minimizeLabel={isBangla ? 'কুইজ মিনিমাইজ করুন' : 'Minimize quiz'}
+            />
             <View style={{ flex: 1, paddingRight: 8 }}>
               <View style={styles.titleBadgeRow}>
                 <Text style={[styles.quizTitle, { color: colors.text }]}>{t('quizTitle')}</Text>

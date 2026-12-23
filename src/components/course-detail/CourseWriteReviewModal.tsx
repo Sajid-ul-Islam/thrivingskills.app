@@ -9,12 +9,19 @@ import {
   TextInput,
   Platform,
   KeyboardAvoidingView,
+  Animated,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { triggerHaptic } from '../../utils/haptics';
+import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
+import {
+  BottomDrawerBackdrop,
+  BottomDrawerGrabHandle,
+  BottomDrawerLeftAction,
+} from '../common/BottomDrawerControls';
 
 interface CourseWriteReviewModalProps {
   visible: boolean;
@@ -42,6 +49,11 @@ export const CourseWriteReviewModal: React.FC<CourseWriteReviewModalProps> = ({
   const { colors } = useTheme();
   const { isBangla } = useLanguage();
   const insets = useSafeAreaInsets();
+  const { panTranslateY, panHandlers } = useBottomSheetDismiss({
+    visible,
+    onDismiss: onClose,
+    dismissible: !isSubmitting,
+  });
 
   return (
     <Modal
@@ -49,7 +61,9 @@ export const CourseWriteReviewModal: React.FC<CourseWriteReviewModalProps> = ({
       transparent
       animationType="slide"
       statusBarTranslucent={true}
-      onRequestClose={onClose}
+      onRequestClose={() => {
+        if (!isSubmitting) onClose();
+      }}
     >
       <KeyboardAvoidingView
         style={[
@@ -62,14 +76,33 @@ export const CourseWriteReviewModal: React.FC<CourseWriteReviewModalProps> = ({
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
       >
-        <View
+        <BottomDrawerBackdrop
+          onPress={onClose}
+          disabled={isSubmitting}
+          accessibilityLabel="Close review dialog"
+        />
+        <Animated.View
           style={[
             styles.reviewModalCard,
-            { backgroundColor: colors.surfaceCard, borderColor: colors.border },
+            {
+              backgroundColor: colors.surfaceCard,
+              borderColor: colors.border,
+              transform: [{ translateY: panTranslateY }],
+            },
           ]}
         >
+          <BottomDrawerGrabHandle
+            panHandlers={panHandlers}
+            disabled={isSubmitting}
+            onPress={onClose}
+            accessibilityLabel="Swipe down or tap to close review dialog"
+          />
           <View style={styles.reviewModalHeader}>
             <View style={styles.headerTitleRow}>
+              <BottomDrawerLeftAction
+                onMinimize={isSubmitting ? undefined : onClose}
+                minimizeLabel={isBangla ? 'মিনিমাইজ করুন' : 'Minimize review dialog'}
+              />
               <Ionicons name="star" size={20} color={colors.starColor} style={{ flexShrink: 0 }} />
               <Text style={[styles.reviewModalTitle, { color: colors.text }]} numberOfLines={1}>
                 {isBangla ? 'কোর্স রেটিং ও রিভিউ' : 'Rate & Review Course'}
@@ -77,6 +110,7 @@ export const CourseWriteReviewModal: React.FC<CourseWriteReviewModalProps> = ({
             </View>
             <TouchableOpacity
               onPress={onClose}
+              disabled={isSubmitting}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               style={{ flexShrink: 0 }}
               accessibilityRole="button"

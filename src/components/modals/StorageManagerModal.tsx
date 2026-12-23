@@ -9,6 +9,7 @@ import {
   Switch,
   ActivityIndicator,
   Alert,
+  Animated,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -25,6 +26,12 @@ import { SyncQueueManager, OfflineMutation } from '../../services/offline/syncQu
 import { LiteRtService, LiteRtRuntimeStatus } from '../../services/ai/liteRtService';
 import { MIN_TOUCH_TARGET } from '../../theme/typography';
 import { shape } from '../../theme/shapes';
+import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
+import {
+  BottomDrawerBackdrop,
+  BottomDrawerGrabHandle,
+  BottomDrawerLeftAction,
+} from '../common/BottomDrawerControls';
 
 const DATA_SAVER_STORAGE_KEY = '@thrivingskill_data_saver';
 
@@ -220,22 +227,39 @@ export const StorageManagerModal: React.FC<StorageManagerModalProps> = ({ visibl
     return `${(kb / 1024).toFixed(1)} MB`;
   };
 
+  const { panTranslateY, panHandlers } = useBottomSheetDismiss({
+    visible,
+    onDismiss: onClose,
+  });
+
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View style={styles.overlay}>
-        <View
+        <BottomDrawerBackdrop onPress={onClose} accessibilityLabel="Close Storage Manager" />
+        <Animated.View
           style={[
             styles.container,
             {
               backgroundColor: colors.surface,
               borderColor: colors.border,
               paddingBottom: Math.max(insets.bottom, 20),
+              transform: [{ translateY: panTranslateY }],
             },
           ]}
         >
+          <BottomDrawerGrabHandle
+            panHandlers={panHandlers}
+            onPress={onClose}
+            accessibilityLabel="Swipe down or tap to close Storage Manager"
+          />
+
           {/* Header */}
           <View style={[styles.header, { borderBottomColor: colors.border }]}>
-            <View style={{ flex: 1, minWidth: 0, marginRight: 8 }}>
+            <BottomDrawerLeftAction
+              onMinimize={onClose}
+              minimizeLabel="Minimize Storage Manager"
+            />
+            <View style={{ flex: 1, minWidth: 0, marginHorizontal: 8 }}>
               <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
                 Local Storage & Sync
               </Text>

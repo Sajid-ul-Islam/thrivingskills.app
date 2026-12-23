@@ -10,6 +10,7 @@ import {
   Platform,
   KeyboardAvoidingView,
   ScrollView,
+  Animated,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -21,6 +22,12 @@ import { triggerHaptic } from '../../utils/haptics';
 import { MIN_TOUCH_TARGET } from '../../theme/typography';
 import { shape } from '../../theme/shapes';
 import { getSafeImageSource } from '../../utils/imageUtils';
+import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
+import {
+  BottomDrawerBackdrop,
+  BottomDrawerGrabHandle,
+  BottomDrawerLeftAction,
+} from '../common/BottomDrawerControls';
 
 export interface QnAItem {
   id: string;
@@ -90,6 +97,10 @@ export const CourseQnATab: React.FC<CourseQnATabProps> = ({ courseId, currentLes
   questionsRef.current = questions;
   const [askModalVisible, setAskModalVisible] = useState<boolean>(false);
   const [newQuestionText, setNewQuestionText] = useState<string>('');
+  const { panTranslateY: askPanTranslateY, panHandlers: askPanHandlers } = useBottomSheetDismiss({
+    visible: askModalVisible,
+    onDismiss: () => setAskModalVisible(false),
+  });
 
   // Load and sanitize course-specific questions from AsyncStorage
   useEffect(() => {
@@ -396,15 +407,25 @@ export const CourseQnATab: React.FC<CourseQnATabProps> = ({ courseId, currentLes
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
         >
-          <View
+          <BottomDrawerBackdrop
+            onPress={() => setAskModalVisible(false)}
+            accessibilityLabel="Close Ask Instructor dialog"
+          />
+          <Animated.View
             style={[
               styles.askModalCard,
               {
                 backgroundColor: colors.surfaceElevated,
                 borderColor: colors.border,
+                transform: [{ translateY: askPanTranslateY }],
               },
             ]}
           >
+            <BottomDrawerGrabHandle
+              panHandlers={askPanHandlers}
+              onPress={() => setAskModalVisible(false)}
+              accessibilityLabel="Swipe down or tap to close Ask Instructor dialog"
+            />
             <ScrollView
               showsVerticalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
@@ -412,7 +433,14 @@ export const CourseQnATab: React.FC<CourseQnATabProps> = ({ courseId, currentLes
               contentContainerStyle={{ paddingBottom: 16 }}
             >
               <View style={styles.modalHeader}>
-                <Text style={[styles.modalTitle, { color: colors.text }]} numberOfLines={1}>
+                <BottomDrawerLeftAction
+                  onMinimize={() => setAskModalVisible(false)}
+                  minimizeLabel="Minimize Ask Instructor dialog"
+                />
+                <Text
+                  style={[styles.modalTitle, { color: colors.text, flex: 1, marginHorizontal: 8 }]}
+                  numberOfLines={1}
+                >
                   Ask Course Instructor
                 </Text>
                 <TouchableOpacity

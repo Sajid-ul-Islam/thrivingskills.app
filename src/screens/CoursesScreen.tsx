@@ -662,6 +662,8 @@ export const CoursesScreen: React.FC<CoursesScreenProps> = React.memo(function C
         ListHeaderComponent={renderHeader}
         ListEmptyComponent={renderEmpty}
         showsVerticalScrollIndicator={false}
+        keyboardDismissMode="on-drag"
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={[
           styles.scrollContent,
           containerClampStyle,

@@ -10,6 +10,7 @@ import {
   Platform,
   ActivityIndicator,
   Linking,
+  Animated,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -17,6 +18,12 @@ import { UserProfile } from '../../services/api/userService';
 import { Env } from '../../config/env';
 import { MIN_TOUCH_TARGET } from '../../theme/typography';
 import { useResponsive } from '../../theme/responsive';
+import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
+import {
+  BottomDrawerBackdrop,
+  BottomDrawerGrabHandle,
+  BottomDrawerLeftAction,
+} from '../common/BottomDrawerControls';
 
 interface ProfileDeleteAccountModalProps {
   visible: boolean;
@@ -52,6 +59,12 @@ export const ProfileDeleteAccountModal: React.FC<ProfileDeleteAccountModalProps>
   const insets = useSafeAreaInsets();
   const effectiveBottom = Math.max(insets.bottom, insetsBottom || 0);
   const { isTablet } = useResponsive();
+  const { panTranslateY, panHandlers } = useBottomSheetDismiss({
+    visible,
+    onDismiss: onClose,
+    dismissible: !isDeletingAccount,
+  });
+
   return (
     <Modal
       visible={visible}
@@ -71,7 +84,12 @@ export const ProfileDeleteAccountModal: React.FC<ProfileDeleteAccountModalProps>
           { paddingTop: Math.max(16, insets.top) },
         ]}
       >
-        <View
+        <BottomDrawerBackdrop
+          onPress={onClose}
+          disabled={isDeletingAccount}
+          accessibilityLabel="Close account deletion modal"
+        />
+        <Animated.View
           style={[
             styles.modalCard,
             isTablet && styles.modalCardTablet,
@@ -79,11 +97,22 @@ export const ProfileDeleteAccountModal: React.FC<ProfileDeleteAccountModalProps>
               backgroundColor: colors.surfaceCard,
               borderColor: colors.border,
               paddingBottom: Math.max(effectiveBottom, 20) + 12,
+              transform: [{ translateY: panTranslateY }],
             },
           ]}
         >
+          <BottomDrawerGrabHandle
+            panHandlers={panHandlers}
+            disabled={isDeletingAccount}
+            onPress={onClose}
+            accessibilityLabel="Swipe down or tap to close account deletion modal"
+          />
           <View style={styles.modalHeader}>
-            <View style={{ flex: 1, minWidth: 0, marginRight: 8 }}>
+            <BottomDrawerLeftAction
+              onMinimize={isDeletingAccount ? undefined : onClose}
+              minimizeLabel="Minimize account deletion modal"
+            />
+            <View style={{ flex: 1, minWidth: 0, marginHorizontal: 8 }}>
               <Text style={[styles.modalTitle, { color: colors.danger }]}>
                 {t('deleteAccountConfirmTitle')}
               </Text>

@@ -9,6 +9,7 @@ import {
   Platform,
   Linking,
   KeyboardAvoidingView,
+  Animated,
 } from 'react-native';
 import { WebView, WebViewNavigation } from 'react-native-webview';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -37,6 +38,8 @@ import {
 import { OrderSummaryCard } from './payment/OrderSummaryCard';
 import { BillingDetailsForm } from './payment/BillingDetailsForm';
 import { MemberSyncView } from './payment/MemberSyncView';
+import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
+import { BottomDrawerGrabHandle } from '../common/BottomDrawerControls';
 
 export { CHECKOUT_AUTOFILL_KEY, MAX_SYNC_ATTEMPTS, RETRY_DELAYS_MS };
 
@@ -107,6 +110,11 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     return true;
   };
 
+  const { panTranslateY, panHandlers } = useBottomSheetDismiss({
+    visible,
+    onDismiss: p.checkoutWebUrl ? p.handleBackOrExitCheckout : onClose,
+  });
+
   if (p.checkoutWebUrl) {
     const injectedCheckoutJs = buildCheckoutAutofillScript({
       siteUrl: Env.SITE_URL,
@@ -136,21 +144,22 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
             accessibilityRole="button"
             accessibilityLabel="Dismiss checkout sheet"
           />
-          <View
+          <Animated.View
             style={[
               styles.drawerSheet,
               {
                 backgroundColor: isDark ? '#0F172A' : '#FFFFFF',
                 height: isTablet ? '88%' : '92%',
                 borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.08)',
+                transform: [{ translateY: panTranslateY }],
               },
             ]}
           >
-            <View style={styles.drawerHandleRow}>
-              <View
-                style={[styles.drawerHandle, { backgroundColor: isDark ? '#334155' : '#CBD5E1' }]}
-              />
-            </View>
+            <BottomDrawerGrabHandle
+              panHandlers={panHandlers}
+              onPress={p.handleBackOrExitCheckout}
+              accessibilityLabel="Swipe down or tap to go back or minimize checkout"
+            />
             <View
               style={[
                 styles.drawerHeader,
@@ -294,7 +303,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
           accessibilityRole="button"
           accessibilityLabel="Dismiss checkout dialog"
         />
-        <View
+        <Animated.View
           style={[
             styles.modalCard,
             isTablet && styles.modalCardTablet,
@@ -302,11 +311,16 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
               backgroundColor: colors.surface,
               borderColor: colors.border,
               paddingBottom: Math.max(insets.bottom, 20) + 12,
+              transform: [{ translateY: panTranslateY }],
             },
           ]}
           accessibilityViewIsModal
         >
-          <View style={[styles.handle, { backgroundColor: colors.border }]} />
+          <BottomDrawerGrabHandle
+            panHandlers={panHandlers}
+            onPress={onClose}
+            accessibilityLabel="Swipe down or tap to close checkout modal"
+          />
           <TouchableOpacity
             style={[styles.closeBtn, { backgroundColor: isDark ? '#27272A' : '#F4F4F5' }]}
             onPress={onClose}

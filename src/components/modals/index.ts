@@ -19,3 +19,8 @@ export * from './EbookModal';
 export * from './ServicesModal';
 export * from './InstructorsModal';
 export * from './DeveloperOptionsModal';
+export * from './LocalSearchModal';
+export * from './OfflineStudyDeckModal';
+export * from './ProminentDisclosureModal';
+export * from './SpacedRepetitionModal';
+export * from './StorageManagerModal';

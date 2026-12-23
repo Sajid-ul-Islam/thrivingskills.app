@@ -10,6 +10,8 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
+  Animated,
+  Alert,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -26,6 +28,12 @@ import {
 import { AiAssessmentService } from '../../services/ai/aiAssessmentService';
 import { MIN_TOUCH_TARGET } from '../../theme/typography';
 import { Course, Lesson } from '../../types';
+import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
+import {
+  BottomDrawerBackdrop,
+  BottomDrawerGrabHandle,
+  BottomDrawerLeftAction,
+} from '../common/BottomDrawerControls';
 
 interface LessonAiTutorModalProps {
   visible: boolean;
@@ -304,9 +312,25 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
   };
 
   const handleClearHistory = () => {
+    if (messages.length === 0) return;
     triggerHaptic('warning');
-    AiTutorService.clearHistory(context.lessonId);
-    setMessages([]);
+    Alert.alert(
+      isBangla ? 'চ্যাট হিস্ট্রি মুছবেন?' : 'Clear Chat History?',
+      isBangla
+        ? 'এই লেকচারের সকল প্রশ্নোত্তর মুছে যাবে।'
+        : 'This will remove all study messages for this lesson.',
+      [
+        { text: isBangla ? 'বাতিল' : 'Cancel', style: 'cancel' },
+        {
+          text: isBangla ? 'মুছে ফেলুন' : 'Clear Chat',
+          style: 'destructive',
+          onPress: () => {
+            AiTutorService.clearHistory(context.lessonId);
+            setMessages([]);
+          },
+        },
+      ]
+    );
   };
 
   const QUICK_PROMPTS = isBangla
@@ -332,22 +356,52 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
         },
       ];
 
+  const { panTranslateY, panHandlers, handleBackOrDismiss } = useBottomSheetDismiss({
+    visible,
+    onDismiss: onClose,
+    canGoBack: showByokPanel,
+    onBack: () => setShowByokPanel(false),
+  });
+
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType="slide"
+      onRequestClose={handleBackOrDismiss}
+    >
       <KeyboardAvoidingView
         style={styles.modalOverlay}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
       >
-        <View
+        <BottomDrawerBackdrop onPress={onClose} accessibilityLabel="Minimize study assistant" />
+        <Animated.View
           style={[
             styles.modalCard,
-            { backgroundColor: colors.surfaceCard, borderColor: colors.border },
+            {
+              backgroundColor: colors.surfaceCard,
+              borderColor: colors.border,
+              transform: [{ translateY: panTranslateY }],
+            },
           ]}
         >
+          <BottomDrawerGrabHandle
+            panHandlers={panHandlers}
+            onPress={onClose}
+            accessibilityLabel="Swipe down or tap to minimize study assistant"
+          />
+
           {/* Header */}
           <View style={styles.modalHeader}>
             <View style={styles.headerLeft}>
+              {showByokPanel ? (
+                <BottomDrawerLeftAction
+                  canGoBack={true}
+                  onBack={() => setShowByokPanel(false)}
+                  backLabel={isBangla ? 'চ্যাটে ফিরুন' : 'Back to chat'}
+                />
+              ) : null}
               <View
                 style={[
                   styles.botIconCircle,
@@ -433,6 +487,10 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
               >
                 <Ionicons name="trash-outline" size={18} color={colors.textMuted} />
               </TouchableOpacity>
+              <BottomDrawerLeftAction
+                onMinimize={onClose}
+                minimizeLabel={isBangla ? 'মিনিমাইজ করুন' : 'Minimize tutor'}
+              />
               <TouchableOpacity
                 onPress={onClose}
                 style={styles.headerActionBtn}
@@ -905,7 +963,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    paddingTop: 16,
+    paddingTop: 6,
     paddingBottom: 10,
   },
   headerLeft: {

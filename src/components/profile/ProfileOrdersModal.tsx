@@ -1,9 +1,23 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Modal } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  Modal,
+  Animated,
+} from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useResponsive } from '../../theme/responsive';
 import { Course, UserProgress } from '../../types';
+import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
+import {
+  BottomDrawerBackdrop,
+  BottomDrawerGrabHandle,
+  BottomDrawerLeftAction,
+} from '../common/BottomDrawerControls';
 
 interface ProfileOrdersModalProps {
   visible: boolean;
@@ -27,6 +41,11 @@ export const ProfileOrdersModal: React.FC<ProfileOrdersModalProps> = ({
   const insets = useSafeAreaInsets();
   const effectiveBottom = Math.max(insets.bottom, insetsBottom || 0);
   const { isTablet } = useResponsive();
+  const { panTranslateY, panHandlers } = useBottomSheetDismiss({
+    visible,
+    onDismiss: onClose,
+  });
+
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View
@@ -39,15 +58,35 @@ export const ProfileOrdersModal: React.FC<ProfileOrdersModalProps> = ({
           },
         ]}
       >
-        <View
+        <BottomDrawerBackdrop
+          onPress={onClose}
+          accessibilityLabel={isBangla ? 'অর্ডার রেকর্ড উইন্ডো বন্ধ করুন' : 'Close orders modal'}
+        />
+        <Animated.View
           style={[
             styles.modalCard,
             isTablet && styles.modalCardTablet,
-            { backgroundColor: colors.surfaceCard, borderColor: colors.border, maxHeight: '85%' },
+            {
+              backgroundColor: colors.surfaceCard,
+              borderColor: colors.border,
+              maxHeight: '85%',
+              transform: [{ translateY: panTranslateY }],
+            },
           ]}
         >
+          <BottomDrawerGrabHandle
+            panHandlers={panHandlers}
+            onPress={onClose}
+            accessibilityLabel={
+              isBangla ? 'নিচে টানুন বা মিনিমাইজ করুন' : 'Swipe down or tap to close orders'
+            }
+          />
           <View style={styles.modalHeader}>
-            <View style={{ flex: 1, minWidth: 0, marginRight: 8 }}>
+            <BottomDrawerLeftAction
+              onMinimize={onClose}
+              minimizeLabel={isBangla ? 'মিনিমাইজ করুন' : 'Minimize orders modal'}
+            />
+            <View style={{ flex: 1, minWidth: 0, marginHorizontal: 8 }}>
               <Text style={[styles.modalTitle, { color: colors.text }]}>
                 {isBangla ? 'অর্ডার ও কোর্স রেকর্ড' : 'Orders & Course Records'}
               </Text>

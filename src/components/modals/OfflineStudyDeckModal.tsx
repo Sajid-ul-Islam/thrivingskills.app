@@ -8,6 +8,7 @@ import {
   ScrollView,
   ActivityIndicator,
   Share,
+  Animated,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -17,6 +18,12 @@ import { triggerHaptic } from '../../utils/haptics';
 import { OfflineManager, OfflineLessonData } from '../../services/offline/offlineManager';
 import { MIN_TOUCH_TARGET } from '../../theme/typography';
 import { shape } from '../../theme/shapes';
+import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
+import {
+  BottomDrawerBackdrop,
+  BottomDrawerGrabHandle,
+  BottomDrawerLeftAction,
+} from '../common/BottomDrawerControls';
 
 interface OfflineStudyDeckModalProps {
   visible: boolean;
@@ -77,31 +84,48 @@ export const OfflineStudyDeckModal: React.FC<OfflineStudyDeckModalProps> = ({
     } catch {}
   };
 
+  const { panTranslateY, panHandlers, handleBackOrDismiss } = useBottomSheetDismiss({
+    visible,
+    onDismiss: onClose,
+    canGoBack: Boolean(selectedLesson),
+    onBack: () => setSelectedLesson(null),
+  });
+
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType="slide"
+      onRequestClose={handleBackOrDismiss}
+    >
       <View style={styles.overlay}>
-        <View
+        <BottomDrawerBackdrop onPress={onClose} accessibilityLabel="Close Offline Study Deck" />
+        <Animated.View
           style={[
             styles.container,
             {
               backgroundColor: colors.surface,
               borderColor: colors.border,
               paddingBottom: Math.max(insets.bottom, 20),
+              transform: [{ translateY: panTranslateY }],
             },
           ]}
         >
+          <BottomDrawerGrabHandle
+            panHandlers={panHandlers}
+            onPress={onClose}
+            accessibilityLabel="Swipe down or tap to close Offline Study Deck"
+          />
+
           {/* Header */}
           <View style={[styles.header, { borderBottomColor: colors.border }]}>
-            {selectedLesson ? (
-              <TouchableOpacity
-                onPress={() => setSelectedLesson(null)}
-                style={styles.backButton}
-                accessibilityRole="button"
-                accessibilityLabel="Back to offline courses list"
-              >
-                <Ionicons name="arrow-back" size={20} color={colors.text} />
-              </TouchableOpacity>
-            ) : null}
+            <BottomDrawerLeftAction
+              canGoBack={Boolean(selectedLesson)}
+              onBack={() => setSelectedLesson(null)}
+              onMinimize={onClose}
+              backLabel="Back to offline courses list"
+              minimizeLabel="Minimize Offline Study Deck"
+            />
 
             <View style={{ flex: 1 }}>
               <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>

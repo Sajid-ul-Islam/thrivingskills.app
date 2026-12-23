@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import {
   View,
   Text,
@@ -9,13 +9,15 @@ import {
   Linking,
   ScrollView,
   RefreshControl,
+  NativeSyntheticEvent,
+  NativeScrollEvent,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useYouTube } from '../context/YouTubeContext';
-import { Header, YouTubeCard, StateView } from '../components';
+import { Header, YouTubeCard, StateView, ScrollToTopPill } from '../components';
 import { YouTubeVideo, YOUTUBE_CHANNEL } from '../data/youtubeVideos';
 import { triggerHaptic } from '../utils/haptics';
 import { shape } from '../theme/shapes';
@@ -37,7 +39,18 @@ export const YouTubeVideosScreen: React.FC<YouTubeVideosScreenProps> = ({ onBack
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<VideoCategory>('all');
   const [viewMode, setViewMode] = useState<'card' | 'horizontal'>('card');
+  const [showScrollTop, setShowScrollTop] = useState(false);
+  const flatListRef = useRef<FlatList<YouTubeVideo> | null>(null);
   const { isTablet, isLandscape, numColumns, containerClampStyle } = useResponsive();
+
+  const handleListScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const offsetY = event.nativeEvent.contentOffset.y;
+    if (offsetY > 380 && !showScrollTop) {
+      setShowScrollTop(true);
+    } else if (offsetY <= 380 && showScrollTop) {
+      setShowScrollTop(false);
+    }
+  };
 
   const effectiveColumns = useMemo(() => {
     if (viewMode === 'horizontal') return isTablet && isLandscape ? 2 : 1;
@@ -268,6 +281,7 @@ export const YouTubeVideosScreen: React.FC<YouTubeVideosScreenProps> = ({ onBack
 
       {/* Video List with Pull-to-Refresh (Live RSS Sync) */}
       <FlatList
+        ref={flatListRef}
         key={`yt-flatlist-cols-${effectiveColumns}-${viewMode}`}
         data={filteredVideos}
         keyExtractor={(item) => item.id}
@@ -279,6 +293,10 @@ export const YouTubeVideosScreen: React.FC<YouTubeVideosScreenProps> = ({ onBack
           { paddingBottom: Math.max(insets.bottom, 16) + 40 },
         ]}
         showsVerticalScrollIndicator={false}
+        keyboardDismissMode="on-drag"
+        keyboardShouldPersistTaps="handled"
+        onScroll={handleListScroll}
+        scrollEventThrottle={64}
         refreshControl={
           <RefreshControl
             refreshing={isLoading}
@@ -361,6 +379,12 @@ export const YouTubeVideosScreen: React.FC<YouTubeVideosScreenProps> = ({ onBack
             }}
           />
         }
+      />
+
+      <ScrollToTopPill
+        visible={showScrollTop}
+        onPress={() => flatListRef.current?.scrollToOffset({ offset: 0, animated: true })}
+        bottomOffset={Math.max(insets.bottom, 16) + 20}
       />
     </View>
   );

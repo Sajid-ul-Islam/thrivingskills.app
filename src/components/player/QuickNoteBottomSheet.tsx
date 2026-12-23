@@ -9,12 +9,19 @@ import {
   KeyboardAvoidingView,
   Platform,
   Easing,
+  Keyboard,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../../context/ThemeContext';
 import { triggerHaptic } from '../../utils/haptics';
 import { MIN_TOUCH_TARGET } from '../../theme/typography';
 import { shape } from '../../theme/shapes';
+import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
+import {
+  BottomDrawerBackdrop,
+  BottomDrawerGrabHandle,
+  BottomDrawerLeftAction,
+} from '../common/BottomDrawerControls';
 
 interface QuickNoteBottomSheetProps {
   visible: boolean;
@@ -36,6 +43,23 @@ export const QuickNoteBottomSheet: React.FC<QuickNoteBottomSheetProps> = ({
   const [modalRendered, setModalRendered] = useState(visible);
   const slideAnim = useRef(new Animated.Value(340)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
+
+  const handleMinimize = () => {
+    Keyboard.dismiss();
+    onClose();
+  };
+
+  const handleDiscardAndClose = () => {
+    Keyboard.dismiss();
+    setNoteText('');
+    onClose();
+  };
+
+  const { panTranslateY, panHandlers } = useBottomSheetDismiss({
+    visible,
+    onDismiss: handleMinimize,
+    registerBackHandler: true,
+  });
 
   useEffect(() => {
     if (visible) {
@@ -96,6 +120,8 @@ export const QuickNoteBottomSheet: React.FC<QuickNoteBottomSheetProps> = ({
       style={styles.sheetOverlay}
       pointerEvents="box-none"
     >
+      <BottomDrawerBackdrop onPress={handleMinimize} accessibilityLabel="Minimize quick note" />
+
       <Animated.View
         style={[
           styles.container,
@@ -103,21 +129,27 @@ export const QuickNoteBottomSheet: React.FC<QuickNoteBottomSheetProps> = ({
             backgroundColor: isDark ? colors.surfaceCard : '#FFFFFF',
             borderColor: colors.border,
             opacity: fadeAnim,
-            transform: [{ translateY: slideAnim }],
+            transform: [{ translateY: Animated.add(slideAnim, panTranslateY) }],
           },
         ]}
       >
+        <BottomDrawerGrabHandle
+          panHandlers={panHandlers}
+          onPress={handleMinimize}
+          accessibilityLabel="Swipe down or tap to minimize note editor"
+        />
+
         {/* Top Header */}
         <View style={[styles.headerRow, { borderBottomColor: colors.border }]}>
           <View style={styles.headerLeft}>
             <View style={styles.iconCircle}>
-              <Ionicons name="create-outline" size={18} color="#102F53" />
+              <Ionicons name="create-outline" size={18} color="#FFFFFF" />
             </View>
             <View style={styles.titleCol}>
               <View style={styles.titleTagRow}>
                 <Text style={[styles.headerTitle, { color: colors.text }]}>Add Study Note</Text>
                 <View style={styles.timestampBadge}>
-                  <Ionicons name="time" size={12} color="#102F53" />
+                  <Ionicons name="time" size={12} color="#E34234" />
                   <Text style={styles.timestampText}>{timestamp}</Text>
                 </View>
               </View>
@@ -127,18 +159,24 @@ export const QuickNoteBottomSheet: React.FC<QuickNoteBottomSheetProps> = ({
             </View>
           </View>
 
-          <TouchableOpacity
-            style={styles.closeBtn}
-            onPress={() => {
-              triggerHaptic('light');
-              onClose();
-            }}
-            accessibilityRole="button"
-            accessibilityLabel="Close note editor"
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          >
-            <Ionicons name="close" size={20} color={colors.textMuted} />
-          </TouchableOpacity>
+          <View style={styles.headerRight}>
+            <BottomDrawerLeftAction
+              onMinimize={handleMinimize}
+              minimizeLabel="Minimize note editor"
+            />
+            <TouchableOpacity
+              style={styles.closeBtn}
+              onPress={() => {
+                triggerHaptic('light');
+                handleDiscardAndClose();
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="Close note editor"
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            >
+              <Ionicons name="close" size={20} color={colors.textMuted} />
+            </TouchableOpacity>
+          </View>
         </View>
 
         {/* Quick Tags Strip */}
@@ -182,9 +220,9 @@ export const QuickNoteBottomSheet: React.FC<QuickNoteBottomSheetProps> = ({
         <View style={styles.actionsRow}>
           <TouchableOpacity
             style={[styles.cancelBtn, { borderColor: colors.border }]}
-            onPress={onClose}
+            onPress={handleDiscardAndClose}
             accessibilityRole="button"
-            accessibilityLabel="Cancel note"
+            accessibilityLabel="Discard note"
           >
             <Text style={[styles.cancelText, { color: colors.textMuted }]}>Cancel</Text>
           </TouchableOpacity>
@@ -224,10 +262,9 @@ export const QuickNoteBottomSheet: React.FC<QuickNoteBottomSheetProps> = ({
 
 const styles = StyleSheet.create({
   sheetOverlay: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(15, 23, 42, 0.45)',
+    justifyContent: 'flex-end',
     zIndex: 90,
   },
   container: {
@@ -236,7 +273,9 @@ const styles = StyleSheet.create({
     borderTopWidth: 1.5,
     borderLeftWidth: 1,
     borderRightWidth: 1,
-    padding: 16,
+    paddingHorizontal: 16,
+    paddingBottom: 16,
+    paddingTop: 4,
     elevation: 12,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: -3 },
@@ -250,6 +289,12 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
     borderBottomWidth: 1,
     gap: 8,
+  },
+  headerRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    flexShrink: 0,
   },
   headerLeft: {
     flexDirection: 'row',

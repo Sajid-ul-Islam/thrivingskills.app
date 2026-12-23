@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   Alert,
+  Animated,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -17,6 +18,12 @@ import { triggerHaptic } from '../../utils/haptics';
 import { typography, MIN_TOUCH_TARGET } from '../../theme/typography';
 import { shape } from '../../theme/shapes';
 import { APP_VERSION } from '../../config/appVersion';
+import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
+import {
+  BottomDrawerBackdrop,
+  BottomDrawerGrabHandle,
+  BottomDrawerLeftAction,
+} from '../common/BottomDrawerControls';
 
 interface AppUpdateModalProps {
   visible: boolean;
@@ -34,6 +41,10 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({ visible, onClose
   const [latestVersion, setLatestVersion] = useState<string | null>(null);
   const [changelog, setChangelog] = useState<string | null>(null);
   const [checked, setChecked] = useState(false);
+  const { panTranslateY, panHandlers } = useBottomSheetDismiss({
+    visible,
+    onDismiss: onClose,
+  });
 
   const handleCheck = async () => {
     triggerHaptic('light');
@@ -84,18 +95,28 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({ visible, onClose
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={[styles.overlay, { paddingBottom: Math.max(insets.bottom, 24) }]}>
-        <View
+        <BottomDrawerBackdrop onPress={onClose} accessibilityLabel="Close updates dialog" />
+        <Animated.View
           style={[
             styles.sheet,
-            { backgroundColor: colors.surfaceCard, borderColor: colors.border },
+            {
+              backgroundColor: colors.surfaceCard,
+              borderColor: colors.border,
+              transform: [{ translateY: panTranslateY }],
+            },
           ]}
           accessibilityViewIsModal={true}
         >
           {/* Handle bar */}
-          <View style={[styles.handle, { backgroundColor: colors.border }]} />
+          <BottomDrawerGrabHandle
+            panHandlers={panHandlers}
+            onPress={onClose}
+            accessibilityLabel="Swipe down or tap to close updates dialog"
+          />
 
           {/* Header */}
           <View style={styles.header}>
+            <BottomDrawerLeftAction onMinimize={onClose} minimizeLabel="Minimize updates dialog" />
             <View style={[styles.iconCircle, { backgroundColor: 'rgba(16,47,83,0.08)' }]}>
               <Ionicons name="cloud-download-outline" size={22} color={colors.primary} />
             </View>
@@ -106,7 +127,10 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({ visible, onClose
               </Text>
             </View>
             <TouchableOpacity
-              style={[styles.closeBtn, { backgroundColor: colors.surfaceSubtle }]}
+              style={[
+                styles.closeBtn,
+                { backgroundColor: isDark ? colors.surfaceSubtle : '#F1F5F9' },
+              ]}
               onPress={() => {
                 triggerHaptic('light');
                 onClose();

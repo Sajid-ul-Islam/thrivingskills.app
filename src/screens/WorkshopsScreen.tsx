@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import {
   View,
   Text,
@@ -22,6 +22,7 @@ import {
   StateView,
   CourseCardSkeleton,
   AnimatedTabContent,
+  ScrollToTopPill,
 } from '../components';
 import { triggerHaptic } from '../utils/haptics';
 import { typography, MIN_TOUCH_TARGET } from '../theme/typography';
@@ -54,6 +55,8 @@ export const WorkshopsScreen: React.FC<WorkshopsScreenProps> = ({
   const [activeTab, setActiveTab] = useState<TabType>('all');
   const [refreshing, setRefreshing] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [showScrollTop, setShowScrollTop] = useState(false);
+  const scrollViewRef = useRef<React.ElementRef<typeof ScrollView> | null>(null);
 
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const offsetY = event.nativeEvent.contentOffset.y;
@@ -61,6 +64,12 @@ export const WorkshopsScreen: React.FC<WorkshopsScreenProps> = ({
       setIsScrolled(true);
     } else if (offsetY <= 8 && isScrolled) {
       setIsScrolled(false);
+    }
+
+    if (offsetY > 380 && !showScrollTop) {
+      setShowScrollTop(true);
+    } else if (offsetY <= 380 && showScrollTop) {
+      setShowScrollTop(false);
     }
   };
 
@@ -132,6 +141,7 @@ export const WorkshopsScreen: React.FC<WorkshopsScreenProps> = ({
       />
 
       <ScrollView
+        ref={scrollViewRef}
         showsVerticalScrollIndicator={false}
         onScroll={handleScroll}
         scrollEventThrottle={64}
@@ -392,6 +402,12 @@ export const WorkshopsScreen: React.FC<WorkshopsScreenProps> = ({
           </View>
         </AnimatedTabContent>
       </ScrollView>
+
+      <ScrollToTopPill
+        visible={showScrollTop}
+        onPress={() => scrollViewRef.current?.scrollTo({ y: 0, animated: true })}
+        bottomOffset={Math.max(insets.bottom, 16) + 72}
+      />
     </View>
   );
 };

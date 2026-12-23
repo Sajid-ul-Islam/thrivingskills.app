@@ -1,5 +1,14 @@
 import React from 'react';
-import { View, Text, StyleSheet, Modal, TouchableOpacity, ScrollView, Linking } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  Modal,
+  TouchableOpacity,
+  ScrollView,
+  Linking,
+  Animated,
+} from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../context/ThemeContext';
@@ -10,6 +19,12 @@ import { triggerHaptic } from '../../utils/haptics';
 import { typography, MIN_TOUCH_TARGET } from '../../theme/typography';
 import { shape } from '../../theme/shapes';
 import { useResponsive } from '../../theme/responsive';
+import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
+import {
+  BottomDrawerBackdrop,
+  BottomDrawerGrabHandle,
+  BottomDrawerLeftAction,
+} from '../common/BottomDrawerControls';
 
 interface SubscriptionModalProps {
   visible: boolean;
@@ -27,17 +42,32 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({ visible, o
   const { isBangla } = useLanguage();
   const { subscriptionTier } = useSaaS();
   const { user, isAuthenticated, setAuthModalVisible } = useAuth();
+  const { panTranslateY, panHandlers } = useBottomSheetDismiss({
+    visible,
+    onDismiss: onClose,
+  });
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={[styles.overlay, isTablet && styles.overlayTablet]}>
-        <View
+        <BottomDrawerBackdrop onPress={onClose} accessibilityLabel="Close membership dialog" />
+        <Animated.View
           style={[
             styles.modalContainer,
             isTablet && styles.modalContainerTablet,
-            { backgroundColor: colors.background, borderColor: colors.border },
+            {
+              backgroundColor: colors.background,
+              borderColor: colors.border,
+              transform: [{ translateY: panTranslateY }],
+            },
           ]}
         >
+          <BottomDrawerGrabHandle
+            panHandlers={panHandlers}
+            onPress={onClose}
+            accessibilityLabel="Swipe down or tap to close membership dialog"
+          />
+
           {/* Header */}
           <View
             style={[
@@ -45,7 +75,11 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({ visible, o
               { borderBottomColor: colors.border, backgroundColor: colors.surfaceCard },
             ]}
           >
-            <View style={styles.headerTitleCol}>
+            <BottomDrawerLeftAction
+              onMinimize={onClose}
+              minimizeLabel={isBangla ? 'মিনিমাইজ করুন' : 'Minimize membership dialog'}
+            />
+            <View style={[styles.headerTitleCol, { marginHorizontal: 8 }]}>
               <View style={styles.titleRow}>
                 <Ionicons name="ribbon-outline" size={20} color={colors.accent} />
                 <Text style={[styles.headerTitle, { color: colors.text }]}>

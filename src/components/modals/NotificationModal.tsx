@@ -10,6 +10,8 @@ import {
   Linking,
   Platform,
   ActivityIndicator,
+  Animated,
+  Alert,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -25,6 +27,12 @@ import { typography, MIN_TOUCH_TARGET } from '../../theme/typography';
 import { shape } from '../../theme/shapes';
 import { SaaSNotification } from '../../types';
 import { getSafeImageSource } from '../../utils/imageUtils';
+import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
+import {
+  BottomDrawerBackdrop,
+  BottomDrawerGrabHandle,
+  BottomDrawerLeftAction,
+} from '../common/BottomDrawerControls';
 
 interface NotificationModalProps {
   visible: boolean;
@@ -197,22 +205,39 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
     }
   };
 
+  const { panTranslateY, panHandlers } = useBottomSheetDismiss({
+    visible,
+    onDismiss: onClose,
+  });
+
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={styles.overlay}>
-        <View
+        <BottomDrawerBackdrop onPress={onClose} accessibilityLabel="Close notifications" />
+        <Animated.View
           style={[
             styles.modalContainer,
             {
               backgroundColor: colors.surfaceCard,
               borderColor: colors.border,
               paddingBottom: Math.max(insets.bottom, 20) + 12,
+              transform: [{ translateY: panTranslateY }],
             },
           ]}
         >
+          <BottomDrawerGrabHandle
+            panHandlers={panHandlers}
+            onPress={onClose}
+            accessibilityLabel="Swipe down or tap to close notifications"
+          />
+
           {/* Header */}
           <View style={[styles.header, { borderBottomColor: colors.border }]}>
             <View style={styles.headerTitleRow}>
+              <BottomDrawerLeftAction
+                onMinimize={onClose}
+                minimizeLabel="Minimize notifications"
+              />
               <Ionicons
                 name="notifications"
                 size={20}
@@ -255,10 +280,23 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
               {notifications.length > 0 && (
                 <TouchableOpacity
                   onPress={() => {
-                    triggerHaptic('medium');
-                    configureLayoutAnimationIfAllowed();
-                    clearAllNotifications();
-                    showToast({ message: 'All notifications cleared', type: 'info' });
+                    triggerHaptic('warning');
+                    Alert.alert(
+                      'Clear All Notifications?',
+                      'This will remove all notifications from your inbox.',
+                      [
+                        { text: 'Cancel', style: 'cancel' },
+                        {
+                          text: 'Clear All',
+                          style: 'destructive',
+                          onPress: () => {
+                            configureLayoutAnimationIfAllowed();
+                            clearAllNotifications();
+                            showToast({ message: 'All notifications cleared', type: 'info' });
+                          },
+                        },
+                      ]
+                    );
                   }}
                   style={styles.clearAllBtn}
                   accessibilityRole="button"

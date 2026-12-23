@@ -1,5 +1,13 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { Modal, View, Text, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
+import {
+  Modal,
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  ActivityIndicator,
+  Animated,
+} from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../context/ThemeContext';
@@ -14,6 +22,12 @@ import {
 import { Course } from '../../types';
 import { MIN_TOUCH_TARGET } from '../../theme/typography';
 import { shape } from '../../theme/shapes';
+import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
+import {
+  BottomDrawerBackdrop,
+  BottomDrawerGrabHandle,
+  BottomDrawerLeftAction,
+} from '../common/BottomDrawerControls';
 
 interface SpacedRepetitionModalProps {
   visible: boolean;
@@ -126,22 +140,54 @@ export const SpacedRepetitionModal: React.FC<SpacedRepetitionModalProps> = ({
   const currentCard = cards[currentIndex];
   const progressPct = cards.length > 0 ? Math.round(((currentIndex + 1) / cards.length) * 100) : 0;
 
+  const canStepBackCard = !isLoading && !isSessionComplete && currentIndex > 0;
+  const handleBackCard = () => {
+    setIsFlipped(false);
+    setCurrentIndex((prev) => Math.max(0, prev - 1));
+  };
+  const { panTranslateY, panHandlers, handleBackOrDismiss } = useBottomSheetDismiss({
+    visible,
+    onDismiss: onClose,
+    canGoBack: canStepBackCard,
+    onBack: handleBackCard,
+  });
+
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType="slide"
+      onRequestClose={handleBackOrDismiss}
+    >
       <View style={styles.overlay}>
-        <View
+        <BottomDrawerBackdrop onPress={onClose} accessibilityLabel="Close Flashcards" />
+        <Animated.View
           style={[
             styles.container,
             {
               backgroundColor: colors.surface,
               borderColor: colors.border,
               paddingBottom: Math.max(insets.bottom, 20),
+              transform: [{ translateY: panTranslateY }],
             },
           ]}
         >
+          <BottomDrawerGrabHandle
+            panHandlers={panHandlers}
+            onPress={onClose}
+            accessibilityLabel="Swipe down or tap to close Flashcards"
+          />
+
           {/* Header */}
           <View style={[styles.header, { borderBottomColor: colors.border }]}>
-            <View style={{ flex: 1, minWidth: 0, marginRight: 8 }}>
+            <BottomDrawerLeftAction
+              canGoBack={canStepBackCard}
+              onBack={handleBackCard}
+              onMinimize={onClose}
+              backLabel="Previous flashcard"
+              minimizeLabel="Minimize flashcards"
+            />
+            <View style={{ flex: 1, minWidth: 0, marginHorizontal: 8 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <Ionicons
                   name="layers-outline"

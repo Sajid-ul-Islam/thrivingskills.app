@@ -11,6 +11,7 @@ import {
   ScrollView,
   Alert,
   ActivityIndicator,
+  Animated,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -18,6 +19,12 @@ import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { triggerHaptic } from '../../utils/haptics';
 import { MIN_TOUCH_TARGET } from '../../theme/typography';
+import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
+import {
+  BottomDrawerBackdrop,
+  BottomDrawerGrabHandle,
+  BottomDrawerLeftAction,
+} from '../common/BottomDrawerControls';
 
 interface MandatoryReviewModalProps {
   visible: boolean;
@@ -120,6 +127,13 @@ export const MandatoryReviewModal: React.FC<MandatoryReviewModalProps> = ({
     );
   };
 
+  const canDismiss = Boolean(onDismissLater) && !isSubmitting;
+  const { panTranslateY, panHandlers } = useBottomSheetDismiss({
+    visible,
+    onDismiss: handleDismiss,
+    dismissible: canDismiss,
+  });
+
   return (
     <Modal
       visible={visible}
@@ -133,24 +147,41 @@ export const MandatoryReviewModal: React.FC<MandatoryReviewModalProps> = ({
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
       >
-        <View
+        <BottomDrawerBackdrop
+          onPress={handleDismiss}
+          disabled={!canDismiss}
+          accessibilityLabel={isBangla ? 'পরে রিভিউ দিন' : 'Review later'}
+        />
+        <Animated.View
           style={[
             styles.modalCard,
             {
               backgroundColor: colors.surfaceCard,
               borderColor: colors.border,
               paddingBottom: Math.max(insets.bottom, 16) + 16,
+              transform: [{ translateY: panTranslateY }],
             },
           ]}
         >
+          {canDismiss && (
+            <BottomDrawerGrabHandle
+              panHandlers={panHandlers}
+              onPress={handleDismiss}
+              accessibilityLabel={
+                isBangla ? 'নিচে টানুন বা মিনিমাইজ করুন' : 'Swipe down or tap to review later'
+              }
+            />
+          )}
+
           <ScrollView
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode="on-drag"
             contentContainerStyle={styles.scrollContent}
           >
-            {/* Header / Lock badge */}
+            {/* Header / Lock badge + Top Minimize Control */}
             <View style={styles.badgeRow}>
+              <View style={{ flex: 1 }} />
               <View style={[styles.badge, { backgroundColor: 'rgba(227, 66, 52, 0.12)' }]}>
                 <Ionicons name="ribbon" size={16} color="#E34234" />
                 <Text style={[styles.badgeText, { color: '#E34234' }]}>
@@ -158,6 +189,14 @@ export const MandatoryReviewModal: React.FC<MandatoryReviewModalProps> = ({
                     ? 'সার্টিফিকেট আনলক করতে রিভিউ আবশ্যক'
                     : 'REVIEW REQUIRED FOR CERTIFICATE'}
                 </Text>
+              </View>
+              <View style={{ flex: 1, alignItems: 'flex-end' }}>
+                {canDismiss && (
+                  <BottomDrawerLeftAction
+                    onMinimize={handleDismiss}
+                    minimizeLabel={isBangla ? 'পরে রিভিউ দিন' : 'Minimize review'}
+                  />
+                )}
               </View>
             </View>
 

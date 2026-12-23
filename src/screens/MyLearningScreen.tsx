@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   View,
   Text,
@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   NativeSyntheticEvent,
   NativeScrollEvent,
+  RefreshControl,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../context/ThemeContext';
@@ -14,6 +15,7 @@ import { useGamification } from '../context/GamificationContext';
 import { useLearning } from '../context/LearningContext';
 import { useAuth } from '../context/AuthContext';
 import { useYouTube } from '../context/YouTubeContext';
+import { useFeedbackActions } from '../context/FeedbackContext';
 import { triggerHaptic } from '../utils/haptics';
 import {
   Header,
@@ -23,6 +25,7 @@ import {
   StateView,
   LearnPressStatsGrid,
   ProfileLearningAnalytics,
+  ScrollToTopPill,
 } from '../components';
 import { Certificate, Course, LearnPressCourseFilter } from '../types';
 import { useResponsive } from '../theme/responsive';
@@ -66,12 +69,14 @@ export const MyLearningScreen: React.FC<MyLearningScreenProps> = ({
   const { isTablet, containerClampStyle } = useResponsive();
   const { user } = useAuth();
   const { savedVideos, playVideo } = useYouTube();
+  const { showToast } = useFeedbackActions();
   const {
     courses,
     userProgress,
     getCourseProgressPercentage,
     hasReviewedCourse,
     submitMandatoryCourseReview,
+    refreshCourses,
   } = useLearning();
 
   const state = useMyLearningState();
@@ -80,11 +85,36 @@ export const MyLearningScreen: React.FC<MyLearningScreenProps> = ({
   const [reviewModalVisible, setReviewModalVisible] = useState(false);
   const [reviewTargetCourse, setReviewTargetCourse] = useState<Course | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [showScrollTop, setShowScrollTop] = useState(false);
+  const scrollViewRef = useRef<React.ElementRef<typeof ScrollView> | null>(null);
 
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const offsetY = event.nativeEvent.contentOffset.y;
     if (offsetY > 8 && !isScrolled) setIsScrolled(true);
     else if (offsetY <= 8 && isScrolled) setIsScrolled(false);
+
+    if (offsetY > 380 && !showScrollTop) setShowScrollTop(true);
+    else if (offsetY <= 380 && showScrollTop) setShowScrollTop(false);
+  };
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    triggerHaptic('light');
+    try {
+      await refreshCourses();
+      showToast({
+        message: isBangla ? 'লার্নিং অগ্রগতি সিঙ্ক হয়েছে' : 'Learning progress synced',
+        type: 'info',
+      });
+    } catch {
+      showToast({
+        message: isBangla ? 'সিঙ্ক করতে সমস্যা হয়েছে' : 'Could not sync right now',
+        type: 'error',
+      });
+    } finally {
+      setRefreshing(false);
+    }
   };
 
   const renderCourseList = (list: Course[], emptyTitle: string, emptyMessage: string) => {
@@ -158,7 +188,16 @@ export const MyLearningScreen: React.FC<MyLearningScreenProps> = ({
       />
 
       <ScrollView
+        ref={scrollViewRef}
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            tintColor={colors.primary}
+            colors={[colors.primary]}
+          />
+        }
         contentContainerStyle={[
           styles.scrollContent,
           containerClampStyle,
@@ -325,6 +364,12 @@ export const MyLearningScreen: React.FC<MyLearningScreenProps> = ({
           </AnimatedTabContent>
         </View>
       </ScrollView>
+
+      <ScrollToTopPill
+        visible={showScrollTop}
+        onPress={() => scrollViewRef.current?.scrollTo({ y: 0, animated: true })}
+        bottomOffset={Math.max(insets.bottom, 16) + 72}
+      />
 
       <CertificateModal
         visible={!!selectedCert}

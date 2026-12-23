@@ -8,6 +8,7 @@ import {
   ScrollView,
   Image,
   Platform,
+  Animated,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -22,6 +23,12 @@ import { shape } from '../../theme/shapes';
 import { SkillAssessmentQuestion, SkillAssessmentResult, Course } from '../../types';
 import { SkillRadarChart } from '../analytics/SkillRadarChart';
 import { getSafeImageSource } from '../../utils/imageUtils';
+import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
+import {
+  BottomDrawerBackdrop,
+  BottomDrawerGrabHandle,
+  BottomDrawerLeftAction,
+} from '../common/BottomDrawerControls';
 
 interface SkillAssessmentModalProps {
   visible: boolean;
@@ -364,22 +371,50 @@ export const SkillAssessmentModal: React.FC<SkillAssessmentModalProps> = ({
     }
   }, [visible, recommendedCoursesList]);
 
+  const canStepBack = !result && currentIndex > 0;
+  const { panTranslateY, panHandlers, handleBackOrDismiss } = useBottomSheetDismiss({
+    visible,
+    onDismiss: onClose,
+    canGoBack: canStepBack,
+    onBack: () => setCurrentIndex((prev) => Math.max(0, prev - 1)),
+  });
+
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      animationType="slide"
+      transparent
+      onRequestClose={handleBackOrDismiss}
+    >
       <View style={styles.overlay}>
-        <View
+        <BottomDrawerBackdrop onPress={onClose} accessibilityLabel="Close diagnostic" />
+        <Animated.View
           style={[
             styles.modalContainer,
             {
               backgroundColor: colors.surfaceCard,
               borderColor: colors.border,
               paddingBottom: Math.max(insets.bottom, 20),
+              transform: [{ translateY: panTranslateY }],
             },
           ]}
         >
+          <BottomDrawerGrabHandle
+            panHandlers={panHandlers}
+            onPress={onClose}
+            accessibilityLabel="Swipe down or tap to close diagnostic"
+          />
+
           {/* Header */}
           <View style={[styles.header, { borderBottomColor: colors.border }]}>
             <View style={styles.headerLeft}>
+              <BottomDrawerLeftAction
+                canGoBack={canStepBack}
+                onBack={() => setCurrentIndex((prev) => Math.max(0, prev - 1))}
+                onMinimize={onClose}
+                backLabel={isBangla ? 'পূর্ববর্তী প্রশ্ন' : 'Previous question'}
+                minimizeLabel={isBangla ? 'মিনিমাইজ করুন' : 'Minimize diagnostic'}
+              />
               <Ionicons
                 name="analytics"
                 size={20}

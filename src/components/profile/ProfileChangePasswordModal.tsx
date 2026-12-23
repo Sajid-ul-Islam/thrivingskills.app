@@ -9,12 +9,19 @@ import {
   Modal,
   KeyboardAvoidingView,
   Platform,
+  Animated,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { triggerHaptic } from '../../utils/haptics';
 import { MIN_TOUCH_TARGET } from '../../theme/typography';
 import { useResponsive } from '../../theme/responsive';
+import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
+import {
+  BottomDrawerBackdrop,
+  BottomDrawerGrabHandle,
+  BottomDrawerLeftAction,
+} from '../common/BottomDrawerControls';
 
 interface ProfileChangePasswordModalProps {
   visible: boolean;
@@ -62,6 +69,11 @@ export const ProfileChangePasswordModal: React.FC<ProfileChangePasswordModalProp
   const modalNewPassRef = useRef<React.ElementRef<typeof TextInput>>(null);
   const modalConfirmPassRef = useRef<React.ElementRef<typeof TextInput>>(null);
 
+  const { panTranslateY, panHandlers } = useBottomSheetDismiss({
+    visible,
+    onDismiss: onClose,
+  });
+
   return (
     <Modal
       visible={visible}
@@ -82,13 +94,33 @@ export const ProfileChangePasswordModal: React.FC<ProfileChangePasswordModalProp
           },
         ]}
       >
-        <View
+        <BottomDrawerBackdrop
+          onPress={onClose}
+          accessibilityLabel={
+            isBangla ? 'পাসওয়ার্ড উইন্ডো বন্ধ করুন' : 'Close change password modal'
+          }
+        />
+        <Animated.View
           style={[
             styles.modalCard,
             isTablet && styles.modalCardTablet,
-            { backgroundColor: colors.surfaceCard, borderColor: colors.border, maxHeight: '90%' },
+            {
+              backgroundColor: colors.surfaceCard,
+              borderColor: colors.border,
+              maxHeight: '90%',
+              transform: [{ translateY: panTranslateY }],
+            },
           ]}
         >
+          <BottomDrawerGrabHandle
+            panHandlers={panHandlers}
+            onPress={onClose}
+            accessibilityLabel={
+              isBangla
+                ? 'নিচে টানুন বা মিনিমাইজ করুন'
+                : 'Swipe down or tap to close change password modal'
+            }
+          />
           <ScrollView
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
@@ -96,7 +128,11 @@ export const ProfileChangePasswordModal: React.FC<ProfileChangePasswordModalProp
             contentContainerStyle={{ paddingBottom: 16 }}
           >
             <View style={styles.modalHeader}>
-              <View style={{ flex: 1, minWidth: 0, marginRight: 8 }}>
+              <BottomDrawerLeftAction
+                onMinimize={onClose}
+                minimizeLabel={isBangla ? 'মিনিমাইজ করুন' : 'Minimize change password modal'}
+              />
+              <View style={{ flex: 1, minWidth: 0, marginHorizontal: 8 }}>
                 <Text style={[styles.modalTitle, { color: colors.text }]}>
                   {isBangla ? 'পাসওয়ার্ড পরিবর্তন' : 'Change Password'}
                 </Text>

@@ -13,6 +13,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
+  Animated,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -21,6 +22,12 @@ import { triggerHaptic } from '../../utils/haptics';
 import { MIN_TOUCH_TARGET } from '../../theme/typography';
 import { useResponsive } from '../../theme/responsive';
 import { getSafeImageSource } from '../../utils/imageUtils';
+import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
+import {
+  BottomDrawerBackdrop,
+  BottomDrawerGrabHandle,
+  BottomDrawerLeftAction,
+} from '../common/BottomDrawerControls';
 
 export type SettingsTabId = 'general' | 'avatar' | 'cover' | 'password' | 'privacy';
 
@@ -191,13 +198,20 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
     { id: 'privacy', label: 'Privacy' },
   ];
 
+  const { panTranslateY, panHandlers, handleBackOrDismiss } = useBottomSheetDismiss({
+    visible,
+    onDismiss: onClose,
+    canGoBack: activeTab !== 'general',
+    onBack: () => setActiveTab('general'),
+  });
+
   return (
     <Modal
       visible={visible}
       transparent
       animationType="slide"
       statusBarTranslucent={true}
-      onRequestClose={onClose}
+      onRequestClose={handleBackOrDismiss}
     >
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -211,15 +225,38 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
           },
         ]}
       >
-        <View
+        <BottomDrawerBackdrop
+          onPress={onClose}
+          accessibilityLabel={isBangla ? 'সেটিংস বন্ধ করুন' : 'Close settings'}
+        />
+        <Animated.View
           style={[
             styles.modalCard,
             isTablet && styles.modalCardTablet,
-            { backgroundColor: colors.surfaceCard, borderColor: colors.border, maxHeight: '92%' },
+            {
+              backgroundColor: colors.surfaceCard,
+              borderColor: colors.border,
+              maxHeight: '92%',
+              transform: [{ translateY: panTranslateY }],
+            },
           ]}
         >
+          <BottomDrawerGrabHandle
+            panHandlers={panHandlers}
+            onPress={onClose}
+            accessibilityLabel={
+              isBangla ? 'নিচে টানুন বা মিনিমাইজ করুন' : 'Swipe down or tap to close settings'
+            }
+          />
           <View style={styles.modalHeader}>
-            <View style={{ flex: 1, minWidth: 0, marginRight: 8 }}>
+            <BottomDrawerLeftAction
+              canGoBack={activeTab !== 'general'}
+              onBack={() => setActiveTab('general')}
+              onMinimize={onClose}
+              backLabel={isBangla ? 'সাধারণ সেটিংসে ফিরুন' : 'Back to General'}
+              minimizeLabel={isBangla ? 'সেটিংস মিনিমাইজ করুন' : 'Minimize settings'}
+            />
+            <View style={{ flex: 1, minWidth: 0, marginHorizontal: 8 }}>
               <Text style={[styles.modalTitle, { color: colors.text }]}>
                 {isBangla ? 'প্রোফাইল সেটিংস' : 'Profile Settings'}
               </Text>

@@ -23,3 +23,4 @@ export * from './CategoryIllustrationIcon';
 export * from './DepartmentCategoryGrid';
 export * from './SlidingTabBarIndicator';
 export * from './StaggeredFadeIn';
+export * from './BottomDrawerControls';

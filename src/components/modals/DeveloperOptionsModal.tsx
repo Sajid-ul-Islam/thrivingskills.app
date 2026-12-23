@@ -10,6 +10,7 @@ import {
   Alert,
   ActivityIndicator,
   Dimensions,
+  Animated,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -18,6 +19,12 @@ import { Env, ApiEnvironment } from '../../config/env';
 import { APP_VERSION, APP_VERSION_CODE } from '../../config/appVersion';
 import { CacheManager } from '../../services/cache/cacheManager';
 import { triggerHaptic } from '../../utils/haptics';
+import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
+import {
+  BottomDrawerBackdrop,
+  BottomDrawerGrabHandle,
+  BottomDrawerLeftAction,
+} from '../common/BottomDrawerControls';
 
 export interface DeveloperOptionsModalProps {
   visible: boolean;
@@ -128,6 +135,11 @@ export const DeveloperOptionsModal: React.FC<DeveloperOptionsModalProps> = ({
 
   const { width, height } = Dimensions.get('window');
 
+  const { panTranslateY, panHandlers } = useBottomSheetDismiss({
+    visible,
+    onDismiss: onClose,
+  });
+
   return (
     <Modal
       visible={visible}
@@ -137,18 +149,30 @@ export const DeveloperOptionsModal: React.FC<DeveloperOptionsModalProps> = ({
       statusBarTranslucent
     >
       <View style={styles.backdrop}>
-        <View
+        <BottomDrawerBackdrop onPress={onClose} accessibilityLabel="Close developer options" />
+        <Animated.View
           style={[
             styles.sheetContainer,
             {
               paddingBottom: Math.max(insets.bottom, 16),
-              paddingTop: 16,
+              paddingTop: 4,
+              transform: [{ translateY: panTranslateY }],
             },
           ]}
         >
+          <BottomDrawerGrabHandle
+            panHandlers={panHandlers}
+            onPress={onClose}
+            accessibilityLabel="Swipe down or tap to close developer options"
+          />
+
           {/* Header */}
           <View style={styles.headerRow}>
             <View style={styles.headerLeft}>
+              <BottomDrawerLeftAction
+                onMinimize={onClose}
+                minimizeLabel="Minimize developer options"
+              />
               <View style={styles.devBadge}>
                 <Ionicons name="code-slash" size={18} color="#E34234" />
               </View>

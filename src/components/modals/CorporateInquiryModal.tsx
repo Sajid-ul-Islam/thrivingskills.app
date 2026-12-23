@@ -11,6 +11,7 @@ import {
   Platform,
   ActivityIndicator,
   LayoutAnimation,
+  Animated,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -21,6 +22,12 @@ import { triggerHaptic } from '../../utils/haptics';
 import { shape } from '../../theme/shapes';
 import { typography, MIN_TOUCH_TARGET } from '../../theme/typography';
 import { useResponsive } from '../../theme/responsive';
+import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
+import {
+  BottomDrawerBackdrop,
+  BottomDrawerGrabHandle,
+  BottomDrawerLeftAction,
+} from '../common/BottomDrawerControls';
 
 interface CorporateInquiryModalProps {
   visible: boolean;
@@ -190,6 +197,19 @@ export const CorporateInquiryModal: React.FC<CorporateInquiryModalProps> = ({
   };
 
   const stepLabels = ['Solution', 'Contact Info', 'Team & Review'];
+  const effectiveDismiss = submitted ? handleResetAndClose : onClose;
+  const canStepBack = !submitted && step > 1;
+  const handleStepBack = () => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setStep((s) => (s === 3 ? 2 : 1));
+  };
+
+  const { panTranslateY, panHandlers, handleBackOrDismiss } = useBottomSheetDismiss({
+    visible,
+    onDismiss: effectiveDismiss,
+    canGoBack: canStepBack,
+    onBack: handleStepBack,
+  });
 
   return (
     <Modal
@@ -197,14 +217,15 @@ export const CorporateInquiryModal: React.FC<CorporateInquiryModalProps> = ({
       animationType="slide"
       transparent
       statusBarTranslucent={true}
-      onRequestClose={submitted ? handleResetAndClose : onClose}
+      onRequestClose={handleBackOrDismiss}
     >
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
         style={[styles.overlay, isTablet && styles.overlayTablet]}
       >
-        <View
+        <BottomDrawerBackdrop onPress={effectiveDismiss} accessibilityLabel="Close inquiry dialog" />
+        <Animated.View
           style={[
             styles.modalContainer,
             isTablet && styles.modalContainerTablet,
@@ -212,13 +233,27 @@ export const CorporateInquiryModal: React.FC<CorporateInquiryModalProps> = ({
               backgroundColor: colors.surfaceCard,
               borderColor: colors.border,
               paddingBottom: Math.max(insets.bottom, 20) + 8,
+              transform: [{ translateY: panTranslateY }],
             },
           ]}
           accessibilityViewIsModal={true}
         >
+          <BottomDrawerGrabHandle
+            panHandlers={panHandlers}
+            onPress={effectiveDismiss}
+            accessibilityLabel="Swipe down or tap to close inquiry dialog"
+          />
+
           {/* Header */}
           <View style={[styles.header, { borderBottomColor: colors.border }]}>
             <View style={styles.headerLeft}>
+              <BottomDrawerLeftAction
+                canGoBack={canStepBack}
+                onBack={handleStepBack}
+                onMinimize={effectiveDismiss}
+                backLabel="Previous step"
+                minimizeLabel="Minimize inquiry"
+              />
               <Ionicons name="business" size={20} color={colors.primary} />
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={[typography.h4, { color: colors.text }]} numberOfLines={1}>
@@ -230,7 +265,7 @@ export const CorporateInquiryModal: React.FC<CorporateInquiryModalProps> = ({
               </View>
             </View>
             <TouchableOpacity
-              onPress={submitted ? handleResetAndClose : onClose}
+              onPress={effectiveDismiss}
               style={styles.closeBtn}
               accessibilityRole="button"
               accessibilityLabel="Close inquiry dialog"

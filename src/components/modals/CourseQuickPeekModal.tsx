@@ -9,6 +9,7 @@ import {
   Image,
   Platform,
   useWindowDimensions,
+  Animated,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../../context/ThemeContext';
@@ -18,6 +19,8 @@ import { getSafeImageSource, getInstructorAvatarSource } from '../../utils/image
 import { SpringPressable } from '../common/SpringPressable';
 import { triggerHaptic } from '../../utils/haptics';
 import { MIN_TOUCH_TARGET } from '../../theme/typography';
+import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
+import { BottomDrawerGrabHandle } from '../common/BottomDrawerControls';
 
 export interface CourseQuickPeekModalProps {
   visible: boolean;
@@ -39,6 +42,10 @@ export const CourseQuickPeekModal: React.FC<CourseQuickPeekModalProps> = ({
   const { colors, isDark } = useTheme();
   const { isBangla } = useLanguage();
   const { height: screenHeight } = useWindowDimensions();
+  const { panTranslateY, panHandlers } = useBottomSheetDismiss({
+    visible,
+    onDismiss: onClose,
+  });
 
   if (!course) return null;
 
@@ -86,22 +93,25 @@ export const CourseQuickPeekModal: React.FC<CourseQuickPeekModalProps> = ({
           accessibilityLabel={isBangla ? 'প্রিভিউ বন্ধ করুন' : 'Close preview'}
         />
 
-        <View
+        <Animated.View
           style={[
             styles.sheetContainer,
             {
               maxHeight: screenHeight * 0.88,
               backgroundColor: isDark ? colors.surfaceCard : '#FFFFFF',
               borderColor: isDark ? colors.border : '#E2E8F0',
+              transform: [{ translateY: panTranslateY }],
             },
           ]}
           accessibilityViewIsModal={true}
           accessibilityLabel={`${course.title} quick preview`}
         >
           {/* Top Grab Handle */}
-          <View style={styles.handleRow}>
-            <View style={[styles.handleBar, { backgroundColor: isDark ? '#475569' : '#CBD5E1' }]} />
-          </View>
+          <BottomDrawerGrabHandle
+            panHandlers={panHandlers}
+            onPress={onClose}
+            accessibilityLabel={isBangla ? 'প্রিভিউ মিনিমাইজ করুন' : 'Swipe down or tap to close preview'}
+          />
 
           <ScrollView
             showsVerticalScrollIndicator={false}

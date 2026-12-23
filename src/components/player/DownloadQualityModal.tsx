@@ -1,11 +1,13 @@
 import React from 'react';
-import { View, Text, StyleSheet, Modal, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, Modal, TouchableOpacity, Animated } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../context/ThemeContext';
 import { triggerHaptic } from '../../utils/haptics';
 import { MIN_TOUCH_TARGET } from '../../theme/typography';
 import { shape } from '../../theme/shapes';
+import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
+import { BottomDrawerGrabHandle, BottomDrawerLeftAction } from '../common/BottomDrawerControls';
 
 interface DownloadQualityModalProps {
   visible: boolean;
@@ -24,6 +26,10 @@ export const DownloadQualityModal: React.FC<DownloadQualityModalProps> = ({
 }) => {
   const { colors, isDark } = useTheme();
   const insets = useSafeAreaInsets();
+  const { panTranslateY, panHandlers } = useBottomSheetDismiss({
+    visible,
+    onDismiss: onClose,
+  });
 
   const streamOptions = [
     {
@@ -47,19 +53,27 @@ export const DownloadQualityModal: React.FC<DownloadQualityModalProps> = ({
           accessibilityRole="button"
           accessibilityLabel="Dismiss quality modal"
         />
-        <View
+        <Animated.View
           style={[
             styles.sheetContainer,
             {
               backgroundColor: colors.surfaceCard,
               borderColor: colors.border,
               paddingBottom: Math.max(insets.bottom, 20),
+              transform: [{ translateY: panTranslateY }],
             },
           ]}
         >
+          <BottomDrawerGrabHandle
+            panHandlers={panHandlers}
+            onPress={onClose}
+            accessibilityLabel="Swipe down or tap to close quality picker"
+          />
+
           {/* Header */}
           <View style={[styles.headerRow, { borderBottomColor: colors.border }]}>
             <View style={styles.headerLeft}>
+              <BottomDrawerLeftAction onMinimize={onClose} minimizeLabel="Minimize quality picker" />
               <View style={[styles.headerIconBg, { backgroundColor: colors.primaryLight }]}>
                 <Ionicons name="options" size={20} color={colors.primary} />
               </View>

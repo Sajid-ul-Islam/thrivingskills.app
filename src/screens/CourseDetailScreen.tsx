@@ -9,6 +9,7 @@ import {
   AppStateStatus,
   NativeSyntheticEvent,
   NativeScrollEvent,
+  RefreshControl,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -79,6 +80,7 @@ export const CourseDetailScreen: React.FC<CourseDetailScreenProps> = ({
     'curriculum'
   );
   const [loadingDetail, setLoadingDetail] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [isEnrollingFree, setIsEnrollingFree] = useState(false);
   const [paymentModalVisible, setPaymentModalVisible] = useState(false);
   const [certPreviewVisible, setCertPreviewVisible] = useState(false);
@@ -91,6 +93,23 @@ export const CourseDetailScreen: React.FC<CourseDetailScreenProps> = ({
   const [isScrolled, setIsScrolled] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const scrollViewRef = useRef<React.ElementRef<typeof ScrollView> | null>(null);
+
+  const handleRefreshDetail = async () => {
+    setIsRefreshing(true);
+    triggerHaptic('light');
+    try {
+      await Promise.all([
+        courseId ? loadCourseDetail(courseId).catch(() => null) : Promise.resolve(null),
+        refreshCourses().catch(() => null),
+      ]);
+      showToast({
+        message: isBangla ? 'কোর্সের তথ্য আপডেট হয়েছে' : 'Course details refreshed',
+        type: 'info',
+      });
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
 
   useEffect(() => {
     let isMounted = true;
@@ -436,6 +455,14 @@ export const CourseDetailScreen: React.FC<CourseDetailScreenProps> = ({
       <ScrollView
         ref={scrollViewRef}
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={handleRefreshDetail}
+            tintColor={colors.primary}
+            colors={[colors.primary]}
+          />
+        }
         contentContainerStyle={[
           styles.scrollContent,
           containerClampStyle,

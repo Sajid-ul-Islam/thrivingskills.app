@@ -9,8 +9,10 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   Platform,
+  Animated,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -25,6 +27,10 @@ import { GeminiNanoService } from '../../services/ai/geminiNanoService';
 import { SpacedRepetitionService } from '../../services/study/spacedRepetitionService';
 import { MIN_TOUCH_TARGET } from '../../theme/typography';
 import { shape } from '../../theme/shapes';
+import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
+import { BottomDrawerBackdrop, BottomDrawerGrabHandle } from '../common/BottomDrawerControls';
+
+const LOCAL_RECENT_SEARCHES_KEY = '@thrivingskill_local_recent_searches';
 
 interface LocalSearchModalProps {
   visible: boolean;
@@ -52,6 +58,7 @@ export const LocalSearchModal: React.FC<LocalSearchModalProps> = ({
   const [matchAllTerms, setMatchAllTerms] = useState<boolean>(false);
   const [suggestedEnhancement, setSuggestedEnhancement] = useState<string | null>(null);
   const [autoSuggestions, setAutoSuggestions] = useState<string[]>([]);
+  const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const inputRef = useRef<React.ElementRef<typeof TextInput>>(null);
 
   const handleToggleMatchAll = () => {
@@ -91,6 +98,15 @@ export const LocalSearchModal: React.FC<LocalSearchModalProps> = ({
     let mounted = true;
     (async () => {
       try {
+        const storedRecent = await AsyncStorage.getItem(LOCAL_RECENT_SEARCHES_KEY);
+        if (mounted && storedRecent) {
+          const parsed = JSON.parse(storedRecent);
+          if (Array.isArray(parsed)) {
+            setRecentSearches(parsed.filter((item) => typeof item === 'string').slice(0, 5));
+          }
+        }
+      } catch {}
+      try {
         const flashcards = await SpacedRepetitionService.getAllCards();
         if (!mounted) return;
         LocalSearchEngine.rebuildIndex(courses, notes, flashcards);
@@ -110,6 +126,25 @@ export const LocalSearchModal: React.FC<LocalSearchModalProps> = ({
       mounted = false;
     };
   }, [visible, courses, notes]);
+
+  const persistRecentQuery = useCallback((term: string) => {
+    const clean = term.trim();
+    if (!clean) return;
+    setRecentSearches((prev) => {
+      const next = [clean, ...prev.filter((item) => item.toLowerCase() !== clean.toLowerCase())].slice(
+        0,
+        5
+      );
+      AsyncStorage.setItem(LOCAL_RECENT_SEARCHES_KEY, JSON.stringify(next)).catch(() => {});
+      return next;
+    });
+  }, []);
+
+  const handleClearRecentSearches = () => {
+    triggerHaptic('light');
+    setRecentSearches([]);
+    AsyncStorage.removeItem(LOCAL_RECENT_SEARCHES_KEY).catch(() => {});
+  };
 
   const handleSearch = useCallback(
     (text: string, filter: FilterOption) => {
@@ -164,6 +199,7 @@ export const LocalSearchModal: React.FC<LocalSearchModalProps> = ({
 
   const handleSelectResult = (item: SearchResult) => {
     triggerHaptic('light');
+    persistRecentQuery(query);
     const { doc } = item;
     if (doc.type === 'course' && doc.courseId && onSelectCourse) {
       onSelectCourse(doc.courseId);
@@ -206,6 +242,11 @@ export const LocalSearchModal: React.FC<LocalSearchModalProps> = ({
     }
   };
 
+  const { panTranslateY, panHandlers } = useBottomSheetDismiss({
+    visible,
+    onDismiss: onClose,
+  });
+
   return (
     <Modal
       visible={visible}
@@ -219,17 +260,24 @@ export const LocalSearchModal: React.FC<LocalSearchModalProps> = ({
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
       >
-        <View
+        <BottomDrawerBackdrop onPress={onClose} accessibilityLabel="Close search" />
+        <Animated.View
           style={[
             styles.container,
             {
               backgroundColor: colors.surface,
               borderColor: colors.border,
-              paddingTop: Math.max(insets.top, 20),
+              paddingTop: Math.max(insets.top, 12),
               paddingBottom: Math.max(insets.bottom, 20),
+              transform: [{ translateY: panTranslateY }],
             },
           ]}
         >
+          <BottomDrawerGrabHandle
+            panHandlers={panHandlers}
+            onPress={onClose}
+            accessibilityLabel="Swipe down or tap to close search"
+          />
           {/* Top Bar with Search Input */}
           <View style={[styles.searchBarRow, { borderBottomColor: colors.border }]}>
             <View
@@ -449,15 +497,59 @@ export const LocalSearchModal: React.FC<LocalSearchModalProps> = ({
             contentContainerStyle={styles.resultsContent}
           >
             {query.trim().length === 0 ? (
-              <View style={styles.emptyStateContainer}>
-                <Ionicons name="search-outline" size={48} color={colors.primary} />
-                <Text style={[styles.emptyStateTitle, { color: colors.text, marginTop: 12 }]}>
-                  On-Device Keyword Search (BM25)
-                </Text>
-                <Text style={[styles.emptyStateDesc, { color: colors.textMuted }]}>
-                  Instant offline BM25 keyword search across all courses, downloaded lessons, study
-                  summaries, and personal notes.
-                </Text>
+              <View>
+                {recentSearches.length > 0 && (
+                  <View style={styles.recentSection}>
+                    <View style={styles.recentHeaderRow}>
+                      <Text style={[styles.recentSectionTitle, { color: colors.textMuted }]}>
+                        {isBangla ? 'সাম্প্রতিক সার্চ' : 'RECENT SEARCHES'}
+                      </Text>
+                      <TouchableOpacity
+                        onPress={handleClearRecentSearches}
+                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                        accessibilityRole="button"
+                        accessibilityLabel="Clear recent searches"
+                      >
+                        <Text style={[styles.recentClearText, { color: colors.primary }]}>
+                          {isBangla ? 'মুছুন' : 'Clear'}
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
+                    <View style={styles.recentChipsWrap}>
+                      {recentSearches.map((term) => (
+                        <TouchableOpacity
+                          key={term}
+                          style={[
+                            styles.recentChip,
+                            { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
+                          ]}
+                          onPress={() => {
+                            triggerHaptic('selection');
+                            handleSearch(term, filterType);
+                          }}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Search recent term ${term}`}
+                        >
+                          <Ionicons name="time-outline" size={14} color={colors.textMuted} />
+                          <Text style={[styles.recentChipText, { color: colors.text }]}>
+                            {term}
+                          </Text>
+                        </TouchableOpacity>
+                      ))}
+                    </View>
+                  </View>
+                )}
+
+                <View style={styles.emptyStateContainer}>
+                  <Ionicons name="search-outline" size={48} color={colors.primary} />
+                  <Text style={[styles.emptyStateTitle, { color: colors.text, marginTop: 12 }]}>
+                    On-Device Keyword Search (BM25)
+                  </Text>
+                  <Text style={[styles.emptyStateDesc, { color: colors.textMuted }]}>
+                    Instant offline BM25 keyword search across all courses, downloaded lessons, study
+                    summaries, and personal notes.
+                  </Text>
+                </View>
               </View>
             ) : results.length === 0 ? (
               <View style={styles.emptyStateContainer}>
@@ -707,5 +799,42 @@ const styles = StyleSheet.create({
   resultSnippet: {
     fontSize: 12,
     lineHeight: 17,
+  },
+  recentSection: {
+    marginBottom: 18,
+  },
+  recentHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 10,
+  },
+  recentSectionTitle: {
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 0.7,
+  },
+  recentClearText: {
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  recentChipsWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  recentChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    minHeight: MIN_TOUCH_TARGET,
+    borderRadius: shape.full,
+    borderWidth: 1,
+  },
+  recentChipText: {
+    fontSize: 13,
+    fontWeight: '600',
   },
 });

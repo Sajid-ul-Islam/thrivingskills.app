@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   Modal,
   Linking,
+  Animated,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,6 +16,8 @@ import { UserProfile } from '../../services/api/userService';
 import { Certificate } from '../../types';
 import { triggerHaptic } from '../../utils/haptics';
 import { getSafeImageSource } from '../../utils/imageUtils';
+import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
+import { BottomDrawerGrabHandle, BottomDrawerLeftAction } from '../common/BottomDrawerControls';
 
 export interface FullProfileModalProps {
   visible: boolean;
@@ -105,6 +108,11 @@ export const FullProfileModal: React.FC<FullProfileModalProps> = ({
     }, 280);
   };
 
+  const { panTranslateY, panHandlers } = useBottomSheetDismiss({
+    visible,
+    onDismiss: onClose,
+  });
+
   return (
     <Modal
       visible={visible}
@@ -122,22 +130,33 @@ export const FullProfileModal: React.FC<FullProfileModalProps> = ({
           accessibilityLabel="Close profile view"
         />
 
-        <View
+        <Animated.View
           style={[
             styles.sheetCard,
             {
               backgroundColor: colors.surfaceCard,
               borderColor: colors.border,
               paddingBottom: Math.max(insets.bottom, 20),
+              transform: [{ translateY: panTranslateY }],
             },
           ]}
         >
           {/* Top Handle Bar */}
-          <View style={[styles.handleBar, { backgroundColor: isDark ? '#334155' : '#CBD5E1' }]} />
+          <BottomDrawerGrabHandle
+            panHandlers={panHandlers}
+            onPress={onClose}
+            accessibilityLabel={
+              isBangla ? 'নিচে টানুন বা মিনিমাইজ করুন' : 'Swipe down or tap to minimize profile'
+            }
+          />
 
           {/* Header Row */}
           <View style={[styles.sheetHeader, { borderBottomColor: colors.borderSubtle }]}>
             <View style={styles.headerTitleWrap}>
+              <BottomDrawerLeftAction
+                onMinimize={onClose}
+                minimizeLabel={isBangla ? 'মিনিমাইজ করুন' : 'Minimize profile view'}
+              />
               <Ionicons name="person-circle" size={20} color={colors.primary} />
               <Text style={[styles.sheetTitle, { color: colors.text }]}>
                 {isBangla ? 'সম্পূর্ণ প্রোফাইল বিবরণ' : 'Full Learner Profile'}

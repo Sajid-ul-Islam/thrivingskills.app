@@ -11,7 +11,6 @@ import {
   Keyboard,
   LayoutAnimation,
   Image,
-  BackHandler,
   Animated,
 } from 'react-native';
 import { WebView } from 'react-native-webview';
@@ -30,6 +29,8 @@ import { AuthForgotPasswordForm } from './auth/AuthForgotPasswordForm';
 import { AuthRegisterForm } from './auth/AuthRegisterForm';
 import { AuthRegisterSuccessView } from './auth/AuthRegisterSuccessView';
 import { AuthLoginForm } from './auth/AuthLoginForm';
+import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
+import { BottomDrawerGrabHandle, BottomDrawerLeftAction } from '../common/BottomDrawerControls';
 
 export type { AuthMode };
 
@@ -162,17 +163,31 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     }
   }, [state.mode]);
 
-  useEffect(() => {
-    if (!visible) return;
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      Keyboard.dismiss();
-      if (isDismissible) {
-        handleAnimatedClose();
-      }
-      return true;
-    });
-    return () => sub.remove();
-  }, [visible, isDismissible, handleAnimatedClose]);
+  const canGoBackAuth =
+    state.mode === 'forgot_password' ||
+    state.mode === 'set_password' ||
+    state.mode === 'register_webview' ||
+    state.mode === 'register_success';
+
+  const handleStepBackAuth = useCallback(() => {
+    Keyboard.dismiss();
+    state.setErrorMessage(null);
+    state.setInfoMessage(null);
+    if (state.mode === 'register_webview' || state.mode === 'register_success') {
+      state.setMode('register');
+    } else {
+      state.setMode('login');
+    }
+  }, [state]);
+
+  const { panTranslateY, panHandlers, handleBackOrDismiss } = useBottomSheetDismiss({
+    visible,
+    onDismiss: handleAnimatedClose,
+    onBack: handleStepBackAuth,
+    canGoBack: canGoBackAuth,
+    dismissible: isDismissible,
+    registerBackHandler: true,
+  });
 
   if (!visible) {
     return null;
@@ -195,10 +210,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           activeOpacity={1}
           onPress={() => {
             Keyboard.dismiss();
-            if (isDismissible) handleAnimatedClose();
+            if (isDismissible) {
+              handleAnimatedClose();
+            } else if (canGoBackAuth) {
+              handleStepBackAuth();
+            }
           }}
           accessibilityRole="button"
-          accessibilityLabel="Close dialog"
+          accessibilityLabel={canGoBackAuth && !isDismissible ? 'Go back' : 'Close dialog'}
         />
 
         {state.mode === 'register_webview' ? (
@@ -215,7 +234,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             ]}
           >
             <View style={styles.webViewHeader}>
-              <View style={{ flex: 1 }}>
+              <BottomDrawerLeftAction
+                canGoBack={true}
+                onBack={handleStepBackAuth}
+                backLabel="Back to registration"
+              />
+              <View style={{ flex: 1, marginLeft: 10 }}>
                 <Text style={[styles.webViewTitle, { color: colors.text }]}>
                   Official Registration
                 </Text>
@@ -223,17 +247,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   thrivingskill.com • No phone required
                 </Text>
               </View>
-              <TouchableOpacity
-                onPress={() => state.setMode('register')}
-                style={[
-                  styles.closeButtonCompact,
-                  { backgroundColor: isDark ? colors.surfaceSubtle : '#F1F5F9' },
-                ]}
-                accessibilityRole="button"
-                accessibilityLabel="Close registration webview"
-              >
-                <Ionicons name="close" size={20} color={colors.text} />
-              </TouchableOpacity>
+              {isDismissible && (
+                <TouchableOpacity
+                  onPress={handleAnimatedClose}
+                  style={[
+                    styles.closeButtonCompact,
+                    { backgroundColor: isDark ? colors.surfaceSubtle : '#F1F5F9' },
+                  ]}
+                  accessibilityRole="button"
+                  accessibilityLabel="Close dialog"
+                >
+                  <Ionicons name="close" size={20} color={colors.text} />
+                </TouchableOpacity>
+              )}
             </View>
 
             <WebView
@@ -310,56 +336,83 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 borderColor: colors.border,
                 paddingBottom: state.isKeyboardVisible ? 12 : Math.max(insets.bottom, 20) + 12,
                 maxHeight: state.isKeyboardVisible ? '98%' : '92%',
-                transform: [{ translateY: sheetTranslateY }],
+                transform: [{ translateY: Animated.add(sheetTranslateY, panTranslateY) }],
               },
             ]}
             accessibilityViewIsModal={true}
           >
-            <View style={[styles.handleBar, { backgroundColor: colors.border }]} />
+            <BottomDrawerGrabHandle
+              panHandlers={panHandlers}
+              disabled={!isDismissible && !canGoBackAuth}
+              onPress={
+                canGoBackAuth || isDismissible
+                  ? () => {
+                      Keyboard.dismiss();
+                      handleBackOrDismiss();
+                    }
+                  : undefined
+              }
+            />
 
             <View style={styles.topControlRow}>
-              <View style={styles.langPill}>
-                <TouchableOpacity
-                  onPress={() => {
-                    triggerHaptic('selection');
-                    setLanguage('en');
-                  }}
-                  activeOpacity={0.7}
-                  style={[styles.langBtn, !isBangla && styles.langBtnActive]}
-                  accessibilityRole="button"
-                  accessibilityLabel="Switch to English"
-                  hitSlop={{ top: 8, bottom: 8, left: 6, right: 4 }}
-                >
-                  <Text style={[styles.langText, !isBangla && styles.langTextActive]}>ENG</Text>
-                </TouchableOpacity>
-                <Text style={styles.langDivider}>|</Text>
-                <TouchableOpacity
-                  onPress={() => {
-                    triggerHaptic('selection');
-                    setLanguage('bn');
-                  }}
-                  activeOpacity={0.7}
-                  style={[styles.langBtn, isBangla && styles.langBtnActive]}
-                  accessibilityRole="button"
-                  accessibilityLabel="Switch to Bengali"
-                  hitSlop={{ top: 8, bottom: 8, left: 4, right: 6 }}
-                >
-                  <Text style={[styles.langText, isBangla && styles.langTextActive]}>বাংলা</Text>
-                </TouchableOpacity>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                {canGoBackAuth && (
+                  <BottomDrawerLeftAction
+                    canGoBack={true}
+                    onBack={handleStepBackAuth}
+                    backLabel={isBangla ? 'আগের ধাপে ফিরুন' : 'Back to previous step'}
+                  />
+                )}
+                <View style={styles.langPill}>
+                  <TouchableOpacity
+                    onPress={() => {
+                      triggerHaptic('selection');
+                      setLanguage('en');
+                    }}
+                    activeOpacity={0.7}
+                    style={[styles.langBtn, !isBangla && styles.langBtnActive]}
+                    accessibilityRole="button"
+                    accessibilityLabel="Switch to English"
+                    hitSlop={{ top: 8, bottom: 8, left: 6, right: 4 }}
+                  >
+                    <Text style={[styles.langText, !isBangla && styles.langTextActive]}>ENG</Text>
+                  </TouchableOpacity>
+                  <Text style={styles.langDivider}>|</Text>
+                  <TouchableOpacity
+                    onPress={() => {
+                      triggerHaptic('selection');
+                      setLanguage('bn');
+                    }}
+                    activeOpacity={0.7}
+                    style={[styles.langBtn, isBangla && styles.langBtnActive]}
+                    accessibilityRole="button"
+                    accessibilityLabel="Switch to Bengali"
+                    hitSlop={{ top: 8, bottom: 8, left: 4, right: 6 }}
+                  >
+                    <Text style={[styles.langText, isBangla && styles.langTextActive]}>বাংলা</Text>
+                  </TouchableOpacity>
+                </View>
               </View>
 
               {isDismissible && (
-                <TouchableOpacity
-                  style={[
-                    styles.closeButtonInline,
-                    { backgroundColor: isDark ? colors.surfaceSubtle : '#F1F5F9' },
-                  ]}
-                  onPress={handleAnimatedClose}
-                  accessibilityRole="button"
-                  accessibilityLabel="Close dialog"
-                >
-                  <Ionicons name="close" size={18} color={colors.textMuted} />
-                </TouchableOpacity>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <BottomDrawerLeftAction
+                    onMinimize={handleAnimatedClose}
+                    minimizeLabel={isBangla ? 'মিনিমাইজ করুন' : 'Minimize dialog'}
+                  />
+                  <TouchableOpacity
+                    style={[
+                      styles.closeButtonInline,
+                      { backgroundColor: isDark ? colors.surfaceSubtle : '#F1F5F9' },
+                    ]}
+                    onPress={handleAnimatedClose}
+                    hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                    accessibilityRole="button"
+                    accessibilityLabel="Close dialog"
+                  >
+                    <Ionicons name="close" size={18} color={colors.textMuted} />
+                  </TouchableOpacity>
+                </View>
               )}
             </View>
 
