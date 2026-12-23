@@ -82,8 +82,8 @@ export const darkColors = {
   surfaceCard: '#162538', // Card background
   surfaceSubtle: '#1C2E46', // Layered subtle navy fill
   surfaceElevated: '#24364B', // Elevated surface
-  border: '#34465A', // Border
-  borderSubtle: '#1F3147', // Subtle layered border
+  border: '#26394E', // Subtle, refined card border
+  borderSubtle: '#1B2C40', // Hairline layered border
   text: '#F1F5F9', // Primary Text (White/slate for important content & contrast)
   textMuted: '#A8B5C5', // Secondary Text
   textLight: '#8295AB',

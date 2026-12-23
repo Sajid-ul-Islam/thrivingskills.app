@@ -150,17 +150,6 @@ export const HomeGreetingCard: React.FC<HomeGreetingCardProps> = ({
         { backgroundColor: isDark ? colors.surfaceCard : '#FFFFFF', borderColor: colors.border },
       ]}
     >
-      <LinearGradient
-        colors={
-          isDark
-            ? ['rgba(99, 102, 241, 0.12)', 'rgba(16, 185, 129, 0.04)', 'transparent']
-            : ['rgba(99, 102, 241, 0.06)', 'rgba(16, 185, 129, 0.03)', 'transparent']
-        }
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={StyleSheet.absoluteFill}
-        pointerEvents="none"
-      />
 
       {isTablet ? (
         <View style={styles.tabletDashboardContainer}>
