@@ -1117,68 +1117,70 @@ export const LessonVideoContainer: React.FC<LessonVideoContainerProps> = ({
           ) : (
             /* Minimalist Floating Controls for Embedded Video (Vimeo / YouTube) */
             <View style={styles.serverPlayerControlsOverlay} pointerEvents="box-none">
-              <View style={styles.serverPlayerTopBar} pointerEvents="box-none">
-                <View style={styles.serverPlayerTitleBadge} pointerEvents="none">
-                  <Ionicons name="play-circle" size={14} color="#E34234" />
-                  <Text style={styles.serverPlayerTitleText} numberOfLines={1}>
-                    {currentLesson.title}
-                  </Text>
-                </View>
-
-                <View style={styles.serverPlayerActionsRow}>
-                  <TouchableOpacity
-                    style={[
-                      styles.serverPlayerActionBtn,
-                      playbackSpeed !== '1.0x' && styles.serverPlayerActionBtnActive,
-                    ]}
-                    onPress={onCycleSpeed}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Playback speed ${playbackSpeed}`}
-                  >
-                    <Text style={styles.landscapePillText}>{playbackSpeed}</Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    style={styles.serverPlayerActionBtn}
-                    onPress={onToggleScreenLock}
-                    accessibilityRole="button"
-                    accessibilityLabel="Lock or unlock screen touches"
-                  >
-                    <Ionicons
-                      name={isScreenLocked ? 'lock-closed' : 'lock-open-outline'}
-                      size={16}
-                      color={isScreenLocked ? '#E34234' : '#FFFFFF'}
-                    />
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    style={[
-                      styles.serverPlayerActionBtn,
-                      isFullscreen && styles.serverPlayerActionBtnActive,
-                    ]}
-                    onPress={onToggleFullscreen}
-                    accessibilityRole="button"
-                    accessibilityLabel={
-                      isFullscreen ? 'Exit landscape mode' : 'Enter landscape mode'
-                    }
-                  >
-                    <Ionicons
-                      name={isFullscreen ? 'contract-outline' : 'scan-outline'}
-                      size={17}
-                      color="#FFFFFF"
-                    />
-                    <Text style={styles.landscapePillText}>
-                      {isFullscreen
-                        ? isBangla
-                          ? 'প্রস্থান'
-                          : 'Exit'
-                        : isBangla
-                          ? 'ল্যান্ডস্কেপ'
-                          : 'Landscape'}
+              {isFullscreen && (
+                <View style={styles.serverPlayerTopBar} pointerEvents="box-none">
+                  <View style={styles.serverPlayerTitleBadge} pointerEvents="none">
+                    <Ionicons name="play-circle" size={14} color="#E34234" />
+                    <Text style={styles.serverPlayerTitleText} numberOfLines={1}>
+                      {currentLesson.title}
                     </Text>
-                  </TouchableOpacity>
+                  </View>
+
+                  <View style={styles.serverPlayerActionsRow}>
+                    <TouchableOpacity
+                      style={[
+                        styles.serverPlayerActionBtn,
+                        playbackSpeed !== '1.0x' && styles.serverPlayerActionBtnActive,
+                      ]}
+                      onPress={onCycleSpeed}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Playback speed ${playbackSpeed}`}
+                    >
+                      <Text style={styles.landscapePillText}>{playbackSpeed}</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      style={styles.serverPlayerActionBtn}
+                      onPress={onToggleScreenLock}
+                      accessibilityRole="button"
+                      accessibilityLabel="Lock or unlock screen touches"
+                    >
+                      <Ionicons
+                        name={isScreenLocked ? 'lock-closed' : 'lock-open-outline'}
+                        size={16}
+                        color={isScreenLocked ? '#E34234' : '#FFFFFF'}
+                      />
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      style={[
+                        styles.serverPlayerActionBtn,
+                        isFullscreen && styles.serverPlayerActionBtnActive,
+                      ]}
+                      onPress={onToggleFullscreen}
+                      accessibilityRole="button"
+                      accessibilityLabel={
+                        isFullscreen ? 'Exit landscape mode' : 'Enter landscape mode'
+                      }
+                    >
+                      <Ionicons
+                        name={isFullscreen ? 'contract-outline' : 'scan-outline'}
+                        size={17}
+                        color="#FFFFFF"
+                      />
+                      <Text style={styles.landscapePillText}>
+                        {isFullscreen
+                          ? isBangla
+                            ? 'প্রস্থান'
+                            : 'Exit'
+                          : isBangla
+                            ? 'ল্যান্ডস্কেপ'
+                            : 'Landscape'}
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
                 </View>
-              </View>
+              )}
 
               {isScreenLocked && (
                 <View style={styles.screenLockGuard} pointerEvents="auto">
@@ -1252,6 +1254,57 @@ export const LessonVideoContainer: React.FC<LessonVideoContainerProps> = ({
               </View>
             </View>
           )}
+        </View>
+      )}
+      {!isFullscreen && !isDirectNativeVideo && (
+        <View style={styles.serverPlayerDockedBar}>
+          <View style={styles.serverPlayerTopBar}>
+            <View style={styles.serverPlayerTitleBadge}>
+              <Ionicons name="play-circle" size={14} color="#E34234" />
+              <Text style={styles.serverPlayerTitleText} numberOfLines={1}>
+                {currentLesson.title}
+              </Text>
+            </View>
+
+            <View style={styles.serverPlayerActionsRow}>
+              <TouchableOpacity
+                style={[
+                  styles.serverPlayerActionBtn,
+                  playbackSpeed !== '1.0x' && styles.serverPlayerActionBtnActive,
+                ]}
+                onPress={onCycleSpeed}
+                accessibilityRole="button"
+                accessibilityLabel={`Playback speed ${playbackSpeed}`}
+              >
+                <Text style={styles.landscapePillText}>{playbackSpeed}</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.serverPlayerActionBtn}
+                onPress={onToggleScreenLock}
+                accessibilityRole="button"
+                accessibilityLabel="Lock or unlock screen touches"
+              >
+                <Ionicons
+                  name={isScreenLocked ? 'lock-closed' : 'lock-open-outline'}
+                  size={16}
+                  color={isScreenLocked ? '#E34234' : '#FFFFFF'}
+                />
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.serverPlayerActionBtn}
+                onPress={onToggleFullscreen}
+                accessibilityRole="button"
+                accessibilityLabel="Enter landscape mode"
+              >
+                <Ionicons name="scan-outline" size={17} color="#FFFFFF" />
+                <Text style={styles.landscapePillText}>
+                  {isBangla ? 'ল্যান্ডস্কেপ' : 'Landscape'}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
         </View>
       )}
     </View>
@@ -1468,6 +1521,13 @@ const styles = StyleSheet.create({
     bottom: 0,
     justifyContent: 'space-between',
     padding: 10,
+  },
+  serverPlayerDockedBar: {
+    backgroundColor: '#0B1420',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255, 255, 255, 0.08)',
   },
   serverPlayerTopBar: {
     flexDirection: 'row',
