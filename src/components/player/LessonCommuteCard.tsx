@@ -368,7 +368,8 @@ const styles = StyleSheet.create({
     fontSize: 14.5,
     fontWeight: '800',
     textAlign: 'center',
-    marginHorizontal: 12,
+    width: '100%',
+    paddingHorizontal: 8,
   },
   commuteInstructorText: {
     color: 'rgba(255,255,255,0.7)',

@@ -1358,8 +1358,14 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   commuteOverlay: {
-    flex: 1,
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: '#0F192C',
     zIndex: 25,
+    overflow: 'hidden',
   },
   videoWebView: {
     flex: 1,
