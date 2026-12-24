@@ -700,25 +700,26 @@ export const LessonVideoContainer: React.FC<LessonVideoContainerProps> = ({
   };
 
   return (
-    <View
-      style={[
-        styles.stickyPlayerFrame,
-        adaptivePortraitStyle,
-        isCommuteMode && !isFullscreen && styles.commuteExpandedFrame,
-        isFullscreen &&
-          (isDeviceLandscape
-            ? styles.fullscreenLandscapeFrame
-            : [
-                styles.forcedLandscapeFrame,
-                {
-                  width: windowDimensions.height,
-                  height: windowDimensions.width,
-                  top: (windowDimensions.height - windowDimensions.width) / 2,
-                  left: -(windowDimensions.height - windowDimensions.width) / 2,
-                },
-              ]),
-      ]}
-    >
+    <View style={isFullscreen ? styles.fullscreenHost : undefined}>
+      <View
+        style={[
+          styles.stickyPlayerFrame,
+          adaptivePortraitStyle,
+          isCommuteMode && !isFullscreen && styles.commuteExpandedFrame,
+          isFullscreen &&
+            (isDeviceLandscape
+              ? styles.fullscreenLandscapeFrame
+              : [
+                  styles.forcedLandscapeFrame,
+                  {
+                    width: windowDimensions.height,
+                    height: windowDimensions.width,
+                    top: (windowDimensions.height - windowDimensions.width) / 2,
+                    left: -(windowDimensions.height - windowDimensions.width) / 2,
+                  },
+                ]),
+        ]}
+      >
       {!canPlayVideo ? (
         /* LOCKED PAYWALL STATE */
         <View
@@ -979,8 +980,10 @@ export const LessonVideoContainer: React.FC<LessonVideoContainerProps> = ({
                 domStorageEnabled
                 mediaPlaybackRequiresUserAction={false}
                 allowsInlineMediaPlayback
-                originWhitelist={['https://*']}
+                originWhitelist={['https://*', 'about:*']}
                 mixedContentMode="never"
+                thirdPartyCookiesEnabled={true}
+                setSupportMultipleWindows={false}
                 allowsProtectedMedia={true}
                 onLoadEnd={() => setIsWebViewLoading(false)}
                 onMessage={handleWebViewMessage}
@@ -995,7 +998,6 @@ export const LessonVideoContainer: React.FC<LessonVideoContainerProps> = ({
                     setWebViewError(`Video stream returned HTTP ${status}.`);
                   }
                 }}
-                userAgent="Mozilla/5.0 (Linux; Android 10; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
               />
             )}
           </View>
@@ -1256,11 +1258,17 @@ export const LessonVideoContainer: React.FC<LessonVideoContainerProps> = ({
           )}
         </View>
       )}
+      </View>
       {!isFullscreen && !isDirectStream && (
         <View style={styles.serverPlayerDockedBar}>
           <View style={styles.serverPlayerTopBar}>
-            <View style={[styles.serverPlayerTitleBadge, { backgroundColor: 'transparent', paddingHorizontal: 2 }]}>
-              <Ionicons name="play-circle" size={15} color="#E34234" />
+            <View
+              style={[
+                styles.serverPlayerTitleBadge,
+                { backgroundColor: 'transparent', paddingHorizontal: 2, paddingVertical: 2 },
+              ]}
+            >
+              <Ionicons name="play-circle" size={14} color="#E34234" />
               <Text style={styles.serverPlayerTitleText} numberOfLines={1}>
                 {currentLesson.title}
               </Text>
@@ -1269,10 +1277,10 @@ export const LessonVideoContainer: React.FC<LessonVideoContainerProps> = ({
             <View style={styles.serverPlayerActionsRow}>
               <TouchableOpacity
                 style={[
-                  styles.serverPlayerActionBtn,
-                  { backgroundColor: 'transparent', paddingHorizontal: 8 },
+                  styles.serverPlayerDockedBtn,
                   playbackSpeed !== '1.0x' && styles.serverPlayerActionBtnActive,
                 ]}
+                hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
                 onPress={onCycleSpeed}
                 accessibilityRole="button"
                 accessibilityLabel={`Playback speed ${playbackSpeed}`}
@@ -1281,25 +1289,27 @@ export const LessonVideoContainer: React.FC<LessonVideoContainerProps> = ({
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={[styles.serverPlayerActionBtn, { backgroundColor: 'transparent', paddingHorizontal: 8 }]}
+                style={styles.serverPlayerDockedBtn}
+                hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
                 onPress={onToggleScreenLock}
                 accessibilityRole="button"
                 accessibilityLabel="Lock or unlock screen touches"
               >
                 <Ionicons
                   name={isScreenLocked ? 'lock-closed' : 'lock-open-outline'}
-                  size={17}
+                  size={16}
                   color={isScreenLocked ? '#E34234' : '#FFFFFF'}
                 />
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={[styles.serverPlayerActionBtn, { backgroundColor: 'transparent', paddingHorizontal: 8 }]}
+                style={styles.serverPlayerDockedBtn}
+                hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
                 onPress={onToggleFullscreen}
                 accessibilityRole="button"
                 accessibilityLabel="Enter landscape mode"
               >
-                <Ionicons name="scan-outline" size={17} color="#FFFFFF" />
+                <Ionicons name="scan-outline" size={16} color="#FFFFFF" />
               </TouchableOpacity>
             </View>
           </View>
@@ -1310,6 +1320,9 @@ export const LessonVideoContainer: React.FC<LessonVideoContainerProps> = ({
 };
 
 const styles = StyleSheet.create({
+  fullscreenHost: {
+    flex: 1,
+  },
   stickyPlayerFrame: {
     width: '100%',
     aspectRatio: 16 / 9,
@@ -1370,7 +1383,6 @@ const styles = StyleSheet.create({
   videoWebView: {
     flex: 1,
     backgroundColor: '#0F192C',
-    opacity: 0.99,
   },
   loadingVideoOverlay: {
     position: 'absolute',
@@ -1529,9 +1541,21 @@ const styles = StyleSheet.create({
   serverPlayerDockedBar: {
     backgroundColor: '#0B1420',
     paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingVertical: 3,
+    minHeight: 36,
+    justifyContent: 'center',
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(255, 255, 255, 0.08)',
+  },
+  serverPlayerDockedBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    minHeight: 30,
+    borderRadius: 14,
   },
   serverPlayerTopBar: {
     flexDirection: 'row',
