@@ -2,6 +2,7 @@ export * from './AboutTSLModal';
 export * from './AppUpdateModal';
 export * from './AuthModal';
 export * from './BlogModal';
+export * from './CategoryCoursesModal';
 export * from './CertificateModal';
 export * from './CourseQuickPeekModal';
 export * from './CorporateInquiryModal';

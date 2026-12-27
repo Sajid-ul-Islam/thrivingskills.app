@@ -363,6 +363,7 @@ const FeedbackOverlayHost: React.FC<{ isMainTabs: boolean }> = React.memo(
 );
 
 const NotificationPanelHost: React.FC = React.memo(function NotificationPanelHost() {
+  const { isAuthenticated } = useAuth();
   const { bookmarks, toggleBookmark } = useLearning();
   const { showSnackbar } = useFeedbackActions();
   const { openModal } = useModalActions();
@@ -384,6 +385,8 @@ const NotificationPanelHost: React.FC = React.memo(function NotificationPanelHos
   );
 
   const handleOpenNotifications = useCallback(() => openModal('notifications'), [openModal]);
+
+  if (!isAuthenticated) return null;
 
   return (
     <IosActionNotificationPanel
@@ -420,9 +423,6 @@ const MainAppContent: React.FC = () => {
         setConsentLoaded(true);
         if (saved?.telemetryAndCrashConsent) {
           TelemetryService.initialize();
-        }
-        if (saved?.pushTokenConsent) {
-          PushNotificationService.syncGrantedPushRegistration().catch(() => {});
         }
       })
       .catch(() => {
@@ -520,9 +520,11 @@ const MainAppContent: React.FC = () => {
         category: 'navigation',
         message: `Navigated to ${routeName}`,
       });
-      HabitNotificationQueue.recordUserActivity().catch(() => {});
+      if (isAuthenticated) {
+        HabitNotificationQueue.recordUserActivity().catch(() => {});
+      }
     },
-    []
+    [isAuthenticated]
   );
 
   const isMainTabs = currentRouteName === 'MainTabs';

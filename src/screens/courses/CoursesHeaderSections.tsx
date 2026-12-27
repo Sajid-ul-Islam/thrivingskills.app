@@ -76,6 +76,7 @@ export const CoursesSearchSection: React.FC<{
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
       contentContainerStyle={styles.hotTopicsScroll}
       accessibilityRole="tablist"
     >
@@ -288,6 +289,7 @@ export const CoursesResultMetaBar: React.FC<{
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
             contentContainerStyle={styles.activeFilterChipsScroll}
           >
             {searchQuery.trim().length > 0 && (

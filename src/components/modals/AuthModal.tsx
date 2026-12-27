@@ -606,7 +606,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   ]}
                 >
                   <Ionicons name="alert-circle" size={18} color={colors.danger} />
-                  <Text style={[styles.errorText, { color: colors.danger }]}>
+                  <Text selectable style={[styles.errorText, { color: colors.danger }]}>
                     {state.errorMessage}
                   </Text>
                 </View>
@@ -629,7 +629,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     size={18}
                     color={isDark ? '#34D399' : '#047857'}
                   />
-                  <Text style={[styles.infoText, { color: isDark ? '#A7F3D0' : '#065F46' }]}>
+                  <Text
+                    selectable
+                    style={[styles.infoText, { color: isDark ? '#A7F3D0' : '#065F46' }]}
+                  >
                     {state.infoMessage}
                   </Text>
                 </View>

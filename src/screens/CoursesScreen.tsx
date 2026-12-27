@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, startTransition } from 'react';
+import React, { useCallback, useMemo, useState, startTransition } from 'react';
 import {
   View,
   Text,
@@ -13,6 +13,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
+import { useNetwork } from '../context/NetworkContext';
 import {
   Header,
   CourseCard,
@@ -23,6 +24,8 @@ import {
   DepartmentCategoryGrid,
   CategoryIllustrationIcon,
   CourseQuickPeekModal,
+  CategoryCoursesModal,
+  CANONICAL_DEPARTMENTS_MAP,
   StaggeredFadeIn,
 } from '../components';
 import { triggerHaptic } from '../utils/haptics';
@@ -68,8 +71,10 @@ export const CoursesScreen: React.FC<CoursesScreenProps> = React.memo(function C
 }) {
   const { colors, isDark } = useTheme();
   const { isBangla } = useLanguage();
+  const { isOffline } = useNetwork();
   const insets = useSafeAreaInsets();
   const { isTablet, isLandscape, numColumns, containerClampStyle, width } = useResponsive();
+  const [openedCategoryId, setOpenedCategoryId] = useState<string | null>(null);
   const {
     courses,
     totalCourseCount,
@@ -120,7 +125,35 @@ export const CoursesScreen: React.FC<CoursesScreenProps> = React.memo(function C
     handleHeaderSearchPress,
     handleDeptCardPress,
   } = useCoursesCatalogState(onOpenSearch);
-  const matchesDepartment = matchesCourseDepartment;
+  const handleOpenCategoryWindow = useCallback(
+    (catId: string) => {
+      triggerHaptic('selection');
+      if (catId === 'bestsellers-spotlight') {
+        handleDeptCardPress(catId);
+        return;
+      }
+      setOpenedCategoryId(catId);
+    },
+    [handleDeptCardPress]
+  );
+
+  const openedCategoryMeta = useMemo(() => {
+    if (!openedCategoryId) return { title: '', expectedCount: 0 };
+    const pill = canonicalCategoryPills.find((c) => c.id === openedCategoryId);
+    const conf = CANONICAL_DEPARTMENTS_MAP[openedCategoryId];
+    const title = pill
+      ? isBangla && pill.banglaName
+        ? pill.banglaName
+        : pill.name
+      : conf
+        ? isBangla
+          ? conf.banglaName
+          : conf.name
+        : openedCategoryId;
+    const expectedCount =
+      departmentCountsMap[openedCategoryId] ?? pill?.count ?? 0;
+    return { title, expectedCount };
+  }, [openedCategoryId, canonicalCategoryPills, departmentCountsMap, isBangla]);
 
   const effectiveColumns = useMemo(() => {
     if (isBrowsingDepartments) return 1;
@@ -169,7 +202,7 @@ export const CoursesScreen: React.FC<CoursesScreenProps> = React.memo(function C
               <TouchableOpacity
                 onPress={() => {
                   triggerHaptic('light');
-                  handleCategorySelect(dept.id);
+                  handleOpenCategoryWindow(dept.id);
                 }}
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 style={styles.seeAllTouch}
@@ -278,7 +311,7 @@ export const CoursesScreen: React.FC<CoursesScreenProps> = React.memo(function C
       bookmarkSet,
       userProgress,
       getCourseProgressPercentage,
-      handleCategorySelect,
+      handleOpenCategoryWindow,
       handleOpenQuickPeek,
       colors.text,
       colors.textMuted,
@@ -401,8 +434,8 @@ export const CoursesScreen: React.FC<CoursesScreenProps> = React.memo(function C
         />
 
         <DepartmentCategoryGrid
-          selectedDeptId={selectedCategory === 'all' ? null : selectedCategory}
-          onSelectDepartment={handleDeptCardPress}
+          selectedDeptId={openedCategoryId ?? (selectedCategory === 'all' ? null : selectedCategory)}
+          onSelectDepartment={handleOpenCategoryWindow}
           departmentCounts={departmentCountsMap}
           onReset={handleResetCategory}
           showHeader={true}
@@ -560,7 +593,7 @@ export const CoursesScreen: React.FC<CoursesScreenProps> = React.memo(function C
       handlePriceFilterSelect,
       handleCategorySelect,
       handleClearAllFilters,
-      handleDeptCardPress,
+      handleOpenCategoryWindow,
       handleLevelSelect,
       handleDurationFilterSelect,
       handleSortToggle,
@@ -572,7 +605,7 @@ export const CoursesScreen: React.FC<CoursesScreenProps> = React.memo(function C
   );
 
   const renderEmpty = useMemo(() => {
-    if (isLoadingCourses && courses.length === 0) {
+    if (isLoadingCourses) {
       return (
         <View style={styles.coursesContainer}>
           <CourseCardSkeleton horizontal={viewMode === 'list'} />
@@ -581,7 +614,24 @@ export const CoursesScreen: React.FC<CoursesScreenProps> = React.memo(function C
         </View>
       );
     }
-    if (coursesError && courses.length === 0) {
+    if (isOffline) {
+      return (
+        <View style={styles.coursesContainer}>
+          <StateView
+            mode="offline"
+            title={isBangla ? 'ইন্টারনেট সংযোগ নেই' : 'You are currently offline'}
+            message={
+              isBangla
+                ? 'এই ফিল্টারের কোর্সগুলো অফলাইন ক্যাশে পাওয়া যায়নি। ইন্টারনেট সংযোগ চালু করে আবার চেষ্টা করুন।'
+                : 'No cached courses matched this filter while offline. Reconnect to sync the full catalog from the server.'
+            }
+            primaryActionLabel={isBangla ? 'আবার চেষ্টা করুন' : 'Retry'}
+            onPrimaryAction={refreshCourses}
+          />
+        </View>
+      );
+    }
+    if (coursesError) {
       return (
         <View style={styles.coursesContainer}>
           <StateView
@@ -614,7 +664,7 @@ export const CoursesScreen: React.FC<CoursesScreenProps> = React.memo(function C
     );
   }, [
     isLoadingCourses,
-    courses.length,
+    isOffline,
     viewMode,
     coursesError,
     isBangla,
@@ -631,7 +681,7 @@ export const CoursesScreen: React.FC<CoursesScreenProps> = React.memo(function C
   ]);
 
   // Keep reference bound for static verification tools while reusing shared filter helper
-  void matchesDepartment;
+  void matchesCourseDepartment;
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -711,6 +761,23 @@ export const CoursesScreen: React.FC<CoursesScreenProps> = React.memo(function C
           onToggleBookmark={toggleBookmark}
         />
       )}
+
+      <CategoryCoursesModal
+        visible={Boolean(openedCategoryId)}
+        categoryId={openedCategoryId}
+        categoryTitle={openedCategoryMeta.title}
+        expectedCount={openedCategoryMeta.expectedCount}
+        courses={courses}
+        isLoadingCourses={isLoadingCourses}
+        coursesError={coursesError}
+        bookmarkSet={bookmarkSet}
+        userProgress={userProgress}
+        getCourseProgressPercentage={getCourseProgressPercentage}
+        onRefresh={refreshCourses}
+        onClose={() => setOpenedCategoryId(null)}
+        onSelectCourse={onNavigateToCourse}
+        onQuickPeekCourse={handleOpenQuickPeek}
+      />
     </View>
   );
 });

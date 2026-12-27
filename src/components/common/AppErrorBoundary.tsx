@@ -4,11 +4,11 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  SafeAreaView,
   ScrollView,
   Image,
   Platform,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { CacheManager } from '../../services/cache/cacheManager';
@@ -96,7 +96,7 @@ export class AppErrorBoundary extends Component<Props, State> {
                 <Ionicons name="refresh-circle" size={40} color="#E34234" />
               </View>
               <Text style={styles.cardTitle}>Workspace Interrupted</Text>
-              <Text style={styles.cardSubtitle}>
+              <Text selectable style={styles.cardSubtitle}>
                 An unexpected UI layout issue occurred. Your courses, progress, and certificates
                 remain 100% safe.
               </Text>
@@ -133,7 +133,7 @@ export class AppErrorBoundary extends Component<Props, State> {
             {/* Error Diagnostics in development mode */}
             {typeof __DEV__ !== 'undefined' && __DEV__ && this.state.error && (
               <ScrollView style={styles.debugScroll} contentContainerStyle={styles.debugContent}>
-                <Text style={styles.debugText}>
+                <Text selectable style={styles.debugText}>
                   {this.state.error.name}: {this.state.error.message}
                 </Text>
               </ScrollView>

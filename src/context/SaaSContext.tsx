@@ -24,6 +24,7 @@ import {
   SiteSyncResult,
 } from '../services/notifications/siteSyncNotificationService';
 import { HabitNotificationQueue } from '../services/notifications/habitNotificationQueue';
+import { useAuth } from './AuthContext';
 
 const SAAS_STORAGE_KEY = '@thriving_skill_saas_state_v1';
 
@@ -92,18 +93,7 @@ const INITIAL_WORKSPACES: Workspace[] = [
 
 const INITIAL_TEAM_MEMBERS: TeamMember[] = [];
 
-const INITIAL_NOTIFICATIONS: SaaSNotification[] = [
-  {
-    id: 'notif-welcome',
-    title: 'Welcome to Thriving Skills',
-    message:
-      'Explore executive masterclasses, live training sessions, and verifiable certifications.',
-    type: 'ai',
-    timestamp: 'Just now',
-    isRead: false,
-    actionRoute: { tab: 'Courses' },
-  },
-];
+const INITIAL_NOTIFICATIONS: SaaSNotification[] = [];
 
 const INITIAL_COPILOT_MESSAGES: CopilotMessage[] = [
   {
@@ -148,6 +138,7 @@ interface SaaSContextType {
 const SaaSContext = createContext<SaaSContextType>({} as SaaSContextType);
 
 export const SaaSProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { isAuthenticated } = useAuth();
   const [subscriptionTier, setSubscriptionTierState] = useState<SubscriptionTier>('pro');
   const [billingInterval, setBillingIntervalState] = useState<BillingInterval>('annual');
   const [workspaces] = useState<Workspace[]>(INITIAL_WORKSPACES);
@@ -261,8 +252,9 @@ export const SaaSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  // Connect live PushNotificationService events into SaaS notifications state
+  // Connect live PushNotificationService events into SaaS notifications state (only after login)
   useEffect(() => {
+    if (!isAuthenticated) return;
     const unsub = PushNotificationService.subscribe((inApp) => {
       const saasNotif: SaaSNotification = {
         id: inApp.id,
@@ -279,23 +271,26 @@ export const SaaSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       actionsRef.current.addNotification(saasNotif);
     });
     return unsub;
-  }, []);
+  }, [isAuthenticated]);
 
-  // Background sync on app initialization (delayed to 12s to ensure a peaceful, gentle app startup)
+  // Background sync on app initialization (only after login; delayed 12s for gentle startup)
   useEffect(() => {
+    if (!isAuthenticated) return;
     const timer = setTimeout(() => {
       syncSiteNotifications(false).catch(() => {});
     }, 12000);
     return () => clearTimeout(timer);
-  }, []);
+  }, [isAuthenticated]);
 
-  // Record user habit activity upon mounting
+  // Record user habit activity upon mounting (only after login)
   useEffect(() => {
+    if (!isAuthenticated) return;
     HabitNotificationQueue.recordUserActivity().catch(() => {});
-  }, []);
+  }, [isAuthenticated]);
 
-  // Periodic habit-timed queue processor (evaluates every 3 minutes for receptive habit windows)
+  // Periodic habit-timed queue processor (evaluates every 3 minutes only after login)
   useEffect(() => {
+    if (!isAuthenticated) return;
     const queueInterval = setInterval(() => {
       HabitNotificationQueue.processQueue().catch(() => {});
     }, 180000);
@@ -303,7 +298,7 @@ export const SaaSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       clearInterval(queueInterval);
       HabitNotificationQueue.cleanup();
     };
-  }, []);
+  }, [isAuthenticated]);
 
   const saveAssessmentResult = (result: SkillAssessmentResult) => {
     setAssessmentResult(result);
@@ -314,9 +309,14 @@ export const SaaSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setCopilotMessages(INITIAL_COPILOT_MESSAGES);
   };
 
+  const visibleNotifications = useMemo(
+    () => (isAuthenticated ? notifications : []),
+    [isAuthenticated, notifications]
+  );
+
   const unreadNotificationsCount = useMemo(
-    () => notifications.filter((n) => !n.isRead).length,
-    [notifications]
+    () => visibleNotifications.filter((n) => !n.isRead).length,
+    [visibleNotifications]
   );
 
   const actionsRef = useRef({
@@ -398,7 +398,7 @@ export const SaaSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       activeWorkspace,
       workspaces,
       teamMembers,
-      notifications,
+      notifications: visibleNotifications,
       copilotMessages,
       assessmentResult,
       unreadNotificationsCount,
@@ -421,7 +421,7 @@ export const SaaSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       activeWorkspace,
       workspaces,
       teamMembers,
-      notifications,
+      visibleNotifications,
       copilotMessages,
       assessmentResult,
       unreadNotificationsCount,

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, Image, TouchableOpacity, Platform } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
+import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { UserProfile } from '../../services/api/userService';
 import { Env } from '../../config/env';
@@ -74,7 +75,9 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
           <Image
             source={getSafeImageSource(user.cover_photo)}
             style={styles.coverPhotoImage}
-            resizeMode="cover"
+            contentFit="cover"
+            cachePolicy="memory-disk"
+            transition={150}
             onError={() => setCoverError(true)}
             {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}
           />
@@ -95,6 +98,9 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
             <Image
               source={getSafeImageSource(avatarUri)}
               style={styles.avatar}
+              contentFit="cover"
+              cachePolicy="memory-disk"
+              transition={150}
               onError={() => setAvatarError(true)}
               {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}
             />

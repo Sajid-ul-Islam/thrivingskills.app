@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../../context/ThemeContext';
 import { useSaaS } from '../../context/SaaSContext';
+import { useAuth } from '../../context/AuthContext';
 import { useLearningActions } from '../../context/LearningContext';
 import { useModalActions } from '../../context/ModalContext';
 import { OfflineBanner } from './OfflineBanner';
@@ -52,6 +53,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenOfflineContent,
 }) => {
   const { colors, isDark } = useTheme();
+  const { isAuthenticated } = useAuth();
   const { unreadNotificationsCount } = useSaaS();
   const { refreshCourses } = useLearningActions();
   const { openModal } = useModalActions();
@@ -196,24 +198,26 @@ export const Header: React.FC<HeaderProps> = ({
             </Animated.View>
           )}
 
-          <SpringPressable
-            style={[styles.iconButton, { backgroundColor: colors.surfaceSubtle }]}
-            onPress={resolvedOpenNotifications}
-            hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
-            accessibilityRole="button"
-            accessibilityLabel="Notifications"
-            haptic="light"
-            activeScale={0.91}
-          >
-            <Ionicons name="notifications-outline" size={20} color={colors.text} />
-            {unreadNotificationsCount > 0 && (
-              <View style={[styles.notifBadge, { backgroundColor: colors.accent }]}>
-                <Text style={[styles.notifBadgeText, { color: colors.onAccent }]}>
-                  {unreadNotificationsCount}
-                </Text>
-              </View>
-            )}
-          </SpringPressable>
+          {isAuthenticated && (
+            <SpringPressable
+              style={[styles.iconButton, { backgroundColor: colors.surfaceSubtle }]}
+              onPress={resolvedOpenNotifications}
+              hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
+              accessibilityRole="button"
+              accessibilityLabel="Notifications"
+              haptic="light"
+              activeScale={0.91}
+            >
+              <Ionicons name="notifications-outline" size={20} color={colors.text} />
+              {unreadNotificationsCount > 0 && (
+                <View style={[styles.notifBadge, { backgroundColor: colors.accent }]}>
+                  <Text style={[styles.notifBadgeText, { color: colors.onAccent }]}>
+                    {unreadNotificationsCount}
+                  </Text>
+                </View>
+              )}
+            </SpringPressable>
+          )}
         </View>
       </View>
 

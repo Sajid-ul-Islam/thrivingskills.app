@@ -96,7 +96,7 @@ export const StateView: React.FC<StateViewProps> = ({
 
       <Text style={[typography.h4, styles.title, { color: colors.text }]}>{resolvedTitle}</Text>
 
-      <Text style={[typography.bodySmall, styles.message, { color: colors.textMuted }]}>
+      <Text selectable style={[typography.bodySmall, styles.message, { color: colors.textMuted }]}>
         {resolvedMessage}
       </Text>
 

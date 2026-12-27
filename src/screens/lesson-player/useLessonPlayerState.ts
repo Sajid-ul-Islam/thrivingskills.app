@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import {
-  Dimensions,
-  ScaledSize,
+  useWindowDimensions,
   ScrollView,
   NativeSyntheticEvent,
   NativeScrollEvent,
@@ -57,7 +56,11 @@ export function useLessonPlayerState({
     recordCategoryInteraction,
   } = useLearning();
 
-  const [windowDimensions, setWindowDimensions] = useState(Dimensions.get('window'));
+  const rawWindowDimensions = useWindowDimensions();
+  const windowDimensions = useMemo(
+    () => ({ width: rawWindowDimensions.width, height: rawWindowDimensions.height }),
+    [rawWindowDimensions.width, rawWindowDimensions.height]
+  );
   const [isPlaying, setIsPlaying] = useState(true);
   const [playbackSpeed, setPlaybackSpeed] = useState('1.0x');
   const [activeTab, setActiveTab] = useState<PlayerTab>('curriculum');
@@ -171,17 +174,12 @@ export function useLessonPlayerState({
   const isDeviceLandscape = windowDimensions.width > windowDimensions.height;
 
   useEffect(() => {
-    const subscription = Dimensions.addEventListener(
-      'change',
-      ({ window }: { window: ScaledSize }) => {
-        setWindowDimensions(window);
-        if (window.width > window.height) setIsFullscreen(true);
-        else if (window.width <= window.height && !isManualLandscapeRef.current)
-          setIsFullscreen(false);
-      }
-    );
-    return () => subscription?.remove();
-  }, []);
+    if (windowDimensions.width > windowDimensions.height) {
+      setIsFullscreen(true);
+    } else if (!isManualLandscapeRef.current) {
+      setIsFullscreen(false);
+    }
+  }, [windowDimensions.width, windowDimensions.height]);
 
   useEffect(() => {
     let isMounted = true;

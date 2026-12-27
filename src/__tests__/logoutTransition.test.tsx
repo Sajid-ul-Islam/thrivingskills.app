@@ -160,11 +160,11 @@ describe('Full App Logout UI Transition (Android Fabric Modal Race Regression)',
       expect(view.getByLabelText('Sign Out')).toBeTruthy();
     });
 
-    // Tap Sign Out row -> opens ModernPopup ("Sign Out?")
+    // Tap Sign Out row -> opens ModernPopup ("Sign out of this device?")
     await fireEvent.press(view.getByLabelText('Sign Out'));
 
     await waitFor(() => {
-      expect(view.getByText('Sign Out?')).toBeTruthy();
+      expect(view.getByText('Sign out of this device?')).toBeTruthy();
     });
 
     // Confirm Sign Out inside ModernPopup
@@ -174,7 +174,7 @@ describe('Full App Logout UI Transition (Android Fabric Modal Race Regression)',
 
     // ModernPopup native Modal must be torn down while in-surface AuthModal & toast render cleanly
     await waitFor(() => {
-      expect(view.queryByText('Sign Out?')).toBeNull();
+      expect(view.queryByText('Sign out of this device?')).toBeNull();
       expect(view.getByTestId('auth-modal-overlay')).toBeTruthy();
       expect(view.getByText('Welcome Back, Professional')).toBeTruthy();
       expect(view.getByText('Sign In with Credentials')).toBeTruthy();
@@ -271,7 +271,7 @@ describe('Full App Logout UI Transition (Android Fabric Modal Race Regression)',
     await fireEvent.press(view.getByLabelText('Sign Out'));
 
     await waitFor(() => {
-      expect(view.getByText('Sign Out?')).toBeTruthy();
+      expect(view.getByText('Sign out of this device?')).toBeTruthy();
     });
 
     const signOutButtons = view.getAllByLabelText('Sign Out');
@@ -279,7 +279,7 @@ describe('Full App Logout UI Transition (Android Fabric Modal Race Regression)',
 
     // AuthModal must open in 'login' mode ("Welcome Back, Professional"), NOT 'register'
     await waitFor(() => {
-      expect(view.queryByText('Sign Out?')).toBeNull();
+      expect(view.queryByText('Sign out of this device?')).toBeNull();
       expect(view.getByTestId('auth-modal-overlay')).toBeTruthy();
       expect(view.getByText('Welcome Back, Professional')).toBeTruthy();
     });

@@ -9,7 +9,7 @@ import {
   Platform,
   Alert,
   ActivityIndicator,
-  Dimensions,
+  useWindowDimensions,
   Animated,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -40,6 +40,7 @@ export const DeveloperOptionsModal: React.FC<DeveloperOptionsModalProps> = ({
   onResetToStandardMode,
 }) => {
   const insets = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
   const [currentEnv, setCurrentEnv] = useState<ApiEnvironment>(Env.currentEnvironment);
   const [isClearingCache, setIsClearingCache] = useState<boolean>(false);
   const [cacheClearSuccess, setCacheClearSuccess] = useState<boolean>(false);
@@ -132,8 +133,6 @@ export const DeveloperOptionsModal: React.FC<DeveloperOptionsModalProps> = ({
   if ((!__DEV__ && !Env.isDeveloperModeUnlocked) || !visible) {
     return null;
   }
-
-  const { width, height } = Dimensions.get('window');
 
   const { panTranslateY, panHandlers } = useBottomSheetDismiss({
     visible,

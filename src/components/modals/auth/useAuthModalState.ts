@@ -230,28 +230,20 @@ export function useAuthModalState({
       onClose();
     } catch (err: any) {
       triggerHaptic('error');
+      const status = Number(err?.status ?? err?.data?.status ?? err?.data?.data?.status ?? 0);
       const code = String(err?.code || err?.data?.code || '');
-      const message = String(err?.message || '');
+      const normalizedCode = code.toLowerCase();
+      const message = String(err?.message || '').trim();
 
-      if (code.includes('invalid_username')) {
-        setErrorMessage(
-          isBangla
-            ? 'এই ইউজারনেম বা ইমেইলটি নিবন্ধিত নয়। বানান যাচাই করুন অথবা নতুন অ্যাকাউন্ট তৈরি করুন।'
-            : 'Username or email is not registered. Please check spelling or create an account.'
-        );
-      } else if (code.includes('incorrect_password')) {
-        setErrorMessage(
-          isBangla
-            ? "পাসওয়ার্ডটি সঠিক নয়। আবার চেষ্টা করুন অথবা 'পাসওয়ার্ড ভুলে গেছেন' এ ট্যাপ করুন।"
-            : "Incorrect password. Please try again or tap 'Forgot Password' below."
-        );
-      } else if (code.includes('empty_username')) {
-        setErrorMessage(
-          isBangla
-            ? 'অনুগ্রহ করে আপনার ইউজারনেম বা ইমেইল লিখুন।'
-            : 'Please enter your username or email address.'
-        );
-      } else if (code === 'SERVER_BLOCKED' || code === 'PLUGIN_UNAVAILABLE') {
+      const isReachabilityError =
+        status === 0 ||
+        code === 'NETWORK_ERROR' ||
+        code === 'REQUEST_TIMEOUT' ||
+        code === 'MAX_RETRIES_EXCEEDED' ||
+        code === 'INVALID_JSON_RESPONSE' ||
+        status >= 500;
+
+      if (code === 'SERVER_BLOCKED' || code === 'PLUGIN_UNAVAILABLE') {
         setErrorMessage(message);
         Alert.alert(
           isBangla ? 'সার্ভার সংযোগ সমস্যা' : 'Server Connection Unavailable',
@@ -264,12 +256,49 @@ export function useAuthModalState({
             },
           ]
         );
+      } else if (isReachabilityError) {
+        if (status >= 500) {
+          setErrorMessage(
+            message
+              ? isBangla
+                ? `সার্ভার ত্রুটি (HTTP ${status}): ${message}`
+                : `Server error (HTTP ${status}): ${message}`
+              : isBangla
+                ? `সার্ভারে সংযোগ করা যায়নি (HTTP ${status})। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।`
+                : `Server error (HTTP ${status}). The server could not process your request right now.`
+          );
+        } else {
+          setErrorMessage(
+            message ||
+              (isBangla
+                ? 'সার্ভারে সংযোগ করা যায়নি। আপনার ইন্টারনেট সংযোগ যাচাই করে আবার চেষ্টা করুন।'
+                : 'Could not reach the server. Please check your connection and try again.')
+          );
+        }
+      } else if (status >= 400 && status < 500 && normalizedCode.includes('invalid_username')) {
+        setErrorMessage(
+          isBangla
+            ? 'এই ইউজারনেম বা ইমেইলটি নিবন্ধিত নয়। বানান যাচাই করুন অথবা নতুন অ্যাকাউন্ট তৈরি করুন।'
+            : 'Username or email is not registered. Please check spelling or create an account.'
+        );
+      } else if (status >= 400 && status < 500 && normalizedCode.includes('incorrect_password')) {
+        setErrorMessage(
+          isBangla
+            ? "পাসওয়ার্ডটি সঠিক নয়। আবার চেষ্টা করুন অথবা 'পাসওয়ার্ড ভুলে গেছেন' এ ট্যাপ করুন।"
+            : "Incorrect password. Please try again or tap 'Forgot Password' below."
+        );
+      } else if (status >= 400 && status < 500 && normalizedCode.includes('empty_username')) {
+        setErrorMessage(
+          isBangla
+            ? 'অনুগ্রহ করে আপনার ইউজারনেম বা ইমেইল লিখুন।'
+            : 'Please enter your username or email address.'
+        );
       } else {
         setErrorMessage(
           message ||
             (isBangla
-              ? 'সাইন ইন ব্যর্থ হয়েছে। আপনার তথ্য যাচাই করে আবার চেষ্টা করুন।'
-              : 'Authentication failed. Please check your credentials.')
+              ? `সাইন ইন ব্যর্থ হয়েছে${status ? ` (HTTP ${status})` : ''}। অনুগ্রহ করে আবার চেষ্টা করুন।`
+              : `Sign in failed${status ? ` (HTTP ${status})` : ''}. Please try again.`)
         );
       }
     }

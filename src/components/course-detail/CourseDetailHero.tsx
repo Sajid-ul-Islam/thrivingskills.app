@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, Image, TouchableOpacity, Platform } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
+import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -77,6 +78,9 @@ export const CourseDetailHero: React.FC<CourseDetailHeroProps> = ({
         <Image
           source={heroImageSource}
           style={styles.heroThumbnail}
+          contentFit={heroThumbError || !course.thumbnail ? 'contain' : 'cover'}
+          cachePolicy="memory-disk"
+          transition={150}
           onError={() => setHeroThumbError(true)}
           {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}
         />
@@ -137,6 +141,9 @@ export const CourseDetailHero: React.FC<CourseDetailHeroProps> = ({
             <Image
               source={getSafeImageSource(trailerVideo.thumbnail)}
               style={styles.trailerThumb}
+              contentFit="cover"
+              cachePolicy="memory-disk"
+              transition={150}
               onError={() => {}}
               {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}
             />

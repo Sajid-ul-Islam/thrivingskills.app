@@ -203,20 +203,23 @@ export class AuthService {
       };
     } catch (err: any) {
       if (isTimeoutError(err)) {
+        const timeoutDetail = String(err?.message || '').trim();
         throw new ApiError(
-          'Connection timed out. Please check your internet connection and try again.',
+          timeoutDetail
+            ? `Connection timed out (${timeoutDetail}). Please check your internet connection and try again.`
+            : 'Connection timed out while reaching the server. Please check your internet connection and try again.',
           408,
           'REQUEST_TIMEOUT',
           err
         );
       }
       if (isNetworkFailureError(err)) {
-        throw new ApiError(
-          'No internet connection. Please check your connection and try again.',
-          0,
-          'NETWORK_ERROR',
-          err
-        );
+        const rawDetail = String(err?.message || '').trim();
+        const detail =
+          rawDetail && rawDetail !== 'NETWORK_ERROR'
+            ? `Could not connect to server: ${rawDetail}`
+            : 'Could not connect to server. Please check your internet connection and try again.';
+        throw new ApiError(detail, 0, 'NETWORK_ERROR', err);
       }
       if (isServerBlockedError(err)) {
         throw new ApiError(
@@ -391,20 +394,23 @@ export class AuthService {
       }
     } catch (err: any) {
       if (isTimeoutError(err)) {
+        const timeoutDetail = String(err?.message || '').trim();
         throw new ApiError(
-          'Connection timed out. Please check your internet connection and try again.',
+          timeoutDetail
+            ? `Connection timed out (${timeoutDetail}). Please check your internet connection and try again.`
+            : 'Connection timed out while reaching the server. Please check your internet connection and try again.',
           408,
           'REQUEST_TIMEOUT',
           err
         );
       }
       if (isNetworkFailureError(err)) {
-        throw new ApiError(
-          'No internet connection. Please check your connection and try again.',
-          0,
-          'NETWORK_ERROR',
-          err
-        );
+        const rawDetail = String(err?.message || '').trim();
+        const detail =
+          rawDetail && rawDetail !== 'NETWORK_ERROR'
+            ? `Could not connect to server: ${rawDetail}`
+            : 'Could not connect to server. Please check your internet connection and try again.';
+        throw new ApiError(detail, 0, 'NETWORK_ERROR', err);
       }
       throw err;
     }
@@ -439,20 +445,23 @@ export class AuthService {
       return res;
     } catch (err: any) {
       if (isTimeoutError(err)) {
+        const timeoutDetail = String(err?.message || '').trim();
         throw new ApiError(
-          'Connection timed out. Please check your internet connection and try again.',
+          timeoutDetail
+            ? `Connection timed out (${timeoutDetail}). Please check your internet connection and try again.`
+            : 'Connection timed out while reaching the server. Please check your internet connection and try again.',
           408,
           'REQUEST_TIMEOUT',
           err
         );
       }
       if (isNetworkFailureError(err)) {
-        throw new ApiError(
-          'No internet connection. Please check your connection and try again.',
-          0,
-          'NETWORK_ERROR',
-          err
-        );
+        const rawDetail = String(err?.message || '').trim();
+        const detail =
+          rawDetail && rawDetail !== 'NETWORK_ERROR'
+            ? `Could not connect to server: ${rawDetail}`
+            : 'Could not connect to server. Please check your internet connection and try again.';
+        throw new ApiError(detail, 0, 'NETWORK_ERROR', err);
       }
       throw err;
     }
@@ -479,20 +488,23 @@ export class AuthService {
       );
     } catch (err: any) {
       if (isTimeoutError(err)) {
+        const timeoutDetail = String(err?.message || '').trim();
         throw new ApiError(
-          'Connection timed out. Please check your internet connection and try again.',
+          timeoutDetail
+            ? `Connection timed out (${timeoutDetail}). Please check your internet connection and try again.`
+            : 'Connection timed out while reaching the server. Please check your internet connection and try again.',
           408,
           'REQUEST_TIMEOUT',
           err
         );
       }
       if (isNetworkFailureError(err)) {
-        throw new ApiError(
-          'No internet connection. Please check your connection and try again.',
-          0,
-          'NETWORK_ERROR',
-          err
-        );
+        const rawDetail = String(err?.message || '').trim();
+        const detail =
+          rawDetail && rawDetail !== 'NETWORK_ERROR'
+            ? `Could not connect to server: ${rawDetail}`
+            : 'Could not connect to server. Please check your internet connection and try again.';
+        throw new ApiError(detail, 0, 'NETWORK_ERROR', err);
       }
       throw err;
     }
@@ -510,20 +522,23 @@ export class AuthService {
       );
     } catch (err: any) {
       if (isTimeoutError(err)) {
+        const timeoutDetail = String(err?.message || '').trim();
         throw new ApiError(
-          'Connection timed out. Please check your internet connection and try again.',
+          timeoutDetail
+            ? `Connection timed out (${timeoutDetail}). Please check your internet connection and try again.`
+            : 'Connection timed out while reaching the server. Please check your internet connection and try again.',
           408,
           'REQUEST_TIMEOUT',
           err
         );
       }
       if (isNetworkFailureError(err)) {
-        throw new ApiError(
-          'No internet connection. Please check your connection and try again.',
-          0,
-          'NETWORK_ERROR',
-          err
-        );
+        const rawDetail = String(err?.message || '').trim();
+        const detail =
+          rawDetail && rawDetail !== 'NETWORK_ERROR'
+            ? `Could not connect to server: ${rawDetail}`
+            : 'Could not connect to server. Please check your internet connection and try again.';
+        throw new ApiError(detail, 0, 'NETWORK_ERROR', err);
       }
       if (isServerBlockedError(err)) {
         throw new ApiError(
@@ -595,20 +610,23 @@ export class AuthService {
       };
     } catch (err: any) {
       if (isTimeoutError(err)) {
+        const timeoutDetail = String(err?.message || '').trim();
         throw new ApiError(
-          'Connection timed out. Please check your internet connection and try again.',
+          timeoutDetail
+            ? `Connection timed out (${timeoutDetail}). Please check your internet connection and try again.`
+            : 'Connection timed out while reaching the server. Please check your internet connection and try again.',
           408,
           'REQUEST_TIMEOUT',
           err
         );
       }
       if (isNetworkFailureError(err)) {
-        throw new ApiError(
-          'No internet connection. Please check your connection and try again.',
-          0,
-          'NETWORK_ERROR',
-          err
-        );
+        const rawDetail = String(err?.message || '').trim();
+        const detail =
+          rawDetail && rawDetail !== 'NETWORK_ERROR'
+            ? `Could not connect to server: ${rawDetail}`
+            : 'Could not connect to server. Please check your internet connection and try again.';
+        throw new ApiError(detail, 0, 'NETWORK_ERROR', err);
       }
       if (err?.status === 404 || err?.code === 'rest_no_route') {
         throw new Error(

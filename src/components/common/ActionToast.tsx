@@ -27,6 +27,7 @@ const TOAST_THEME: Record<
     bg: string;
     border: string;
     icon: string;
+    iconColor: string;
     iconBg: string;
     actionBg: string;
     actionText: string;
@@ -34,40 +35,44 @@ const TOAST_THEME: Record<
   }
 > = {
   success: {
-    bg: '#064E3B',
-    border: '#10B981',
+    bg: '#FFFFFF',
+    border: '#A7F3D0',
     icon: 'checkmark-circle',
-    iconBg: 'rgba(16, 185, 129, 0.25)',
-    actionBg: '#10B981',
+    iconColor: '#047857',
+    iconBg: '#ECFDF5',
+    actionBg: '#047857',
     actionText: '#FFFFFF',
-    accentGlow: 'rgba(16, 185, 129, 0.35)',
+    accentGlow: 'rgba(16, 47, 83, 0.14)',
   },
   info: {
-    bg: '#102F53',
-    border: '#E34234',
+    bg: '#FFFFFF',
+    border: '#E2E8F0',
     icon: 'information-circle',
-    iconBg: 'rgba(227, 66, 52, 0.25)',
-    actionBg: '#E34234',
+    iconColor: '#102F53',
+    iconBg: '#EFF6FF',
+    actionBg: '#102F53',
     actionText: '#FFFFFF',
-    accentGlow: 'rgba(227, 66, 52, 0.3)',
+    accentGlow: 'rgba(16, 47, 83, 0.14)',
   },
   warning: {
-    bg: '#78350F',
-    border: '#F59E0B',
+    bg: '#FFFFFF',
+    border: '#FDE68A',
     icon: 'alert-circle',
-    iconBg: 'rgba(245, 158, 11, 0.25)',
-    actionBg: '#FEF3C7',
-    actionText: '#78350F',
-    accentGlow: 'rgba(245, 158, 11, 0.35)',
+    iconColor: '#B45309',
+    iconBg: '#FFFBEB',
+    actionBg: '#B45309',
+    actionText: '#FFFFFF',
+    accentGlow: 'rgba(16, 47, 83, 0.14)',
   },
   error: {
-    bg: '#7F1D1D',
-    border: '#EF4444',
+    bg: '#FFFFFF',
+    border: '#FECACA',
     icon: 'warning',
-    iconBg: 'rgba(239, 68, 68, 0.25)',
-    actionBg: '#FEE2E2',
-    actionText: '#7F1D1D',
-    accentGlow: 'rgba(239, 68, 68, 0.35)',
+    iconColor: '#DC2626',
+    iconBg: '#FEF2F2',
+    actionBg: '#E34234',
+    actionText: '#FFFFFF',
+    accentGlow: 'rgba(16, 47, 83, 0.14)',
   },
 };
 
@@ -197,7 +202,6 @@ export const ActionToast: React.FC<ActionToastProps> = ({ toast, onDismiss, bott
           {
             backgroundColor: theme.bg,
             borderColor: theme.border,
-            shadowColor: theme.accentGlow,
           },
         ]}
         accessibilityRole="alert"
@@ -205,7 +209,7 @@ export const ActionToast: React.FC<ActionToastProps> = ({ toast, onDismiss, bott
       >
         {/* Left Icon Pill */}
         <View style={[styles.iconWrap, { backgroundColor: theme.iconBg }]}>
-          <Ionicons name={(toast.icon || theme.icon) as any} size={18} color="#FFFFFF" />
+          <Ionicons name={(toast.icon || theme.icon) as any} size={18} color={theme.iconColor} />
         </View>
 
         {/* Message / Title Container */}
@@ -242,7 +246,7 @@ export const ActionToast: React.FC<ActionToastProps> = ({ toast, onDismiss, bott
           accessibilityLabel="Dismiss notification"
           hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
         >
-          <Ionicons name="close" size={18} color="rgba(255, 255, 255, 0.85)" />
+          <Ionicons name="close" size={18} color="#475569" />
         </TouchableOpacity>
       </View>
     </Animated.View>
@@ -265,11 +269,9 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 14,
     borderRadius: shape.largeIncreased,
+    borderCurve: 'continuous',
     borderWidth: 1.5,
-    elevation: 8,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
-    shadowRadius: 12,
+    boxShadow: '0 6px 16px rgba(16, 47, 83, 0.14)',
   },
   iconWrap: {
     width: 32,
@@ -285,16 +287,16 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   titleText: {
-    color: '#FFFFFF',
+    color: '#102F53',
     fontWeight: '700',
     marginBottom: 2,
     fontSize: 13,
   },
   message: {
-    color: '#FFFFFF',
+    color: '#102F53',
     fontSize: 13,
     lineHeight: 18,
-    fontWeight: '500',
+    fontWeight: '600',
   },
   actionBtn: {
     paddingHorizontal: 14,
@@ -311,6 +313,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: shape.full,
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    backgroundColor: '#F1F5F9',
   },
 });

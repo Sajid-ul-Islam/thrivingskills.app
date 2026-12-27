@@ -978,7 +978,7 @@ export const ProfilePreferencesSection: React.FC<ProfilePreferencesSectionProps>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.settingRow, { borderBottomColor: colors.borderSubtle }]}
+            style={[styles.settingRow, { borderBottomWidth: 0 }]}
             onPress={() => {
               triggerHaptic('light');
               onOpenLegal('privacy');
@@ -993,32 +993,6 @@ export const ProfilePreferencesSection: React.FC<ProfilePreferencesSectionProps>
               </View>
             </View>
             <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
-          </TouchableOpacity>
-
-          {/* Account & Data Deletion Row (Google Play Mandatory Policy: https://thrivingskill.com/delete-account/) */}
-          <TouchableOpacity
-            style={[styles.settingRow, { borderBottomWidth: 0 }]}
-            onPress={() => {
-              triggerHaptic('light');
-              Linking.openURL(Env.ACCOUNT_DELETION_URL).catch(() => {
-                Alert.alert(
-                  isBangla ? 'ওয়েব ডাটা মুছে ফেলার ফর্ম' : 'Web Data Deletion Form',
-                  t('deleteAccountWebPrompt')
-                );
-              });
-            }}
-            accessibilityRole="button"
-            accessibilityLabel={t('dataDeletionRequestWeb')}
-          >
-            <View style={styles.settingLeft}>
-              <Ionicons name="person-remove-outline" size={20} color={colors.textMuted} />
-              <View style={styles.settingTextCol}>
-                <Text style={[styles.settingLabel, { color: colors.text }]}>
-                  {t('dataDeletionRequestWeb')}
-                </Text>
-              </View>
-            </View>
-            <Ionicons name="open-outline" size={16} color={colors.textMuted} />
           </TouchableOpacity>
         </View>
       </View>

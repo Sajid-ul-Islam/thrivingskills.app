@@ -6,11 +6,11 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
-  Image,
   Platform,
   useWindowDimensions,
   Animated,
 } from 'react-native';
+import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -123,7 +123,9 @@ export const CourseQuickPeekModal: React.FC<CourseQuickPeekModalProps> = ({
               <Image
                 source={imageSource}
                 style={styles.mediaImage}
-                fadeDuration={150}
+                contentFit="cover"
+                cachePolicy="memory-disk"
+                transition={150}
                 {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}
               />
 

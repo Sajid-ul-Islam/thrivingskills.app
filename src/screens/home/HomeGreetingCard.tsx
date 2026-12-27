@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, Image, Alert, Platform, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, Alert, Platform, StyleSheet } from 'react-native';
+import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SpringPressable, CircularProgressRing } from '../../components';
@@ -75,6 +76,9 @@ export const HomeGreetingCard: React.FC<HomeGreetingCardProps> = ({
         <Image
           source={getSafeImageSource(user.avatar)}
           style={styles.learnerAvatar}
+          contentFit="cover"
+          cachePolicy="memory-disk"
+          transition={150}
           onError={() => setAvatarError(true)}
           {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}
         />

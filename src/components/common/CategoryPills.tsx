@@ -88,6 +88,7 @@ export const CategoryPills: React.FC<CategoryPillsProps> = ({
       ref={scrollViewRef}
       horizontal
       showsHorizontalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
       contentContainerStyle={styles.container}
       accessibilityRole="tablist"
       {...scrollProps}
