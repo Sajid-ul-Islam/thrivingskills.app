@@ -191,8 +191,8 @@ export const ProfileSupportHub: React.FC<ProfileSupportHubProps> = ({
           accessibilityLabel="Blog and Industry Articles"
         >
           <View style={styles.resourceLeft}>
-            <View style={[styles.resourceIconBg, { backgroundColor: 'rgba(139, 92, 246, 0.12)' }]}>
-              <Ionicons name="newspaper" size={18} color="#8B5CF6" />
+            <View style={[styles.resourceIconBg, { backgroundColor: colors.primaryLight }]}>
+              <Ionicons name="newspaper" size={18} color={colors.primary} />
             </View>
             <View style={styles.resourceTextCol}>
               <Text style={[styles.resourceLabel, { color: colors.text }]}>

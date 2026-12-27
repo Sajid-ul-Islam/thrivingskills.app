@@ -240,10 +240,10 @@ export const AboutContactTab: React.FC<ContactTabProps> = ({
           <View
             style={[
               styles.contactIconBg,
-              { backgroundColor: isDark ? 'rgba(139, 92, 246, 0.16)' : '#FAF5FF' },
+              { backgroundColor: colors.primaryLight },
             ]}
           >
-            <Ionicons name="mail" size={18} color="#8B5CF6" />
+            <Ionicons name="mail" size={18} color={colors.primary} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={[styles.contactLabel, { color: colors.textMuted }]}>

@@ -91,11 +91,11 @@ export const HomeBlogInsightsFeed: React.FC<HomeBlogInsightsFeedProps> = React.m
               <View
                 style={[
                   styles.badgePill,
-                  { backgroundColor: isDark ? 'rgba(59, 130, 246, 0.2)' : '#EFF6FF' },
+                  { backgroundColor: colors.primaryLight },
                 ]}
               >
-                <Ionicons name="newspaper-outline" size={11} color="#3B82F6" />
-                <Text style={[styles.badgeText, { color: '#2563EB' }]}>
+                <Ionicons name="newspaper-outline" size={11} color={colors.primary} />
+                <Text style={[styles.badgeText, { color: colors.primary }]}>
                   {isBangla ? 'ইনসাইটস ও অ্যানালাইসিস' : 'EDITORIAL & INSIGHTS'}
                 </Text>
               </View>

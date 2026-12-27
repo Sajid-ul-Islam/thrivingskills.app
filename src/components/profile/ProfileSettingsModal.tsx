@@ -1065,8 +1065,9 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                   <Switch
                     value={privacyPublic}
                     onValueChange={setPrivacyPublic}
-                    trackColor={{ false: '#CBD5E1', true: colors.primary }}
+                    trackColor={{ false: '#CBD5E1', true: '#E34234' }}
                     thumbColor="#FFFFFF"
+                    {...(Platform.OS === 'web' ? { activeThumbColor: '#FFFFFF' } : {})}
                   />
                 </View>
 
@@ -1082,8 +1083,9 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                   <Switch
                     value={privacyCourses}
                     onValueChange={setPrivacyCourses}
-                    trackColor={{ false: '#CBD5E1', true: colors.primary }}
+                    trackColor={{ false: '#CBD5E1', true: '#E34234' }}
                     thumbColor="#FFFFFF"
+                    {...(Platform.OS === 'web' ? { activeThumbColor: '#FFFFFF' } : {})}
                   />
                 </View>
 
@@ -1099,8 +1101,9 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                   <Switch
                     value={privacyCertificates}
                     onValueChange={setPrivacyCertificates}
-                    trackColor={{ false: '#CBD5E1', true: colors.primary }}
+                    trackColor={{ false: '#CBD5E1', true: '#E34234' }}
                     thumbColor="#FFFFFF"
+                    {...(Platform.OS === 'web' ? { activeThumbColor: '#FFFFFF' } : {})}
                   />
                 </View>
               </View>

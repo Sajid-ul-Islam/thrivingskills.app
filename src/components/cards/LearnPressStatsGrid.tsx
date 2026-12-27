@@ -197,9 +197,9 @@ export const LearnPressStatsGrid: React.FC<LearnPressStatsGridProps> = ({
       titleBn: 'এনরোল্ড কোর্স',
       count: stats.enrolledCount,
       iconName: 'book-outline',
-      color: '#0D9488', // Teal
-      lightBg: 'rgba(13, 148, 136, 0.12)',
-      darkBg: 'rgba(13, 148, 136, 0.22)',
+      color: isDark ? '#F1F5F9' : '#102F53',
+      lightBg: 'rgba(16, 47, 83, 0.08)',
+      darkBg: colors.surfaceSubtle,
     },
     {
       id: 'inprogress',
@@ -208,9 +208,9 @@ export const LearnPressStatsGrid: React.FC<LearnPressStatsGridProps> = ({
       titleBn: 'চলমান কোর্স',
       count: stats.inProgressCount,
       iconName: 'time-outline',
-      color: '#9333EA', // Purple
-      lightBg: 'rgba(147, 51, 234, 0.12)',
-      darkBg: 'rgba(147, 51, 234, 0.22)',
+      color: isDark ? '#93C5FD' : '#1D4476',
+      lightBg: 'rgba(29, 68, 118, 0.1)',
+      darkBg: colors.surfaceSubtle,
     },
     {
       id: 'finished',
@@ -220,8 +220,8 @@ export const LearnPressStatsGrid: React.FC<LearnPressStatsGridProps> = ({
       count: stats.finishedCount,
       iconName: 'ribbon-outline',
       color: '#E34234',
-      lightBg: 'rgba(227, 66, 52, 0.12)',
-      darkBg: 'rgba(227, 66, 52, 0.22)',
+      lightBg: 'rgba(227, 66, 52, 0.1)',
+      darkBg: colors.surfaceSubtle,
     },
     {
       id: 'passed',
@@ -230,9 +230,9 @@ export const LearnPressStatsGrid: React.FC<LearnPressStatsGridProps> = ({
       titleBn: 'উত্তীর্ণ কোর্স',
       count: stats.passedCount,
       iconName: 'checkmark-circle-outline',
-      color: '#16A34A', // Green
-      lightBg: 'rgba(22, 163, 74, 0.12)',
-      darkBg: 'rgba(22, 163, 74, 0.22)',
+      color: isDark ? '#34D399' : '#047857',
+      lightBg: 'rgba(4, 120, 87, 0.1)',
+      darkBg: colors.surfaceSubtle,
     },
     {
       id: 'failed',
@@ -241,9 +241,9 @@ export const LearnPressStatsGrid: React.FC<LearnPressStatsGridProps> = ({
       titleBn: 'অনুত্তীর্ণ কোর্স',
       count: stats.failedCount,
       iconName: 'close-circle-outline',
-      color: '#EF4444', // Red/Coral
-      lightBg: 'rgba(239, 68, 68, 0.12)',
-      darkBg: 'rgba(239, 68, 68, 0.22)',
+      color: isDark ? '#F87171' : '#DC2626',
+      lightBg: 'rgba(220, 38, 38, 0.1)',
+      darkBg: colors.surfaceSubtle,
     },
   ];
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Switch, Alert, Linking } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Switch, Alert, Linking, Platform } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { shape } from '../../theme/shapes';
 import { triggerHaptic } from '../../utils/haptics';
@@ -122,7 +122,7 @@ export const ProfilePreferencesSection: React.FC<ProfilePreferencesSectionProps>
               accessibilityLabel="WordPress Admin Dashboard"
             >
               <View style={styles.settingLeft}>
-                <Ionicons name="speedometer-outline" size={20} color="#EC4899" />
+                <Ionicons name="speedometer-outline" size={20} color={colors.primary} />
                 <View style={styles.settingTextCol}>
                   <Text style={[styles.settingLabel, { color: colors.text }]}>
                     {isBangla ? 'ওয়ার্ডপ্রেস অ্যাডমিন ড্যাশবোর্ড' : 'WordPress Admin Dashboard'}
@@ -144,7 +144,7 @@ export const ProfilePreferencesSection: React.FC<ProfilePreferencesSectionProps>
               accessibilityLabel="Courses and Lessons Management"
             >
               <View style={styles.settingLeft}>
-                <Ionicons name="book-outline" size={20} color="#3B82F6" />
+                <Ionicons name="book-outline" size={20} color={colors.primary} />
                 <View style={styles.settingTextCol}>
                   <Text style={[styles.settingLabel, { color: colors.text }]}>
                     {isBangla ? 'কোর্স ও লেসন ম্যানেজমেন্ট' : 'Courses & Lessons Management'}
@@ -218,7 +218,7 @@ export const ProfilePreferencesSection: React.FC<ProfilePreferencesSectionProps>
               accessibilityLabel="Reports and Analytics"
             >
               <View style={styles.settingLeft}>
-                <Ionicons name="analytics-outline" size={20} color="#8B5CF6" />
+                <Ionicons name="analytics-outline" size={20} color={colors.primary} />
                 <View style={styles.settingTextCol}>
                   <Text style={[styles.settingLabel, { color: colors.text }]}>
                     {isBangla ? 'রিপোর্ট ও অ্যানালিটিক্স' : 'Reports & Analytics'}
@@ -391,7 +391,7 @@ export const ProfilePreferencesSection: React.FC<ProfilePreferencesSectionProps>
             accessibilityLabel={isBangla ? 'অন-ডিভাইস ফাস্ট সার্চ খুলুন' : 'Open On-Device Fast Search'}
           >
             <View style={styles.settingLeft}>
-              <Ionicons name="search" size={20} color="#3B82F6" />
+              <Ionicons name="search" size={20} color={colors.primary} />
               <View style={styles.settingTextCol}>
                 <Text style={[styles.settingLabel, { color: colors.text }]}>
                   {isBangla ? 'অন-ডিভাইস ফাস্ট সার্চ (FTS)' : 'On-Device Fast Search (FTS)'}
@@ -476,8 +476,9 @@ export const ProfilePreferencesSection: React.FC<ProfilePreferencesSectionProps>
                   type: 'info',
                 });
               }}
-              trackColor={{ false: isDark ? '#334155' : '#CBD5E1', true: '#102F53' }}
+              trackColor={{ false: isDark ? '#334155' : '#CBD5E1', true: isDark ? '#E34234' : '#102F53' }}
               thumbColor="#FFFFFF"
+              {...(Platform.OS === 'web' ? { activeThumbColor: '#FFFFFF' } : {})}
             />
           </View>
 
@@ -494,7 +495,7 @@ export const ProfilePreferencesSection: React.FC<ProfilePreferencesSectionProps>
             }
           >
             <View style={styles.settingLeft}>
-              <Ionicons name="videocam-outline" size={20} color="#3B82F6" />
+              <Ionicons name="videocam-outline" size={20} color={colors.primary} />
               <View style={styles.settingTextCol}>
                 <Text style={[styles.settingLabel, { color: colors.text }]}>
                   {isBangla ? 'ভিডিও স্ট্রিমিং কোয়ালিটি' : 'Video Streaming Quality'}
@@ -504,11 +505,11 @@ export const ProfilePreferencesSection: React.FC<ProfilePreferencesSectionProps>
                 </Text>
               </View>
             </View>
-            <View style={[styles.langPill, { backgroundColor: 'rgba(59, 130, 246, 0.12)' }]}>
+            <View style={[styles.langPill, { backgroundColor: colors.primaryLight }]}>
               <Text
                 style={[
                   styles.langPillText,
-                  { color: isDark ? colors.primary : '#1D4ED8', fontWeight: '800' },
+                  { color: colors.primary, fontWeight: '800' },
                 ]}
               >
                 {videoQuality}
@@ -803,7 +804,7 @@ export const ProfilePreferencesSection: React.FC<ProfilePreferencesSectionProps>
               }
             >
               <View style={styles.settingLeft}>
-                <Ionicons name="settings-outline" size={20} color="#EC4899" />
+                <Ionicons name="settings-outline" size={20} color={colors.primary} />
                 <View style={styles.settingTextCol}>
                   <Text style={[styles.settingLabel, { color: colors.text }]}>
                     {isBangla

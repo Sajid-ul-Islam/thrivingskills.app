@@ -10,6 +10,7 @@ import {
   ActivityIndicator,
   Alert,
   Animated,
+  Platform,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -481,7 +482,7 @@ export const StorageManagerModal: React.FC<StorageManagerModalProps> = ({ visibl
                     <Ionicons
                       name="cellular-outline"
                       size={20}
-                      color="#3B82F6"
+                      color={colors.primary}
                       style={{ marginRight: 6 }}
                     />
                     <Text style={[styles.cardTitle, { color: colors.text }]}>Smart Data Saver</Text>
@@ -494,8 +495,9 @@ export const StorageManagerModal: React.FC<StorageManagerModalProps> = ({ visibl
                 <Switch
                   value={isDataSaverEnabled}
                   onValueChange={handleToggleDataSaver}
-                  trackColor={{ false: colors.border, true: colors.primary }}
+                  trackColor={{ false: colors.border, true: isDark ? '#E34234' : '#102F53' }}
                   thumbColor="#FFFFFF"
+                  {...(Platform.OS === 'web' ? { activeThumbColor: '#FFFFFF' } : {})}
                 />
               </View>
             </View>

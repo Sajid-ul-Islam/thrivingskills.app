@@ -58,6 +58,10 @@ export const FullProfileModal: React.FC<FullProfileModalProps> = ({
 }) => {
   const insets = useSafeAreaInsets();
   const editTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { panTranslateY, panHandlers } = useBottomSheetDismiss({
+    visible,
+    onDismiss: onClose,
+  });
 
   useEffect(() => {
     return () => {
@@ -107,11 +111,6 @@ export const FullProfileModal: React.FC<FullProfileModalProps> = ({
       onEditProfile();
     }, 280);
   };
-
-  const { panTranslateY, panHandlers } = useBottomSheetDismiss({
-    visible,
-    onDismiss: onClose,
-  });
 
   return (
     <Modal

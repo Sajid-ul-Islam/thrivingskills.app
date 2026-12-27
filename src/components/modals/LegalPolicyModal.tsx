@@ -159,13 +159,13 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
                 style={[
                   styles.metaBanner,
                   {
-                    backgroundColor: isDark ? 'rgba(59, 130, 246, 0.1)' : '#EFF6FF',
-                    borderColor: '#3B82F644',
+                    backgroundColor: colors.primaryLight,
+                    borderColor: colors.border,
                   },
                 ]}
               >
-                <Ionicons name="information-circle" size={18} color="#3B82F6" />
-                <Text style={[styles.metaBannerText, { color: isDark ? '#93C5FD' : '#1E40AF' }]}>
+                <Ionicons name="information-circle" size={18} color={colors.primary} />
+                <Text style={[styles.metaBannerText, { color: colors.text }]}>
                   Please review our standard Terms & Conditions governing course enrollment,
                   certifications, and acceptable use.
                 </Text>

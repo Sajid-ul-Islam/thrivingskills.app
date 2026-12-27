@@ -41,6 +41,10 @@ export const DeveloperOptionsModal: React.FC<DeveloperOptionsModalProps> = ({
 }) => {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
+  const { panTranslateY, panHandlers } = useBottomSheetDismiss({
+    visible,
+    onDismiss: onClose,
+  });
   const [currentEnv, setCurrentEnv] = useState<ApiEnvironment>(Env.currentEnvironment);
   const [isClearingCache, setIsClearingCache] = useState<boolean>(false);
   const [cacheClearSuccess, setCacheClearSuccess] = useState<boolean>(false);
@@ -133,11 +137,6 @@ export const DeveloperOptionsModal: React.FC<DeveloperOptionsModalProps> = ({
   if ((!__DEV__ && !Env.isDeveloperModeUnlocked) || !visible) {
     return null;
   }
-
-  const { panTranslateY, panHandlers } = useBottomSheetDismiss({
-    visible,
-    onDismiss: onClose,
-  });
 
   return (
     <Modal

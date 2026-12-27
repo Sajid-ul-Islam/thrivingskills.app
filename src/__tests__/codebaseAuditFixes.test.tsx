@@ -412,7 +412,7 @@ describe('Full Codebase Audit Regression Fixes', () => {
     expect(smokeFlow).toContain('"Go back"');
 
     expect(profilePrefsSrc).toContain("'Sign Out'");
-    expect(profilePrefsSrc).toContain("'Sign Out?'");
+    expect(profilePrefsSrc).toContain("'Sign out of this device?'");
     expect(smokeFlow).toContain('"Sign Out"');
     expect(smokeFlow).toContain('"Sign Out?"');
   });

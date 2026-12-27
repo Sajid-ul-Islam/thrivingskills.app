@@ -67,6 +67,10 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   const { isTablet } = useResponsive();
 
   const p = usePaymentCheckout({ visible, course, onClose, onSuccess });
+  const { panTranslateY, panHandlers } = useBottomSheetDismiss({
+    visible,
+    onDismiss: p.checkoutWebUrl ? p.handleBackOrExitCheckout : onClose,
+  });
   if (!course) return null;
 
   const syncStep = p.isAuthenticated ? 2 : 1;
@@ -109,11 +113,6 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     }
     return true;
   };
-
-  const { panTranslateY, panHandlers } = useBottomSheetDismiss({
-    visible,
-    onDismiss: p.checkoutWebUrl ? p.handleBackOrExitCheckout : onClose,
-  });
 
   if (p.checkoutWebUrl) {
     const injectedCheckoutJs = buildCheckoutAutofillScript({

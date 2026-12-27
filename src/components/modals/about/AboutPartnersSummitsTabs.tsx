@@ -16,13 +16,13 @@ export const AboutPartnersTab: React.FC<TabThemeProps> = ({ colors, isDark, isBa
       style={[
         styles.verifiedHeaderBanner,
         {
-          backgroundColor: isDark ? 'rgba(37, 99, 235, 0.12)' : '#EFF6FF',
-          borderColor: '#2563EB44',
+          backgroundColor: colors.primaryLight,
+          borderColor: colors.border,
         },
       ]}
     >
-      <Ionicons name="ribbon" size={20} color="#2563EB" />
-      <Text style={[styles.verifiedHeaderText, { color: isDark ? '#93C5FD' : '#1E40AF' }]}>
+      <Ionicons name="ribbon" size={20} color={colors.primary} />
+      <Text style={[styles.verifiedHeaderText, { color: colors.text }]}>
         {isBangla
           ? 'শীর্ষস্থানীয় বিশ্ববিদ্যালয়, সরকারি উদ্ভাবনী বিভাগ ও শিল্প অংশীদারদের সাথে কার্যকর কোলাবরেশন'
           : 'Strategic Partnerships, Signed MoUs & Academic Co-Organizers'}
