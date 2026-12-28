@@ -6,13 +6,13 @@ import {
   Modal,
   TouchableOpacity,
   ScrollView,
-  Image,
   Linking,
   Platform,
   ActivityIndicator,
   Animated,
   Alert,
 } from 'react-native';
+import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../context/ThemeContext';
@@ -431,7 +431,9 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                       <Image
                         source={getSafeImageSource(thumbnail)}
                         style={styles.thumbnail}
-                        resizeMode="cover"
+                        contentFit="cover"
+                        cachePolicy="memory-disk"
+                        transition={150}
                         {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}
                       />
                     ) : (

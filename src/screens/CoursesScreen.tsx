@@ -580,6 +580,7 @@ export const CoursesScreen: React.FC<CoursesScreenProps> = React.memo(function C
       localSearch,
       searchQuery,
       selectedCategory,
+      openedCategoryId,
       selectedPriceFilter,
       selectedLevel,
       selectedDurationFilter,

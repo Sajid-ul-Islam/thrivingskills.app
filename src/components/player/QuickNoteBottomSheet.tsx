@@ -106,11 +106,11 @@ export const QuickNoteBottomSheet: React.FC<QuickNoteBottomSheetProps> = ({
     onClose();
   };
 
-  const quickTags: Array<{
+  const quickTags: {
     label: string;
     insert: string;
     icon: React.ComponentProps<typeof Ionicons>['name'];
-  }> = [
+  }[] = [
     { label: 'Key Concept', insert: '[Key Concept]', icon: 'bookmark-outline' },
     { label: 'Insight', insert: '[Insight]', icon: 'bulb-outline' },
     { label: 'Review Later', insert: '[Review Later]', icon: 'help-circle-outline' },

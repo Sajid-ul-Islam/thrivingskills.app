@@ -10,9 +10,9 @@ import {
   Linking,
   Share,
   useWindowDimensions,
-  Image,
   ActivityIndicator,
 } from 'react-native';
+import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import YoutubePlayer from 'react-native-youtube-iframe';
@@ -621,6 +621,9 @@ export const YouTubePlayerModal: React.FC<YouTubePlayerModalProps> = ({
                         <Image
                           source={getSafeImageSource(rel.thumbnail)}
                           style={styles.relatedThumb}
+                          contentFit="cover"
+                          cachePolicy="memory-disk"
+                          transition={150}
                           {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}
                         />
                         {rel.duration ? (

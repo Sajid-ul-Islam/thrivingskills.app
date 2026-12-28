@@ -4,7 +4,6 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  Image,
   ScrollView,
   Modal,
   Animated,
@@ -12,6 +11,7 @@ import {
   Linking,
   Alert,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../../context/ThemeContext';
@@ -252,7 +252,7 @@ const BrandDrawerContent: React.FC<
               <Image
                 source={require('../../../assets/icon.png')}
                 style={styles.brandLogo}
-                resizeMode="contain"
+                contentFit="contain"
               />
               <View style={styles.brandTitleCol}>
                 <Text style={[styles.brandTitle, { color: colors.text }]} numberOfLines={1}>

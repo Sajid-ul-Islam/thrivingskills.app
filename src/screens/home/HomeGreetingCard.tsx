@@ -1,8 +1,7 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, Alert, Platform, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, Alert, Platform } from 'react-native';
 import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { SpringPressable, CircularProgressRing } from '../../components';
 import { triggerHaptic } from '../../utils/haptics';
 import { getSafeImageSource } from '../../utils/imageUtils';

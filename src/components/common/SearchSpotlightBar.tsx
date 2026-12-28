@@ -10,11 +10,11 @@ interface SearchSpotlightBarProps {
   onSelectTag?: (tag: string) => void;
 }
 
-const TRENDING_TAGS: Array<{
+const TRENDING_TAGS: {
   label: string;
   query: string;
   icon: React.ComponentProps<typeof Ionicons>['name'];
-}> = [
+}[] = [
   { label: 'Agentic AI', query: 'agentic', icon: 'hardware-chip-outline' },
   { label: 'AI for Business', query: 'ai', icon: 'briefcase-outline' },
   { label: 'Power BI Data', query: 'power bi', icon: 'bar-chart-outline' },
