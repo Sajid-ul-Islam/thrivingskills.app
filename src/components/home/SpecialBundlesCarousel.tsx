@@ -97,7 +97,8 @@ export const SpecialBundlesCarousel: React.FC<SpecialBundlesCarouselProps> = Rea
               >
                 {/* Poster Image */}
                 <View style={styles.posterContainer}>
-                  <Image accessible={false}
+                  <Image
+                    accessible={false}
                     source={getSafeImageSource(item.posterUrl)}
                     style={styles.posterImage}
                     contentFit="cover"

@@ -295,7 +295,8 @@ export const LocalSearchModal: React.FC<LocalSearchModalProps> = ({
                 color={colors.textMuted}
                 style={{ marginRight: 8 }}
               />
-              <TextInput accessibilityLabel="Search courses, lessons, or topics"
+              <TextInput
+                accessibilityLabel="Search courses, lessons, or topics"
                 ref={inputRef}
                 style={[styles.searchInput, { color: colors.text }]}
                 placeholder={

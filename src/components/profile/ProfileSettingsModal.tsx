@@ -601,7 +601,8 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
               <View style={{ paddingVertical: 18, alignItems: 'center' }}>
                 <View style={[styles.avatarWrapBig, { borderColor: colors.primary }]}>
                   {avatarUrl || user?.avatar ? (
-                    <Image accessibilityLabel="Current profile avatar"
+                    <Image
+                      accessibilityLabel="Current profile avatar"
                       source={getSafeImageSource(avatarUrl || user?.avatar)}
                       style={styles.avatarImgBig}
                       {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}
@@ -645,7 +646,8 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                           accessibilityRole="button"
                           accessibilityLabel={p.label}
                         >
-                          <Image accessible={false}
+                          <Image
+                            accessible={false}
                             source={getSafeImageSource(p.uri)}
                             style={styles.presetAvatarImg}
                             {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}
@@ -744,7 +746,8 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                   ]}
                 >
                   {coverPhotoUrl || user?.cover_photo ? (
-                    <Image accessibilityLabel="Current cover photo"
+                    <Image
+                      accessibilityLabel="Current cover photo"
                       source={getSafeImageSource(coverPhotoUrl || user?.cover_photo)}
                       style={StyleSheet.absoluteFill}
                       contentFit="cover"
@@ -792,7 +795,8 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                           accessibilityRole="button"
                           accessibilityLabel={p.label}
                         >
-                          <Image accessible={false}
+                          <Image
+                            accessible={false}
                             source={getSafeImageSource(p.uri)}
                             style={styles.presetCoverImg}
                             {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}

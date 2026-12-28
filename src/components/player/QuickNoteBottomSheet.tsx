@@ -229,7 +229,8 @@ export const QuickNoteBottomSheet: React.FC<QuickNoteBottomSheetProps> = ({
         </View>
 
         {/* Note Input */}
-        <TextInput accessibilityLabel="Lesson note"
+        <TextInput
+          accessibilityLabel="Lesson note"
           style={[
             styles.textInput,
             {

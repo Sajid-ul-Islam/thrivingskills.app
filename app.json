@@ -2,7 +2,7 @@
   "expo": {
     "name": "Thriving Skills",
     "slug": "thrivingskillapp",
-    "version": "1.4.0",
+    "version": "1.4.1",
     "scheme": "thrivingskill",
     "orientation": "default",
     "icon": "./assets/icon.png",
@@ -23,7 +23,7 @@
     },
     "android": {
       "package": "com.thrivingskill.app",
-      "versionCode": 10400,
+      "versionCode": 10401,
       "allowBackup": false,
       "softwareKeyboardLayoutMode": "resize",
       "permissions": [

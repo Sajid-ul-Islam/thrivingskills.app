@@ -483,7 +483,8 @@ export const ProfileCourseSummary: React.FC<ProfileCourseSummaryProps> = ({
                     { backgroundColor: colors.surfaceCard, borderColor: colors.border },
                   ]}
                 >
-                  <Image accessible={false}
+                  <Image
+                    accessible={false}
                     source={getSafeImageSource(course.thumbnail)}
                     style={styles.courseThumb}
                     {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}

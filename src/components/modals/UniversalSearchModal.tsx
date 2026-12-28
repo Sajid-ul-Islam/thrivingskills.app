@@ -289,7 +289,8 @@ export const UniversalSearchModal: React.FC<UniversalSearchModalProps> = ({
         >
           <View style={[styles.searchBar, { backgroundColor: isDark ? '#2C2C2E' : '#F3F4F6' }]}>
             <Ionicons name="search" size={18} color={colors.textMuted} />
-            <TextInput accessibilityLabel="Search Thriving Skills"
+            <TextInput
+              accessibilityLabel="Search Thriving Skills"
               style={[styles.searchInput, { color: colors.text }]}
               placeholder={
                 isBangla ? 'আজকে আপনি কি শিখতে চান?' : 'What do you want to learn today?'
@@ -450,7 +451,8 @@ export const UniversalSearchModal: React.FC<UniversalSearchModalProps> = ({
             >
               {item.thumbnail ? (
                 <View style={styles.thumbWrapper}>
-                  <Image accessible={false}
+                  <Image
+                    accessible={false}
                     source={getSafeImageSource(item.thumbnail)}
                     style={styles.thumb}
                     {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}

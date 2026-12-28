@@ -103,7 +103,8 @@ export const EnrolledCoursesGrid: React.FC<EnrolledCoursesGridProps> = ({
           ]}
         >
           <View style={{ position: 'relative' }}>
-            <Image accessible={false}
+            <Image
+              accessible={false}
               source={getSafeImageSource(course.thumbnail)}
               style={styles.cardImage}
               {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}
@@ -337,7 +338,8 @@ export const HistoryTabPanel: React.FC<{
             { backgroundColor: colors.surfaceCard, borderColor: colors.border },
           ]}
         >
-          <Image accessible={false}
+          <Image
+            accessible={false}
             source={getSafeImageSource(item.course.thumbnail)}
             style={styles.cardImage}
             {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}
@@ -665,7 +667,8 @@ export const SavedTabPanel: React.FC<{
                 isBangla ? `${course.title} কোর্স খুলুন` : `Open saved course ${course.title}`
               }
             >
-              <Image accessible={false}
+              <Image
+                accessible={false}
                 source={getSafeImageSource(course.thumbnail)}
                 style={styles.savedThumb}
                 {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}

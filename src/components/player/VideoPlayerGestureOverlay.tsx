@@ -1,11 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  LayoutChangeEvent,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, LayoutChangeEvent } from 'react-native';
 import Animated, {
   cancelAnimation,
   interpolate,
@@ -268,26 +262,26 @@ export const VideoPlayerGestureOverlay: React.FC<VideoPlayerGestureOverlayProps>
       </GestureDetector>
 
       {/* DOUBLE TAP REWIND RIPPLE (LEFT) */}
-        {leftRippleActive && (
-          <Animated.View
-            style={[styles.seekRippleBubble, styles.leftRipplePos, leftRippleStyle]}
-            pointerEvents="none"
-          >
-            <Ionicons name="play-back" size={28} color="#FFFFFF" />
-            <Text style={styles.seekRippleText}>10s</Text>
-          </Animated.View>
-        )}
+      {leftRippleActive && (
+        <Animated.View
+          style={[styles.seekRippleBubble, styles.leftRipplePos, leftRippleStyle]}
+          pointerEvents="none"
+        >
+          <Ionicons name="play-back" size={28} color="#FFFFFF" />
+          <Text style={styles.seekRippleText}>10s</Text>
+        </Animated.View>
+      )}
 
-        {/* DOUBLE TAP FORWARD RIPPLE (RIGHT) */}
-        {rightRippleActive && (
-          <Animated.View
-            style={[styles.seekRippleBubble, styles.rightRipplePos, rightRippleStyle]}
-            pointerEvents="none"
-          >
-            <Ionicons name="play-forward" size={28} color="#FFFFFF" />
-            <Text style={styles.seekRippleText}>10s</Text>
-          </Animated.View>
-        )}
+      {/* DOUBLE TAP FORWARD RIPPLE (RIGHT) */}
+      {rightRippleActive && (
+        <Animated.View
+          style={[styles.seekRippleBubble, styles.rightRipplePos, rightRippleStyle]}
+          pointerEvents="none"
+        >
+          <Ionicons name="play-forward" size={28} color="#FFFFFF" />
+          <Text style={styles.seekRippleText}>10s</Text>
+        </Animated.View>
+      )}
 
       {/* SCREEN LOCKED FLOATING PADLOCK BADGE */}
       {isLocked ? (
@@ -569,7 +563,7 @@ export const VideoPlayerGestureOverlay: React.FC<VideoPlayerGestureOverlayProps>
           </View>
         )
       )}
-      </View>
+    </View>
   );
 };
 

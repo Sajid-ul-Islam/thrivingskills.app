@@ -331,7 +331,8 @@ export const EbookModal: React.FC<EbookModalProps> = ({
               color={colors.textMuted}
               style={{ marginRight: 8 }}
             />
-            <TextInput accessibilityLabel="Search handbooks and guides"
+            <TextInput
+              accessibilityLabel="Search handbooks and guides"
               style={[styles.searchInput, { color: colors.text }]}
               placeholder={isBangla ? 'ই-বুক অনুসন্ধান করুন...' : 'Search handbooks & guides...'}
               placeholderTextColor={colors.textMuted}

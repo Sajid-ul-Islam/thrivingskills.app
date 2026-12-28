@@ -9,6 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+---
+
+## [1.4.1] - 2026-12-28
+
+### ✨ Motion, Video Player, Accessibility & Native Upgrades
+- **UI-Thread Gestures & Motion (`react-native-reanimated` 4.7.1 + `react-native-gesture-handler` ~3.3.0):**
+  - Wrapped root `App.tsx` in `<GestureHandlerRootView>` and enabled iOS ProMotion (`CADisableMinimumFrameDurationOnPhone: true`).
+  - Migrated `ModernSnackbar`, `ActionToast`, `IosActionNotificationPanel`, `FloatingCrmWidget`, and `VideoPlayerGestureOverlay` to UI-thread Reanimated shared values and Gesture Handler (using `scheduleOnRN`).
+  - Added `REANIMATED_SPRING` tokens in `src/theme/motion.ts` and `useReducedMotion()` support across skeletons, live audio waveform, and toast/sheet animations.
+- **Video Player & Native Modules:**
+  - Bundled `expo-screen-orientation` (`~58.0.4`) and `expo-keep-awake` (`~58.0.4`) for landscape rotation lock and screen wake-lock during lesson playback.
+  - Disabled native WebView fullscreen takeover (`allowsFullscreenVideo={false}`) and unsupported Vimeo in-iframe PiP button; unified `YouTubePlayerModal` onto shared `videoEmbedHtml`.
+  - Removed unused `react-native-youtube-iframe` dependency.
+- **Accessibility, Security & Code Hygiene:**
+  - Hardened WebViews, guarded dev-only logs with `__DEV__`, added `@Volatile` flags and coroutine dispatcher injection + `CancellationException` rethrow in Kotlin native modules.
+  - Added explicit `accessibilityLabel` on all 63 `<TextInput>` elements and labels/`accessible={false}` on all 48 `<Image>` elements, explicit `'en-US'` locale formatting, and tighter copy.
+  - Ran Prettier formatting across the full TypeScript/TSX codebase to keep CI green.
+
 ### 🔒 Security, Auth & Server-Authoritative Learning Hardening
 - **Backend-Authoritative Review, Certificates & Cross-Device Sync (Gap 1)**:
   - Added `/learning-state`, `/courses/{id}/submit-review`, and `/certificates/verify` REST endpoints in `ts-mobile-bridge.php` so course completion and reviews are verified and persisted on WordPress before issuing certificates.

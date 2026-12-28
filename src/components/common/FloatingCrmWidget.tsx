@@ -237,10 +237,7 @@ export const FloatingCrmWidget: React.FC<FloatingCrmWidgetProps> = React.memo(
         return;
       }
       pulseAnim.value = withRepeat(
-        withSequence(
-          withTiming(1.06, { duration: 1300 }),
-          withTiming(1, { duration: 1300 })
-        ),
+        withSequence(withTiming(1.06, { duration: 1300 }), withTiming(1, { duration: 1300 })),
         -1,
         false
       );
@@ -783,10 +780,7 @@ export const FloatingCrmWidget: React.FC<FloatingCrmWidgetProps> = React.memo(
                   />
 
                   {/* 1. WhatsApp Icon Layer */}
-                  <Animated.View
-                    pointerEvents="none"
-                    style={[styles.iconLayer, whatsappIconStyle]}
-                  >
+                  <Animated.View pointerEvents="none" style={[styles.iconLayer, whatsappIconStyle]}>
                     <Ionicons name="logo-whatsapp" size={26} color={colors.onAccent} />
                   </Animated.View>
 

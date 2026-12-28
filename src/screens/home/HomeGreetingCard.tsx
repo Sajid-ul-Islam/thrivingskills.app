@@ -71,7 +71,8 @@ export const HomeGreetingCard: React.FC<HomeGreetingCardProps> = ({
       activeScale={0.92}
     >
       {user?.avatar && !avatarError ? (
-        <Image accessibilityLabel="Profile photo"
+        <Image
+          accessibilityLabel="Profile photo"
           source={getSafeImageSource(user.avatar)}
           style={styles.learnerAvatar}
           contentFit="cover"

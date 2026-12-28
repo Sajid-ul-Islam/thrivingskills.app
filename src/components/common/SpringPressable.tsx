@@ -131,8 +131,7 @@ export const SpringPressable: React.FC<SpringPressableProps> = ({
   const shouldFlash =
     flashAccent !== undefined
       ? flashAccent
-      : innerStyle.backgroundColor === '#102F53' ||
-        innerStyle.backgroundColor === colors.primary;
+      : innerStyle.backgroundColor === '#102F53' || innerStyle.backgroundColor === colors.primary;
 
   const handlePressIn = (event: GestureResponderEvent) => {
     if (!disabled) {

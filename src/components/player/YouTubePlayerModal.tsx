@@ -677,7 +677,8 @@ export const YouTubePlayerModal: React.FC<YouTubePlayerModalProps> = ({
                       accessibilityLabel={`Play masterclass: ${rel.title}`}
                     >
                       <View style={styles.relatedThumbContainer}>
-                        <Image accessible={false}
+                        <Image
+                          accessible={false}
                           source={getSafeImageSource(rel.thumbnail)}
                           style={styles.relatedThumb}
                           contentFit="cover"

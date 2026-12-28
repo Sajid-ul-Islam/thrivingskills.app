@@ -49,7 +49,8 @@ export const CoursesSearchSection: React.FC<{
       ]}
     >
       <Ionicons name="search" size={18} color={colors.textMuted} />
-      <TextInput accessibilityLabel="Search courses"
+      <TextInput
+        accessibilityLabel="Search courses"
         ref={searchInputRef}
         style={[styles.searchInput, { color: colors.text }]}
         placeholder={

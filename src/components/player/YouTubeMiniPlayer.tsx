@@ -91,7 +91,8 @@ export const YouTubeMiniPlayer: React.FC<YouTubeMiniPlayerProps> = ({ bottomOffs
         accessibilityLabel={`Resume watching ${activeVideo.title}`}
       >
         <View style={styles.thumbnailWrapper}>
-          <Image accessible={false}
+          <Image
+            accessible={false}
             source={getSafeImageSource(activeVideo.thumbnail)}
             style={styles.thumbnail}
             {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}

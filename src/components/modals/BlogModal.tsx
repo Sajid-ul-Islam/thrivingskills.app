@@ -300,7 +300,8 @@ export const BlogModal: React.FC<BlogModalProps> = ({ visible, onClose, initialP
                 ]}
               >
                 <Ionicons name="search" size={18} color={colors.textMuted} />
-                <TextInput accessibilityLabel="Search articles"
+                <TextInput
+                  accessibilityLabel="Search articles"
                   style={[styles.searchInput, { color: colors.text }]}
                   placeholder={
                     isBangla
@@ -372,7 +373,8 @@ export const BlogModal: React.FC<BlogModalProps> = ({ visible, onClose, initialP
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.readerContent}
           >
-            <Image accessibilityLabel={activeArticle.title || "Article banner"}
+            <Image
+              accessibilityLabel={activeArticle.title || 'Article banner'}
               source={getSafeImageSource(activeArticle.imageUrl)}
               style={styles.articleHero}
               {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}
@@ -462,7 +464,8 @@ export const BlogModal: React.FC<BlogModalProps> = ({ visible, onClose, initialP
                   accessibilityRole="button"
                   accessibilityLabel={`Read article: ${article.title}`}
                 >
-                  <Image accessible={false}
+                  <Image
+                    accessible={false}
                     source={getSafeImageSource(article.imageUrl)}
                     style={styles.cardThumb}
                     {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}

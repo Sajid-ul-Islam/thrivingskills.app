@@ -122,8 +122,7 @@ export function useBottomSheetDismiss({
         return gestureState.dy > 6 && Math.abs(gestureState.dy) > Math.abs(gestureState.dx) * 1.15;
       },
       onPanResponderMove: (_, gestureState) => {
-        const dampedY =
-          gestureState.dy < 0 ? gestureState.dy * 0.12 : gestureState.dy;
+        const dampedY = gestureState.dy < 0 ? gestureState.dy * 0.12 : gestureState.dy;
         panTranslateY.setValue(dampedY);
       },
       onPanResponderRelease: (_, gestureState) => {

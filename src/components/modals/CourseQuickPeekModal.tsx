@@ -122,7 +122,8 @@ export const CourseQuickPeekModal: React.FC<CourseQuickPeekModalProps> = ({
           >
             {/* 4:3 Course Media Banner */}
             <View style={[styles.mediaWrapper, { backgroundColor: colors.surfaceSubtle }]}>
-              <Image accessibilityLabel={course.title || "Course thumbnail"}
+              <Image
+                accessibilityLabel={course.title || 'Course thumbnail'}
                 source={imageSource}
                 style={styles.mediaImage}
                 contentFit="cover"
@@ -174,7 +175,12 @@ export const CourseQuickPeekModal: React.FC<CourseQuickPeekModalProps> = ({
 
               {/* Instructor Row */}
               <View style={styles.instructorRow}>
-                <Image accessibilityLabel={course.instructor?.name ? `${course.instructor.name} avatar` : "Instructor avatar"}
+                <Image
+                  accessibilityLabel={
+                    course.instructor?.name
+                      ? `${course.instructor.name} avatar`
+                      : 'Instructor avatar'
+                  }
                   source={getInstructorAvatarSource(
                     course.instructor?.name,
                     course.instructor?.avatar

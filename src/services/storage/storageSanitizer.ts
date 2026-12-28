@@ -31,7 +31,9 @@ export class StorageSanitizer {
         return;
       }
 
-      if (__DEV__) { console.log('[StorageSanitizer] Running comprehensive legacy storage sanitization...'); }
+      if (__DEV__) {
+        console.log('[StorageSanitizer] Running comprehensive legacy storage sanitization...');
+      }
 
       // 1. Sanitize cached user profile in local storage
       await this.sanitizeUserAvatar();
@@ -51,7 +53,9 @@ export class StorageSanitizer {
 
       // 6. Mark sanitization as complete for this build version
       await AsyncStorage.setItem(STORAGE_CLEANUP_VERSION, new Date().toISOString());
-      if (__DEV__) { console.log('[StorageSanitizer] Local storage successfully sanitized of all mock data.'); }
+      if (__DEV__) {
+        console.log('[StorageSanitizer] Local storage successfully sanitized of all mock data.');
+      }
     } catch (err) {
       console.warn('[StorageSanitizer] Sanitization check encountered non-fatal error:', err);
     }
@@ -78,7 +82,9 @@ export class StorageSanitizer {
           if (isMockAvatar) {
             user.avatar = '';
             await AsyncStorage.setItem(storageKey, JSON.stringify(user));
-            if (__DEV__) { console.log('[StorageSanitizer] Purged legacy mock avatar from local user profile.'); }
+            if (__DEV__) {
+              console.log('[StorageSanitizer] Purged legacy mock avatar from local user profile.');
+            }
           }
         }
       }
@@ -117,7 +123,9 @@ export class StorageSanitizer {
 
             if (cleanList.length !== list.length) {
               await AsyncStorage.setItem(key, JSON.stringify(cleanList));
-              if (__DEV__) { console.log(`[StorageSanitizer] Cleaned mock Q&A items from ${key}`); }
+              if (__DEV__) {
+                console.log(`[StorageSanitizer] Cleaned mock Q&A items from ${key}`);
+              }
             }
           }
         } catch {}
@@ -165,7 +173,9 @@ export class StorageSanitizer {
                 return true;
               });
               await AsyncStorage.setItem(key, JSON.stringify(parsed));
-              if (__DEV__) { console.log(`[StorageSanitizer] Sanitized cached review data in ${key}`); }
+              if (__DEV__) {
+                console.log(`[StorageSanitizer] Sanitized cached review data in ${key}`);
+              }
             } else if (Array.isArray(parsed)) {
               const clean = parsed.filter((item: any) => {
                 const avatar = item?.userAvatar || item?.authorAvatar || '';
@@ -182,7 +192,9 @@ export class StorageSanitizer {
                 return true;
               });
               await AsyncStorage.setItem(key, JSON.stringify(clean));
-              if (__DEV__) { console.log(`[StorageSanitizer] Sanitized review items in ${key}`); }
+              if (__DEV__) {
+                console.log(`[StorageSanitizer] Sanitized review items in ${key}`);
+              }
             }
           }
         } catch {}

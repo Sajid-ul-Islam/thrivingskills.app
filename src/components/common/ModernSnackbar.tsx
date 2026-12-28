@@ -112,7 +112,15 @@ export const ModernSnackbar: React.FC<ModernSnackbarProps> = ({
       cancelAnimation(opacity);
       cancelAnimation(progress);
     };
-  }, [snackbarId, snackbarDurationMs, snackbarShowProgress, reduceMotion, translateY, opacity, progress]);
+  }, [
+    snackbarId,
+    snackbarDurationMs,
+    snackbarShowProgress,
+    reduceMotion,
+    translateY,
+    opacity,
+    progress,
+  ]);
 
   const wrapperAnimatedStyle = useAnimatedStyle(() => ({
     opacity: opacity.value,
@@ -138,11 +146,7 @@ export const ModernSnackbar: React.FC<ModernSnackbarProps> = ({
   return (
     <GestureDetector gesture={panGesture}>
       <Animated.View
-        style={[
-          styles.wrapper,
-          { bottom: resolvedBottom },
-          wrapperAnimatedStyle,
-        ]}
+        style={[styles.wrapper, { bottom: resolvedBottom }, wrapperAnimatedStyle]}
         pointerEvents="box-none"
       >
         <View style={styles.container} accessibilityRole="alert" accessibilityLiveRegion="polite">

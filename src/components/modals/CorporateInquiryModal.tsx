@@ -468,7 +468,8 @@ export const CorporateInquiryModal: React.FC<CorporateInquiryModalProps> = ({
                   <Text style={[typography.h6, styles.label, { color: colors.text }]}>
                     Company / Organization Name *
                   </Text>
-                  <TextInput accessibilityLabel="Company or organization name"
+                  <TextInput
+                    accessibilityLabel="Company or organization name"
                     style={[
                       styles.input,
                       {
@@ -494,7 +495,8 @@ export const CorporateInquiryModal: React.FC<CorporateInquiryModalProps> = ({
                   <Text style={[typography.h6, styles.label, { color: colors.text }]}>
                     Your Name & Title *
                   </Text>
-                  <TextInput accessibilityLabel="Contact name and role"
+                  <TextInput
+                    accessibilityLabel="Contact name and role"
                     style={[
                       styles.input,
                       {
@@ -520,7 +522,8 @@ export const CorporateInquiryModal: React.FC<CorporateInquiryModalProps> = ({
                   <Text style={[typography.h6, styles.label, { color: colors.text }]}>
                     Corporate Work Email *
                   </Text>
-                  <TextInput accessibilityLabel="Work email address"
+                  <TextInput
+                    accessibilityLabel="Work email address"
                     style={[
                       styles.input,
                       {
@@ -548,7 +551,8 @@ export const CorporateInquiryModal: React.FC<CorporateInquiryModalProps> = ({
                   <Text style={[typography.h6, styles.label, { color: colors.text }]}>
                     Phone / WhatsApp (Optional)
                   </Text>
-                  <TextInput accessibilityLabel="Contact phone number"
+                  <TextInput
+                    accessibilityLabel="Contact phone number"
                     style={[
                       styles.input,
                       {

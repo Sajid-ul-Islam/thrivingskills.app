@@ -3,7 +3,7 @@
 > **Single Source of Truth** for what is implemented in source code, wired to live backend endpoints, covered by automated tests, and verified on Staging/Production.  
 > Consolidates and supersedes conflicting claims across legacy planning and feature documents.
 
-- **App Release Version**: 1.4.0 (Build 10400) *(enforced via `scripts/sync_version.js` from `package.json`)*
+- **App Release Version**: 1.4.1 (Build 10401) *(enforced via `scripts/sync_version.js` from `package.json`)*
 - **Companion Plugin (Repository)**: `ts-mobile-bridge v1.4.0` ([ts-mobile-bridge.php](../backend-plugin/ts-mobile-bridge/ts-mobile-bridge.php))
 - **Companion Plugin (Staging Observed 2026-11-28)**: **`ts-mobile-bridge v1.4.0` deployed & Active on `https://staging.thrivingskill.com`** (`/config` reports `plugin_version: 1.4.0`, `latest_version: 1.4.0`; Admin Analytics dashboard + REST endpoints live; `node scripts/test_layer2_staging_integration.js --strict-companion --journey` passed **76 PASS | 0 WARN | 0 SKIP | 0 FAIL** with 100%-completed Course `#49518` & verified Certificate `14bcaee91d0afcdd34e3cf288ebe23aa`; non-admin `subscriber` (`ts_qa_subscriber`, User ID `24933`) `403` paywall & admin guard verified live; legacy `Thriving Skills Mobile Bridge 1.0.0` Inactive; **Production (`https://thrivingskill.com`) awaits promotion** after completing SSLCommerz sandbox payment test & Layer 3 physical device QA).
 

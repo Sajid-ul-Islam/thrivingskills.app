@@ -122,7 +122,8 @@ export const PartnerLogoMarquee: React.FC<PartnerLogoMarqueeProps> = React.memo(
               accessibilityRole="image"
               accessibilityLabel={`${item.name} logo`}
             >
-              <Image accessibilityLabel={item.name || "Partner logo"}
+              <Image
+                accessibilityLabel={item.name || 'Partner logo'}
                 source={getSafeImageSource(item.logoUrl)}
                 style={styles.logoImage}
                 contentFit="contain"

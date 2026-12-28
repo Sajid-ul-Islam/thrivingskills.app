@@ -288,7 +288,8 @@ export const InstructorsModal: React.FC<InstructorsModalProps> = ({
             ]}
           >
             <Ionicons name="search" size={17} color={colors.textMuted} style={{ marginRight: 8 }} />
-            <TextInput accessibilityLabel="Search instructors"
+            <TextInput
+              accessibilityLabel="Search instructors"
               style={[styles.searchInput, { color: colors.text }]}
               placeholder={
                 isBangla ? 'নাম, পদবি বা দক্ষতা দিয়ে খুঁজুন...' : 'Search by name, role, or skill...'
@@ -645,7 +646,8 @@ export const InstructorsModal: React.FC<InstructorsModalProps> = ({
                     <View style={styles.statItem}>
                       <Ionicons name="people-outline" size={14} color={colors.textMuted} />
                       <Text style={[styles.statText, { color: colors.text }]}>
-                        {author.studentsCount.toLocaleString('en-US')} {isBangla ? 'শিক্ষার্থী' : 'Students'}
+                        {author.studentsCount.toLocaleString('en-US')}{' '}
+                        {isBangla ? 'শিক্ষার্থী' : 'Students'}
                       </Text>
                     </View>
                   </View>

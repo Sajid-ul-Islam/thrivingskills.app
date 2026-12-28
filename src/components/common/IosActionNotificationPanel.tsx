@@ -1,12 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Platform,
-  Linking,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Platform, Linking } from 'react-native';
 import Animated, {
   Easing,
   cancelAnimation,
@@ -247,135 +240,140 @@ export const IosActionNotificationPanel: React.FC<IosActionNotificationPanelProp
         ]}
         pointerEvents="box-none"
       >
-      <View
-        style={[
-          styles.container,
-          {
-            backgroundColor: isDark ? 'rgba(30, 41, 59, 0.96)' : 'rgba(255, 255, 255, 0.97)',
-            borderColor: isDark ? '#334155' : 'rgba(0, 0, 0, 0.08)',
-          },
-          isIos ? styles.iosShadow : styles.androidElevation,
-        ]}
-      >
-        {/* Top iOS Header Row */}
-        <View style={styles.headerRow}>
-          <View style={styles.appIdentity}>
-            <View style={[styles.appIconBadge, { backgroundColor: '#102F53' }]}>
-              <Ionicons name="sparkles" size={10} color="#E34234" />
-            </View>
-            <Text style={[styles.appName, { color: isDark ? '#94A3B8' : '#64748B' }]}>
-              THRIVING <Text style={{ color: '#E34234' }}>SKILLS</Text>
-            </Text>
-            <Text style={[styles.headerBullet, { color: isDark ? '#64748B' : '#94A3B8' }]}>•</Text>
-            <Text style={[styles.timeNow, { color: isDark ? '#94A3B8' : '#64748B' }]}>now</Text>
-          </View>
-
-          <View
-            style={[
-              styles.typeBadgePill,
-              { backgroundColor: badge.bg, flexDirection: 'row', alignItems: 'center', gap: 4 },
-            ]}
-          >
-            <Ionicons name={badge.icon} size={11} color={badge.text} />
-            <Text style={[styles.typeBadgeText, { color: badge.text }]}>{badge.label}</Text>
-          </View>
-        </View>
-
-        {/* Content Body Row */}
-        <TouchableOpacity
-          style={styles.contentBody}
-          onPress={handlePrimaryAction}
-          activeOpacity={0.88}
-          accessibilityRole="button"
-          accessibilityLabel={`${title}, ${body}`}
+        <View
+          style={[
+            styles.container,
+            {
+              backgroundColor: isDark ? 'rgba(30, 41, 59, 0.96)' : 'rgba(255, 255, 255, 0.97)',
+              borderColor: isDark ? '#334155' : 'rgba(0, 0, 0, 0.08)',
+            },
+            isIos ? styles.iosShadow : styles.androidElevation,
+          ]}
         >
-          {thumbnail && !thumbError ? (
-            <Image accessible={false}
-              source={getSafeImageSource(thumbnail)}
-              style={styles.thumbnail}
-              contentFit="cover"
-              onError={() => setThumbError(true)}
-              {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}
-            />
-          ) : (
-            <View style={[styles.fallbackIcon, { backgroundColor: badge.bg }]}>
-              <Ionicons name={badge.icon} size={22} color={badge.text} />
-            </View>
-          )}
-
-          <View style={styles.textColumn}>
-            <Text style={[styles.title, { color: colors.text }]} numberOfLines={1}>
-              {title}
-            </Text>
-            <Text style={[styles.message, { color: colors.textMuted }]} numberOfLines={2}>
-              {body}
-            </Text>
-
-            {discountPercent ? (
-              <View style={styles.discountPillRow}>
-                <View style={styles.discountPill}>
-                  <Text style={styles.discountPillText}>-{discountPercent}% OFF</Text>
-                </View>
-                {salePrice ? (
-                  <Text style={[styles.priceTag, { color: colors.primary }]}>৳{salePrice}</Text>
-                ) : null}
+          {/* Top iOS Header Row */}
+          <View style={styles.headerRow}>
+            <View style={styles.appIdentity}>
+              <View style={[styles.appIconBadge, { backgroundColor: '#102F53' }]}>
+                <Ionicons name="sparkles" size={10} color="#E34234" />
               </View>
-            ) : null}
-          </View>
-        </TouchableOpacity>
+              <Text style={[styles.appName, { color: isDark ? '#94A3B8' : '#64748B' }]}>
+                THRIVING <Text style={{ color: '#E34234' }}>SKILLS</Text>
+              </Text>
+              <Text style={[styles.headerBullet, { color: isDark ? '#64748B' : '#94A3B8' }]}>
+                •
+              </Text>
+              <Text style={[styles.timeNow, { color: isDark ? '#94A3B8' : '#64748B' }]}>now</Text>
+            </View>
 
-        {/* Action Button Panel (iOS Actionable Notification Panel) */}
-        <View style={[styles.actionPanel, { borderTopColor: isDark ? '#334155' : '#F1F5F9' }]}>
+            <View
+              style={[
+                styles.typeBadgePill,
+                { backgroundColor: badge.bg, flexDirection: 'row', alignItems: 'center', gap: 4 },
+              ]}
+            >
+              <Ionicons name={badge.icon} size={11} color={badge.text} />
+              <Text style={[styles.typeBadgeText, { color: badge.text }]}>{badge.label}</Text>
+            </View>
+          </View>
+
+          {/* Content Body Row */}
           <TouchableOpacity
-            style={[styles.primaryActionBtn, { backgroundColor: colors.primary }]}
+            style={styles.contentBody}
             onPress={handlePrimaryAction}
+            activeOpacity={0.88}
             accessibilityRole="button"
-            accessibilityLabel={type === 'offer' ? 'Claim offer' : 'View course'}
+            accessibilityLabel={`${title}, ${body}`}
           >
-            <Ionicons
-              name={type === 'offer' ? 'flash' : type === 'update' ? 'open-outline' : 'play-circle'}
-              size={15}
-              color={colors.onPrimary}
-              style={{ marginRight: 6 }}
-            />
-            <Text style={[styles.primaryActionText, { color: colors.onPrimary }]}>
-              {type === 'offer'
-                ? 'অফারটি দেখুন'
-                : type === 'recommendation'
-                  ? 'কোর্স শুরু করুন'
-                  : type === 'update'
-                    ? 'ইনসাইট পড়ুন'
-                    : 'বিস্তারিত দেখুন'}
-            </Text>
+            {thumbnail && !thumbError ? (
+              <Image
+                accessible={false}
+                source={getSafeImageSource(thumbnail)}
+                style={styles.thumbnail}
+                contentFit="cover"
+                onError={() => setThumbError(true)}
+                {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}
+              />
+            ) : (
+              <View style={[styles.fallbackIcon, { backgroundColor: badge.bg }]}>
+                <Ionicons name={badge.icon} size={22} color={badge.text} />
+              </View>
+            )}
+
+            <View style={styles.textColumn}>
+              <Text style={[styles.title, { color: colors.text }]} numberOfLines={1}>
+                {title}
+              </Text>
+              <Text style={[styles.message, { color: colors.textMuted }]} numberOfLines={2}>
+                {body}
+              </Text>
+
+              {discountPercent ? (
+                <View style={styles.discountPillRow}>
+                  <View style={styles.discountPill}>
+                    <Text style={styles.discountPillText}>-{discountPercent}% OFF</Text>
+                  </View>
+                  {salePrice ? (
+                    <Text style={[styles.priceTag, { color: colors.primary }]}>৳{salePrice}</Text>
+                  ) : null}
+                </View>
+              ) : null}
+            </View>
           </TouchableOpacity>
 
-          {courseId && onBookmarkCourse ? (
+          {/* Action Button Panel (iOS Actionable Notification Panel) */}
+          <View style={[styles.actionPanel, { borderTopColor: isDark ? '#334155' : '#F1F5F9' }]}>
             <TouchableOpacity
-              style={[styles.secondaryActionBtn, { borderColor: colors.border }]}
-              onPress={handleBookmarkAction}
+              style={[styles.primaryActionBtn, { backgroundColor: colors.primary }]}
+              onPress={handlePrimaryAction}
               accessibilityRole="button"
-              accessibilityLabel="Bookmark course"
+              accessibilityLabel={type === 'offer' ? 'Claim offer' : 'View course'}
             >
               <Ionicons
-                name="bookmark-outline"
+                name={
+                  type === 'offer' ? 'flash' : type === 'update' ? 'open-outline' : 'play-circle'
+                }
                 size={15}
-                color={colors.text}
-                style={{ marginRight: 4 }}
+                color={colors.onPrimary}
+                style={{ marginRight: 6 }}
               />
-              <Text style={[styles.secondaryActionText, { color: colors.text }]}>সেভ করুন</Text>
+              <Text style={[styles.primaryActionText, { color: colors.onPrimary }]}>
+                {type === 'offer'
+                  ? 'অফারটি দেখুন'
+                  : type === 'recommendation'
+                    ? 'কোর্স শুরু করুন'
+                    : type === 'update'
+                      ? 'ইনসাইট পড়ুন'
+                      : 'বিস্তারিত দেখুন'}
+              </Text>
             </TouchableOpacity>
-          ) : null}
 
-          <TouchableOpacity
-            style={styles.dismissBtn}
-            onPress={dismissNotification}
-            accessibilityRole="button"
-            accessibilityLabel="Dismiss notification"
-          >
-            <Ionicons name="close" size={18} color={colors.textMuted} />
-          </TouchableOpacity>
+            {courseId && onBookmarkCourse ? (
+              <TouchableOpacity
+                style={[styles.secondaryActionBtn, { borderColor: colors.border }]}
+                onPress={handleBookmarkAction}
+                accessibilityRole="button"
+                accessibilityLabel="Bookmark course"
+              >
+                <Ionicons
+                  name="bookmark-outline"
+                  size={15}
+                  color={colors.text}
+                  style={{ marginRight: 4 }}
+                />
+                <Text style={[styles.secondaryActionText, { color: colors.text }]}>সেভ করুন</Text>
+              </TouchableOpacity>
+            ) : null}
+
+            <TouchableOpacity
+              style={styles.dismissBtn}
+              onPress={dismissNotification}
+              accessibilityRole="button"
+              accessibilityLabel="Dismiss notification"
+            >
+              <Ionicons name="close" size={18} color={colors.textMuted} />
+            </TouchableOpacity>
+          </View>
         </View>
-      </View>
       </Animated.View>
     </GestureDetector>
   );

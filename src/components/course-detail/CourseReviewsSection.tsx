@@ -41,7 +41,8 @@ const ReviewAvatar: React.FC<{
   }
 
   return (
-    <Image accessible={false}
+    <Image
+      accessible={false}
       source={getSafeImageSource(uri)}
       style={styles.reviewAvatar}
       onError={() => setError(true)}

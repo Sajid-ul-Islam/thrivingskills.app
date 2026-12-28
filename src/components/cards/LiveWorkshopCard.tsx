@@ -86,7 +86,8 @@ export const LiveWorkshopCard: React.FC<LiveWorkshopCardProps> = ({ workshop }) 
       ]}
     >
       <View style={styles.imageWrapper}>
-        <Image accessible={false}
+        <Image
+          accessible={false}
           source={imageSource}
           style={styles.thumbnail}
           contentFit={thumbError || !workshop.thumbnail ? 'contain' : 'cover'}
@@ -159,7 +160,8 @@ export const LiveWorkshopCard: React.FC<LiveWorkshopCardProps> = ({ workshop }) 
         </View>
 
         <View style={styles.speakerRow}>
-          <Image accessible={false}
+          <Image
+            accessible={false}
             source={speakerAvatarSource}
             style={styles.speakerAvatar}
             contentFit={speakerAvatarError || !workshop.speaker.avatar ? 'contain' : 'cover'}

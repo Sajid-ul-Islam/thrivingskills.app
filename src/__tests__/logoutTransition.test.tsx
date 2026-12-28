@@ -169,9 +169,7 @@ describe('Full App Logout UI Transition (Android Fabric Modal Race Regression)',
       expect(view.getByTestId('auth-modal-overlay')).toBeTruthy();
       expect(view.getByText('Welcome Back, Professional')).toBeTruthy();
       expect(view.getByText('Sign In with Credentials')).toBeTruthy();
-      expect(
-        view.getByText('Signed out', { includeHiddenElements: true })
-      ).toBeTruthy();
+      expect(view.getByText('Signed out', { includeHiddenElements: true })).toBeTruthy();
     });
 
     const boundaryErrors = errorSpy.mock.calls.filter((args) =>

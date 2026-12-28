@@ -249,7 +249,8 @@ const BrandDrawerContent: React.FC<
           {/* Header Row with Brand & Close */}
           <View style={styles.drawerHeader}>
             <View style={styles.brandRow}>
-              <Image accessible={false}
+              <Image
+                accessible={false}
                 source={require('../../../assets/icon.png')}
                 style={styles.brandLogo}
                 contentFit="contain"

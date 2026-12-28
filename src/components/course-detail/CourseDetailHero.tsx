@@ -75,7 +75,8 @@ export const CourseDetailHero: React.FC<CourseDetailHeroProps> = ({
     <View style={styles.container}>
       {/* Thumbnail Hero with Preview Button */}
       <View style={[styles.heroWrapper, isTablet && { maxHeight: 380, aspectRatio: 16 / 9 }]}>
-        <Image accessibilityLabel={course.title || "Course banner"}
+        <Image
+          accessibilityLabel={course.title || 'Course banner'}
           source={heroImageSource}
           style={styles.heroThumbnail}
           contentFit={heroThumbError || !course.thumbnail ? 'contain' : 'cover'}
@@ -138,7 +139,8 @@ export const CourseDetailHero: React.FC<CourseDetailHeroProps> = ({
           }
         >
           <View style={styles.trailerThumbWrapper}>
-            <Image accessible={false}
+            <Image
+              accessible={false}
               source={getSafeImageSource(trailerVideo.thumbnail)}
               style={styles.trailerThumb}
               contentFit="cover"

@@ -225,7 +225,8 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = React.memo(function Her
       >
         {/* Remote Server Banner Image with onError fallback */}
         {hasImage && (
-          <Image accessible={false}
+          <Image
+            accessible={false}
             source={getSafeImageSource(item.imageUrl)}
             style={StyleSheet.absoluteFill}
             contentFit="cover"

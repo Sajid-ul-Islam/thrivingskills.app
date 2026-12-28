@@ -72,7 +72,8 @@ export const YouTubeCard: React.FC<YouTubeCardProps> = ({
           accessibilityLabel={`${video.title}, ${video.views || ''}`}
         >
           <View style={styles.horizontalThumbWrapper}>
-            <Image accessible={false}
+            <Image
+              accessible={false}
               source={imageSource}
               style={styles.horizontalThumb}
               contentFit={thumbError || !video.thumbnail ? 'contain' : 'cover'}
@@ -156,7 +157,8 @@ export const YouTubeCard: React.FC<YouTubeCardProps> = ({
         accessibilityLabel={`${video.title}, ${video.views || ''}`}
       >
         <View style={styles.thumbWrapper}>
-          <Image accessible={false}
+          <Image
+            accessible={false}
             source={imageSource}
             style={styles.thumbImage}
             contentFit={thumbError || !video.thumbnail ? 'contain' : 'cover'}

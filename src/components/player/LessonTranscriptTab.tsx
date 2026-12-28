@@ -123,7 +123,8 @@ export const LessonTranscriptTab: React.FC<LessonTranscriptTabProps> = ({
         ]}
       >
         <Ionicons name="search" size={16} color={colors.textMuted} />
-        <TextInput accessibilityLabel="Search in transcript"
+        <TextInput
+          accessibilityLabel="Search in transcript"
           style={[styles.searchInput, { color: colors.text }]}
           placeholder="Search in transcript..."
           placeholderTextColor={colors.textLight}

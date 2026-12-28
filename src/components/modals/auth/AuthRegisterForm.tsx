@@ -81,7 +81,8 @@ export const AuthRegisterForm: React.FC<Props> = ({
         ]}
       >
         <Ionicons name="mail-outline" size={18} color={colors.textMuted} style={styles.inputIcon} />
-        <TextInput accessibilityLabel="Email address"
+        <TextInput
+          accessibilityLabel="Email address"
           ref={regEmailInputRef}
           style={[styles.input, { color: colors.text }]}
           placeholder="student@example.com"
@@ -128,7 +129,8 @@ export const AuthRegisterForm: React.FC<Props> = ({
         ]}
       >
         <Ionicons name="at-outline" size={18} color={colors.textMuted} style={styles.inputIcon} />
-        <TextInput accessibilityLabel="Username"
+        <TextInput
+          accessibilityLabel="Username"
           ref={regUsernameInputRef}
           style={[styles.input, { color: colors.text }]}
           placeholder={
@@ -182,7 +184,8 @@ export const AuthRegisterForm: React.FC<Props> = ({
           color={colors.textMuted}
           style={styles.inputIcon}
         />
-        <TextInput accessibilityLabel="Full name (optional)"
+        <TextInput
+          accessibilityLabel="Full name (optional)"
           ref={regNameInputRef}
           style={[styles.input, { color: colors.text }]}
           placeholder={isBangla ? 'যেমন: সাজিদ ইসলাম (ঐচ্ছিক)' : 'e.g. Sajid Islam (optional)'}
@@ -221,7 +224,8 @@ export const AuthRegisterForm: React.FC<Props> = ({
         ]}
       >
         <Ionicons name="call-outline" size={18} color={colors.textMuted} style={styles.inputIcon} />
-        <TextInput accessibilityLabel="Phone number (optional)"
+        <TextInput
+          accessibilityLabel="Phone number (optional)"
           ref={regPhoneInputRef}
           style={[styles.input, { color: colors.text }]}
           placeholder="017xxxxxxxx (optional)"
@@ -286,7 +290,8 @@ export const AuthRegisterForm: React.FC<Props> = ({
           color={colors.textMuted}
           style={styles.inputIcon}
         />
-        <TextInput accessibilityLabel="New password (at least 12 characters)"
+        <TextInput
+          accessibilityLabel="New password (at least 12 characters)"
           ref={regPasswordInputRef}
           style={[styles.input, { color: colors.text }]}
           placeholder={

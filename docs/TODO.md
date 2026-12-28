@@ -1,7 +1,7 @@
 # Project Task List & Implementation Roadmap (TODO)
 ## Thriving Skills Mobile Application
 
-**Current Version**: 1.4.0  
+**Current Version**: 1.4.1  
 **Current Milestone**: Companion Plugin `v1.4.0` Deployed to Staging (Admin Analytics, Non-Admin Paywall & Full Completion/Certificate E2E Verified: `76 PASS | 0 WARN | 0 FAIL`)  
 **Next Milestone**: Office Release Sign-Off (SSLCommerz Sandbox Click-Through, WordPress Course Meta Fix, Layer 3 Physical QA & Production Promotion)  
 **Repository**: `https://github.com/Sajid-ul-Islam/thrivingskill.app`  

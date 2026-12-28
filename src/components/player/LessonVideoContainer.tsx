@@ -211,9 +211,7 @@ export const LessonVideoContainer: React.FC<LessonVideoContainerProps> = ({
       webViewTimeoutRef.current = setTimeout(() => {
         setIsWebViewLoading(false);
         if (!hasPlayerReadyRef.current) {
-          setWebViewError(
-            'Video player took too long to respond. Tap Retry or Open Browser.'
-          );
+          setWebViewError('Video player took too long to respond. Tap Retry or Open Browser.');
         }
       }, 12000);
     } else {

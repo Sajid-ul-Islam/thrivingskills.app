@@ -343,9 +343,7 @@ export function useProfileScreenState(onNavigateTab: (tab: any) => void) {
           type: 'error',
           message:
             err?.message ||
-            (isBangla
-              ? 'প্রোফাইল সংরক্ষণ ব্যর্থ হয়েছে।'
-              : 'Failed to save profile. Please try again.'),
+            (isBangla ? 'প্রোফাইল সংরক্ষণ ব্যর্থ হয়েছে।' : 'Failed to save profile. Please try again.'),
         });
       }
     } finally {

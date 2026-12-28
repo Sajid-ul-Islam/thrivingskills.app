@@ -62,7 +62,8 @@ export const AboutLeadershipTab: React.FC<LeadershipTabProps> = ({
         ]}
       >
         <View style={styles.leaderAvatarContainer}>
-          <Image accessibilityLabel={leader.name ? `${leader.name} portrait` : "Leader portrait"}
+          <Image
+            accessibilityLabel={leader.name ? `${leader.name} portrait` : 'Leader portrait'}
             source={leader.localAvatar || getSafeImageSource(leader.webAvatar)}
             style={styles.leaderAvatar}
             contentFit="cover"

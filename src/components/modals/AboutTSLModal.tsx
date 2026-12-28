@@ -1,13 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  Modal,
-  ScrollView,
-  TouchableOpacity,
-  Linking,
-} from 'react-native';
+import { View, Text, StyleSheet, Modal, ScrollView, TouchableOpacity, Linking } from 'react-native';
 import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -78,7 +70,8 @@ export const AboutTSLModal: React.FC<AboutTSLModalProps> = ({
           ]}
         >
           <View style={styles.headerTitleRow}>
-            <Image accessible={false}
+            <Image
+              accessible={false}
               source={require('../../../assets/icon.png')}
               style={styles.logo}
               contentFit="contain"

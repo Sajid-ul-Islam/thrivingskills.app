@@ -623,7 +623,8 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
                   { backgroundColor: colors.surfaceCard, borderColor: colors.border },
                 ]}
               >
-                <TextInput accessibilityLabel="AI provider API key"
+                <TextInput
+                  accessibilityLabel="AI provider API key"
                   style={[styles.byokInput, { color: colors.text }]}
                   placeholder="AIza..., sk-ant-..., sk-..., gsk_..."
                   placeholderTextColor={colors.textLight}
@@ -939,7 +940,8 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
               { borderTopColor: colors.border, paddingBottom: Math.max(12, insets.bottom) },
             ]}
           >
-            <TextInput accessibilityLabel="Ask Skill Assistant a question"
+            <TextInput
+              accessibilityLabel="Ask Skill Assistant a question"
               style={[
                 styles.textInput,
                 {

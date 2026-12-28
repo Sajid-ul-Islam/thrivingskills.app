@@ -286,7 +286,8 @@ export const CourseQnATab: React.FC<CourseQnATabProps> = ({ courseId, currentLes
               >
                 {/* Student Header */}
                 <View style={styles.authorRow}>
-                  <Image accessible={false}
+                  <Image
+                    accessible={false}
                     source={getSafeImageSource(authorImgUri)}
                     style={styles.authorAvatar}
                     {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}
@@ -347,7 +348,8 @@ export const CourseQnATab: React.FC<CourseQnATabProps> = ({ courseId, currentLes
                     ]}
                   >
                     <View style={styles.instructorHeaderRow}>
-                      <Image accessible={false}
+                      <Image
+                        accessible={false}
                         source={getSafeImageSource(
                           item.answer.instructorAvatar &&
                             !item.answer.instructorAvatar.includes('unsplash.com')
@@ -458,7 +460,8 @@ export const CourseQnATab: React.FC<CourseQnATabProps> = ({ courseId, currentLes
                 slides, or timestamps.
               </Text>
 
-              <TextInput accessibilityLabel="Ask a question about this lesson"
+              <TextInput
+                accessibilityLabel="Ask a question about this lesson"
                 style={[
                   styles.questionInput,
                   {

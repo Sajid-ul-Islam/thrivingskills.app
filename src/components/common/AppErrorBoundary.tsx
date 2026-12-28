@@ -1,12 +1,5 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-  Platform,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Platform } from 'react-native';
 import { Image } from 'expo-image';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -79,7 +72,8 @@ export class AppErrorBoundary extends Component<Props, State> {
           <View style={styles.content}>
             {/* Logo Wrap */}
             <View style={styles.logoWrap}>
-              <Image accessible={false}
+              <Image
+                accessible={false}
                 source={require('../../../assets/icon.png')}
                 style={styles.logoImage}
                 contentFit="contain"
