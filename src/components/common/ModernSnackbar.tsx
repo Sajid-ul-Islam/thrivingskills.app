@@ -5,6 +5,8 @@ import { SnackbarPayload } from '../../context/FeedbackContext';
 import { shape } from '../../theme/shapes';
 import { typography } from '../../theme/typography';
 import { triggerHaptic } from '../../utils/haptics';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { MOTION_DURATION, MOTION_EASING, MOTION_SPRING } from '../../theme/motion';
 import { SpringPressable } from './SpringPressable';
 
 interface ModernSnackbarProps {
@@ -19,6 +21,7 @@ export const ModernSnackbar: React.FC<ModernSnackbarProps> = ({
   bottomOffset,
 }) => {
   const insets = useSafeAreaInsets();
+  const reduceMotion = useReducedMotion();
   const translateYAnim = useRef(new Animated.Value(48)).current;
   const opacityAnim = useRef(new Animated.Value(0)).current;
   const progressAnim = useRef(new Animated.Value(1)).current;
@@ -34,11 +37,12 @@ export const ModernSnackbar: React.FC<ModernSnackbarProps> = ({
         }
       },
       onPanResponderRelease: (_, gestureState) => {
-        if (gestureState.dy > 30) {
+        if (gestureState.dy > 30 || gestureState.vy > 0.5) {
           triggerHaptic('light');
           Animated.timing(translateYAnim, {
             toValue: 120,
-            duration: 150,
+            duration: MOTION_DURATION.toastExit,
+            easing: MOTION_EASING.out,
             useNativeDriver: true,
           }).start(({ finished }) => {
             if (finished) onDismiss();
@@ -46,9 +50,7 @@ export const ModernSnackbar: React.FC<ModernSnackbarProps> = ({
         } else {
           Animated.spring(translateYAnim, {
             toValue: 0,
-            friction: 8,
-            tension: 100,
-            useNativeDriver: true,
+            ...MOTION_SPRING.snappy,
           }).start();
         }
       },
@@ -62,23 +64,32 @@ export const ModernSnackbar: React.FC<ModernSnackbarProps> = ({
   useEffect(() => {
     if (!snackbarId) return;
 
-    translateYAnim.setValue(48);
     opacityAnim.setValue(0);
     progressAnim.setValue(1);
 
-    Animated.parallel([
-      Animated.spring(translateYAnim, {
-        toValue: 0,
-        friction: 8,
-        tension: 120,
-        useNativeDriver: true,
-      }),
+    if (reduceMotion) {
+      translateYAnim.setValue(0);
       Animated.timing(opacityAnim, {
         toValue: 1,
-        duration: 200,
+        duration: MOTION_DURATION.micro,
+        easing: MOTION_EASING.out,
         useNativeDriver: true,
-      }),
-    ]).start();
+      }).start();
+    } else {
+      translateYAnim.setValue(48);
+      Animated.parallel([
+        Animated.spring(translateYAnim, {
+          toValue: 0,
+          ...MOTION_SPRING.snappy,
+        }),
+        Animated.timing(opacityAnim, {
+          toValue: 1,
+          duration: MOTION_DURATION.sheetExit,
+          easing: MOTION_EASING.out,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    }
 
     // Countdown progress indicator
     if (snackbarShowProgress) {
@@ -92,6 +103,7 @@ export const ModernSnackbar: React.FC<ModernSnackbarProps> = ({
     snackbarId,
     snackbarDurationMs,
     snackbarShowProgress,
+    reduceMotion,
     translateYAnim,
     opacityAnim,
     progressAnim,

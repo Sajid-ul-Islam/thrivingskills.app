@@ -14,6 +14,8 @@ import { ToastPayload, ToastType } from '../../context/FeedbackContext';
 import { shape } from '../../theme/shapes';
 import { typography } from '../../theme/typography';
 import { triggerHaptic } from '../../utils/haptics';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { MOTION_DURATION, MOTION_EASING, MOTION_SPRING } from '../../theme/motion';
 
 interface ActionToastProps {
   toast: ToastPayload | null;
@@ -78,6 +80,7 @@ const TOAST_THEME: Record<
 
 export const ActionToast: React.FC<ActionToastProps> = ({ toast, onDismiss, bottomOffset }) => {
   const insets = useSafeAreaInsets();
+  const reduceMotion = useReducedMotion();
   const isTop = toast?.position === 'top';
   const isTopRef = useRef(isTop);
   isTopRef.current = isTop;
@@ -86,7 +89,7 @@ export const ActionToast: React.FC<ActionToastProps> = ({ toast, onDismiss, bott
 
   const translateYAnim = useRef(new Animated.Value(isTop ? -40 : 40)).current;
   const opacityAnim = useRef(new Animated.Value(0)).current;
-  const scaleAnim = useRef(new Animated.Value(0.92)).current;
+  const scaleAnim = useRef(new Animated.Value(0.94)).current;
 
   // Swipe-to-dismiss gesture handling
   const panResponder = useRef(
@@ -106,13 +109,16 @@ export const ActionToast: React.FC<ActionToastProps> = ({ toast, onDismiss, bott
       onPanResponderRelease: (_, gestureState) => {
         const threshold = 35;
         const top = isTopRef.current;
-        const shouldDismiss = top ? gestureState.dy < -threshold : gestureState.dy > threshold;
+        const shouldDismiss = top
+          ? gestureState.dy < -threshold || gestureState.vy < -0.5
+          : gestureState.dy > threshold || gestureState.vy > 0.5;
 
         if (shouldDismiss) {
           triggerHaptic('light');
           Animated.timing(translateYAnim, {
             toValue: top ? -100 : 100,
-            duration: 150,
+            duration: MOTION_DURATION.toastExit,
+            easing: MOTION_EASING.out,
             useNativeDriver: true,
           }).start(({ finished }) => {
             if (finished) onDismissRef.current();
@@ -121,9 +127,7 @@ export const ActionToast: React.FC<ActionToastProps> = ({ toast, onDismiss, bott
           // Snap back
           Animated.spring(translateYAnim, {
             toValue: 0,
-            friction: 7,
-            tension: 100,
-            useNativeDriver: true,
+            ...MOTION_SPRING.snappy,
           }).start();
         }
       },
@@ -134,30 +138,39 @@ export const ActionToast: React.FC<ActionToastProps> = ({ toast, onDismiss, bott
   useEffect(() => {
     if (!toastId) return;
 
-    translateYAnim.setValue(isTop ? -32 : 32);
     opacityAnim.setValue(0);
-    scaleAnim.setValue(0.92);
+    if (reduceMotion) {
+      translateYAnim.setValue(0);
+      scaleAnim.setValue(1);
+      Animated.timing(opacityAnim, {
+        toValue: 1,
+        duration: MOTION_DURATION.micro,
+        easing: MOTION_EASING.out,
+        useNativeDriver: true,
+      }).start();
+      return;
+    }
+
+    translateYAnim.setValue(isTop ? -32 : 32);
+    scaleAnim.setValue(0.94);
 
     Animated.parallel([
       Animated.spring(translateYAnim, {
         toValue: 0,
-        friction: 8,
-        tension: 120,
-        useNativeDriver: true,
+        ...MOTION_SPRING.snappy,
       }),
       Animated.timing(opacityAnim, {
         toValue: 1,
-        duration: 200,
+        duration: MOTION_DURATION.sheetExit,
+        easing: MOTION_EASING.out,
         useNativeDriver: true,
       }),
       Animated.spring(scaleAnim, {
         toValue: 1,
-        friction: 8,
-        tension: 120,
-        useNativeDriver: true,
+        ...MOTION_SPRING.snappy,
       }),
     ]).start();
-  }, [toastId, isTop, opacityAnim, scaleAnim, translateYAnim]);
+  }, [toastId, isTop, reduceMotion, opacityAnim, scaleAnim, translateYAnim]);
 
   if (!toast) return null;
 
@@ -176,7 +189,8 @@ export const ActionToast: React.FC<ActionToastProps> = ({ toast, onDismiss, bott
     triggerHaptic('light');
     Animated.timing(opacityAnim, {
       toValue: 0,
-      duration: 150,
+      duration: MOTION_DURATION.toastExit,
+      easing: MOTION_EASING.out,
       useNativeDriver: true,
     }).start(({ finished }) => {
       if (finished) onDismissRef.current();

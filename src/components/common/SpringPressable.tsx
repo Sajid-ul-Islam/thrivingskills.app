@@ -10,6 +10,8 @@ import {
 } from 'react-native';
 import { triggerHaptic, HapticKind } from '../../utils/haptics';
 import { useTheme } from '../../context/ThemeContext';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { MOTION_DURATION, MOTION_EASING, PRESS_RETENTION_OFFSET } from '../../theme/motion';
 
 export interface SpringPressableProps extends Omit<PressableProps, 'style' | 'children'> {
   children: React.ReactNode | ((state: { isFlashing: boolean }) => React.ReactNode);
@@ -75,6 +77,7 @@ export const SpringPressable: React.FC<SpringPressableProps> = ({
   ...rest
 }) => {
   const { colors } = useTheme();
+  const reduceMotion = useReducedMotion();
   const scaleAnim = useRef(new Animated.Value(1)).current;
   const opacityAnim = useRef(new Animated.Value(1)).current;
   const [isFlashing, setIsFlashing] = useState(false);
@@ -136,17 +139,20 @@ export const SpringPressable: React.FC<SpringPressableProps> = ({
       if (haptic !== 'none') {
         triggerHaptic(haptic);
       }
-      Animated.spring(scaleAnim, {
-        toValue: activeScale,
-        friction,
-        tension,
-        useNativeDriver: true,
-      }).start();
+      if (!reduceMotion) {
+        Animated.spring(scaleAnim, {
+          toValue: activeScale,
+          friction,
+          tension,
+          useNativeDriver: true,
+        }).start();
+      }
 
       if (activeOpacity !== undefined) {
         Animated.timing(opacityAnim, {
           toValue: activeOpacity,
-          duration: 90,
+          duration: MOTION_DURATION.pressIn,
+          easing: MOTION_EASING.out,
           useNativeDriver: true,
         }).start();
       }
@@ -156,17 +162,20 @@ export const SpringPressable: React.FC<SpringPressableProps> = ({
 
   const handlePressOut = (event: GestureResponderEvent) => {
     if (!disabled) {
-      Animated.spring(scaleAnim, {
-        toValue: 1,
-        friction,
-        tension,
-        useNativeDriver: true,
-      }).start();
+      if (!reduceMotion) {
+        Animated.spring(scaleAnim, {
+          toValue: 1,
+          friction,
+          tension,
+          useNativeDriver: true,
+        }).start();
+      }
 
       if (activeOpacity !== undefined) {
         Animated.timing(opacityAnim, {
           toValue: 1,
-          duration: 120,
+          duration: MOTION_DURATION.pressOut,
+          easing: MOTION_EASING.out,
           useNativeDriver: true,
         }).start();
       }
@@ -189,6 +198,7 @@ export const SpringPressable: React.FC<SpringPressableProps> = ({
 
   return (
     <Pressable
+      pressRetentionOffset={PRESS_RETENTION_OFFSET}
       {...rest}
       style={outerStyle}
       disabled={disabled}

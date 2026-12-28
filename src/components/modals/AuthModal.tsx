@@ -30,6 +30,8 @@ import { AuthRegisterSuccessView } from './auth/AuthRegisterSuccessView';
 import { AuthLoginForm } from './auth/AuthLoginForm';
 import { LegalPolicyModal, LegalTabKey } from './LegalPolicyModal';
 import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { MOTION_DURATION, MOTION_EASING, MOTION_SPRING } from '../../theme/motion';
 import { BottomDrawerGrabHandle, BottomDrawerLeftAction } from '../common/BottomDrawerControls';
 
 export type { AuthMode };
@@ -89,6 +91,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const { isBangla, setLanguage } = useLanguage();
   const insets = useSafeAreaInsets();
   const { isTablet } = useResponsive();
+  const reduceMotion = useReducedMotion();
 
   const isDismissible = dismissible !== undefined ? dismissible : true;
   const [regStep, setRegStep] = useState<1 | 2>(initialMode === 'set_password' ? 2 : 1);
@@ -109,42 +112,66 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       return;
     }
 
+    if (reduceMotion) {
+      Animated.timing(backdropOpacity, {
+        toValue: 0,
+        duration: MOTION_DURATION.micro,
+        easing: MOTION_EASING.out,
+        useNativeDriver: true,
+      }).start(() => {
+        isClosingRef.current = false;
+        onClose();
+      });
+      return;
+    }
+
     Animated.parallel([
       Animated.timing(backdropOpacity, {
         toValue: 0,
-        duration: 160,
+        duration: MOTION_DURATION.sheetExit,
+        easing: MOTION_EASING.out,
         useNativeDriver: true,
       }),
       Animated.timing(sheetTranslateY, {
         toValue: 32,
-        duration: 160,
+        duration: MOTION_DURATION.sheetExit,
+        easing: MOTION_EASING.out,
         useNativeDriver: true,
       }),
     ]).start(() => {
       isClosingRef.current = false;
       onClose();
     });
-  }, [backdropOpacity, sheetTranslateY, onClose]);
+  }, [backdropOpacity, sheetTranslateY, reduceMotion, onClose]);
 
   useEffect(() => {
     if (!visible) return;
     isClosingRef.current = false;
     backdropOpacity.setValue(0);
+    if (reduceMotion) {
+      sheetTranslateY.setValue(0);
+      Animated.timing(backdropOpacity, {
+        toValue: 1,
+        duration: MOTION_DURATION.micro,
+        easing: MOTION_EASING.out,
+        useNativeDriver: true,
+      }).start();
+      return;
+    }
     sheetTranslateY.setValue(28);
     Animated.parallel([
       Animated.timing(backdropOpacity, {
         toValue: 1,
-        duration: 200,
+        duration: MOTION_DURATION.sheetExit,
+        easing: MOTION_EASING.out,
         useNativeDriver: true,
       }),
       Animated.spring(sheetTranslateY, {
         toValue: 0,
-        damping: 24,
-        stiffness: 260,
-        useNativeDriver: true,
+        ...MOTION_SPRING.sheet,
       }),
     ]).start();
-  }, [visible, backdropOpacity, sheetTranslateY]);
+  }, [visible, reduceMotion, backdropOpacity, sheetTranslateY]);
 
   const state = useAuthModalState({
     visible,

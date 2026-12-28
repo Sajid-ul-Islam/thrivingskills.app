@@ -7,7 +7,6 @@ import {
   Platform,
   StatusBar as RNStatusBar,
   Animated,
-  Easing,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -20,6 +19,7 @@ import { OfflineBanner } from './OfflineBanner';
 import { SpringPressable } from './SpringPressable';
 import { typography, MIN_TOUCH_TARGET } from '../../theme/typography';
 import { shape } from '../../theme/shapes';
+import { MOTION_EASING, MOTION_DURATION } from '../../theme/motion';
 
 interface HeaderProps {
   title?: string;
@@ -69,15 +69,15 @@ export const Header: React.FC<HeaderProps> = ({
       setRenderSearch(true);
       Animated.timing(searchAnim, {
         toValue: 1,
-        duration: 180,
-        easing: Easing.out(Easing.cubic),
+        duration: MOTION_DURATION.sheetExit,
+        easing: MOTION_EASING.out,
         useNativeDriver: true,
       }).start();
     } else {
       Animated.timing(searchAnim, {
         toValue: 0,
-        duration: 150,
-        easing: Easing.in(Easing.cubic),
+        duration: MOTION_DURATION.micro,
+        easing: MOTION_EASING.out,
         useNativeDriver: true,
       }).start(({ finished }) => {
         if (finished) {

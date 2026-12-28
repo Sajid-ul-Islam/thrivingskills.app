@@ -2,6 +2,8 @@ import React, { useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, Animated, TouchableOpacity } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { MOTION_DURATION, MOTION_EASING, MOTION_SPRING } from '../../theme/motion';
 
 export interface MilestoneCelebrationData {
   title: string;
@@ -22,7 +24,8 @@ export const CelebrationToast: React.FC<CelebrationToastProps> = ({
   autoHideDurationMs = 3800,
 }) => {
   const insets = useSafeAreaInsets();
-  const scaleAnim = useRef(new Animated.Value(0.75)).current;
+  const reduceMotion = useReducedMotion();
+  const scaleAnim = useRef(new Animated.Value(0.92)).current;
   const opacityAnim = useRef(new Animated.Value(0)).current;
   const translateYAnim = useRef(new Animated.Value(-24)).current;
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -30,47 +33,67 @@ export const CelebrationToast: React.FC<CelebrationToastProps> = ({
   useEffect(() => {
     if (!data) return;
 
-    // Reset and animate in
-    scaleAnim.setValue(0.75);
     opacityAnim.setValue(0);
-    translateYAnim.setValue(-24);
-
-    Animated.parallel([
-      Animated.spring(scaleAnim, {
-        toValue: 1,
-        friction: 6,
-        tension: 90,
-        useNativeDriver: true,
-      }),
+    if (reduceMotion) {
+      scaleAnim.setValue(1);
+      translateYAnim.setValue(0);
       Animated.timing(opacityAnim, {
         toValue: 1,
-        duration: 220,
+        duration: MOTION_DURATION.micro,
+        easing: MOTION_EASING.out,
         useNativeDriver: true,
-      }),
-      Animated.spring(translateYAnim, {
-        toValue: 0,
-        friction: 7,
-        tension: 100,
-        useNativeDriver: true,
-      }),
-    ]).start();
+      }).start();
+    } else {
+      scaleAnim.setValue(0.92);
+      translateYAnim.setValue(-24);
+
+      Animated.parallel([
+        Animated.spring(scaleAnim, {
+          toValue: 1,
+          ...MOTION_SPRING.snappy,
+        }),
+        Animated.timing(opacityAnim, {
+          toValue: 1,
+          duration: MOTION_DURATION.sheetExit,
+          easing: MOTION_EASING.out,
+          useNativeDriver: true,
+        }),
+        Animated.spring(translateYAnim, {
+          toValue: 0,
+          ...MOTION_SPRING.snappy,
+        }),
+      ]).start();
+    }
 
     // Auto hide
     timerRef.current = setTimeout(() => {
-      Animated.parallel([
+      if (reduceMotion) {
         Animated.timing(opacityAnim, {
           toValue: 0,
-          duration: 250,
+          duration: MOTION_DURATION.micro,
+          easing: MOTION_EASING.out,
           useNativeDriver: true,
-        }),
-        Animated.timing(translateYAnim, {
-          toValue: -30,
-          duration: 250,
-          useNativeDriver: true,
-        }),
-      ]).start(() => {
-        onDismiss();
-      });
+        }).start(() => {
+          onDismiss();
+        });
+      } else {
+        Animated.parallel([
+          Animated.timing(opacityAnim, {
+            toValue: 0,
+            duration: MOTION_DURATION.sheetExit,
+            easing: MOTION_EASING.out,
+            useNativeDriver: true,
+          }),
+          Animated.timing(translateYAnim, {
+            toValue: -24,
+            duration: MOTION_DURATION.sheetExit,
+            easing: MOTION_EASING.out,
+            useNativeDriver: true,
+          }),
+        ]).start(() => {
+          onDismiss();
+        });
+      }
     }, autoHideDurationMs);
 
     return () => {
@@ -79,7 +102,7 @@ export const CelebrationToast: React.FC<CelebrationToastProps> = ({
         timerRef.current = null;
       }
     };
-  }, [data, autoHideDurationMs, onDismiss, opacityAnim, scaleAnim, translateYAnim]);
+  }, [data, autoHideDurationMs, reduceMotion, onDismiss, opacityAnim, scaleAnim, translateYAnim]);
 
   if (!data) return null;
 

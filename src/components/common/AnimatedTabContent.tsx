@@ -1,6 +1,7 @@
 import React, { useRef, useEffect } from 'react';
 import { Animated, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { MOTION_DURATION, MOTION_EASING } from '../../theme/motion';
 
 interface AnimatedTabContentProps {
   tabKey: string;
@@ -14,37 +15,23 @@ export const AnimatedTabContent: React.FC<AnimatedTabContentProps> = ({
   style,
 }) => {
   const reduceMotion = useReducedMotion();
-  const fadeAnim = useRef(new Animated.Value(0.4)).current;
-  const slideAnim = useRef(new Animated.Value(6)).current;
+  const fadeAnim = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
     if (reduceMotion) {
-      slideAnim.setValue(0);
-      fadeAnim.setValue(0.85);
-      Animated.timing(fadeAnim, {
-        toValue: 1,
-        duration: 100,
-        useNativeDriver: true,
-      }).start();
+      fadeAnim.setValue(1);
       return;
     }
 
-    fadeAnim.setValue(0.4);
-    slideAnim.setValue(6);
+    fadeAnim.setValue(0.82);
 
-    Animated.parallel([
-      Animated.timing(fadeAnim, {
-        toValue: 1,
-        duration: 180,
-        useNativeDriver: true,
-      }),
-      Animated.timing(slideAnim, {
-        toValue: 0,
-        duration: 180,
-        useNativeDriver: true,
-      }),
-    ]).start();
-  }, [tabKey, reduceMotion, fadeAnim, slideAnim]);
+    Animated.timing(fadeAnim, {
+      toValue: 1,
+      duration: MOTION_DURATION.tabFade,
+      easing: MOTION_EASING.out,
+      useNativeDriver: true,
+    }).start();
+  }, [tabKey, reduceMotion, fadeAnim]);
 
   return (
     <Animated.View
@@ -53,7 +40,6 @@ export const AnimatedTabContent: React.FC<AnimatedTabContentProps> = ({
         style,
         {
           opacity: fadeAnim,
-          transform: [{ translateY: slideAnim }],
         },
       ]}
     >

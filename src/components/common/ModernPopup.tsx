@@ -6,6 +6,8 @@ import { PopupPayload, PopupType } from '../../context/FeedbackContext';
 import { shape } from '../../theme/shapes';
 import { typography } from '../../theme/typography';
 import { triggerHaptic } from '../../utils/haptics';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { MOTION_DURATION, MOTION_EASING, MOTION_SPRING } from '../../theme/motion';
 import { SpringPressable } from './SpringPressable';
 
 interface ModernPopupProps {
@@ -69,9 +71,10 @@ const getPopupTheme = (type: PopupType, colors: any, isDark: boolean): PopupThem
 export const ModernPopup: React.FC<ModernPopupProps> = ({ popup, onDismiss }) => {
   const { colors, isDark } = useTheme();
   const [modalVisible, setModalVisible] = useState(false);
+  const reduceMotion = useReducedMotion();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const scaleAnim = useRef(new Animated.Value(0.88)).current;
+  const scaleAnim = useRef(new Animated.Value(0.94)).current;
   const opacityAnim = useRef(new Animated.Value(0)).current;
   const popupRef = useRef<PopupPayload | null>(popup);
   popupRef.current = popup;
@@ -93,32 +96,54 @@ export const ModernPopup: React.FC<ModernPopupProps> = ({ popup, onDismiss }) =>
     if (popup) {
       setModalVisible(true);
       setIsSubmitting(false);
-      scaleAnim.setValue(0.88);
       opacityAnim.setValue(0);
 
-      Animated.parallel([
-        Animated.spring(scaleAnim, {
-          toValue: 1,
-          friction: 8,
-          tension: 130,
-          useNativeDriver: true,
-        }),
+      if (reduceMotion) {
+        scaleAnim.setValue(1);
         Animated.timing(opacityAnim, {
           toValue: 1,
-          duration: 180,
+          duration: MOTION_DURATION.micro,
+          easing: MOTION_EASING.out,
           useNativeDriver: true,
-        }),
-      ]).start();
+        }).start();
+      } else {
+        scaleAnim.setValue(0.94);
+        Animated.parallel([
+          Animated.spring(scaleAnim, {
+            toValue: 1,
+            ...MOTION_SPRING.snappy,
+          }),
+          Animated.timing(opacityAnim, {
+            toValue: 1,
+            duration: MOTION_DURATION.sheetExit,
+            easing: MOTION_EASING.out,
+            useNativeDriver: true,
+          }),
+        ]).start();
+      }
+    } else if (reduceMotion) {
+      Animated.timing(opacityAnim, {
+        toValue: 0,
+        duration: MOTION_DURATION.micro,
+        easing: MOTION_EASING.out,
+        useNativeDriver: true,
+      }).start(() => {
+        if (!popupRef.current && isMountedRef.current) {
+          setModalVisible(false);
+        }
+      });
     } else {
       Animated.parallel([
         Animated.timing(scaleAnim, {
-          toValue: 0.9,
-          duration: 120,
+          toValue: 0.96,
+          duration: MOTION_DURATION.micro,
+          easing: MOTION_EASING.out,
           useNativeDriver: true,
         }),
         Animated.timing(opacityAnim, {
           toValue: 0,
-          duration: 120,
+          duration: MOTION_DURATION.micro,
+          easing: MOTION_EASING.out,
           useNativeDriver: true,
         }),
       ]).start(() => {
@@ -127,7 +152,7 @@ export const ModernPopup: React.FC<ModernPopupProps> = ({ popup, onDismiss }) =>
         }
       });
     }
-  }, [popup, scaleAnim, opacityAnim]);
+  }, [popup, reduceMotion, scaleAnim, opacityAnim]);
 
   const handleCancel = () => {
     triggerHaptic('light');

@@ -1,5 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Animated, StyleSheet, View, AccessibilityInfo } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, StyleSheet, View } from 'react-native';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 
 export interface SlidingTabBarIndicatorProps {
   activeIndex: number;
@@ -24,23 +25,7 @@ export const SlidingTabBarIndicator: React.FC<SlidingTabBarIndicatorProps> = ({
   isDark,
   accentColor = '#E34234',
 }) => {
-  const [reduceMotion, setReduceMotion] = useState(false);
-
-  useEffect(() => {
-    let mounted = true;
-    AccessibilityInfo.isReduceMotionEnabled().then((enabled) => {
-      if (mounted) setReduceMotion(enabled);
-    });
-
-    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', (enabled) => {
-      if (mounted) setReduceMotion(enabled);
-    });
-
-    return () => {
-      mounted = false;
-      sub?.remove?.();
-    };
-  }, []);
+  const reduceMotion = useReducedMotion();
 
   const tabWidth = containerWidth > 0 && tabCount > 0 ? containerWidth / tabCount : 0;
   const pillWidth = 58;

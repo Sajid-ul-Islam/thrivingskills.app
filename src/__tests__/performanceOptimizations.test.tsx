@@ -213,6 +213,8 @@ describe('Performance Optimizations (Fixes 1–4)', () => {
       const listenerSpy = jest
         .spyOn(AccessibilityInfo, 'addEventListener')
         .mockReturnValue({ remove: removeSpy } as any);
+      querySpy.mockClear();
+      listenerSpy.mockClear();
       const parallelSpy = jest.spyOn(Animated, 'parallel');
 
       const { unmount, getByText } = await render(

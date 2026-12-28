@@ -8,7 +8,6 @@ import {
   Animated,
   KeyboardAvoidingView,
   Platform,
-  Easing,
   Keyboard,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -17,6 +16,8 @@ import { triggerHaptic } from '../../utils/haptics';
 import { MIN_TOUCH_TARGET } from '../../theme/typography';
 import { shape } from '../../theme/shapes';
 import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { MOTION_DURATION, MOTION_EASING, MOTION_SPRING } from '../../theme/motion';
 import {
   BottomDrawerBackdrop,
   BottomDrawerGrabHandle,
@@ -39,6 +40,7 @@ export const QuickNoteBottomSheet: React.FC<QuickNoteBottomSheetProps> = ({
   onClose,
 }) => {
   const { colors, isDark } = useTheme();
+  const reduceMotion = useReducedMotion();
   const [noteText, setNoteText] = useState<string>('');
   const [modalRendered, setModalRendered] = useState(visible);
   const slideAnim = useRef(new Animated.Value(340)).current;
@@ -64,37 +66,56 @@ export const QuickNoteBottomSheet: React.FC<QuickNoteBottomSheetProps> = ({
   useEffect(() => {
     if (visible) {
       setModalRendered(true);
-      Animated.parallel([
-        Animated.spring(slideAnim, {
-          toValue: 0,
-          friction: 8,
-          tension: 110,
-          useNativeDriver: true,
-        }),
+      if (reduceMotion) {
+        slideAnim.setValue(0);
         Animated.timing(fadeAnim, {
           toValue: 1,
-          duration: 180,
+          duration: MOTION_DURATION.micro,
+          easing: MOTION_EASING.out,
           useNativeDriver: true,
-        }),
-      ]).start();
+        }).start();
+      } else {
+        Animated.parallel([
+          Animated.spring(slideAnim, {
+            toValue: 0,
+            ...MOTION_SPRING.sheet,
+          }),
+          Animated.timing(fadeAnim, {
+            toValue: 1,
+            duration: MOTION_DURATION.sheetExit,
+            easing: MOTION_EASING.out,
+            useNativeDriver: true,
+          }),
+        ]).start();
+      }
+    } else if (reduceMotion) {
+      Animated.timing(fadeAnim, {
+        toValue: 0,
+        duration: MOTION_DURATION.micro,
+        easing: MOTION_EASING.out,
+        useNativeDriver: true,
+      }).start(() => {
+        setModalRendered(false);
+      });
     } else {
       Animated.parallel([
         Animated.timing(slideAnim, {
           toValue: 340,
-          duration: 200,
-          easing: Easing.in(Easing.cubic),
+          duration: MOTION_DURATION.sheetExit,
+          easing: MOTION_EASING.out,
           useNativeDriver: true,
         }),
         Animated.timing(fadeAnim, {
           toValue: 0,
-          duration: 180,
+          duration: MOTION_DURATION.sheetExit,
+          easing: MOTION_EASING.out,
           useNativeDriver: true,
         }),
       ]).start(() => {
         setModalRendered(false);
       });
     }
-  }, [visible, slideAnim, fadeAnim]);
+  }, [visible, reduceMotion, slideAnim, fadeAnim]);
 
   if (!modalRendered) return null;
 
