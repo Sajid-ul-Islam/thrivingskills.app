@@ -154,7 +154,6 @@ export const HomeGreetingCard: React.FC<HomeGreetingCardProps> = ({
         { backgroundColor: isDark ? colors.surfaceCard : '#FFFFFF', borderColor: colors.border },
       ]}
     >
-
       {isTablet ? (
         <View style={styles.tabletDashboardContainer}>
           <View style={styles.tabletProfileCol}>
@@ -195,9 +194,7 @@ export const HomeGreetingCard: React.FC<HomeGreetingCardProps> = ({
                 borderColor: colors.border,
               },
             ]}
-            onPress={() =>
-              showGoalAlert(isBangla ? 'দৈনিক লার্নিং মোমেন্টাম' : 'Learning Momentum')
-            }
+            onPress={() => showGoalAlert(isBangla ? 'দৈনিক লার্নিং মোমেন্টাম' : 'Learning Momentum')}
             accessibilityRole="button"
             accessibilityLabel={
               isBangla
@@ -231,9 +228,7 @@ export const HomeGreetingCard: React.FC<HomeGreetingCardProps> = ({
               },
             ]}
             activeOpacity={0.85}
-            onPress={() =>
-              showGoalAlert(isBangla ? 'দৈনিক লক্ষ্য ও মোমেন্টাম' : 'Daily Study Goal')
-            }
+            onPress={() => showGoalAlert(isBangla ? 'দৈনিক লক্ষ্য ও মোমেন্টাম' : 'Daily Study Goal')}
             accessibilityRole="button"
             accessibilityLabel={`Daily Goal: ${dailyMinutesSpent} of ${dailyTargetMinutes} minutes completed`}
           >

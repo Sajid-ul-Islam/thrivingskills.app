@@ -370,15 +370,12 @@ export const ProfileCourseSummary: React.FC<ProfileCourseSummaryProps> = ({
                     color={b.isUnlocked ? b.color : colors.textMuted}
                   />
                   <Text
-                    style={[styles.badgeStatus, { color: b.isUnlocked ? b.color : colors.textMuted }]}
+                    style={[
+                      styles.badgeStatus,
+                      { color: b.isUnlocked ? b.color : colors.textMuted },
+                    ]}
                   >
-                    {b.isUnlocked
-                      ? isBangla
-                        ? 'আনলক'
-                        : 'Unlocked'
-                      : isBangla
-                        ? 'লক'
-                        : 'Locked'}
+                    {b.isUnlocked ? (isBangla ? 'আনলক' : 'Unlocked') : isBangla ? 'লক' : 'Locked'}
                   </Text>
                 </View>
               </View>

@@ -234,10 +234,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
           {/* Header */}
           <View style={[styles.header, { borderBottomColor: colors.border }]}>
             <View style={styles.headerTitleRow}>
-              <BottomDrawerLeftAction
-                onMinimize={onClose}
-                minimizeLabel="Minimize notifications"
-              />
+              <BottomDrawerLeftAction onMinimize={onClose} minimizeLabel="Minimize notifications" />
               <Ionicons
                 name="notifications"
                 size={20}

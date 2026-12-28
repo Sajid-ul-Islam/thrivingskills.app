@@ -226,7 +226,10 @@ export const CorporateInquiryModal: React.FC<CorporateInquiryModalProps> = ({
         keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
         style={[styles.overlay, isTablet && styles.overlayTablet]}
       >
-        <BottomDrawerBackdrop onPress={effectiveDismiss} accessibilityLabel="Close inquiry dialog" />
+        <BottomDrawerBackdrop
+          onPress={effectiveDismiss}
+          accessibilityLabel="Close inquiry dialog"
+        />
         <Animated.View
           style={[
             styles.modalContainer,
@@ -293,10 +296,7 @@ export const CorporateInquiryModal: React.FC<CorporateInquiryModalProps> = ({
                   const isDone = step > sNum;
                   const isCurrent = step === sNum;
                   return (
-                    <View
-                      key={lbl}
-                      style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
-                    >
+                    <View key={lbl} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                       {isDone && (
                         <Ionicons name="checkmark-circle" size={13} color={colors.primary} />
                       )}

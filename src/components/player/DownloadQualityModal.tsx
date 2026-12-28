@@ -73,7 +73,10 @@ export const DownloadQualityModal: React.FC<DownloadQualityModalProps> = ({
           {/* Header */}
           <View style={[styles.headerRow, { borderBottomColor: colors.border }]}>
             <View style={styles.headerLeft}>
-              <BottomDrawerLeftAction onMinimize={onClose} minimizeLabel="Minimize quality picker" />
+              <BottomDrawerLeftAction
+                onMinimize={onClose}
+                minimizeLabel="Minimize quality picker"
+              />
               <View style={[styles.headerIconBg, { backgroundColor: colors.primaryLight }]}>
                 <Ionicons name="options" size={20} color={colors.primary} />
               </View>

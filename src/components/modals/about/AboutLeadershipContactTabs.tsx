@@ -237,12 +237,7 @@ export const AboutContactTab: React.FC<ContactTabProps> = ({
           accessibilityRole="button"
           accessibilityLabel="Send email to info@thrivingskill.com"
         >
-          <View
-            style={[
-              styles.contactIconBg,
-              { backgroundColor: colors.primaryLight },
-            ]}
-          >
+          <View style={[styles.contactIconBg, { backgroundColor: colors.primaryLight }]}>
             <Ionicons name="mail" size={18} color={colors.primary} />
           </View>
           <View style={{ flex: 1 }}>

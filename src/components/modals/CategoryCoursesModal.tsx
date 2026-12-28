@@ -260,12 +260,7 @@ export const CategoryCoursesModal: React.FC<CategoryCoursesModalProps> = ({
             : '0 Courses';
 
   return (
-    <Modal
-      visible={visible}
-      animationType="slide"
-      statusBarTranslucent
-      onRequestClose={onClose}
-    >
+    <Modal visible={visible} animationType="slide" statusBarTranslucent onRequestClose={onClose}>
       <View style={[styles.container, { backgroundColor: colors.background }]}>
         {/* Dedicated Category Window Header */}
         <View
@@ -310,9 +305,7 @@ export const CategoryCoursesModal: React.FC<CategoryCoursesModalProps> = ({
               setViewMode((prev) => (prev === 'grid' ? 'list' : 'grid'));
             }}
             accessibilityRole="button"
-            accessibilityLabel={
-              viewMode === 'grid' ? 'Switch to list view' : 'Switch to grid view'
-            }
+            accessibilityLabel={viewMode === 'grid' ? 'Switch to list view' : 'Switch to grid view'}
           >
             <Ionicons
               name={viewMode === 'grid' ? 'list-outline' : 'grid-outline'}
@@ -333,11 +326,7 @@ export const CategoryCoursesModal: React.FC<CategoryCoursesModalProps> = ({
             <Ionicons name="search" size={16} color={colors.textMuted} />
             <TextInput
               style={[styles.searchInput, { color: colors.text }]}
-              placeholder={
-                isBangla
-                  ? `${categoryTitle}-এ খুঁজুন...`
-                  : `Search in ${categoryTitle}...`
-              }
+              placeholder={isBangla ? `${categoryTitle}-এ খুঁজুন...` : `Search in ${categoryTitle}...`}
               placeholderTextColor={colors.textLight}
               value={query}
               onChangeText={setQuery}

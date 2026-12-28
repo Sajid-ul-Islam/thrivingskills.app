@@ -88,12 +88,7 @@ export const HomeBlogInsightsFeed: React.FC<HomeBlogInsightsFeedProps> = React.m
         <View style={styles.headerRow}>
           <View style={styles.titleWrap}>
             <View style={styles.badgeRow}>
-              <View
-                style={[
-                  styles.badgePill,
-                  { backgroundColor: colors.primaryLight },
-                ]}
-              >
+              <View style={[styles.badgePill, { backgroundColor: colors.primaryLight }]}>
                 <Ionicons name="newspaper-outline" size={11} color={colors.primary} />
                 <Text style={[styles.badgeText, { color: colors.primary }]}>
                   {isBangla ? 'ইনসাইটস ও অ্যানালাইসিস' : 'EDITORIAL & INSIGHTS'}

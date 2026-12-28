@@ -245,17 +245,13 @@ export function useAuthModalState({
 
       if (code === 'SERVER_BLOCKED' || code === 'PLUGIN_UNAVAILABLE') {
         setErrorMessage(message);
-        Alert.alert(
-          isBangla ? 'সার্ভার সংযোগ সমস্যা' : 'Server Connection Unavailable',
-          message,
-          [
-            { text: isBangla ? 'বাতিল' : 'Cancel', style: 'cancel' },
-            {
-              text: isBangla ? 'ওয়েবসাইটে সাইন ইন করুন' : 'Sign In on Website',
-              onPress: () => Linking.openURL('https://thrivingskill.com/profile/').catch(() => {}),
-            },
-          ]
-        );
+        Alert.alert(isBangla ? 'সার্ভার সংযোগ সমস্যা' : 'Server Connection Unavailable', message, [
+          { text: isBangla ? 'বাতিল' : 'Cancel', style: 'cancel' },
+          {
+            text: isBangla ? 'ওয়েবসাইটে সাইন ইন করুন' : 'Sign In on Website',
+            onPress: () => Linking.openURL('https://thrivingskill.com/profile/').catch(() => {}),
+          },
+        ]);
       } else if (isReachabilityError) {
         if (status >= 500) {
           setErrorMessage(

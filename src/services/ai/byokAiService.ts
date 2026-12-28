@@ -329,7 +329,10 @@ export class ByokAiService {
 
     const notesBlock =
       params.studentNotes && params.studentNotes.length > 0
-        ? `Student's personal notes:\n${params.studentNotes.slice(0, 8).map((n) => `- ${n}`).join('\n')}`
+        ? `Student's personal notes:\n${params.studentNotes
+            .slice(0, 8)
+            .map((n) => `- ${n}`)
+            .join('\n')}`
         : '';
 
     const systemPrompt = [

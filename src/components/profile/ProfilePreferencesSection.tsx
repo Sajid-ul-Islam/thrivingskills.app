@@ -1,5 +1,14 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Switch, Alert, Linking, Platform } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Switch,
+  Alert,
+  Linking,
+  Platform,
+} from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { shape } from '../../theme/shapes';
 import { triggerHaptic } from '../../utils/haptics';
@@ -476,7 +485,10 @@ export const ProfilePreferencesSection: React.FC<ProfilePreferencesSectionProps>
                   type: 'info',
                 });
               }}
-              trackColor={{ false: isDark ? '#334155' : '#CBD5E1', true: isDark ? '#E34234' : '#102F53' }}
+              trackColor={{
+                false: isDark ? '#334155' : '#CBD5E1',
+                true: isDark ? '#E34234' : '#102F53',
+              }}
               thumbColor="#FFFFFF"
               {...(Platform.OS === 'web' ? { activeThumbColor: '#FFFFFF' } : {})}
             />
@@ -506,12 +518,7 @@ export const ProfilePreferencesSection: React.FC<ProfilePreferencesSectionProps>
               </View>
             </View>
             <View style={[styles.langPill, { backgroundColor: colors.primaryLight }]}>
-              <Text
-                style={[
-                  styles.langPillText,
-                  { color: colors.primary, fontWeight: '800' },
-                ]}
-              >
+              <Text style={[styles.langPillText, { color: colors.primary, fontWeight: '800' }]}>
                 {videoQuality}
               </Text>
             </View>

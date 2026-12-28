@@ -76,7 +76,9 @@ export const BottomDrawerGrabHandle: React.FC<BottomDrawerGrabHandleProps> = ({
         accessibilityRole="button"
         accessibilityLabel={
           accessibilityLabel ||
-          (isBangla ? 'নিচে টানুন বা মিনিমাইজ করতে ট্যাপ করুন' : 'Swipe down or tap to minimize drawer')
+          (isBangla
+            ? 'নিচে টানুন বা মিনিমাইজ করতে ট্যাপ করুন'
+            : 'Swipe down or tap to minimize drawer')
         }
       >
         <View

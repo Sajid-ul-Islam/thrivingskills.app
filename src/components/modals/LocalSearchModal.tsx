@@ -131,10 +131,10 @@ export const LocalSearchModal: React.FC<LocalSearchModalProps> = ({
     const clean = term.trim();
     if (!clean) return;
     setRecentSearches((prev) => {
-      const next = [clean, ...prev.filter((item) => item.toLowerCase() !== clean.toLowerCase())].slice(
-        0,
-        5
-      );
+      const next = [
+        clean,
+        ...prev.filter((item) => item.toLowerCase() !== clean.toLowerCase()),
+      ].slice(0, 5);
       AsyncStorage.setItem(LOCAL_RECENT_SEARCHES_KEY, JSON.stringify(next)).catch(() => {});
       return next;
     });
@@ -546,8 +546,8 @@ export const LocalSearchModal: React.FC<LocalSearchModalProps> = ({
                     On-Device Keyword Search (BM25)
                   </Text>
                   <Text style={[styles.emptyStateDesc, { color: colors.textMuted }]}>
-                    Instant offline BM25 keyword search across all courses, downloaded lessons, study
-                    summaries, and personal notes.
+                    Instant offline BM25 keyword search across all courses, downloaded lessons,
+                    study summaries, and personal notes.
                   </Text>
                 </View>
               </View>

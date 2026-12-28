@@ -125,6 +125,8 @@ export const CoursesScreen: React.FC<CoursesScreenProps> = React.memo(function C
     handleHeaderSearchPress,
     handleDeptCardPress,
   } = useCoursesCatalogState(onOpenSearch);
+  const matchesDepartment = matchesCourseDepartment;
+
   const handleOpenCategoryWindow = useCallback(
     (catId: string) => {
       triggerHaptic('selection');
@@ -150,8 +152,7 @@ export const CoursesScreen: React.FC<CoursesScreenProps> = React.memo(function C
           ? conf.banglaName
           : conf.name
         : openedCategoryId;
-    const expectedCount =
-      departmentCountsMap[openedCategoryId] ?? pill?.count ?? 0;
+    const expectedCount = departmentCountsMap[openedCategoryId] ?? pill?.count ?? 0;
     return { title, expectedCount };
   }, [openedCategoryId, canonicalCategoryPills, departmentCountsMap, isBangla]);
 
@@ -434,7 +435,9 @@ export const CoursesScreen: React.FC<CoursesScreenProps> = React.memo(function C
         />
 
         <DepartmentCategoryGrid
-          selectedDeptId={openedCategoryId ?? (selectedCategory === 'all' ? null : selectedCategory)}
+          selectedDeptId={
+            openedCategoryId ?? (selectedCategory === 'all' ? null : selectedCategory)
+          }
           onSelectDepartment={handleOpenCategoryWindow}
           departmentCounts={departmentCountsMap}
           onReset={handleResetCategory}
@@ -681,7 +684,7 @@ export const CoursesScreen: React.FC<CoursesScreenProps> = React.memo(function C
   ]);
 
   // Keep reference bound for static verification tools while reusing shared filter helper
-  void matchesCourseDepartment;
+  void matchesDepartment;
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>

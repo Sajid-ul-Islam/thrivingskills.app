@@ -720,544 +720,551 @@ export const LessonVideoContainer: React.FC<LessonVideoContainerProps> = ({
                 ]),
         ]}
       >
-      {!canPlayVideo ? (
-        /* LOCKED PAYWALL STATE */
-        <View
-          style={[styles.lockedCard, { backgroundColor: isDark ? colors.surfaceCard : '#102F53' }]}
-        >
-          <View style={styles.lockedIconBg}>
-            <Ionicons name="lock-closed" size={34} color="#E34234" />
+        {!canPlayVideo ? (
+          /* LOCKED PAYWALL STATE */
+          <View
+            style={[
+              styles.lockedCard,
+              { backgroundColor: isDark ? colors.surfaceCard : '#102F53' },
+            ]}
+          >
+            <View style={styles.lockedIconBg}>
+              <Ionicons name="lock-closed" size={34} color="#E34234" />
+            </View>
+            <Text style={styles.lockedTitle}>
+              {isPaidCourse
+                ? isBangla
+                  ? 'কোর্সটি আনলক করতে এনরোল করুন'
+                  : 'Unlock Full Course Access'
+                : isBangla
+                  ? 'ফ্রি কোর্সে এনরোল করুন'
+                  : 'Enroll for Free Access'}
+            </Text>
+            <Text style={styles.lockedSub}>
+              {isPaidCourse
+                ? isBangla
+                  ? 'এই লেসন ও সম্পূর্ণ কোর্স আনলক করতে এনরোলমেন্ট সম্পন্ন করুন অথবা আপনার অ্যাকাউন্ট সিঙ্ক করুন।'
+                  : 'Purchase enrollment to unlock all lectures and certificates, or sync your existing member access.'
+                : isBangla
+                  ? 'এই ফ্রি কোর্সের সকল লেসন দেখতে এখনই এনরোল করুন অথবা অ্যাকাউন্ট সিঙ্ক করুন।'
+                  : 'Enroll in this free course or sync your account to access all lectures.'}
+            </Text>
+            <View style={styles.lockedActionsCol}>
+              <TouchableOpacity
+                style={styles.lockedPurchaseBtn}
+                onPress={onOpenPaymentModal}
+                activeOpacity={0.88}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  isPaidCourse ? 'Enroll now to unlock' : 'Enroll and sync access'
+                }
+              >
+                <Ionicons
+                  name={isPaidCourse ? 'card-outline' : 'flash-outline'}
+                  size={15}
+                  color="#FFFFFF"
+                />
+                <Text style={styles.lockedPurchaseBtnText}>
+                  {isPaidCourse
+                    ? isBangla
+                      ? 'এনরোল ও পেমেন্ট করুন'
+                      : 'Enroll Now to Unlock'
+                    : isBangla
+                      ? 'ফ্রি এনরোল ও সিঙ্ক'
+                      : 'Enroll & Sync Access'}
+                </Text>
+              </TouchableOpacity>
+
+              {previewLesson && previewLesson.id !== currentLesson.id && (
+                <TouchableOpacity
+                  style={styles.lockedPreviewBtn}
+                  onPress={() => onSelectLesson(course.id, previewLesson.id)}
+                  activeOpacity={0.8}
+                  accessibilityRole="button"
+                  accessibilityLabel="Watch free preview lesson"
+                >
+                  <Ionicons name="play-outline" size={14} color="#FFFFFF" />
+                  <Text style={styles.lockedPreviewBtnText}>
+                    {isBangla ? 'ফ্রি প্রিভিউ দেখুন' : 'Watch Free Preview'}
+                  </Text>
+                </TouchableOpacity>
+              )}
+            </View>
           </View>
-          <Text style={styles.lockedTitle}>
-            {isPaidCourse
-              ? isBangla
-                ? 'কোর্সটি আনলক করতে এনরোল করুন'
-                : 'Unlock Full Course Access'
-              : isBangla
-                ? 'ফ্রি কোর্সে এনরোল করুন'
-                : 'Enroll for Free Access'}
-          </Text>
-          <Text style={styles.lockedSub}>
-            {isPaidCourse
-              ? isBangla
-                ? 'এই লেসন ও সম্পূর্ণ কোর্স আনলক করতে এনরোলমেন্ট সম্পন্ন করুন অথবা আপনার অ্যাকাউন্ট সিঙ্ক করুন।'
-                : 'Purchase enrollment to unlock all lectures and certificates, or sync your existing member access.'
-              : isBangla
-                ? 'এই ফ্রি কোর্সের সকল লেসন দেখতে এখনই এনরোল করুন অথবা অ্যাকাউন্ট সিঙ্ক করুন।'
-                : 'Enroll in this free course or sync your account to access all lectures.'}
-          </Text>
-          <View style={styles.lockedActionsCol}>
+        ) : currentLesson.type === 'quiz' ? (
+          /* DEDICATED QUIZ HERO FRAME */
+          <View
+            style={[
+              styles.quizHeroCard,
+              { backgroundColor: isDark ? colors.surfaceCard : '#102F53' },
+            ]}
+          >
+            <View style={styles.quizHeroBadge}>
+              <Ionicons name="help-circle" size={32} color="#E34234" />
+            </View>
+            <Text style={styles.quizHeroTitle} numberOfLines={1}>
+              {currentLesson.title}
+            </Text>
+            <Text style={styles.quizHeroSub}>
+              {isLessonCompleted
+                ? isBangla
+                  ? 'কুইজ সম্পন্ন • জ্ঞান অর্জন সফলভাবে যাচাই করা হয়েছে'
+                  : 'Quiz Passed • Knowledge Milestone Achieved'
+                : isBangla
+                  ? 'অধ্যায়ভিত্তিক মূল্যায়ন পরীক্ষা • পাস মার্ক ৭০%'
+                  : 'Chapter Assessment Quiz • 70% to Pass'}
+            </Text>
             <TouchableOpacity
-              style={styles.lockedPurchaseBtn}
-              onPress={onOpenPaymentModal}
+              style={[
+                styles.quizHeroBtn,
+                { backgroundColor: isLessonCompleted ? '#059669' : '#E34234' },
+              ]}
+              onPress={() => onOpenQuizPlayer(currentLesson)}
               activeOpacity={0.88}
               accessibilityRole="button"
-              accessibilityLabel={isPaidCourse ? 'Enroll now to unlock' : 'Enroll and sync access'}
+              accessibilityLabel="Open Chapter Quiz"
             >
-              <Ionicons
-                name={isPaidCourse ? 'card-outline' : 'flash-outline'}
-                size={15}
-                color="#FFFFFF"
-              />
-              <Text style={styles.lockedPurchaseBtnText}>
-                {isPaidCourse
+              <Ionicons name={isLessonCompleted ? 'refresh' : 'play'} size={16} color="#FFFFFF" />
+              <Text style={[styles.quizHeroBtnText, { color: '#FFFFFF' }]}>
+                {isLessonCompleted
                   ? isBangla
-                    ? 'এনরোল ও পেমেন্ট করুন'
-                    : 'Enroll Now to Unlock'
+                    ? 'পুনরায় পরীক্ষা দিন'
+                    : 'Retake Chapter Quiz'
                   : isBangla
-                    ? 'ফ্রি এনরোল ও সিঙ্ক'
-                    : 'Enroll & Sync Access'}
+                    ? 'কুইজ শুরু করুন'
+                    : 'Start Chapter Quiz'}
               </Text>
             </TouchableOpacity>
-
-            {previewLesson && previewLesson.id !== currentLesson.id && (
+          </View>
+        ) : isLoadingVideo ? (
+          <View style={styles.loadingVideoOverlay}>
+            <ActivityIndicator size="large" color="#E34234" />
+            <Text style={styles.loadingVideoText}>
+              {isBangla ? 'লেকচার ভিডিও লোড হচ্ছে...' : 'Loading lecture video...'}
+            </Text>
+          </View>
+        ) : zoomMeetingUrl ? (
+          /* LIVE COHORT MASTERCLASS: Direct Zoom Session Launcher */
+          <View
+            style={[
+              styles.playerContainer,
+              {
+                backgroundColor: '#102F53',
+                justifyContent: 'center',
+                alignItems: 'center',
+                padding: 20,
+              },
+            ]}
+          >
+            <View
+              style={{
+                width: 52,
+                height: 52,
+                borderRadius: 26,
+                backgroundColor: '#2D8CFF25',
+                justifyContent: 'center',
+                alignItems: 'center',
+                marginBottom: 10,
+              }}
+            >
+              <Ionicons name="videocam" size={26} color="#2D8CFF" />
+            </View>
+            <Text
+              style={{
+                color: '#FFFFFF',
+                fontSize: 16,
+                fontWeight: '800',
+                textAlign: 'center',
+                marginBottom: 4,
+              }}
+            >
+              {isBangla ? 'লাইভ জুম মাস্টারক্লাস' : 'Live Cohort Masterclass'}
+            </Text>
+            <TouchableOpacity
+              style={{
+                backgroundColor: '#2D8CFF',
+                paddingHorizontal: 18,
+                paddingVertical: 10,
+                borderRadius: 8,
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 8,
+                marginTop: 8,
+              }}
+              onPress={() => {
+                triggerHaptic('light');
+                Linking.openURL(zoomMeetingUrl).catch(() => {});
+              }}
+              accessibilityRole="button"
+              accessibilityLabel={isBangla ? 'জুমে ক্লাসে যোগ দিন' : 'Launch Live Zoom Session'}
+            >
+              <Ionicons name="open-outline" size={16} color="#FFFFFF" />
+              <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 13 }}>
+                {isBangla ? 'জুমে ক্লাসে যোগ দিন' : 'Launch Live Zoom Session'}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        ) : !effectiveHasVideo ? (
+          /* FAIL-CLOSED NO-VIDEO STATE: Shown whenever a lesson has no verified video */
+          <View
+            testID="video-coming-soon-card"
+            style={[
+              styles.comingSoonCard,
+              { backgroundColor: isDark ? colors.surfaceCard : '#102F53' },
+            ]}
+          >
+            <View style={styles.comingSoonIconBg}>
+              <Ionicons name="videocam-off-outline" size={28} color="#E34234" />
+            </View>
+            <Text style={styles.comingSoonTitle}>
+              {isBangla
+                ? VIDEO_COMING_SOON_MESSAGE_BN
+                : videoComingSoonMessage || VIDEO_COMING_SOON_MESSAGE}
+            </Text>
+            <Text style={styles.comingSoonSub} numberOfLines={2}>
+              {isBangla
+                ? 'এই লেসনের ভিডিও এখনো যুক্ত করা হয়নি। নিচের পাঠ বিবরণ দেখুন অথবা পরবর্তী লেসনে যান।'
+                : 'This lesson does not have a published video yet. Review the lesson notes below or continue to the next lesson.'}
+            </Text>
+            {hasNextLesson && (
               <TouchableOpacity
-                style={styles.lockedPreviewBtn}
-                onPress={() => onSelectLesson(course.id, previewLesson.id)}
-                activeOpacity={0.8}
+                style={styles.comingSoonNextBtn}
+                onPress={() => {
+                  triggerHaptic('light');
+                  onNextLesson();
+                }}
+                activeOpacity={0.85}
                 accessibilityRole="button"
-                accessibilityLabel="Watch free preview lesson"
+                accessibilityLabel={isBangla ? 'পরবর্তী লেসনে যান' : 'Continue to next lesson'}
               >
-                <Ionicons name="play-outline" size={14} color="#FFFFFF" />
-                <Text style={styles.lockedPreviewBtnText}>
-                  {isBangla ? 'ফ্রি প্রিভিউ দেখুন' : 'Watch Free Preview'}
+                <Text style={styles.comingSoonNextBtnText}>
+                  {isBangla ? 'পরবর্তী লেসন' : 'Next Lesson'}
                 </Text>
+                <Ionicons name="arrow-forward" size={15} color="#FFFFFF" />
               </TouchableOpacity>
             )}
           </View>
-        </View>
-      ) : currentLesson.type === 'quiz' ? (
-        /* DEDICATED QUIZ HERO FRAME */
-        <View
-          style={[
-            styles.quizHeroCard,
-            { backgroundColor: isDark ? colors.surfaceCard : '#102F53' },
-          ]}
-        >
-          <View style={styles.quizHeroBadge}>
-            <Ionicons name="help-circle" size={32} color="#E34234" />
-          </View>
-          <Text style={styles.quizHeroTitle} numberOfLines={1}>
-            {currentLesson.title}
-          </Text>
-          <Text style={styles.quizHeroSub}>
-            {isLessonCompleted
-              ? isBangla
-                ? 'কুইজ সম্পন্ন • জ্ঞান অর্জন সফলভাবে যাচাই করা হয়েছে'
-                : 'Quiz Passed • Knowledge Milestone Achieved'
-              : isBangla
-                ? 'অধ্যায়ভিত্তিক মূল্যায়ন পরীক্ষা • পাস মার্ক ৭০%'
-                : 'Chapter Assessment Quiz • 70% to Pass'}
-          </Text>
-          <TouchableOpacity
-            style={[
-              styles.quizHeroBtn,
-              { backgroundColor: isLessonCompleted ? '#059669' : '#E34234' },
-            ]}
-            onPress={() => onOpenQuizPlayer(currentLesson)}
-            activeOpacity={0.88}
-            accessibilityRole="button"
-            accessibilityLabel="Open Chapter Quiz"
-          >
-            <Ionicons name={isLessonCompleted ? 'refresh' : 'play'} size={16} color="#FFFFFF" />
-            <Text style={[styles.quizHeroBtnText, { color: '#FFFFFF' }]}>
-              {isLessonCompleted
-                ? isBangla
-                  ? 'পুনরায় পরীক্ষা দিন'
-                  : 'Retake Chapter Quiz'
-                : isBangla
-                  ? 'কুইজ শুরু করুন'
-                  : 'Start Chapter Quiz'}
-            </Text>
-          </TouchableOpacity>
-        </View>
-      ) : isLoadingVideo ? (
-        <View style={styles.loadingVideoOverlay}>
-          <ActivityIndicator size="large" color="#E34234" />
-          <Text style={styles.loadingVideoText}>
-            {isBangla ? 'লেকচার ভিডিও লোড হচ্ছে...' : 'Loading lecture video...'}
-          </Text>
-        </View>
-      ) : zoomMeetingUrl ? (
-        /* LIVE COHORT MASTERCLASS: Direct Zoom Session Launcher */
-        <View
-          style={[
-            styles.playerContainer,
-            {
-              backgroundColor: '#102F53',
-              justifyContent: 'center',
-              alignItems: 'center',
-              padding: 20,
-            },
-          ]}
-        >
-          <View
-            style={{
-              width: 52,
-              height: 52,
-              borderRadius: 26,
-              backgroundColor: '#2D8CFF25',
-              justifyContent: 'center',
-              alignItems: 'center',
-              marginBottom: 10,
-            }}
-          >
-            <Ionicons name="videocam" size={26} color="#2D8CFF" />
-          </View>
-          <Text
-            style={{
-              color: '#FFFFFF',
-              fontSize: 16,
-              fontWeight: '800',
-              textAlign: 'center',
-              marginBottom: 4,
-            }}
-          >
-            {isBangla ? 'লাইভ জুম মাস্টারক্লাস' : 'Live Cohort Masterclass'}
-          </Text>
-          <TouchableOpacity
-            style={{
-              backgroundColor: '#2D8CFF',
-              paddingHorizontal: 18,
-              paddingVertical: 10,
-              borderRadius: 8,
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 8,
-              marginTop: 8,
-            }}
-            onPress={() => {
-              triggerHaptic('light');
-              Linking.openURL(zoomMeetingUrl).catch(() => {});
-            }}
-            accessibilityRole="button"
-            accessibilityLabel={isBangla ? 'জুমে ক্লাসে যোগ দিন' : 'Launch Live Zoom Session'}
-          >
-            <Ionicons name="open-outline" size={16} color="#FFFFFF" />
-            <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 13 }}>
-              {isBangla ? 'জুমে ক্লাসে যোগ দিন' : 'Launch Live Zoom Session'}
-            </Text>
-          </TouchableOpacity>
-        </View>
-      ) : !effectiveHasVideo ? (
-        /* FAIL-CLOSED NO-VIDEO STATE: Shown whenever a lesson has no verified video */
-        <View
-          testID="video-coming-soon-card"
-          style={[
-            styles.comingSoonCard,
-            { backgroundColor: isDark ? colors.surfaceCard : '#102F53' },
-          ]}
-        >
-          <View style={styles.comingSoonIconBg}>
-            <Ionicons name="videocam-off-outline" size={28} color="#E34234" />
-          </View>
-          <Text style={styles.comingSoonTitle}>
-            {isBangla
-              ? VIDEO_COMING_SOON_MESSAGE_BN
-              : videoComingSoonMessage || VIDEO_COMING_SOON_MESSAGE}
-          </Text>
-          <Text style={styles.comingSoonSub} numberOfLines={2}>
-            {isBangla
-              ? 'এই লেসনের ভিডিও এখনো যুক্ত করা হয়নি। নিচের পাঠ বিবরণ দেখুন অথবা পরবর্তী লেসনে যান।'
-              : 'This lesson does not have a published video yet. Review the lesson notes below or continue to the next lesson.'}
-          </Text>
-          {hasNextLesson && (
-            <TouchableOpacity
-              style={styles.comingSoonNextBtn}
-              onPress={() => {
-                triggerHaptic('light');
-                onNextLesson();
-              }}
-              activeOpacity={0.85}
-              accessibilityRole="button"
-              accessibilityLabel={isBangla ? 'পরবর্তী লেসনে যান' : 'Continue to next lesson'}
+        ) : (
+          /* ACTUAL REAL VIDEO/AUDIO PLAYER: Keep active media mounted even during Commute Audio Mode */
+          <View style={styles.playerContainer}>
+            <View
+              style={isCommuteMode ? styles.commuteHiddenMedia : styles.playerMediaFill}
+              pointerEvents={isCommuteMode ? 'none' : 'auto'}
             >
-              <Text style={styles.comingSoonNextBtnText}>
-                {isBangla ? 'পরবর্তী লেসন' : 'Next Lesson'}
-              </Text>
-              <Ionicons name="arrow-forward" size={15} color="#FFFFFF" />
-            </TouchableOpacity>
-          )}
-        </View>
-      ) : (
-        /* ACTUAL REAL VIDEO/AUDIO PLAYER: Keep active media mounted even during Commute Audio Mode */
-        <View style={styles.playerContainer}>
-          <View
-            style={isCommuteMode ? styles.commuteHiddenMedia : styles.playerMediaFill}
-            pointerEvents={isCommuteMode ? 'none' : 'auto'}
-          >
-            {isDirectStream && activeVideoUrl ? (
-              <NativeMedia3Player
-                key={`native-${currentLesson.id}-${webViewReloadKey}`}
-                ref={nativePlayerRef}
-                sourceUrl={activeVideoUrl}
-                playbackSpeed={parseFloat(playbackSpeed) || 1.0}
-                initialPositionSeconds={initialPositionSeconds}
-                isCommuteMode={isCommuteMode}
-                contentFit={contentFit}
-                onProgress={onProgressUpdate}
-                onPlayStateChange={onPlayStateChange}
-                onVideoDimensions={(w, h) => {
-                  if (w > 0 && h > 0) {
-                    setVideoAspectRatio(w / h);
-                  }
-                }}
-                onEnd={onVideoEnded || onMarkComplete}
-                onError={(msg) => setWebViewError(msg)}
-                onPictureInPictureStart={onPictureInPictureStart}
-                onPictureInPictureStop={onPictureInPictureStop}
-              />
-            ) : (
-              <WebView
-                key={`wv-${currentLesson.id}-${webViewReloadKey}`}
-                ref={internalWebViewRef}
-                source={{ html: videoHtml, baseUrl: 'https://thrivingskill.com' }}
-                style={styles.videoWebView}
-                allowFileAccess={false}
-                allowUniversalAccessFromFileURLs={false}
-                allowsFullscreenVideo
-                javaScriptEnabled
-                domStorageEnabled
-                mediaPlaybackRequiresUserAction={false}
-                allowsInlineMediaPlayback
-                originWhitelist={['https://*', 'about:*']}
-                mixedContentMode="never"
-                thirdPartyCookiesEnabled={true}
-                setSupportMultipleWindows={false}
-                allowsProtectedMedia={true}
-                onLoadEnd={() => setIsWebViewLoading(false)}
-                onMessage={handleWebViewMessage}
-                onError={() => {
-                  setIsWebViewLoading(false);
-                  setWebViewError('Connection to video server interrupted.');
-                }}
-                onHttpError={(ev: any) => {
-                  const status = ev?.nativeEvent?.statusCode;
-                  if (status && status >= 400) {
-                    setIsWebViewLoading(false);
-                    setWebViewError(`Video stream returned HTTP ${status}.`);
-                  }
-                }}
-              />
-            )}
-          </View>
-
-          {!isCommuteMode && isWebViewLoading && !webViewError && (
-            <View style={styles.loadingVideoOverlay} pointerEvents="none">
-              <ActivityIndicator size="large" color="#E34234" />
-              <Text style={styles.loadingVideoText}>
-                {isBangla ? 'ভিডিও প্লেয়ার প্রস্তুত হচ্ছে...' : 'Preparing video stream...'}
-              </Text>
-            </View>
-          )}
-
-          {!isCommuteMode && webViewError && (
-            <View style={styles.loadingVideoOverlay}>
-              <Ionicons name="alert-circle-outline" size={32} color="#E34234" />
-              <Text
-                style={[
-                  styles.loadingVideoText,
-                  { color: '#FFFFFF', marginTop: 4, textAlign: 'center' },
-                ]}
-              >
-                {isBangla ? 'ভিডিও স্ট্রিমে সংযোগ ব্যর্থ হয়েছে' : webViewError}
-              </Text>
-              <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
-                <TouchableOpacity
-                  style={styles.videoFallbackBtn}
-                  onPress={() => {
-                    triggerHaptic('light');
-                    setWebViewError(null);
-                    if (!isDirectStream) {
-                      setIsWebViewLoading(true);
+              {isDirectStream && activeVideoUrl ? (
+                <NativeMedia3Player
+                  key={`native-${currentLesson.id}-${webViewReloadKey}`}
+                  ref={nativePlayerRef}
+                  sourceUrl={activeVideoUrl}
+                  playbackSpeed={parseFloat(playbackSpeed) || 1.0}
+                  initialPositionSeconds={initialPositionSeconds}
+                  isCommuteMode={isCommuteMode}
+                  contentFit={contentFit}
+                  onProgress={onProgressUpdate}
+                  onPlayStateChange={onPlayStateChange}
+                  onVideoDimensions={(w, h) => {
+                    if (w > 0 && h > 0) {
+                      setVideoAspectRatio(w / h);
                     }
-                    setWebViewReloadKey((k) => k + 1);
                   }}
-                  accessibilityRole="button"
-                  accessibilityLabel={isBangla ? 'পুনরায় চেষ্টা করুন' : 'Retry video stream'}
+                  onEnd={onVideoEnded || onMarkComplete}
+                  onError={(msg) => setWebViewError(msg)}
+                  onPictureInPictureStart={onPictureInPictureStart}
+                  onPictureInPictureStop={onPictureInPictureStop}
+                />
+              ) : (
+                <WebView
+                  key={`wv-${currentLesson.id}-${webViewReloadKey}`}
+                  ref={internalWebViewRef}
+                  source={{ html: videoHtml, baseUrl: 'https://thrivingskill.com' }}
+                  style={styles.videoWebView}
+                  allowFileAccess={false}
+                  allowUniversalAccessFromFileURLs={false}
+                  allowsFullscreenVideo
+                  javaScriptEnabled
+                  domStorageEnabled
+                  mediaPlaybackRequiresUserAction={false}
+                  allowsInlineMediaPlayback
+                  originWhitelist={['https://*']}
+                  mixedContentMode="never"
+                  thirdPartyCookiesEnabled={true}
+                  setSupportMultipleWindows={false}
+                  allowsProtectedMedia={true}
+                  onLoadEnd={() => setIsWebViewLoading(false)}
+                  onMessage={handleWebViewMessage}
+                  onError={() => {
+                    setIsWebViewLoading(false);
+                    setWebViewError('Connection to video server interrupted.');
+                  }}
+                  onHttpError={(ev: any) => {
+                    const status = ev?.nativeEvent?.statusCode;
+                    if (status && status >= 400) {
+                      setIsWebViewLoading(false);
+                      setWebViewError(`Video stream returned HTTP ${status}.`);
+                    }
+                  }}
+                />
+              )}
+            </View>
+
+            {!isCommuteMode && isWebViewLoading && !webViewError && (
+              <View style={styles.loadingVideoOverlay} pointerEvents="none">
+                <ActivityIndicator size="large" color="#E34234" />
+                <Text style={styles.loadingVideoText}>
+                  {isBangla ? 'ভিডিও প্লেয়ার প্রস্তুত হচ্ছে...' : 'Preparing video stream...'}
+                </Text>
+              </View>
+            )}
+
+            {!isCommuteMode && webViewError && (
+              <View style={styles.loadingVideoOverlay}>
+                <Ionicons name="alert-circle-outline" size={32} color="#E34234" />
+                <Text
+                  style={[
+                    styles.loadingVideoText,
+                    { color: '#FFFFFF', marginTop: 4, textAlign: 'center' },
+                  ]}
                 >
-                  <Ionicons name="refresh" size={14} color="#FFFFFF" />
-                  <Text style={styles.videoFallbackBtnText}>
-                    {isBangla ? 'আবার চেষ্টা' : 'Retry'}
-                  </Text>
-                </TouchableOpacity>
-                {resolvedVideoUrl && (
+                  {isBangla ? 'ভিডিও স্ট্রিমে সংযোগ ব্যর্থ হয়েছে' : webViewError}
+                </Text>
+                <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
                   <TouchableOpacity
                     style={styles.videoFallbackBtn}
                     onPress={() => {
                       triggerHaptic('light');
-                      const safeUrl = resolvedVideoUrl.startsWith('//')
-                        ? `https:${resolvedVideoUrl}`
-                        : resolvedVideoUrl;
-                      if (safeUrl.startsWith('https://') || safeUrl.startsWith('http://')) {
-                        Linking.openURL(safeUrl).catch(() => {});
+                      setWebViewError(null);
+                      if (!isDirectStream) {
+                        setIsWebViewLoading(true);
                       }
+                      setWebViewReloadKey((k) => k + 1);
                     }}
                     accessibilityRole="button"
-                    accessibilityLabel={
-                      isBangla ? 'ব্রাউজারে ভিডিও চালু করুন' : 'Watch in Browser / App'
-                    }
+                    accessibilityLabel={isBangla ? 'পুনরায় চেষ্টা করুন' : 'Retry video stream'}
                   >
-                    <Ionicons name="open-outline" size={14} color="#FFFFFF" />
+                    <Ionicons name="refresh" size={14} color="#FFFFFF" />
                     <Text style={styles.videoFallbackBtnText}>
-                      {isBangla ? 'ব্রাউজার' : 'Open Browser'}
+                      {isBangla ? 'আবার চেষ্টা' : 'Retry'}
                     </Text>
                   </TouchableOpacity>
-                )}
-              </View>
-            </View>
-          )}
-
-          {isCommuteMode ? (
-            <View style={styles.commuteOverlay}>
-              <LessonCommuteCard
-                currentLesson={currentLesson}
-                course={course}
-                moduleTitle={moduleTitle}
-                isPlaying={isPlaying}
-                isNativeBackgroundAudio={isDirectStream}
-                currentPositionSeconds={currentPositionSeconds}
-                totalLessonSeconds={totalLessonSeconds}
-                playbackSpeed={playbackSpeed}
-                hasPrevLesson={hasPrevLesson}
-                hasNextLesson={hasNextLesson}
-                onTogglePlay={onTogglePlay}
-                onPauseForSleep={onPausePlayback}
-                onRewind={onRewind}
-                onForward={onForward}
-                onPrevLesson={onPrevLesson}
-                onNextLesson={onNextLesson}
-                onCycleSpeed={onCycleSpeed}
-                formatSeconds={formatSeconds}
-              />
-            </View>
-          ) : isDirectStream ? (
-            <VideoPlayerGestureOverlay
-              isPlaying={isPlaying}
-              onTogglePlay={onTogglePlay}
-              currentPositionSeconds={currentPositionSeconds}
-              totalDurationSeconds={totalLessonSeconds}
-              onSeekTo={onSeekTo}
-              onRewind={(sec) => onRewind(sec ?? 10)}
-              onForward={(sec) => onForward(sec ?? 10)}
-              playbackSpeed={playbackSpeed}
-              onCycleSpeed={onCycleSpeed}
-              videoQuality={streamQuality}
-              onOpenQualityModal={onOpenStreamQualityModal}
-              isFullscreen={isFullscreen}
-              onToggleFullscreen={onToggleFullscreen}
-              onTriggerPiP={onTriggerPiP}
-              title={currentLesson.title}
-              subtitle={moduleTitle}
-              isLocked={isScreenLocked}
-              onToggleLock={onToggleScreenLock}
-              contentFit={contentFit}
-              onToggleContentFit={handleToggleContentFit}
-              isBangla={isBangla}
-              safeInsets={safeInsets}
-            />
-          ) : (
-            /* Minimalist Floating Controls for Embedded Video (Vimeo / YouTube) */
-            <View style={styles.serverPlayerControlsOverlay} pointerEvents="box-none">
-              {isFullscreen && (
-                <View style={styles.serverPlayerTopBar} pointerEvents="box-none">
-                  <View style={styles.serverPlayerTitleBadge} pointerEvents="none">
-                    <Ionicons name="play-circle" size={14} color="#E34234" />
-                    <Text style={styles.serverPlayerTitleText} numberOfLines={1}>
-                      {currentLesson.title}
-                    </Text>
-                  </View>
-
-                  <View style={styles.serverPlayerActionsRow}>
+                  {resolvedVideoUrl && (
                     <TouchableOpacity
-                      style={[
-                        styles.serverPlayerActionBtn,
-                        playbackSpeed !== '1.0x' && styles.serverPlayerActionBtnActive,
-                      ]}
-                      onPress={onCycleSpeed}
-                      accessibilityRole="button"
-                      accessibilityLabel={`Playback speed ${playbackSpeed}`}
-                    >
-                      <Text style={styles.landscapePillText}>{playbackSpeed}</Text>
-                    </TouchableOpacity>
-
-                    <TouchableOpacity
-                      style={styles.serverPlayerActionBtn}
-                      onPress={onToggleScreenLock}
-                      accessibilityRole="button"
-                      accessibilityLabel="Lock or unlock screen touches"
-                    >
-                      <Ionicons
-                        name={isScreenLocked ? 'lock-closed' : 'lock-open-outline'}
-                        size={16}
-                        color={isScreenLocked ? '#E34234' : '#FFFFFF'}
-                      />
-                    </TouchableOpacity>
-
-                    <TouchableOpacity
-                      style={[
-                        styles.serverPlayerActionBtn,
-                        isFullscreen && styles.serverPlayerActionBtnActive,
-                      ]}
-                      onPress={onToggleFullscreen}
+                      style={styles.videoFallbackBtn}
+                      onPress={() => {
+                        triggerHaptic('light');
+                        const safeUrl = resolvedVideoUrl.startsWith('//')
+                          ? `https:${resolvedVideoUrl}`
+                          : resolvedVideoUrl;
+                        if (safeUrl.startsWith('https://') || safeUrl.startsWith('http://')) {
+                          Linking.openURL(safeUrl).catch(() => {});
+                        }
+                      }}
                       accessibilityRole="button"
                       accessibilityLabel={
-                        isFullscreen ? 'Exit landscape mode' : 'Enter landscape mode'
+                        isBangla ? 'ব্রাউজারে ভিডিও চালু করুন' : 'Watch in Browser / App'
                       }
                     >
-                      <Ionicons
-                        name={isFullscreen ? 'contract-outline' : 'scan-outline'}
-                        size={17}
-                        color="#FFFFFF"
-                      />
-                      <Text style={styles.landscapePillText}>
-                        {isFullscreen
-                          ? isBangla
-                            ? 'প্রস্থান'
-                            : 'Exit'
-                          : isBangla
-                            ? 'ল্যান্ডস্কেপ'
-                            : 'Landscape'}
+                      <Ionicons name="open-outline" size={14} color="#FFFFFF" />
+                      <Text style={styles.videoFallbackBtnText}>
+                        {isBangla ? 'ব্রাউজার' : 'Open Browser'}
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
+              </View>
+            )}
+
+            {isCommuteMode ? (
+              <View style={styles.commuteOverlay}>
+                <LessonCommuteCard
+                  currentLesson={currentLesson}
+                  course={course}
+                  moduleTitle={moduleTitle}
+                  isPlaying={isPlaying}
+                  isNativeBackgroundAudio={isDirectStream}
+                  currentPositionSeconds={currentPositionSeconds}
+                  totalLessonSeconds={totalLessonSeconds}
+                  playbackSpeed={playbackSpeed}
+                  hasPrevLesson={hasPrevLesson}
+                  hasNextLesson={hasNextLesson}
+                  onTogglePlay={onTogglePlay}
+                  onPauseForSleep={onPausePlayback}
+                  onRewind={onRewind}
+                  onForward={onForward}
+                  onPrevLesson={onPrevLesson}
+                  onNextLesson={onNextLesson}
+                  onCycleSpeed={onCycleSpeed}
+                  formatSeconds={formatSeconds}
+                />
+              </View>
+            ) : isDirectStream ? (
+              <VideoPlayerGestureOverlay
+                isPlaying={isPlaying}
+                onTogglePlay={onTogglePlay}
+                currentPositionSeconds={currentPositionSeconds}
+                totalDurationSeconds={totalLessonSeconds}
+                onSeekTo={onSeekTo}
+                onRewind={(sec) => onRewind(sec ?? 10)}
+                onForward={(sec) => onForward(sec ?? 10)}
+                playbackSpeed={playbackSpeed}
+                onCycleSpeed={onCycleSpeed}
+                videoQuality={streamQuality}
+                onOpenQualityModal={onOpenStreamQualityModal}
+                isFullscreen={isFullscreen}
+                onToggleFullscreen={onToggleFullscreen}
+                onTriggerPiP={onTriggerPiP}
+                title={currentLesson.title}
+                subtitle={moduleTitle}
+                isLocked={isScreenLocked}
+                onToggleLock={onToggleScreenLock}
+                contentFit={contentFit}
+                onToggleContentFit={handleToggleContentFit}
+                isBangla={isBangla}
+                safeInsets={safeInsets}
+              />
+            ) : (
+              /* Minimalist Floating Controls for Embedded Video (Vimeo / YouTube) */
+              <View style={styles.serverPlayerControlsOverlay} pointerEvents="box-none">
+                {isFullscreen && (
+                  <View style={styles.serverPlayerTopBar} pointerEvents="box-none">
+                    <View style={styles.serverPlayerTitleBadge} pointerEvents="none">
+                      <Ionicons name="play-circle" size={14} color="#E34234" />
+                      <Text style={styles.serverPlayerTitleText} numberOfLines={1}>
+                        {currentLesson.title}
+                      </Text>
+                    </View>
+
+                    <View style={styles.serverPlayerActionsRow}>
+                      <TouchableOpacity
+                        style={[
+                          styles.serverPlayerActionBtn,
+                          playbackSpeed !== '1.0x' && styles.serverPlayerActionBtnActive,
+                        ]}
+                        onPress={onCycleSpeed}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Playback speed ${playbackSpeed}`}
+                      >
+                        <Text style={styles.landscapePillText}>{playbackSpeed}</Text>
+                      </TouchableOpacity>
+
+                      <TouchableOpacity
+                        style={styles.serverPlayerActionBtn}
+                        onPress={onToggleScreenLock}
+                        accessibilityRole="button"
+                        accessibilityLabel="Lock or unlock screen touches"
+                      >
+                        <Ionicons
+                          name={isScreenLocked ? 'lock-closed' : 'lock-open-outline'}
+                          size={16}
+                          color={isScreenLocked ? '#E34234' : '#FFFFFF'}
+                        />
+                      </TouchableOpacity>
+
+                      <TouchableOpacity
+                        style={[
+                          styles.serverPlayerActionBtn,
+                          isFullscreen && styles.serverPlayerActionBtnActive,
+                        ]}
+                        onPress={onToggleFullscreen}
+                        accessibilityRole="button"
+                        accessibilityLabel={
+                          isFullscreen ? 'Exit landscape mode' : 'Enter landscape mode'
+                        }
+                      >
+                        <Ionicons
+                          name={isFullscreen ? 'contract-outline' : 'scan-outline'}
+                          size={17}
+                          color="#FFFFFF"
+                        />
+                        <Text style={styles.landscapePillText}>
+                          {isFullscreen
+                            ? isBangla
+                              ? 'প্রস্থান'
+                              : 'Exit'
+                            : isBangla
+                              ? 'ল্যান্ডস্কেপ'
+                              : 'Landscape'}
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                )}
+
+                {isScreenLocked && (
+                  <View style={styles.screenLockGuard} pointerEvents="auto">
+                    <TouchableOpacity
+                      style={styles.unlockPill}
+                      onPress={onToggleScreenLock}
+                      accessibilityRole="button"
+                      accessibilityLabel={
+                        isBangla ? 'ভিডিও কন্ট্রোল আনলক করুন' : 'Unlock video controls'
+                      }
+                    >
+                      <Ionicons name="lock-closed" size={18} color="#E34234" />
+                      <Text style={styles.unlockPillText}>
+                        {isBangla ? 'আনলক করতে ট্যাপ করুন' : 'Tap to Unlock Controls'}
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
+              </View>
+            )}
+
+            {/* Continuous Auto-Play Next Video Countdown Overlay */}
+            {autoplayCountdown !== null && (
+              <View style={styles.autoplayCountdownOverlay}>
+                <View
+                  style={[
+                    styles.autoplayCard,
+                    {
+                      backgroundColor: isDark ? colors.surfaceCard : '#102F53',
+                      borderColor: '#E34234',
+                    },
+                  ]}
+                >
+                  <View
+                    style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}
+                  >
+                    <Ionicons name="play-forward-circle" size={18} color="#E34234" />
+                    <Text style={styles.autoplayBadgeText}>
+                      {isBangla ? 'স্বয়ংক্রিয় পরবর্তী পাঠ শুরু হচ্ছে' : 'CONTINUOUS AUTO-PLAY'}
+                    </Text>
+                  </View>
+                  <Text style={styles.autoplayCountdownSec}>{autoplayCountdown}s</Text>
+                  <Text style={[styles.autoplayNextTitle, { color: '#FFFFFF' }]} numberOfLines={1}>
+                    {nextLessonTitle || 'Next Lesson'}
+                  </Text>
+                  <View style={styles.autoplayActionsRow}>
+                    <TouchableOpacity
+                      style={[styles.autoplayCancelBtn, { borderColor: 'rgba(255,255,255,0.35)' }]}
+                      onPress={onCancelAutoplay}
+                      accessibilityRole="button"
+                      accessibilityLabel={isBangla ? 'স্বয়ংক্রিয় প্লেব্যাক বাতিল' : 'Cancel auto-play'}
+                    >
+                      <Text
+                        style={[styles.autoplayCancelText, { color: 'rgba(255,255,255,0.85)' }]}
+                      >
+                        {isBangla ? 'বাতিল' : 'Cancel'}
+                      </Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      style={styles.autoplayPlayNowBtn}
+                      onPress={onNextLesson}
+                      accessibilityRole="button"
+                      accessibilityLabel={
+                        isBangla ? 'পরবর্তী লেসন এখনই চালু করুন' : 'Play next lesson now'
+                      }
+                    >
+                      <Ionicons name="play" size={14} color="#FFFFFF" />
+                      <Text style={styles.autoplayPlayNowText}>
+                        {isBangla ? 'এখনই দেখুন' : 'Play Now'}
                       </Text>
                     </TouchableOpacity>
                   </View>
                 </View>
-              )}
-
-              {isScreenLocked && (
-                <View style={styles.screenLockGuard} pointerEvents="auto">
-                  <TouchableOpacity
-                    style={styles.unlockPill}
-                    onPress={onToggleScreenLock}
-                    accessibilityRole="button"
-                    accessibilityLabel={
-                      isBangla ? 'ভিডিও কন্ট্রোল আনলক করুন' : 'Unlock video controls'
-                    }
-                  >
-                    <Ionicons name="lock-closed" size={18} color="#E34234" />
-                    <Text style={styles.unlockPillText}>
-                      {isBangla ? 'আনলক করতে ট্যাপ করুন' : 'Tap to Unlock Controls'}
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-              )}
-            </View>
-          )}
-
-          {/* Continuous Auto-Play Next Video Countdown Overlay */}
-          {autoplayCountdown !== null && (
-            <View style={styles.autoplayCountdownOverlay}>
-              <View
-                style={[
-                  styles.autoplayCard,
-                  {
-                    backgroundColor: isDark ? colors.surfaceCard : '#102F53',
-                    borderColor: '#E34234',
-                  },
-                ]}
-              >
-                <View
-                  style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}
-                >
-                  <Ionicons name="play-forward-circle" size={18} color="#E34234" />
-                  <Text style={styles.autoplayBadgeText}>
-                    {isBangla ? 'স্বয়ংক্রিয় পরবর্তী পাঠ শুরু হচ্ছে' : 'CONTINUOUS AUTO-PLAY'}
-                  </Text>
-                </View>
-                <Text style={styles.autoplayCountdownSec}>{autoplayCountdown}s</Text>
-                <Text style={[styles.autoplayNextTitle, { color: '#FFFFFF' }]} numberOfLines={1}>
-                  {nextLessonTitle || 'Next Lesson'}
-                </Text>
-                <View style={styles.autoplayActionsRow}>
-                  <TouchableOpacity
-                    style={[styles.autoplayCancelBtn, { borderColor: 'rgba(255,255,255,0.35)' }]}
-                    onPress={onCancelAutoplay}
-                    accessibilityRole="button"
-                    accessibilityLabel={isBangla ? 'স্বয়ংক্রিয় প্লেব্যাক বাতিল' : 'Cancel auto-play'}
-                  >
-                    <Text style={[styles.autoplayCancelText, { color: 'rgba(255,255,255,0.85)' }]}>
-                      {isBangla ? 'বাতিল' : 'Cancel'}
-                    </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={styles.autoplayPlayNowBtn}
-                    onPress={onNextLesson}
-                    accessibilityRole="button"
-                    accessibilityLabel={
-                      isBangla ? 'পরবর্তী লেসন এখনই চালু করুন' : 'Play next lesson now'
-                    }
-                  >
-                    <Ionicons name="play" size={14} color="#FFFFFF" />
-                    <Text style={styles.autoplayPlayNowText}>
-                      {isBangla ? 'এখনই দেখুন' : 'Play Now'}
-                    </Text>
-                  </TouchableOpacity>
-                </View>
               </View>
-            </View>
-          )}
-        </View>
-      )}
+            )}
+          </View>
+        )}
       </View>
       {!isFullscreen && !isDirectStream && (
         <View style={styles.serverPlayerDockedBar}>

@@ -119,9 +119,7 @@ export function useBottomSheetDismiss({
       onStartShouldSetPanResponder: () => false,
       onMoveShouldSetPanResponder: (_, gestureState) => {
         if (!dismissibleRef.current && !canGoBackRef.current) return false;
-        return (
-          gestureState.dy > 6 && Math.abs(gestureState.dy) > Math.abs(gestureState.dx) * 1.15
-        );
+        return gestureState.dy > 6 && Math.abs(gestureState.dy) > Math.abs(gestureState.dx) * 1.15;
       },
       onPanResponderMove: (_, gestureState) => {
         const clampedY = Math.max(0, gestureState.dy);

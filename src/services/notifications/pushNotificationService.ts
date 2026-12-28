@@ -742,9 +742,7 @@ export class PushNotificationService {
     const settings = await this.getSettings();
     if (!settings.courseUpdates) return null;
 
-    const title = isBangla
-      ? 'নতুন আর্টিকেল ও ক্যারিয়ার আপডেট'
-      : 'Career Insight & Platform Update';
+    const title = isBangla ? 'নতুন আর্টিকেল ও ক্যারিয়ার আপডেট' : 'Career Insight & Platform Update';
     const body = isBangla
       ? `"${post.title}" – থ্রাইভিং স্কিলস-এর নতুন ব্লগ পোস্টটি পড়ুন এবং জানুন গুরুত্বপূর্ণ ইনসাইট!`
       : `"${post.title}" – Read the latest expert insights and skills guide on Thriving Skills.`;
@@ -862,9 +860,7 @@ export class PushNotificationService {
     try {
       const scheduledId = await Notifications.scheduleNotificationAsync({
         content: {
-          title: isBangla
-            ? 'আপনার স্টাডি স্ট্রিক ধরে রাখুন!'
-            : 'Keep Your Daily Learning Streak!',
+          title: isBangla ? 'আপনার স্টাডি স্ট্রিক ধরে রাখুন!' : 'Keep Your Daily Learning Streak!',
           body: isBangla
             ? 'প্রতিদিন মাত্র ১০ মিনিট শিখে পেশাগত দক্ষতার শীর্ষে থাকুন। আজকের লেকচার শুরু করুন!'
             : 'Dedicate just 10 minutes today to maintain your executive learning streak.',

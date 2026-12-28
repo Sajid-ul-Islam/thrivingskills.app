@@ -96,9 +96,7 @@ export const ProfileChangePasswordModal: React.FC<ProfileChangePasswordModalProp
       >
         <BottomDrawerBackdrop
           onPress={onClose}
-          accessibilityLabel={
-            isBangla ? 'পাসওয়ার্ড উইন্ডো বন্ধ করুন' : 'Close change password modal'
-          }
+          accessibilityLabel={isBangla ? 'পাসওয়ার্ড উইন্ডো বন্ধ করুন' : 'Close change password modal'}
         />
         <Animated.View
           style={[

@@ -488,7 +488,9 @@ const BrandDrawerContent: React.FC<
               style={styles.navItem}
               onPress={() => handleNav(() => onNavigateTab('Workshops'))}
               accessibilityRole="button"
-              accessibilityLabel={isBangla ? 'লাইভ ক্লাস ও সামিট দেখুন' : 'Open Live Class and Summits'}
+              accessibilityLabel={
+                isBangla ? 'লাইভ ক্লাস ও সামিট দেখুন' : 'Open Live Class and Summits'
+              }
             >
               <View
                 style={[

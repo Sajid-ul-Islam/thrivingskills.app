@@ -343,7 +343,9 @@ export const CoursesResultMetaBar: React.FC<{
                 onPress={onClearLevel}
                 accessibilityRole="button"
                 accessibilityLabel={
-                  isBangla ? `লেভেল ফিল্টার ${selectedLevel} মুছুন` : `Remove level filter ${selectedLevel}`
+                  isBangla
+                    ? `লেভেল ফিল্টার ${selectedLevel} মুছুন`
+                    : `Remove level filter ${selectedLevel}`
                 }
                 hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
               >

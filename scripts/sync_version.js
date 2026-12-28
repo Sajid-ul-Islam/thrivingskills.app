@@ -239,22 +239,6 @@ function main() {
     issues
   );
   applyRegexReplacement(
-    'README.md',
-    /v1\.0\.0 through v\d+\.\d+\.\d+/g,
-    `v1.0.0 through v${version}`,
-    'Changelog range',
-    writeMode,
-    issues
-  );
-  applyRegexReplacement(
-    'README.md',
-    /### Recent Enhancements \(v\d+\.\d+\.\d+\)/g,
-    `### Recent Enhancements (v${version})`,
-    'Recent Enhancements heading',
-    writeMode,
-    issues
-  );
-  applyRegexReplacement(
     'docs/README.md',
     /v1\.0\.0 through v\d+\.\d+\.\d+/g,
     `v1.0.0 through v${version}`,

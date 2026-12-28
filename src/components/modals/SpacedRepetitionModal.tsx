@@ -240,9 +240,7 @@ export const SpacedRepetitionModal: React.FC<SpacedRepetitionModalProps> = ({
               >
                 <Ionicons name="trophy" size={48} color={colors.accent} />
               </View>
-              <Text style={[styles.completeTitle, { color: colors.text }]}>
-                Session Complete!
-              </Text>
+              <Text style={[styles.completeTitle, { color: colors.text }]}>Session Complete!</Text>
               <Text style={[styles.completeDesc, { color: colors.textMuted }]}>
                 You reviewed {reviewedCount} flashcards. SM-2 has dynamically scheduled their next
                 review intervals for optimal memory retention.

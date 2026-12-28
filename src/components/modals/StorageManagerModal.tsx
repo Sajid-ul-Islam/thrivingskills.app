@@ -256,10 +256,7 @@ export const StorageManagerModal: React.FC<StorageManagerModalProps> = ({ visibl
 
           {/* Header */}
           <View style={[styles.header, { borderBottomColor: colors.border }]}>
-            <BottomDrawerLeftAction
-              onMinimize={onClose}
-              minimizeLabel="Minimize Storage Manager"
-            />
+            <BottomDrawerLeftAction onMinimize={onClose} minimizeLabel="Minimize Storage Manager" />
             <View style={{ flex: 1, minWidth: 0, marginHorizontal: 8 }}>
               <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
                 Local Storage & Sync

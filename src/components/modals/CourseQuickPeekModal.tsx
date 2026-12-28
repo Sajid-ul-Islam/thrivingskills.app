@@ -110,7 +110,9 @@ export const CourseQuickPeekModal: React.FC<CourseQuickPeekModalProps> = ({
           <BottomDrawerGrabHandle
             panHandlers={panHandlers}
             onPress={onClose}
-            accessibilityLabel={isBangla ? 'প্রিভিউ মিনিমাইজ করুন' : 'Swipe down or tap to close preview'}
+            accessibilityLabel={
+              isBangla ? 'প্রিভিউ মিনিমাইজ করুন' : 'Swipe down or tap to close preview'
+            }
           />
 
           <ScrollView
