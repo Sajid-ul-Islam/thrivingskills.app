@@ -1,4 +1,4 @@
-import React, { useRef, useMemo } from 'react';
+import React, { useRef, useMemo, useState, useEffect } from 'react';
 import {
   Pressable,
   Animated,
@@ -9,15 +9,17 @@ import {
   GestureResponderEvent,
 } from 'react-native';
 import { triggerHaptic, HapticKind } from '../../utils/haptics';
+import { useTheme } from '../../context/ThemeContext';
 
-export interface SpringPressableProps extends Omit<PressableProps, 'style'> {
-  children: React.ReactNode;
+export interface SpringPressableProps extends Omit<PressableProps, 'style' | 'children'> {
+  children: React.ReactNode | ((state: { isFlashing: boolean }) => React.ReactNode);
   style?: StyleProp<ViewStyle>;
   activeScale?: number;
   activeOpacity?: number;
   friction?: number;
   tension?: number;
   haptic?: HapticKind;
+  flashAccent?: boolean;
 }
 
 const OUTER_LAYOUT_KEYS = new Set<keyof ViewStyle>([
@@ -65,13 +67,26 @@ export const SpringPressable: React.FC<SpringPressableProps> = ({
   friction = 7,
   tension = 120,
   haptic = 'selection',
+  flashAccent,
   onPressIn,
   onPressOut,
+  onPress,
   disabled,
   ...rest
 }) => {
+  const { colors } = useTheme();
   const scaleAnim = useRef(new Animated.Value(1)).current;
   const opacityAnim = useRef(new Animated.Value(1)).current;
+  const [isFlashing, setIsFlashing] = useState(false);
+  const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (flashTimerRef.current) {
+        clearTimeout(flashTimerRef.current);
+      }
+    };
+  }, []);
 
   const { outerStyle, innerStyle } = useMemo(() => {
     const flat = StyleSheet.flatten(style) || {};
@@ -109,6 +124,12 @@ export const SpringPressable: React.FC<SpringPressableProps> = ({
       innerStyle: inner as ViewStyle,
     };
   }, [style]);
+
+  const shouldFlash =
+    flashAccent !== undefined
+      ? flashAccent
+      : innerStyle.backgroundColor === '#102F53' ||
+        innerStyle.backgroundColor === colors.primary;
 
   const handlePressIn = (event: GestureResponderEvent) => {
     if (!disabled) {
@@ -153,6 +174,19 @@ export const SpringPressable: React.FC<SpringPressableProps> = ({
     onPressOut?.(event);
   };
 
+  const handlePress = (event: GestureResponderEvent) => {
+    if (!disabled && shouldFlash) {
+      setIsFlashing(true);
+      if (flashTimerRef.current) {
+        clearTimeout(flashTimerRef.current);
+      }
+      flashTimerRef.current = setTimeout(() => {
+        setIsFlashing(false);
+      }, 220);
+    }
+    onPress?.(event);
+  };
+
   return (
     <Pressable
       {...rest}
@@ -160,17 +194,19 @@ export const SpringPressable: React.FC<SpringPressableProps> = ({
       disabled={disabled}
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
+      onPress={handlePress}
     >
       <Animated.View
         style={[
           innerStyle,
+          isFlashing && { backgroundColor: colors.accent },
           {
             transform: [{ scale: scaleAnim }],
             opacity: opacityAnim,
           },
         ]}
       >
-        {children}
+        {typeof children === 'function' ? children({ isFlashing }) : children}
       </Animated.View>
     </Pressable>
   );
