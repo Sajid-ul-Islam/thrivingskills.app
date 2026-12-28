@@ -168,7 +168,15 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
             >
               <TouchableOpacity
                 style={[styles.drawerCloseBtn, { backgroundColor: isDark ? '#1E293B' : '#F1F5F9' }]}
-                onPress={p.handleBackOrExitCheckout}
+                onPress={() => {
+                  if (p.canGoBack) {
+                    p.handleBackOrExitCheckout();
+                  } else {
+                    triggerHaptic('light');
+                    onClose();
+                  }
+                }}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 accessibilityRole="button"
                 accessibilityLabel={p.canGoBack ? 'Go back' : 'Cancel checkout'}
               >
