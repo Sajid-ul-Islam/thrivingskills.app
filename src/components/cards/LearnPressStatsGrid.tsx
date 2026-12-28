@@ -204,7 +204,7 @@ export const LearnPressStatsGrid: React.FC<LearnPressStatsGridProps> = ({
     {
       id: 'inprogress',
       filter: 'in-progress',
-      titleEn: 'Inprogress Course',
+      titleEn: 'In Progress Course',
       titleBn: 'চলমান কোর্স',
       count: stats.inProgressCount,
       iconName: 'time-outline',

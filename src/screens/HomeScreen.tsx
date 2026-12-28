@@ -474,16 +474,28 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(function HomeScr
       { key: 'quickNav', type: 'quickNav' },
       { key: 'hero', type: 'hero' },
       { key: 'flashSale', type: 'flashSale' },
-      { key: 'partners', type: 'partners' },
-      { key: 'features', type: 'features' },
-      { key: 'bundles', type: 'bundles' },
-      { key: 'thriveGen', type: 'thriveGen' },
     ];
 
     if (courses.length === 0) {
       items.push({ key: 'coursesStatus', type: 'coursesStatus' });
-    } else {
-      for (const row of dashboard.categoryRows) {
+    } else if (dashboard.categoryRows.length > 0) {
+      const firstRow = dashboard.categoryRows[0];
+      items.push({
+        key: `cat-${firstRow.isRecommendationRow ? 'rec-' : ''}${firstRow.title}`,
+        type: 'categoryRow',
+        row: firstRow,
+      });
+    }
+
+    items.push(
+      { key: 'partners', type: 'partners' },
+      { key: 'bundles', type: 'bundles' },
+      { key: 'thriveGen', type: 'thriveGen' },
+      { key: 'features', type: 'features' }
+    );
+
+    if (courses.length > 0 && dashboard.categoryRows.length > 1) {
+      for (const row of dashboard.categoryRows.slice(1)) {
         items.push({
           key: `cat-${row.isRecommendationRow ? 'rec-' : ''}${row.title}`,
           type: 'categoryRow',

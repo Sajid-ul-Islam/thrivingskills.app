@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { BackHandler } from 'react-native';
+import { BackHandler, StyleSheet, View } from 'react-native';
 import { useModal } from '../../context/ModalContext';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -84,8 +84,10 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
         return true;
       }
       if (isAuthOpen) {
-        if (isAuthenticated) {
-          setAuthModalVisible(false);
+        clearSessionExpiredNotice();
+        setAuthModalVisible(false);
+        if (!isAuthenticated) {
+          setIsSplashVisible(true);
         }
         return true;
       }
@@ -104,6 +106,8 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
     isAuthenticated,
     isAuthOpen,
     setAuthModalVisible,
+    setIsSplashVisible,
+    clearSessionExpiredNotice,
     playerMode,
     minimizePlayer,
   ]);
@@ -146,6 +150,13 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
 
       {isModalOpen('corporate') && <CorporateInquiryModal visible onClose={closeModal} />}
 
+      {isAuthOpen && !isAuthenticated && (
+        <View
+          pointerEvents="none"
+          style={[StyleSheet.absoluteFill, { backgroundColor: '#012B55', zIndex: 9997 }]}
+        />
+      )}
+
       {isAuthOpen && (
         <AuthModal
           visible
@@ -157,10 +168,13 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
                 : 'Your session has expired. Please sign in again.'
               : null
           }
-          dismissible={isAuthenticated}
+          dismissible={true}
           onClose={() => {
             clearSessionExpiredNotice();
             setAuthModalVisible(false);
+            if (!isAuthenticated) {
+              setIsSplashVisible(true);
+            }
           }}
         />
       )}

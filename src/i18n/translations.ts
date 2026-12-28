@@ -17,7 +17,7 @@ export const translations = {
     // Header & Brand
     brandTagline: 'Empowering People, Building a Skilled Nation',
     heroBanglaSlogan: 'Learn and Build Your Career',
-    headerSearchPlaceholder: 'What do you want to learn today?',
+    headerSearchPlaceholder: 'Search courses and skills...',
     switchLanguage: 'বাংলা',
 
     // Home & Catalog

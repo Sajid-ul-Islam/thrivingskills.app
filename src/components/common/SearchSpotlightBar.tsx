@@ -54,7 +54,7 @@ export const SearchSpotlightBar: React.FC<SearchSpotlightBarProps> = ({ onPress,
           ]}
           numberOfLines={1}
         >
-          {isBangla ? 'আজকে আপনি কি শিখতে চান?' : 'What do you want to learn today?'}
+          {isBangla ? 'কোর্স ও স্কিল সার্চ করুন...' : 'Search courses and skills...'}
         </Text>
         <View style={[styles.cmdKChip, { backgroundColor: colors.surfaceSubtle }]}>
           <Ionicons name="search" size={12} color={colors.primary} />
@@ -99,7 +99,7 @@ export const SearchSpotlightBar: React.FC<SearchSpotlightBarProps> = ({ onPress,
 const styles = StyleSheet.create({
   container: {
     paddingHorizontal: 16,
-    marginVertical: 6,
+    marginVertical: 4,
   },
   searchBox: {
     flexDirection: 'row',
@@ -107,8 +107,8 @@ const styles = StyleSheet.create({
     borderRadius: shape.large,
     borderWidth: 1,
     paddingHorizontal: 14,
-    paddingVertical: 10,
-    minHeight: 48,
+    paddingVertical: 8,
+    minHeight: 44,
     gap: 10,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    marginTop: 8,
+    marginTop: 6,
   },
   tagsScrollContent: {
     flexDirection: 'row',
@@ -156,8 +156,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    paddingHorizontal: 11,
-    paddingVertical: 5,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
     borderRadius: shape.full,
     borderWidth: 1,
   },

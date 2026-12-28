@@ -358,7 +358,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = React.memo(function Her
 
 const styles = StyleSheet.create({
   container: {
-    marginVertical: 10,
+    marginVertical: 6,
     maxWidth: 912,
     width: '100%',
     alignSelf: 'center',
@@ -377,8 +377,8 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
   gradient: {
-    padding: 18,
-    minHeight: 180,
+    padding: 15,
+    minHeight: 154,
     justifyContent: 'space-between',
     position: 'relative',
     overflow: 'hidden',

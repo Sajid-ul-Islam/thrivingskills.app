@@ -9,6 +9,7 @@ import {
   ActivityIndicator,
   Platform,
   ImageSourcePropType,
+  useWindowDimensions,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -45,6 +46,8 @@ export const BrandSplashScreen: React.FC<BrandSplashScreenProps> = ({
   isLoading = false,
 }) => {
   const insets = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
+  const isLandscape = width > height;
   const { isBangla } = useLanguage();
   const isExitingRef = useRef(false);
   const [isExiting, setIsExiting] = useState(false);
@@ -220,10 +223,27 @@ export const BrandSplashScreen: React.FC<BrandSplashScreenProps> = ({
       {/* Main Responsive Mobile Frame */}
       <View
         testID="brand-splash-frame"
-        style={[styles.mobileFrame, { backgroundColor: activeBgColor }]}
+        style={[
+          styles.mobileFrame,
+          { backgroundColor: activeBgColor },
+          isLandscape && [
+            styles.mobileFrameLandscape,
+            {
+              paddingTop: insets.top,
+              paddingBottom: Math.max(insets.bottom, 16),
+              paddingLeft: Math.max(insets.left, 24),
+              paddingRight: Math.max(insets.right, 24),
+            },
+          ],
+        ]}
       >
         {/* Poster Image Container - Padded below system status bar / notch so brand logo is 100% visible */}
-        <View style={[styles.imageContainer, { paddingTop: insets.top }]}>
+        <View
+          style={[
+            isLandscape ? styles.imageContainerLandscape : styles.imageContainer,
+            !isLandscape && { paddingTop: insets.top },
+          ]}
+        >
           <Animated.Image
             testID="brand-splash-poster"
             source={posterSource}
@@ -244,18 +264,18 @@ export const BrandSplashScreen: React.FC<BrandSplashScreenProps> = ({
           />
         </View>
 
-        {/* Foreground Content Overlay */}
+        {/* Foreground Content Overlay (Portrait) / Right Action Column (Landscape) */}
         <View
           style={[
-            styles.contentOverlay,
-            {
+            isLandscape ? styles.contentColumnLandscape : styles.contentOverlay,
+            !isLandscape && {
               paddingTop: insets.top,
               paddingBottom: Math.max(insets.bottom, 16),
             },
           ]}
         >
-          {/* Top spacer allowing full poster graphics, trio & text to remain 100% visible */}
-          <View style={styles.topSpacer} />
+          {/* Top spacer allowing full poster graphics, trio & text to remain 100% visible in portrait */}
+          {!isLandscape && <View style={styles.topSpacer} />}
 
           {/* Interactive Floating Action Dock */}
           <Animated.View
@@ -367,9 +387,22 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: '#012B55',
   },
+  mobileFrameLandscape: {
+    maxWidth: 920,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 24,
+  },
   imageContainer: {
     ...StyleSheet.absoluteFill,
     width: '100%',
+    height: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  imageContainerLandscape: {
+    flex: 1,
     height: '100%',
     justifyContent: 'center',
     alignItems: 'center',
@@ -382,6 +415,13 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     justifyContent: 'space-between',
     paddingHorizontal: 20,
+    zIndex: 20,
+  },
+  contentColumnLandscape: {
+    flex: 1,
+    maxWidth: 360,
+    justifyContent: 'center',
+    alignItems: 'center',
     zIndex: 20,
   },
   topSpacer: {

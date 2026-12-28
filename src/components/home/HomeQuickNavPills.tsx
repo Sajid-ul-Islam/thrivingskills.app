@@ -48,7 +48,6 @@ export const HomeQuickNavPills: React.FC<HomeQuickNavPillsProps> = ({
       label: 'Career Track',
       labelBn: 'ক্যারিয়ার ট্র্যাক',
       badge: 'PRO',
-      badgeColor: '#E34234',
       onPress: onOpenCareerTrack || onOpenBundles,
     },
     {
@@ -57,7 +56,6 @@ export const HomeQuickNavPills: React.FC<HomeQuickNavPillsProps> = ({
       label: 'Thrive Gen',
       labelBn: 'থ্রাইভ জেন',
       badge: 'YOUTH',
-      badgeColor: '#E34234',
       onPress: onOpenThriveGen,
     },
     {
@@ -66,7 +64,7 @@ export const HomeQuickNavPills: React.FC<HomeQuickNavPillsProps> = ({
       label: 'Career Bundles',
       labelBn: 'কোর্স বান্ডেল',
       badge: '-40%',
-      badgeColor: '#E34234',
+      badgeColor: isDark ? 'rgba(227, 66, 52, 0.2)' : '#FEE2E2',
       onPress: onOpenBundles,
     },
     {
@@ -149,11 +147,25 @@ export const HomeQuickNavPills: React.FC<HomeQuickNavPillsProps> = ({
             </Text>
 
             {item.badge && (
-              <View style={[styles.badge, { backgroundColor: item.badgeColor || colors.primary }]}>
+              <View
+                style={[
+                  styles.badge,
+                  {
+                    backgroundColor:
+                      item.badgeColor || (isDark ? 'rgba(255, 255, 255, 0.12)' : '#EFF6FF'),
+                  },
+                ]}
+              >
                 <Text
                   style={[
                     styles.badgeText,
-                    { color: item.badgeColor ? '#FFFFFF' : colors.onPrimary },
+                    {
+                      color: item.badgeColor
+                        ? '#E34234'
+                        : isDark
+                          ? '#E2E8F0'
+                          : colors.primary,
+                    },
                   ]}
                 >
                   {item.badge}
@@ -169,7 +181,7 @@ export const HomeQuickNavPills: React.FC<HomeQuickNavPillsProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    marginVertical: 6,
+    marginVertical: 4,
   },
   scrollContent: {
     paddingHorizontal: 16,
@@ -182,8 +194,8 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingLeft: 6,
     paddingRight: 10,
-    paddingVertical: 7,
-    minHeight: 38,
+    paddingVertical: 5,
+    minHeight: 34,
     borderRadius: shape.full,
     borderWidth: 1,
     ...Platform.select({
@@ -202,9 +214,9 @@ const styles = StyleSheet.create({
     }),
   },
   iconWrap: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
     justifyContent: 'center',
     alignItems: 'center',
   },

@@ -413,7 +413,7 @@ export const CourseDetailScreen: React.FC<CourseDetailScreenProps> = ({
         showBack
         onBack={onBack}
         isScrolled={isScrolled}
-        title={showHeaderTitle ? course.title : isBangla ? 'কোর্স বিবরণ' : 'Course Overview'}
+        title={showHeaderTitle ? course.title : isBangla ? 'কোর্স বিবরণ' : 'Overview'}
         subtitle={showHeaderTitle ? (isBangla ? 'কোর্স বিবরণ' : 'Course Overview') : undefined}
         rightAction={
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>

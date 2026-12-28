@@ -15,8 +15,8 @@ interface PartnerLogoMarqueeProps {
   isFocused?: boolean;
 }
 
-const ITEM_WIDTH = 130;
-const ITEM_GAP = 12;
+const ITEM_WIDTH = 120;
+const ITEM_GAP = 10;
 const SNAP_INTERVAL = ITEM_WIDTH + ITEM_GAP;
 
 export const PartnerLogoMarquee: React.FC<PartnerLogoMarqueeProps> = React.memo(
@@ -166,19 +166,20 @@ const styles = StyleSheet.create({
     letterSpacing: 0.2,
   },
   listContent: {
-    paddingHorizontal: 16,
+    paddingLeft: 16,
+    paddingRight: 72,
     gap: ITEM_GAP,
     alignItems: 'center',
   },
   logoCard: {
     width: ITEM_WIDTH,
-    height: 52,
+    height: 48,
     borderRadius: shape.medium,
     borderWidth: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
     ...Platform.select({
       ios: {
         shadowColor: '#102F53',

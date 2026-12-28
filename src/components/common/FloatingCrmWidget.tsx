@@ -30,8 +30,8 @@ import { shape } from '../../theme/shapes';
 import { MIN_TOUCH_TARGET, typography } from '../../theme/typography';
 import { MessengerIcon } from './MessengerIcon';
 
-const FAB_SIZE = 52;
-const SNAP_MARGIN = 8;
+const FAB_SIZE = 46;
+const SNAP_MARGIN = 10;
 const MENU_WIDTH = 264;
 const MENU_GAP = 8;
 const AUTO_CHANGE_INTERVAL = 3800; // Auto-cycle between WhatsApp & Messenger every 3.8s

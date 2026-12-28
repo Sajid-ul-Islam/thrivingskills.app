@@ -18,7 +18,6 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { useAuth } from '../../context/AuthContext';
 import { triggerHaptic } from '../../utils/haptics';
 import { Env } from '../../config/env';
 import { useResponsive } from '../../theme/responsive';
@@ -90,9 +89,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const { isBangla, setLanguage } = useLanguage();
   const insets = useSafeAreaInsets();
   const { isTablet } = useResponsive();
-  const { isAuthenticated } = useAuth();
 
-  const isDismissible = dismissible !== undefined ? dismissible : isAuthenticated;
+  const isDismissible = dismissible !== undefined ? dismissible : true;
   const [regStep, setRegStep] = useState<1 | 2>(initialMode === 'set_password' ? 2 : 1);
   const [legalModalVisible, setLegalModalVisible] = useState(false);
   const [legalInitialTab, setLegalInitialTab] = useState<LegalTabKey>('terms');
@@ -398,24 +396,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </View>
 
               {isDismissible && (
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                  <BottomDrawerLeftAction
-                    onMinimize={handleAnimatedClose}
-                    minimizeLabel={isBangla ? 'মিনিমাইজ করুন' : 'Minimize dialog'}
-                  />
-                  <TouchableOpacity
-                    style={[
-                      styles.closeButtonInline,
-                      { backgroundColor: isDark ? colors.surfaceSubtle : '#F1F5F9' },
-                    ]}
-                    onPress={handleAnimatedClose}
-                    hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-                    accessibilityRole="button"
-                    accessibilityLabel="Close dialog"
-                  >
-                    <Ionicons name="close" size={18} color={colors.textMuted} />
-                  </TouchableOpacity>
-                </View>
+                <TouchableOpacity
+                  style={[
+                    styles.closeButtonInline,
+                    { backgroundColor: isDark ? colors.surfaceSubtle : '#F1F5F9' },
+                  ]}
+                  onPress={handleAnimatedClose}
+                  hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                  accessibilityRole="button"
+                  accessibilityLabel="Close dialog"
+                >
+                  <Ionicons name="close" size={18} color={colors.textMuted} />
+                </TouchableOpacity>
               )}
             </View>
 
