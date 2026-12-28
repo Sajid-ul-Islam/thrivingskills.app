@@ -16,7 +16,7 @@ export interface ScrollToTopPillProps {
 export const ScrollToTopPill: React.FC<ScrollToTopPillProps> = ({
   visible,
   onPress,
-  bottomOffset = 84,
+  bottomOffset = 16,
   label,
   alignment = 'center',
 }) => {

@@ -826,7 +826,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(function HomeScr
       <ScrollToTopPill
         visible={showScrollTop}
         onPress={() => listRef.current?.scrollToOffset({ offset: 0, animated: true })}
-        bottomOffset={Math.max(insets.bottom, 16) + 72}
+        bottomOffset={16}
       />
     </View>
   );

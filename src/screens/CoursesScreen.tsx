@@ -748,7 +748,7 @@ export const CoursesScreen: React.FC<CoursesScreenProps> = React.memo(function C
       <ScrollToTopPill
         visible={showScrollTop}
         onPress={() => flatListRef.current?.scrollToOffset({ offset: 0, animated: true })}
-        bottomOffset={Math.max(insets.bottom, 16) + 72}
+        bottomOffset={16}
       />
 
       {isQuickPeekVisible && quickPeekCourse && (

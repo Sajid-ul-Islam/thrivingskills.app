@@ -406,7 +406,7 @@ export const WorkshopsScreen: React.FC<WorkshopsScreenProps> = ({
       <ScrollToTopPill
         visible={showScrollTop}
         onPress={() => scrollViewRef.current?.scrollTo({ y: 0, animated: true })}
-        bottomOffset={Math.max(insets.bottom, 16) + 72}
+        bottomOffset={16}
       />
     </View>
   );
