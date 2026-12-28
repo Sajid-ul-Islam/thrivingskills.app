@@ -8,6 +8,8 @@ This tracks the remaining video-rendering improvements that require **backend/ho
 - [x] Fix WebView loading timeout: track real player readiness (`hasPlayerReadyRef`), remove `videoHtml` from timeout effect deps, restart timeout on `webViewReloadKey` retry, and show an honest retry/open-browser error after 12s if the iframe player never initializes.
 - [x] Clarify `PiPFloatingPlayer.tsx` as a bilingual **Mini Controller** rather than a simulated live video PiP preview.
 
+- [x] Unify `YouTubePlayerModal.tsx` with `videoEmbedHtml.ts` (shared hardened `WebView` embed, `allowsFullscreenVideo={false}`, `fs: '0'`, and honest 12s ready timeout).
+
 ## Backend / Hosting Upgrades (Highest Impact)
 - [ ] **Serve direct HLS (`.m3u8`) or MP4 stream URLs** instead of Vimeo/YouTube `<iframe>` embeds (e.g., Vimeo Standard/Pro+ video file links, Bunny Stream, or Cloudflare Stream).
   - Unlocks native OS Picture-in-Picture, reliable background audio in Commute Mode, real offline downloads, hardware buffering, and `VideoPlayerGestureOverlay` controls through the existing `NativeMedia3Player.tsx` (`expo-video`) without a UI rewrite.
@@ -16,5 +18,4 @@ This tracks the remaining video-rendering improvements that require **backend/ho
 ## Future Native Binary Build
 - [ ] **Install `expo-screen-orientation`** (requires native rebuild) to replace the CSS-transform `forcedLandscapeFrame` rotation in `LessonVideoContainer.tsx` with real OS landscape orientation locking.
 - [ ] **Adaptive quality selection & caching** inside `NativeMedia3Player.tsx`: wire `streamQuality` to real HLS bitrate/track selection in `expo-video`.
-- [ ] **Unify `YouTubePlayerModal.tsx` with `videoEmbedHtml.ts`** so YouTube playback fixes and origin/error handling live in a single shared module.
 - [ ] **Keep screen awake during playback** (e.g., `expo-keep-awake`, requires native rebuild if not linked).

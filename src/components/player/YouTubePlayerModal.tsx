@@ -15,7 +15,7 @@ import {
 import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import YoutubePlayer from 'react-native-youtube-iframe';
+import { WebView } from 'react-native-webview';
 import { useTheme } from '../../context/ThemeContext';
 import { useLearning } from '../../context/LearningContext';
 import { useYouTube } from '../../context/YouTubeContext';
@@ -25,6 +25,7 @@ import { triggerHaptic } from '../../utils/haptics';
 import { MIN_TOUCH_TARGET } from '../../theme/typography';
 import { getSafeImageSource } from '../../utils/imageUtils';
 import { shape } from '../../theme/shapes';
+import { buildLessonVideoHtml } from './videoEmbedHtml';
 
 interface YouTubePlayerModalProps {
   visible: boolean;
@@ -55,16 +56,22 @@ export const YouTubePlayerModal: React.FC<YouTubePlayerModalProps> = ({
   const [currentVideo, setCurrentVideo] = useState<YouTubeVideo | null>(video);
   const [playbackSpeed, setPlaybackSpeed] = useState<number>(1);
   const [playerLoading, setPlayerLoading] = useState<boolean>(true);
-  const [isPlaying, setIsPlaying] = useState<boolean>(true);
   const [playerError, setPlayerError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState<number>(0);
+  const webViewRef = useRef<any>(null);
+  const hasPlayerReadyRef = useRef<boolean>(false);
   const loadingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearLoadingTimeout = () => {
+    if (loadingTimeoutRef.current) {
+      clearTimeout(loadingTimeoutRef.current);
+      loadingTimeoutRef.current = null;
+    }
+  };
 
   useEffect(() => {
     return () => {
-      if (loadingTimeoutRef.current) {
-        clearTimeout(loadingTimeoutRef.current);
-        loadingTimeoutRef.current = null;
-      }
+      clearLoadingTimeout();
     };
   }, []);
 
@@ -73,19 +80,10 @@ export const YouTubePlayerModal: React.FC<YouTubePlayerModalProps> = ({
     if (video) {
       setCurrentVideo(video);
       setPlaybackSpeed(1);
-      setIsPlaying(true);
       setPlayerError(null);
-      setPlayerLoading(true);
-      if (loadingTimeoutRef.current) clearTimeout(loadingTimeoutRef.current);
-      loadingTimeoutRef.current = setTimeout(() => {
-        setPlayerLoading(false);
-      }, 6000);
+      setReloadKey(0);
     }
   }, [video]);
-
-  const handleSetSpeed = (speed: number) => {
-    setPlaybackSpeed(speed);
-  };
 
   const cleanVideoId = React.useMemo(() => {
     if (!currentVideo?.id) return '';
@@ -100,6 +98,41 @@ export const YouTubePlayerModal: React.FC<YouTubePlayerModalProps> = ({
         : null);
     return match && match[1] ? match[1] : currentVideo.id.trim();
   }, [currentVideo?.id, currentVideo?.url]);
+
+  const videoHtml = React.useMemo(() => {
+    if (!cleanVideoId) return '';
+    return buildLessonVideoHtml(
+      undefined,
+      `https://www.youtube.com/watch?v=${encodeURIComponent(cleanVideoId)}`,
+      0,
+      1
+    );
+  }, [cleanVideoId]);
+
+  useEffect(() => {
+    if (!visible || !cleanVideoId || Platform.OS === 'web') return;
+    hasPlayerReadyRef.current = false;
+    setPlayerError(null);
+    setPlayerLoading(true);
+    clearLoadingTimeout();
+    loadingTimeoutRef.current = setTimeout(() => {
+      setPlayerLoading(false);
+      if (!hasPlayerReadyRef.current) {
+        setPlayerError('Video player took too long to respond. Tap below to watch in YouTube.');
+      }
+    }, 12000);
+    return () => {
+      clearLoadingTimeout();
+    };
+  }, [visible, cleanVideoId, reloadKey]);
+
+  const handleSetSpeed = (speed: number) => {
+    setPlaybackSpeed(speed);
+    const cleanRate = Number.isFinite(speed) && speed > 0 ? speed : 1;
+    webViewRef.current?.injectJavaScript?.(
+      `window.__TS_PLAYER__ && window.__TS_PLAYER__.setRate(${cleanRate}); true;`
+    );
+  };
 
   if (!currentVideo) {
     return null;
@@ -131,9 +164,9 @@ export const YouTubePlayerModal: React.FC<YouTubePlayerModalProps> = ({
 
   const handleSelectRelated = (v: YouTubeVideo) => {
     setCurrentVideo(v);
-    setIsPlaying(true);
+    setPlaybackSpeed(1);
     setPlayerError(null);
-    setPlayerLoading(true);
+    setReloadKey(0);
     if (onSelectVideo) {
       onSelectVideo(v);
     }
@@ -224,61 +257,73 @@ export const YouTubePlayerModal: React.FC<YouTubePlayerModalProps> = ({
           >
             {Platform.OS === 'web' ? (
               <iframe
-                src={`https://www.youtube.com/embed/${encodeURIComponent(cleanVideoId)}?autoplay=1&playsinline=1`}
+                src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(cleanVideoId)}?autoplay=1&playsinline=1&rel=0&fs=0`}
                 style={{ width: '100%', height: '100%', border: 'none' }}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
+                allow="autoplay; encrypted-media"
               />
             ) : (
               <View style={{ width: playerWidth, height: playerHeight, position: 'relative' }}>
-                <YoutubePlayer
-                  key={cleanVideoId}
-                  height={playerHeight}
-                  width={playerWidth}
-                  play={isPlaying}
-                  videoId={cleanVideoId}
-                  playbackRate={playbackSpeed}
-                  useLocalHTML={true}
-                  baseUrlOverride="https://thrivingskill.com"
-                  onReady={() => {
-                    if (loadingTimeoutRef.current) {
-                      clearTimeout(loadingTimeoutRef.current);
-                      loadingTimeoutRef.current = null;
+                <WebView
+                  key={`yt-wv-${cleanVideoId}-${reloadKey}`}
+                  ref={webViewRef}
+                  source={{ html: videoHtml, baseUrl: 'https://thrivingskill.com' }}
+                  style={{ width: '100%', height: '100%', backgroundColor: '#000000' }}
+                  allowFileAccess={false}
+                  allowUniversalAccessFromFileURLs={false}
+                  allowsFullscreenVideo={false}
+                  javaScriptEnabled
+                  domStorageEnabled
+                  mediaPlaybackRequiresUserAction={false}
+                  allowsInlineMediaPlayback
+                  originWhitelist={['https://*']}
+                  mixedContentMode="never"
+                  thirdPartyCookiesEnabled={true}
+                  setSupportMultipleWindows={false}
+                  allowsProtectedMedia={true}
+                  onMessage={(event: any) => {
+                    const raw = event?.nativeEvent?.data;
+                    if (!raw || typeof raw !== 'string') return;
+                    try {
+                      const msg = JSON.parse(raw);
+                      if (!msg || typeof msg.type !== 'string') return;
+                      if (
+                        msg.type === 'VIDEO_LOADED' ||
+                        msg.type === 'PLAY_STATE' ||
+                        msg.type === 'PROGRESS'
+                      ) {
+                        hasPlayerReadyRef.current = true;
+                        clearLoadingTimeout();
+                        setPlayerLoading(false);
+                        if (msg.type === 'VIDEO_LOADED' && playbackSpeed !== 1) {
+                          webViewRef.current?.injectJavaScript?.(
+                            `window.__TS_PLAYER__ && window.__TS_PLAYER__.setRate(${playbackSpeed}); true;`
+                          );
+                        }
+                      } else if (msg.type === 'VIDEO_ERROR') {
+                        clearLoadingTimeout();
+                        setPlayerLoading(false);
+                        setPlayerError(msg.message || 'Unable to load YouTube video.');
+                      }
+                    } catch {
+                      // Ignore malformed WebView bridge payloads
                     }
+                  }}
+                  onError={() => {
+                    clearLoadingTimeout();
                     setPlayerLoading(false);
+                    setPlayerError('Connection to YouTube player interrupted.');
                   }}
-                  onChangeState={(state: string) => {
-                    if (state === 'ended') setIsPlaying(false);
-                  }}
-                  onError={(error: string) => {
-                    if (loadingTimeoutRef.current) {
-                      clearTimeout(loadingTimeoutRef.current);
-                      loadingTimeoutRef.current = null;
+                  onHttpError={(ev: any) => {
+                    const status = ev?.nativeEvent?.statusCode;
+                    if (status && status >= 400) {
+                      clearLoadingTimeout();
+                      setPlayerLoading(false);
+                      setPlayerError(`YouTube stream returned HTTP ${status}.`);
                     }
-                    setPlayerError(error);
-                    setPlayerLoading(false);
-                  }}
-                  onFullScreenChange={(status: boolean) => {
-                    setIsManualLandscape(status);
-                  }}
-                  initialPlayerParams={{
-                    controls: true,
-                    modestbranding: true,
-                    preventFullScreen: false,
-                    rel: false,
-                    origin: 'https://thrivingskill.com',
-                  }}
-                  webViewProps={{
-                    allowsInlineMediaPlayback: true,
-                    mediaPlaybackRequiresUserAction: false,
-                    originWhitelist: ['*'],
-                    headers: {
-                      Referer: 'https://thrivingskill.com',
-                    },
                   }}
                 />
                 {playerLoading && !playerError && (
-                  <View style={styles.playerLoadingOverlay}>
+                  <View style={styles.playerLoadingOverlay} pointerEvents="none">
                     <ActivityIndicator size="small" color="#FF0000" />
                     <Text style={styles.playerLoadingText}>Loading video...</Text>
                   </View>
@@ -289,24 +334,38 @@ export const YouTubePlayerModal: React.FC<YouTubePlayerModalProps> = ({
                     <Text style={styles.playerErrorText}>
                       {playerError.includes('150') ||
                       playerError.includes('152') ||
-                      playerError.includes('153')
+                      playerError.includes('153') ||
+                      playerError.toLowerCase().includes('restricts embedded')
                         ? 'Protected YouTube Masterclass'
-                        : `Playback Alert (${playerError})`}
+                        : 'Playback Alert'}
                     </Text>
-                    <Text style={styles.playerErrorSubtext}>
-                      This YouTube video has restricted embed permissions. Tap below to watch
-                      directly in the YouTube app.
-                    </Text>
-                    <TouchableOpacity
-                      style={styles.errorOpenBtn}
-                      onPress={handleOpenYouTube}
-                      activeOpacity={0.85}
-                      accessibilityRole="button"
-                      accessibilityLabel="Open and play video in YouTube app"
-                    >
-                      <Ionicons name="logo-youtube" size={16} color="#FFFFFF" />
-                      <Text style={styles.errorOpenBtnText}>Watch in YouTube App</Text>
-                    </TouchableOpacity>
+                    <Text style={styles.playerErrorSubtext}>{playerError}</Text>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                      <TouchableOpacity
+                        style={[styles.errorOpenBtn, { backgroundColor: '#102F53' }]}
+                        onPress={() => {
+                          triggerHaptic('light');
+                          setPlayerError(null);
+                          setReloadKey((k) => k + 1);
+                        }}
+                        activeOpacity={0.85}
+                        accessibilityRole="button"
+                        accessibilityLabel="Retry loading YouTube video"
+                      >
+                        <Ionicons name="refresh" size={16} color="#FFFFFF" />
+                        <Text style={styles.errorOpenBtnText}>Retry</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        style={styles.errorOpenBtn}
+                        onPress={handleOpenYouTube}
+                        activeOpacity={0.85}
+                        accessibilityRole="button"
+                        accessibilityLabel="Open and play video in YouTube app"
+                      >
+                        <Ionicons name="logo-youtube" size={16} color="#FFFFFF" />
+                        <Text style={styles.errorOpenBtnText}>Watch in YouTube</Text>
+                      </TouchableOpacity>
+                    </View>
                   </View>
                 )}
               </View>
