@@ -183,7 +183,7 @@ export function detectVideoType(url?: string): LessonVideoType {
 
 function makeResponsiveIframe(embedUrl: string): string {
   const safeSrc = embedUrl.replace(/"/g, '&quot;').replace(/</g, '%3C').replace(/>/g, '%3E');
-  return `<iframe src="${safeSrc}" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"></iframe>`;
+  return `<iframe src="${safeSrc}" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"></iframe>`;
 }
 
 function failClosedResult(title: string, duration: string, summary: string): LessonVideoData {
