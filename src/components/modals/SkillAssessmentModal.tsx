@@ -30,6 +30,8 @@ import {
   BottomDrawerLeftAction,
 } from '../common/BottomDrawerControls';
 
+import { SpringPressable } from '../common/SpringPressable';
+
 interface SkillAssessmentModalProps {
   visible: boolean;
   onClose: () => void;
@@ -676,7 +678,7 @@ export const SkillAssessmentModal: React.FC<SkillAssessmentModalProps> = ({
                 )}
 
                 {/* Action CTAs */}
-                <TouchableOpacity
+                <SpringPressable
                   style={[styles.enrollTrackBtn, { backgroundColor: colors.primary }]}
                   onPress={handleEnrollTrack}
                   accessibilityRole="button"
@@ -686,7 +688,7 @@ export const SkillAssessmentModal: React.FC<SkillAssessmentModalProps> = ({
                   <Text style={[styles.enrollTrackBtnText, { color: colors.onPrimary }]}>
                     {isBangla ? 'প্রস্তাবিত পাথওয়ে শুরু করুন' : 'Enroll in Recommended Pathway'}
                   </Text>
-                </TouchableOpacity>
+                </SpringPressable>
 
                 <TouchableOpacity
                   style={styles.retakeBtn}

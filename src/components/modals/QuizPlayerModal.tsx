@@ -29,6 +29,8 @@ import {
   BottomDrawerLeftAction,
 } from '../common/BottomDrawerControls';
 
+import { SpringPressable } from '../common/SpringPressable';
+
 export interface QuizItem {
   id: string;
   question: string;
@@ -542,7 +544,7 @@ export const QuizPlayerModal: React.FC<QuizPlayerModalProps> = ({
                     )}
 
                     {currentIndex < activeQuestions.length - 1 ? (
-                      <TouchableOpacity
+                      <SpringPressable
                         style={[styles.nextBtn, { backgroundColor: colors.primary }]}
                         onPress={() => setCurrentIndex((prev) => prev + 1)}
                         accessibilityRole="button"
@@ -552,7 +554,7 @@ export const QuizPlayerModal: React.FC<QuizPlayerModalProps> = ({
                           {isBangla ? 'পরবর্তী প্রশ্ন' : 'Next Question'}
                         </Text>
                         <Ionicons name="arrow-forward" size={16} color={colors.onPrimary} />
-                      </TouchableOpacity>
+                      </SpringPressable>
                     ) : (
                       <TouchableOpacity
                         style={[styles.nextBtn, { backgroundColor: '#047857' }]}
@@ -657,7 +659,7 @@ export const QuizPlayerModal: React.FC<QuizPlayerModalProps> = ({
                   {/* Actions */}
                   <View style={styles.resultActions}>
                     {!passed ? (
-                      <TouchableOpacity
+                      <SpringPressable
                         style={[styles.retryBtn, { backgroundColor: colors.primary }]}
                         onPress={resetQuiz}
                         accessibilityRole="button"
@@ -672,7 +674,7 @@ export const QuizPlayerModal: React.FC<QuizPlayerModalProps> = ({
                         <Text style={[styles.retryBtnText, { color: colors.onPrimary }]}>
                           {isBangla ? 'পুনরায় পরীক্ষা দিন' : 'Retake Quiz'}
                         </Text>
-                      </TouchableOpacity>
+                      </SpringPressable>
                     ) : (
                       <TouchableOpacity
                         style={[styles.retryBtn, { backgroundColor: '#047857' }]}

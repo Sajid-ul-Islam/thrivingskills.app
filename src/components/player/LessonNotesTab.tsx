@@ -6,6 +6,8 @@ import { useLanguage } from '../../context/LanguageContext';
 import { triggerHaptic } from '../../utils/haptics';
 import { Note } from '../../types';
 
+import { SpringPressable } from '../common/SpringPressable';
+
 interface LessonNotesTabProps {
   lessonNotes: Note[];
   insetsBottom: number;
@@ -128,7 +130,7 @@ export const LessonNotesTab: React.FC<LessonNotesTabProps> = ({
               <Ionicons name="share-outline" size={14} color={colors.primary} />
             </TouchableOpacity>
           )}
-          <TouchableOpacity
+          <SpringPressable
             style={[styles.takeNoteBtn, { backgroundColor: colors.primary }]}
             onPress={onOpenNewNote}
             accessibilityRole="button"
@@ -138,7 +140,7 @@ export const LessonNotesTab: React.FC<LessonNotesTabProps> = ({
             <Text style={[styles.takeNoteText, { color: colors.onPrimary }]}>
               {isBangla ? 'নতুন নোট' : 'New Note'}
             </Text>
-          </TouchableOpacity>
+          </SpringPressable>
         </View>
       </View>
 

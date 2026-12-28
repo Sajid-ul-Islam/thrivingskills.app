@@ -27,6 +27,8 @@ import { getSafeImageSource } from '../../utils/imageUtils';
 import { shape } from '../../theme/shapes';
 import { buildLessonVideoHtml } from './videoEmbedHtml';
 
+import { SpringPressable } from '../common/SpringPressable';
+
 interface YouTubePlayerModalProps {
   visible: boolean;
   video: YouTubeVideo | null;
@@ -341,7 +343,7 @@ export const YouTubePlayerModal: React.FC<YouTubePlayerModalProps> = ({
                     </Text>
                     <Text style={styles.playerErrorSubtext}>{playerError}</Text>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                      <TouchableOpacity
+                      <SpringPressable
                         style={[styles.errorOpenBtn, { backgroundColor: '#102F53' }]}
                         onPress={() => {
                           triggerHaptic('light');
@@ -354,7 +356,7 @@ export const YouTubePlayerModal: React.FC<YouTubePlayerModalProps> = ({
                       >
                         <Ionicons name="refresh" size={16} color="#FFFFFF" />
                         <Text style={styles.errorOpenBtnText}>Retry</Text>
-                      </TouchableOpacity>
+                      </SpringPressable>
                       <TouchableOpacity
                         style={styles.errorOpenBtn}
                         onPress={handleOpenYouTube}
@@ -454,7 +456,7 @@ export const YouTubePlayerModal: React.FC<YouTubePlayerModalProps> = ({
                 {/* Action Buttons Row */}
                 <View style={styles.actionRow}>
                   {/* Save to Watch Later Toggle */}
-                  <TouchableOpacity
+                  <SpringPressable
                     style={[
                       styles.saveBtn,
                       saved
@@ -481,7 +483,7 @@ export const YouTubePlayerModal: React.FC<YouTubePlayerModalProps> = ({
                     >
                       {saved ? 'Saved' : 'Watch Later'}
                     </Text>
-                  </TouchableOpacity>
+                  </SpringPressable>
 
                   {/* Share */}
                   <TouchableOpacity
@@ -614,7 +616,7 @@ export const YouTubePlayerModal: React.FC<YouTubePlayerModalProps> = ({
                       )}
                   </View>
 
-                  <TouchableOpacity
+                  <SpringPressable
                     style={styles.viewCourseBtn}
                     onPress={handleCoursePress}
                     accessibilityRole="button"
@@ -622,7 +624,7 @@ export const YouTubePlayerModal: React.FC<YouTubePlayerModalProps> = ({
                   >
                     <Text style={styles.viewCourseBtnText}>Enroll in Full Course & Syllabus</Text>
                     <Ionicons name="arrow-forward" size={14} color="#FFFFFF" />
-                  </TouchableOpacity>
+                  </SpringPressable>
                 </View>
               )}
 

@@ -15,6 +15,8 @@ import { triggerHaptic } from '../../utils/haptics';
 import { MIN_TOUCH_TARGET } from '../../theme/typography';
 import { shape } from '../../theme/shapes';
 
+import { SpringPressable } from '../common/SpringPressable';
+
 export interface VideoPlayerGestureOverlayProps {
   isPlaying: boolean;
   onTogglePlay: () => void;
@@ -286,7 +288,7 @@ export const VideoPlayerGestureOverlay: React.FC<VideoPlayerGestureOverlayProps>
       {/* SCREEN LOCKED FLOATING PADLOCK BADGE */}
       {isLocked ? (
         <View style={styles.lockedContainer}>
-          <TouchableOpacity
+          <SpringPressable
             style={styles.padlockUnlockBtn}
             onPress={() => {
               triggerHaptic('medium');
@@ -303,7 +305,7 @@ export const VideoPlayerGestureOverlay: React.FC<VideoPlayerGestureOverlayProps>
             <Text style={styles.padlockUnlockText}>
               {isBangla ? 'স্ক্রিন লকড • আনলক করতে ট্যাপ করুন' : 'Screen Locked • Tap to Unlock'}
             </Text>
-          </TouchableOpacity>
+          </SpringPressable>
         </View>
       ) : (
         /* NORMAL CONTROLS OVERLAY */
@@ -354,7 +356,7 @@ export const VideoPlayerGestureOverlay: React.FC<VideoPlayerGestureOverlayProps>
                 </TouchableOpacity>
 
                 {/* Fullscreen / Landscape Mode Toggle */}
-                <TouchableOpacity
+                <SpringPressable
                   style={[
                     styles.topIconBtn,
                     isFullscreen && {
@@ -376,7 +378,7 @@ export const VideoPlayerGestureOverlay: React.FC<VideoPlayerGestureOverlayProps>
                     size={18}
                     color="#FFFFFF"
                   />
-                </TouchableOpacity>
+                </SpringPressable>
               </View>
             </View>
 
@@ -395,7 +397,7 @@ export const VideoPlayerGestureOverlay: React.FC<VideoPlayerGestureOverlayProps>
                 <Text style={styles.centerSeekText}>10s</Text>
               </TouchableOpacity>
 
-              <TouchableOpacity
+              <SpringPressable
                 style={styles.centerPlayPauseBtn}
                 onPress={() => {
                   triggerHaptic('light');
@@ -406,7 +408,7 @@ export const VideoPlayerGestureOverlay: React.FC<VideoPlayerGestureOverlayProps>
                 accessibilityLabel={isPlaying ? 'Pause video' : 'Play video'}
               >
                 <Ionicons name={isPlaying ? 'pause' : 'play'} size={30} color="#FFFFFF" />
-              </TouchableOpacity>
+              </SpringPressable>
 
               <TouchableOpacity
                 style={styles.centerSeekBtn}

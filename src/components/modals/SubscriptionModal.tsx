@@ -26,6 +26,8 @@ import {
   BottomDrawerLeftAction,
 } from '../common/BottomDrawerControls';
 
+import { SpringPressable } from '../common/SpringPressable';
+
 interface SubscriptionModalProps {
   visible: boolean;
   onClose: () => void;
@@ -139,7 +141,7 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({ visible, o
                 </Text>
               </View>
               {!isAuthenticated && (
-                <TouchableOpacity
+                <SpringPressable
                   style={[styles.syncSignInBtn, { backgroundColor: colors.primary }]}
                   onPress={() => {
                     triggerHaptic('light');
@@ -153,7 +155,7 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({ visible, o
                   <Text style={[styles.syncSignInText, { color: colors.onPrimary }]}>
                     {isBangla ? 'সাইন ইন' : 'Sign In'}
                   </Text>
-                </TouchableOpacity>
+                </SpringPressable>
               )}
             </View>
 

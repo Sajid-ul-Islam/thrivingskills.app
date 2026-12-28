@@ -27,6 +27,8 @@ import { LessonCommuteCard } from './LessonCommuteCard';
 import { Lesson, Course } from '../../types';
 import type { WebViewPlayerController } from './videoEmbedHtml';
 
+import { SpringPressable } from '../common/SpringPressable';
+
 export { buildLessonVideoHtml } from './videoEmbedHtml';
 export type { WebViewPlayerController } from './videoEmbedHtml';
 
@@ -680,7 +682,7 @@ export const LessonVideoContainer: React.FC<LessonVideoContainerProps> = ({
                   {isBangla ? 'ভিডিও স্ট্রিমে সংযোগ ব্যর্থ হয়েছে' : webViewError}
                 </Text>
                 <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
-                  <TouchableOpacity
+                  <SpringPressable
                     style={styles.videoFallbackBtn}
                     onPress={() => {
                       triggerHaptic('light');
@@ -697,9 +699,9 @@ export const LessonVideoContainer: React.FC<LessonVideoContainerProps> = ({
                     <Text style={styles.videoFallbackBtnText}>
                       {isBangla ? 'আবার চেষ্টা' : 'Retry'}
                     </Text>
-                  </TouchableOpacity>
+                  </SpringPressable>
                   {resolvedVideoUrl && (
-                    <TouchableOpacity
+                    <SpringPressable
                       style={styles.videoFallbackBtn}
                       onPress={() => {
                         triggerHaptic('light');
@@ -719,7 +721,7 @@ export const LessonVideoContainer: React.FC<LessonVideoContainerProps> = ({
                       <Text style={styles.videoFallbackBtnText}>
                         {isBangla ? 'ব্রাউজার' : 'Open Browser'}
                       </Text>
-                    </TouchableOpacity>
+                    </SpringPressable>
                   )}
                 </View>
               </View>
@@ -786,7 +788,7 @@ export const LessonVideoContainer: React.FC<LessonVideoContainerProps> = ({
                     </View>
 
                     <View style={styles.serverPlayerActionsRow}>
-                      <TouchableOpacity
+                      <SpringPressable
                         style={[
                           styles.serverPlayerActionBtn,
                           playbackSpeed !== '1.0x' && styles.serverPlayerActionBtnActive,
@@ -796,7 +798,7 @@ export const LessonVideoContainer: React.FC<LessonVideoContainerProps> = ({
                         accessibilityLabel={`Playback speed ${playbackSpeed}`}
                       >
                         <Text style={styles.landscapePillText}>{playbackSpeed}</Text>
-                      </TouchableOpacity>
+                      </SpringPressable>
 
                       <TouchableOpacity
                         style={styles.serverPlayerActionBtn}
@@ -811,7 +813,7 @@ export const LessonVideoContainer: React.FC<LessonVideoContainerProps> = ({
                         />
                       </TouchableOpacity>
 
-                      <TouchableOpacity
+                      <SpringPressable
                         style={[
                           styles.serverPlayerActionBtn,
                           isFullscreen && styles.serverPlayerActionBtnActive,
@@ -836,14 +838,14 @@ export const LessonVideoContainer: React.FC<LessonVideoContainerProps> = ({
                               ? 'ল্যান্ডস্কেপ'
                               : 'Landscape'}
                         </Text>
-                      </TouchableOpacity>
+                      </SpringPressable>
                     </View>
                   </View>
                 )}
 
                 {isScreenLocked && (
                   <View style={styles.screenLockGuard} pointerEvents="auto">
-                    <TouchableOpacity
+                    <SpringPressable
                       style={styles.unlockPill}
                       onPress={onToggleScreenLock}
                       accessibilityRole="button"
@@ -855,7 +857,7 @@ export const LessonVideoContainer: React.FC<LessonVideoContainerProps> = ({
                       <Text style={styles.unlockPillText}>
                         {isBangla ? 'আনলক করতে ট্যাপ করুন' : 'Tap to Unlock Controls'}
                       </Text>
-                    </TouchableOpacity>
+                    </SpringPressable>
                   </View>
                 )}
               </View>
@@ -934,7 +936,7 @@ export const LessonVideoContainer: React.FC<LessonVideoContainerProps> = ({
             </View>
 
             <View style={styles.serverPlayerActionsRow}>
-              <TouchableOpacity
+              <SpringPressable
                 style={[
                   styles.serverPlayerDockedBtn,
                   playbackSpeed !== '1.0x' && styles.serverPlayerActionBtnActive,
@@ -945,7 +947,7 @@ export const LessonVideoContainer: React.FC<LessonVideoContainerProps> = ({
                 accessibilityLabel={`Playback speed ${playbackSpeed}`}
               >
                 <Text style={styles.landscapePillText}>{playbackSpeed}</Text>
-              </TouchableOpacity>
+              </SpringPressable>
 
               <TouchableOpacity
                 style={styles.serverPlayerDockedBtn}

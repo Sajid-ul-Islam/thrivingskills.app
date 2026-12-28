@@ -12,6 +12,8 @@ import {
 } from './coursesConstants';
 import { coursesStyles as styles } from './coursesStyles';
 
+import { SpringPressable } from '../../components/common/SpringPressable';
+
 export const CoursesSearchSection: React.FC<{
   colors: any;
   isDark: boolean;
@@ -247,7 +249,7 @@ export const CoursesResultMetaBar: React.FC<{
                       ? 'মেম্বারস'
                       : 'Members';
               return (
-                <TouchableOpacity
+                <SpringPressable
                   key={pf}
                   style={[styles.priceFilterBtn, isSelected && { backgroundColor: colors.primary }]}
                   onPress={() => onSelectPriceFilter(pf)}
@@ -264,7 +266,7 @@ export const CoursesResultMetaBar: React.FC<{
                   >
                     {pfLabel}
                   </Text>
-                </TouchableOpacity>
+                </SpringPressable>
               );
             })}
           </View>
@@ -476,7 +478,7 @@ export const CoursesEmptyView: React.FC<{
           </TouchableOpacity>
         ))}
       </View>
-      <TouchableOpacity
+      <SpringPressable
         style={[styles.resetBtn, { backgroundColor: colors.primary }]}
         onPress={onClearAllFilters}
         accessibilityRole="button"
@@ -486,7 +488,7 @@ export const CoursesEmptyView: React.FC<{
         <Text style={[styles.resetBtnText, { color: colors.onPrimary }]}>
           {isBangla ? 'সকল ফিল্টার রিসেট করুন' : 'Reset All Filters'}
         </Text>
-      </TouchableOpacity>
+      </SpringPressable>
     </View>
   );
 };

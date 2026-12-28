@@ -5,6 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { MOTION_DURATION, MOTION_EASING, MOTION_SPRING } from '../../theme/motion';
 
+import { SpringPressable } from './SpringPressable';
+
 export interface MilestoneCelebrationData {
   title: string;
   subtitle: string;
@@ -118,7 +120,7 @@ export const CelebrationToast: React.FC<CelebrationToastProps> = ({
       ]}
       pointerEvents="box-none"
     >
-      <TouchableOpacity
+      <SpringPressable
         style={styles.card}
         activeOpacity={0.9}
         onPress={onDismiss}
@@ -155,7 +157,7 @@ export const CelebrationToast: React.FC<CelebrationToastProps> = ({
         >
           <Ionicons name="close" size={16} color="rgba(255,255,255,0.7)" />
         </TouchableOpacity>
-      </TouchableOpacity>
+      </SpringPressable>
     </Animated.View>
   );
 };

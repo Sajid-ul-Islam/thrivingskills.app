@@ -4,6 +4,8 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { triggerHaptic } from '../../../utils/haptics';
 import { authModalStyles as styles } from './authModal.styles';
 
+import { SpringPressable } from '../../common/SpringPressable';
+
 interface Props {
   colors: any;
   isDark: boolean;
@@ -159,7 +161,7 @@ export const AuthRegisterSuccessView: React.FC<Props> = ({
                 ? `স্টেজিং টেস্ট ইমেইল কোড: ${stagingOtpHint}`
                 : `Staging QA Email Code: ${stagingOtpHint}`}
             </Text>
-            <TouchableOpacity
+            <SpringPressable
               style={[styles.stagingOtpUseBtn, { backgroundColor: '#102F53' }]}
               onPress={() => {
                 triggerHaptic('selection');
@@ -171,7 +173,7 @@ export const AuthRegisterSuccessView: React.FC<Props> = ({
               accessibilityLabel={isBangla ? 'টেস্ট কোড বসান' : 'Use Staging Email Code'}
             >
               <Text style={styles.stagingOtpUseBtnText}>{isBangla ? 'কোড বসান' : 'Use Code'}</Text>
-            </TouchableOpacity>
+            </SpringPressable>
           </View>
         ) : null}
         <View
@@ -206,7 +208,7 @@ export const AuthRegisterSuccessView: React.FC<Props> = ({
             }
           />
         </View>
-        <TouchableOpacity
+        <SpringPressable
           style={[styles.submitButton, { backgroundColor: '#102F53' }]}
           onPress={onVerifyEmailOtp}
           disabled={isVerifyingEmailOtp}
@@ -223,7 +225,7 @@ export const AuthRegisterSuccessView: React.FC<Props> = ({
               {isBangla ? 'কোড ভেরিফাই ও অ্যাকাউন্ট সক্রিয় করুন' : 'Verify Code & Activate Account'}
             </Text>
           )}
-        </TouchableOpacity>
+        </SpringPressable>
 
         <TouchableOpacity
           style={[

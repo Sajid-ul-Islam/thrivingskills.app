@@ -101,7 +101,7 @@ export const ProfileCourseSummary: React.FC<ProfileCourseSummaryProps> = ({
                 ? 'আপনার এনরোল করা কোর্স ও সার্টিফিকেট ক্লাউডে সুরক্ষিত রাখুন।'
                 : 'Keep your courses, certificates, and daily streak synced across devices.'}
             </Text>
-            <TouchableOpacity
+            <SpringPressable
               style={[styles.guestLoginBtn, { backgroundColor: colors.primary }]}
               onPress={onOpenAuthModal}
               accessibilityRole="button"
@@ -111,7 +111,7 @@ export const ProfileCourseSummary: React.FC<ProfileCourseSummaryProps> = ({
               <Text style={[styles.guestLoginBtnText, { color: colors.onPrimary }]}>
                 {isBangla ? 'সাইন ইন / রেজিস্ট্রেশন' : 'Sign In / Register'}
               </Text>
-            </TouchableOpacity>
+            </SpringPressable>
           </View>
         </View>
       )}
@@ -262,7 +262,7 @@ export const ProfileCourseSummary: React.FC<ProfileCourseSummaryProps> = ({
                 </Text>
 
                 <View style={[styles.certActionRow, { borderTopColor: colors.borderSubtle }]}>
-                  <TouchableOpacity
+                  <SpringPressable
                     style={[styles.certBtn, { backgroundColor: colors.primary }]}
                     accessibilityRole="button"
                     accessibilityLabel={
@@ -282,7 +282,7 @@ export const ProfileCourseSummary: React.FC<ProfileCourseSummaryProps> = ({
                     >
                       {isBangla ? 'সনদ দেখুন' : 'View Cert'}
                     </Text>
-                  </TouchableOpacity>
+                  </SpringPressable>
 
                   <TouchableOpacity
                     style={[
@@ -591,7 +591,7 @@ export const ProfileCourseSummary: React.FC<ProfileCourseSummaryProps> = ({
                           </Text>
                         </TouchableOpacity>
                       ) : (
-                        <TouchableOpacity
+                        <SpringPressable
                           style={[styles.cardActionBtn, { backgroundColor: colors.primary }]}
                           onPress={() => {
                             if (targetLessonId && onNavigateToLesson) {
@@ -609,7 +609,7 @@ export const ProfileCourseSummary: React.FC<ProfileCourseSummaryProps> = ({
                           <Text style={[styles.cardActionBtnText, { color: colors.onPrimary }]}>
                             {isBangla ? 'চালিয়ে যান' : 'Continue'}
                           </Text>
-                        </TouchableOpacity>
+                        </SpringPressable>
                       )}
                     </View>
                   </View>

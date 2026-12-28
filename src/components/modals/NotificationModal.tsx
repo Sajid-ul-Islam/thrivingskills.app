@@ -34,6 +34,8 @@ import {
   BottomDrawerLeftAction,
 } from '../common/BottomDrawerControls';
 
+import { SpringPressable } from '../common/SpringPressable';
+
 interface NotificationModalProps {
   visible: boolean;
   onClose: () => void;
@@ -381,7 +383,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
               <Text style={[styles.pushOptInText, { color: colors.text }]} numberOfLines={2}>
                 Enable push notifications for live class reminders, new courses, and offers.
               </Text>
-              <TouchableOpacity
+              <SpringPressable
                 onPress={handleEnablePushAlerts}
                 disabled={isRequestingPerm}
                 style={[styles.pushOptInBtn, { backgroundColor: colors.primary }]}
@@ -391,7 +393,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                 <Text style={[styles.pushOptInBtnText, { color: colors.onPrimary }]}>
                   {isRequestingPerm ? 'Enabling...' : 'Enable'}
                 </Text>
-              </TouchableOpacity>
+              </SpringPressable>
             </View>
           )}
 

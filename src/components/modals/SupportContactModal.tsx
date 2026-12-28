@@ -37,6 +37,8 @@ import { typography, MIN_TOUCH_TARGET } from '../../theme/typography';
 import { shape } from '../../theme/shapes';
 import { MessengerIcon } from '../common/MessengerIcon';
 
+import { SpringPressable } from '../common/SpringPressable';
+
 export interface SupportContactModalProps {
   visible: boolean;
   onClose: () => void;
@@ -515,7 +517,7 @@ export const SupportContactModal: React.FC<SupportContactModalProps> = ({
                     ? 'সাপোর্ট টিকেট তৈরি ও স্ট্যাটাস ট্র্যাক করতে আপনার অ্যাকাউন্টে সাইন ইন করুন।'
                     : 'Sign in to submit tracked support tickets and receive advisor replies in-app.'}
                 </Text>
-                <TouchableOpacity
+                <SpringPressable
                   style={[styles.ticketSubmitBtn, { backgroundColor: colors.primary }]}
                   onPress={() => {
                     triggerHaptic('light');
@@ -529,7 +531,7 @@ export const SupportContactModal: React.FC<SupportContactModalProps> = ({
                   <Text style={[styles.ticketSubmitText, { color: colors.onPrimary }]}>
                     {isBangla ? 'টিকেট ট্র্যাক করতে সাইন ইন করুন' : 'Sign In to Track Tickets'}
                   </Text>
-                </TouchableOpacity>
+                </SpringPressable>
               </View>
             ) : (
               <View
@@ -590,7 +592,7 @@ export const SupportContactModal: React.FC<SupportContactModalProps> = ({
                   </View>
                 ) : null}
 
-                <TouchableOpacity
+                <SpringPressable
                   style={[styles.ticketSubmitBtn, { backgroundColor: colors.primary }]}
                   onPress={() => {
                     Keyboard.dismiss();
@@ -610,7 +612,7 @@ export const SupportContactModal: React.FC<SupportContactModalProps> = ({
                       </Text>
                     </>
                   )}
-                </TouchableOpacity>
+                </SpringPressable>
 
                 {isLoadingTickets ? (
                   <ActivityIndicator

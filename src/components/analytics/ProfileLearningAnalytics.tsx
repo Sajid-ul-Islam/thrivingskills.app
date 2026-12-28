@@ -15,6 +15,8 @@ import { ThemeColors } from '../../theme/colors';
 import { LearnPressCourseFilter } from '../../types';
 import { triggerHaptic } from '../../utils/haptics';
 
+import { SpringPressable } from '../common/SpringPressable';
+
 interface WeeklyDayActivity {
   day: string;
   dayBn: string;
@@ -393,7 +395,7 @@ export const ProfileLearningAnalytics: React.FC<ProfileLearningAnalyticsProps> =
             {safeWeeklyActivity.map((item, idx) => {
               const isSelected = idx === clampedDayIndex;
               return (
-                <TouchableOpacity
+                <SpringPressable
                   key={idx}
                   style={[
                     styles.dayPillBtn,
@@ -425,7 +427,7 @@ export const ProfileLearningAnalytics: React.FC<ProfileLearningAnalyticsProps> =
                   {item.isToday && (
                     <View style={[styles.todayIndicatorDot, { backgroundColor: colors.accent }]} />
                   )}
-                </TouchableOpacity>
+                </SpringPressable>
               );
             })}
           </View>

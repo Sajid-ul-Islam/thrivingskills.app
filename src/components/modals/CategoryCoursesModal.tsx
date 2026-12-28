@@ -28,6 +28,8 @@ import { StaggeredFadeIn } from '../common/StaggeredFadeIn';
 import { matchesCourseDepartment } from '../../screens/courses/coursesConstants';
 import { getCanonicalCareerTrackCourses } from '../../services/site/siteNavigationService';
 
+import { SpringPressable } from '../common/SpringPressable';
+
 interface CategoryCoursesModalProps {
   visible: boolean;
   categoryId: string | null;
@@ -366,7 +368,7 @@ export const CategoryCoursesModal: React.FC<CategoryCoursesModalProps> = ({
                       ? 'পেইড'
                       : 'Paid';
               return (
-                <TouchableOpacity
+                <SpringPressable
                   key={pf}
                   style={[styles.priceBtn, selected && { backgroundColor: colors.primary }]}
                   onPress={() => {
@@ -385,7 +387,7 @@ export const CategoryCoursesModal: React.FC<CategoryCoursesModalProps> = ({
                   >
                     {label}
                   </Text>
-                </TouchableOpacity>
+                </SpringPressable>
               );
             })}
           </View>

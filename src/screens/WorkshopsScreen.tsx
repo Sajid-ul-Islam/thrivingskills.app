@@ -30,6 +30,8 @@ import { shape } from '../theme/shapes';
 import { useResponsive } from '../theme/responsive';
 import { Workshop } from '../types';
 
+import { SpringPressable } from '../components/common/SpringPressable';
+
 interface WorkshopsScreenProps {
   onOpenSubscription?: () => void;
   onOpenNotifications?: () => void;
@@ -298,7 +300,7 @@ export const WorkshopsScreen: React.FC<WorkshopsScreenProps> = ({
           ].map((tab) => {
             const isActive = activeTab === tab.id;
             return (
-              <TouchableOpacity
+              <SpringPressable
                 key={tab.id}
                 style={[
                   styles.segmentedTab,
@@ -331,7 +333,7 @@ export const WorkshopsScreen: React.FC<WorkshopsScreenProps> = ({
                 >
                   {tab.label}
                 </Text>
-              </TouchableOpacity>
+              </SpringPressable>
             );
           })}
         </View>

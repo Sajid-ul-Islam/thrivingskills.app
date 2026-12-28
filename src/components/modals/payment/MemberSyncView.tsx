@@ -1,8 +1,10 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, ActivityIndicator } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Course } from '../../../types';
 import { paymentModalStyles as styles } from './paymentModal.styles';
+
+import { SpringPressable } from '../../common/SpringPressable';
 
 interface MemberSyncViewProps {
   course: Course;
@@ -75,7 +77,7 @@ export const MemberSyncView: React.FC<MemberSyncViewProps> = ({
       </Text>
     </View>
 
-    <TouchableOpacity
+    <SpringPressable
       style={[styles.primaryCheckoutBtn, { backgroundColor: colors.primary }]}
       onPress={onSync}
       disabled={isSyncing}
@@ -115,6 +117,6 @@ export const MemberSyncView: React.FC<MemberSyncViewProps> = ({
           </Text>
         </>
       )}
-    </TouchableOpacity>
+    </SpringPressable>
   </>
 );

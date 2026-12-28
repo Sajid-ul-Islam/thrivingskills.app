@@ -23,6 +23,8 @@ import {
   BottomDrawerLeftAction,
 } from '../common/BottomDrawerControls';
 
+import { SpringPressable } from '../common/SpringPressable';
+
 interface ProfileChangePasswordModalProps {
   visible: boolean;
   onClose: () => void;
@@ -349,7 +351,7 @@ export const ProfileChangePasswordModal: React.FC<ProfileChangePasswordModalProp
                   {isBangla ? 'বাতিল' : 'Cancel'}
                 </Text>
               </TouchableOpacity>
-              <TouchableOpacity
+              <SpringPressable
                 style={[
                   styles.saveBtn,
                   { backgroundColor: colors.primary, opacity: isChangingPass ? 0.7 : 1 },
@@ -369,7 +371,7 @@ export const ProfileChangePasswordModal: React.FC<ProfileChangePasswordModalProp
                       ? 'পাসওয়ার্ড আপডেট'
                       : 'Update Password'}
                 </Text>
-              </TouchableOpacity>
+              </SpringPressable>
             </View>
           </ScrollView>
         </Animated.View>

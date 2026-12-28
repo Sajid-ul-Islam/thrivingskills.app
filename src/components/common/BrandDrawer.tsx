@@ -32,6 +32,8 @@ import { APP_VERSION } from '../../config/appVersion';
 import { Env } from '../../config/env';
 import { MessengerIcon } from './MessengerIcon';
 
+import { SpringPressable } from './SpringPressable';
+
 interface BrandDrawerProps {
   visible: boolean;
   onClose: () => void;
@@ -958,7 +960,7 @@ const BrandDrawerContent: React.FC<
                   </Text>
                 </TouchableOpacity>
               ) : (
-                <TouchableOpacity
+                <SpringPressable
                   style={[
                     styles.sessionBtn,
                     { backgroundColor: colors.primary, borderColor: colors.primary },
@@ -974,7 +976,7 @@ const BrandDrawerContent: React.FC<
                   <Text style={[styles.sessionBtnText, { color: colors.onPrimary }]}>
                     {isBangla ? 'লগইন / সাইন আপ' : 'Sign In / Register'}
                   </Text>
-                </TouchableOpacity>
+                </SpringPressable>
               )}
             </View>
           </ScrollView>

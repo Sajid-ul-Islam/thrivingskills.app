@@ -402,7 +402,7 @@ export const HistoryTabPanel: React.FC<{
                 {item.progressPercent}%
               </Text>
             </View>
-            <TouchableOpacity
+            <SpringPressable
               style={[styles.resumeBtn, { backgroundColor: colors.primary, marginTop: 10 }]}
               onPress={() => onNavigateToLesson(item.course.id, item.lesson?.id || '')}
               accessibilityRole="button"
@@ -415,7 +415,7 @@ export const HistoryTabPanel: React.FC<{
                 {isBangla ? 'চালিয়ে যান' : 'Resume'} ({Math.floor(item.watchSec / 60)}m{' '}
                 {item.watchSec % 60}s)
               </Text>
-            </TouchableOpacity>
+            </SpringPressable>
           </View>
         </View>
       ))}

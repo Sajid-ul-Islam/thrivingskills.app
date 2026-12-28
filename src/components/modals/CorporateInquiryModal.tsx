@@ -29,6 +29,8 @@ import {
   BottomDrawerLeftAction,
 } from '../common/BottomDrawerControls';
 
+import { SpringPressable } from '../common/SpringPressable';
+
 interface CorporateInquiryModalProps {
   visible: boolean;
   onClose: () => void;
@@ -375,14 +377,14 @@ export const CorporateInquiryModal: React.FC<CorporateInquiryModalProps> = ({
                   </Text>
                 </View>
 
-                <TouchableOpacity
+                <SpringPressable
                   style={[styles.doneBtn, { backgroundColor: colors.primary }]}
                   onPress={handleResetAndClose}
                   accessibilityRole="button"
                   accessibilityLabel="Done and close corporate inquiry"
                 >
                   <Text style={[typography.button, { color: colors.onPrimary }]}>Done</Text>
-                </TouchableOpacity>
+                </SpringPressable>
               </View>
             ) : step === 1 ? (
               <>
@@ -442,7 +444,7 @@ export const CorporateInquiryModal: React.FC<CorporateInquiryModalProps> = ({
                   })}
                 </View>
 
-                <TouchableOpacity
+                <SpringPressable
                   style={[styles.primaryBtn, { backgroundColor: colors.primary }]}
                   onPress={() => {
                     triggerHaptic('selection');
@@ -456,7 +458,7 @@ export const CorporateInquiryModal: React.FC<CorporateInquiryModalProps> = ({
                     Continue to Contact Info
                   </Text>
                   <Ionicons name="arrow-forward" size={18} color={colors.onPrimary} />
-                </TouchableOpacity>
+                </SpringPressable>
               </>
             ) : step === 2 ? (
               <>
@@ -593,7 +595,7 @@ export const CorporateInquiryModal: React.FC<CorporateInquiryModalProps> = ({
                     <Text style={[typography.button, { color: colors.text }]}>Back</Text>
                   </TouchableOpacity>
 
-                  <TouchableOpacity
+                  <SpringPressable
                     style={[styles.nextBtn, { backgroundColor: colors.primary }]}
                     onPress={handleNextFromStep2}
                     accessibilityRole="button"
@@ -601,7 +603,7 @@ export const CorporateInquiryModal: React.FC<CorporateInquiryModalProps> = ({
                   >
                     <Text style={[typography.button, { color: colors.onPrimary }]}>Review</Text>
                     <Ionicons name="arrow-forward" size={16} color={colors.onPrimary} />
-                  </TouchableOpacity>
+                  </SpringPressable>
                 </View>
               </>
             ) : (
@@ -758,7 +760,7 @@ export const CorporateInquiryModal: React.FC<CorporateInquiryModalProps> = ({
                     <Text style={[typography.button, { color: colors.text }]}>Edit</Text>
                   </TouchableOpacity>
 
-                  <TouchableOpacity
+                  <SpringPressable
                     style={[styles.nextBtn, { backgroundColor: colors.primary }]}
                     onPress={handleSubmit}
                     disabled={isSubmitting}
@@ -775,7 +777,7 @@ export const CorporateInquiryModal: React.FC<CorporateInquiryModalProps> = ({
                         <Ionicons name="checkmark-circle" size={18} color={colors.onPrimary} />
                       </>
                     )}
-                  </TouchableOpacity>
+                  </SpringPressable>
                 </View>
               </>
             )}

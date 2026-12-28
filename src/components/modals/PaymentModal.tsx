@@ -41,6 +41,8 @@ import { MemberSyncView } from './payment/MemberSyncView';
 import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
 import { BottomDrawerGrabHandle } from '../common/BottomDrawerControls';
 
+import { SpringPressable } from '../common/SpringPressable';
+
 export { CHECKOUT_AUTOFILL_KEY, MAX_SYNC_ATTEMPTS, RETRY_DELAYS_MS };
 
 export interface PaymentModalProps {
@@ -558,7 +560,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                   </Text>
                 </TouchableOpacity>
 
-                <TouchableOpacity
+                <SpringPressable
                   style={[styles.placeOrderBtn, { backgroundColor: '#102F53' }]}
                   onPress={p.handleProceedToCheckout}
                   disabled={p.isPlacingOrder}
@@ -590,7 +592,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                       </Text>
                     </>
                   )}
-                </TouchableOpacity>
+                </SpringPressable>
               </>
             ) : (
               <MemberSyncView

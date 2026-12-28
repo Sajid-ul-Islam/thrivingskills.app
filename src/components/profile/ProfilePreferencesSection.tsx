@@ -9,6 +9,8 @@ import { LegalTabKey } from '../modals/LegalPolicyModal';
 import { useFeedback } from '../../context/FeedbackContext';
 import { ProfileSupportHub } from './ProfileSupportHub';
 
+import { SpringPressable } from '../common/SpringPressable';
+
 export interface GamificationBadge {
   id: string;
   title: string;
@@ -276,7 +278,7 @@ export const ProfilePreferencesSection: React.FC<ProfilePreferencesSectionProps>
           </Text>
 
           <View style={styles.subActionRow}>
-            <TouchableOpacity
+            <SpringPressable
               style={[styles.managePlanBtn, { backgroundColor: colors.primary }]}
               onPress={onOpenSubscription}
               accessibilityRole="button"
@@ -286,7 +288,7 @@ export const ProfilePreferencesSection: React.FC<ProfilePreferencesSectionProps>
               <Text style={[styles.managePlanText, { color: colors.onPrimary }]}>
                 {isBangla ? 'মেম্বারশিপ তথ্য' : 'Membership Details'}
               </Text>
-            </TouchableOpacity>
+            </SpringPressable>
 
             <TouchableOpacity
               style={[

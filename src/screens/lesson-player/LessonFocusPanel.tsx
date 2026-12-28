@@ -6,6 +6,8 @@ import { shape } from '../../theme/shapes';
 import { MIN_TOUCH_TARGET } from '../../theme/typography';
 import { formatSeconds } from './lessonHelpers';
 
+import { SpringPressable } from '../../components/common/SpringPressable';
+
 interface LessonFocusPanelProps {
   colors: any;
   isBangla: boolean;
@@ -157,7 +159,7 @@ export const LessonFocusPanel: React.FC<LessonFocusPanelProps> = ({
             </Text>
           </TouchableOpacity>
 
-          <TouchableOpacity
+          <SpringPressable
             style={[
               {
                 flex: 1,
@@ -183,7 +185,7 @@ export const LessonFocusPanel: React.FC<LessonFocusPanelProps> = ({
               {isBangla ? 'পরবর্তী পাঠ' : 'Next Lesson'}
             </Text>
             <Ionicons name="arrow-forward" size={14} color={colors.onPrimary} />
-          </TouchableOpacity>
+          </SpringPressable>
         </View>
       </View>
     </ScrollView>

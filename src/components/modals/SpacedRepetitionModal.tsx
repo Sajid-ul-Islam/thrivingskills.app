@@ -29,6 +29,8 @@ import {
   BottomDrawerLeftAction,
 } from '../common/BottomDrawerControls';
 
+import { SpringPressable } from '../common/SpringPressable';
+
 interface SpacedRepetitionModalProps {
   visible: boolean;
   onClose: () => void;
@@ -245,7 +247,7 @@ export const SpacedRepetitionModal: React.FC<SpacedRepetitionModalProps> = ({
                 You reviewed {reviewedCount} flashcards. SM-2 has dynamically scheduled their next
                 review intervals for optimal memory retention.
               </Text>
-              <TouchableOpacity
+              <SpringPressable
                 style={[styles.finishBtn, { backgroundColor: colors.primary }]}
                 onPress={onClose}
                 accessibilityRole="button"
@@ -254,7 +256,7 @@ export const SpacedRepetitionModal: React.FC<SpacedRepetitionModalProps> = ({
                 <Text style={[styles.finishBtnText, { color: colors.onPrimary }]}>
                   Done & Save Progress
                 </Text>
-              </TouchableOpacity>
+              </SpringPressable>
             </View>
           ) : cards.length === 0 ? (
             <View style={styles.centerContainer}>
@@ -391,7 +393,7 @@ export const SpacedRepetitionModal: React.FC<SpacedRepetitionModalProps> = ({
                   </View>
                 </View>
               ) : (
-                <TouchableOpacity
+                <SpringPressable
                   style={[styles.revealBtn, { backgroundColor: colors.primary }]}
                   onPress={handleFlip}
                   accessibilityRole="button"
@@ -400,7 +402,7 @@ export const SpacedRepetitionModal: React.FC<SpacedRepetitionModalProps> = ({
                   <Text style={[styles.revealBtnText, { color: colors.onPrimary }]}>
                     Show Answer
                   </Text>
-                </TouchableOpacity>
+                </SpringPressable>
               )}
             </View>
           )}

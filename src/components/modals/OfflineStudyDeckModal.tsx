@@ -25,6 +25,8 @@ import {
   BottomDrawerLeftAction,
 } from '../common/BottomDrawerControls';
 
+import { SpringPressable } from '../common/SpringPressable';
+
 interface OfflineStudyDeckModalProps {
   visible: boolean;
   onClose: () => void;
@@ -229,7 +231,7 @@ export const OfflineStudyDeckModal: React.FC<OfflineStudyDeckModalProps> = ({
               {/* Action Buttons */}
               <View style={styles.actionRow}>
                 {onOpenLessonInPlayer && (
-                  <TouchableOpacity
+                  <SpringPressable
                     style={[styles.playerBtn, { backgroundColor: colors.primary }]}
                     onPress={() => {
                       onOpenLessonInPlayer(selectedLesson.courseId, selectedLesson.lessonId);
@@ -242,7 +244,7 @@ export const OfflineStudyDeckModal: React.FC<OfflineStudyDeckModalProps> = ({
                     <Text style={[styles.btnText, { color: colors.onPrimary }]}>
                       Open in Player
                     </Text>
-                  </TouchableOpacity>
+                  </SpringPressable>
                 )}
 
                 <TouchableOpacity

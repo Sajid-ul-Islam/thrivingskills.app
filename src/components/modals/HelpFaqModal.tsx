@@ -25,6 +25,8 @@ import {
 } from '../../config/crm';
 import { MessengerIcon } from '../common/MessengerIcon';
 
+import { SpringPressable } from '../common/SpringPressable';
+
 export interface HelpFaqModalProps {
   visible: boolean;
   onClose: () => void;
@@ -421,7 +423,7 @@ export const HelpFaqModal: React.FC<HelpFaqModalProps> = ({ visible, onClose }) 
                 <Text style={styles.contactBtnText}>Messenger</Text>
               </TouchableOpacity>
 
-              <TouchableOpacity
+              <SpringPressable
                 style={[styles.contactBtn, { backgroundColor: colors.primary }]}
                 onPress={() => openCallHelpline()}
                 accessibilityRole="button"
@@ -431,7 +433,7 @@ export const HelpFaqModal: React.FC<HelpFaqModalProps> = ({ visible, onClose }) 
                 <Text style={[styles.contactBtnText, { color: colors.onPrimary }]}>
                   {CRM_CHANNELS.phoneDisplay}
                 </Text>
-              </TouchableOpacity>
+              </SpringPressable>
             </View>
           </View>
         </ScrollView>

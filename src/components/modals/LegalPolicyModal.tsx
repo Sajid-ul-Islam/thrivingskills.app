@@ -8,6 +8,8 @@ import { typography, MIN_TOUCH_TARGET } from '../../theme/typography';
 import { shape } from '../../theme/shapes';
 import { useResponsive } from '../../theme/responsive';
 
+import { SpringPressable } from '../common/SpringPressable';
+
 export type LegalTabKey = 'terms' | 'privacy';
 
 interface LegalPolicyModalProps {
@@ -231,7 +233,7 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
             <View style={styles.contentBlock}>
               {/* Language Switcher Pill */}
               <View style={styles.langSwitchRow}>
-                <TouchableOpacity
+                <SpringPressable
                   style={[
                     styles.langSwitchBtn,
                     privacyLang === 'en'
@@ -251,9 +253,9 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
                   >
                     English
                   </Text>
-                </TouchableOpacity>
+                </SpringPressable>
 
-                <TouchableOpacity
+                <SpringPressable
                   style={[
                     styles.langSwitchBtn,
                     privacyLang === 'bn'
@@ -273,7 +275,7 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
                   >
                     বাংলা
                   </Text>
-                </TouchableOpacity>
+                </SpringPressable>
               </View>
 
               {privacyLang === 'en' ? (

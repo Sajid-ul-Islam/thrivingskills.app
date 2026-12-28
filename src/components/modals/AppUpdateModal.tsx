@@ -26,6 +26,8 @@ import {
   BottomDrawerLeftAction,
 } from '../common/BottomDrawerControls';
 
+import { SpringPressable } from '../common/SpringPressable';
+
 interface AppUpdateModalProps {
   visible: boolean;
   onClose: () => void;
@@ -261,7 +263,7 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({ visible, onClose
               </Text>
             </TouchableOpacity>
           ) : apkUpdateReady ? (
-            <TouchableOpacity
+            <SpringPressable
               style={[styles.btn, { backgroundColor: colors.primary }]}
               onPress={handleDownloadApk}
               accessibilityRole="button"
@@ -271,9 +273,9 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({ visible, onClose
               <Text style={[styles.btnText, { color: colors.onPrimary }]}>
                 Download Latest APK (v{latestVersion})
               </Text>
-            </TouchableOpacity>
+            </SpringPressable>
           ) : (
-            <TouchableOpacity
+            <SpringPressable
               style={[
                 styles.btn,
                 { backgroundColor: colors.primary, opacity: isChecking ? 0.75 : 1 },
@@ -296,7 +298,7 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({ visible, onClose
                   </Text>
                 </>
               )}
-            </TouchableOpacity>
+            </SpringPressable>
           )}
 
           <Text style={[styles.hint, { color: colors.textMuted }]}>

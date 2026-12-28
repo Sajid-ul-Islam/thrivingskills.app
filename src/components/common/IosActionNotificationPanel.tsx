@@ -24,6 +24,8 @@ import { MIN_TOUCH_TARGET } from '../../theme/typography';
 import { REANIMATED_SPRING } from '../../theme/motion';
 import { getSafeImageSource } from '../../utils/imageUtils';
 
+import { SpringPressable } from './SpringPressable';
+
 const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
 
 interface IosActionNotificationPanelProps {
@@ -322,7 +324,7 @@ export const IosActionNotificationPanel: React.FC<IosActionNotificationPanelProp
 
           {/* Action Button Panel (iOS Actionable Notification Panel) */}
           <View style={[styles.actionPanel, { borderTopColor: isDark ? '#334155' : '#F1F5F9' }]}>
-            <TouchableOpacity
+            <SpringPressable
               style={[styles.primaryActionBtn, { backgroundColor: colors.primary }]}
               onPress={handlePrimaryAction}
               accessibilityRole="button"
@@ -345,7 +347,7 @@ export const IosActionNotificationPanel: React.FC<IosActionNotificationPanelProp
                       ? 'ইনসাইট পড়ুন'
                       : 'বিস্তারিত দেখুন'}
               </Text>
-            </TouchableOpacity>
+            </SpringPressable>
 
             {courseId && onBookmarkCourse ? (
               <TouchableOpacity

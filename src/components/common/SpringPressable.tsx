@@ -77,7 +77,7 @@ export const SpringPressable: React.FC<SpringPressableProps> = ({
   disabled,
   ...rest
 }) => {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const reduceMotion = useReducedMotion();
   const scaleAnim = useRef(new Animated.Value(1)).current;
   const opacityAnim = useRef(new Animated.Value(1)).current;
@@ -217,6 +217,33 @@ export const SpringPressable: React.FC<SpringPressableProps> = ({
     onPress?.(event);
   };
 
+  const forceOnAccentForeground = (node: React.ReactNode): React.ReactNode =>
+    React.Children.map(node, (child) => {
+      if (!React.isValidElement(child)) return child;
+      const props = child.props as Record<string, any>;
+      const overrides: Record<string, any> = {};
+      if (props.color !== undefined) {
+        overrides.color = colors.onAccent;
+      }
+      if (props.style) {
+        const flatStyle = StyleSheet.flatten(props.style);
+        if (flatStyle && 'color' in flatStyle) {
+          overrides.style = [props.style, { color: colors.onAccent }];
+        }
+      }
+      if (props.children !== undefined && typeof props.children !== 'function') {
+        overrides.children = forceOnAccentForeground(props.children);
+      }
+      return Object.keys(overrides).length > 0 ? React.cloneElement(child, overrides) : child;
+    });
+
+  const renderedChildren =
+    typeof children === 'function'
+      ? children({ isFlashing, isPressed })
+      : isFlashing && isDark
+        ? forceOnAccentForeground(children)
+        : children;
+
   return (
     <Pressable
       pressRetentionOffset={PRESS_RETENTION_OFFSET}
@@ -237,7 +264,7 @@ export const SpringPressable: React.FC<SpringPressableProps> = ({
           },
         ]}
       >
-        {typeof children === 'function' ? children({ isFlashing, isPressed }) : children}
+        {renderedChildren}
       </Animated.View>
     </Pressable>
   );
