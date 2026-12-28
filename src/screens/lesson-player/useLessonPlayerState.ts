@@ -92,6 +92,7 @@ export function useLessonPlayerState({
   const [lessonDetail, setLessonDetail] = useState<LessonDetail | null>(null);
   const [isLoadingVideo, setIsLoadingVideo] = useState(true);
   const [isLoadingCourseDetail, setIsLoadingCourseDetail] = useState(false);
+  const [courseDetailError, setCourseDetailError] = useState(false);
   const [isAccessBlocked, setIsAccessBlocked] = useState(false);
   const [isFlashcardsVisible, setIsFlashcardsVisible] = useState(false);
   const [hasLiveTelemetry, setHasLiveTelemetry] = useState(false);
@@ -139,8 +140,12 @@ export function useLessonPlayerState({
     let mounted = true;
     attemptedDetailCourseIdRef.current = courseId;
     setIsLoadingCourseDetail(true);
+    setCourseDetailError(false);
     loadCourseDetail(courseId)
-      .catch(() => null)
+      .catch(() => {
+        if (mounted) setCourseDetailError(true);
+        return null;
+      })
       .finally(() => {
         if (mounted) setIsLoadingCourseDetail(false);
       });
@@ -148,6 +153,20 @@ export function useLessonPlayerState({
       mounted = false;
     };
   }, [courseId, hasCourseModules, loadCourseDetail]);
+
+  const retryCourseDetail = () => {
+    if (!courseId || isLoadingCourseDetail) return;
+    setIsLoadingCourseDetail(true);
+    setCourseDetailError(false);
+    loadCourseDetail(courseId)
+      .catch(() => {
+        setCourseDetailError(true);
+        return null;
+      })
+      .finally(() => {
+        setIsLoadingCourseDetail(false);
+      });
+  };
 
   const allLessons = useMemo(() => {
     const items: { moduleTitle: string; lesson: Lesson }[] = [];
@@ -828,6 +847,8 @@ export function useLessonPlayerState({
     initialResumeSeconds,
     isLoadingVideo,
     isLoadingCourseDetail,
+    courseDetailError,
+    retryCourseDetail,
     isFlashcardsVisible,
     setIsFlashcardsVisible,
     currentPosRef,

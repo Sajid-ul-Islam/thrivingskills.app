@@ -59,12 +59,12 @@ export const OfflineBanner: React.FC<OfflineBannerProps> = ({ onRetry, onOpenOff
         <Ionicons name="cloud-offline" size={20} color={iconColor} />
         <View style={styles.textWrap}>
           <Text style={[typography.h6, { color: titleColor, fontWeight: '700' }]} numberOfLines={1}>
-            {isBangla ? 'অফলাইন মোড — সংযোগ বিচ্ছিন্ন' : 'Offline Mode — Limited Connectivity'}
+            {isBangla ? 'অফলাইন মোড' : 'Offline Mode'}
           </Text>
           <Text style={[typography.caption, { color: subtitleColor }]} numberOfLines={1}>
             {isBangla
-              ? 'ক্যাশ করা কোর্স ও ডাউনলোডকৃত লেসন দেখুন'
-              : 'Showing cached courses & saved lessons'}
+              ? 'ক্যাশ করা কোর্স ও সেভড লেসন'
+              : 'Cached courses & saved lessons'}
           </Text>
         </View>
       </View>

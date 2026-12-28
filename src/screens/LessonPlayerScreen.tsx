@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../context/ThemeContext';
 import { useLearning } from '../context/LearningContext';
 import { useLanguage } from '../context/LanguageContext';
+import { useNetwork } from '../context/NetworkContext';
 import { useFeedbackActions } from '../context/FeedbackContext';
 import { Header, StateView, LessonVideoContainer, buildLessonVideoHtml } from '../components';
 import { triggerHaptic } from '../utils/haptics';
@@ -36,6 +37,7 @@ export const LessonPlayerScreen: React.FC<LessonPlayerScreenProps> = ({
   const { colors, isDark } = useTheme();
   const insets = useSafeAreaInsets();
   const { isBangla } = useLanguage();
+  const { isOffline } = useNetwork();
   const { showToast } = useFeedbackActions();
   const { addNote, deleteNote, restoreNote, unlockCertificateForDev } = useLearning();
 
@@ -48,6 +50,7 @@ export const LessonPlayerScreen: React.FC<LessonPlayerScreenProps> = ({
   }, [p.hasPlayableVideo, p.activeVideoIntro, p.activeVideoUrl, p.initialResumeSeconds]);
 
   if (!course || !currentLesson) {
+    const isNetworkIssue = isOffline || p.courseDetailError;
     return (
       <View style={[styles.container, { backgroundColor: colors.background }]}>
         <Header showBack onBack={onBack} title={isBangla ? 'লেসন প্লেয়ার' : 'Lesson Player'} />
@@ -57,14 +60,28 @@ export const LessonPlayerScreen: React.FC<LessonPlayerScreenProps> = ({
           ) : (
             <StateView
               mode="error"
-              title={isBangla ? 'লেসন পাওয়া যায়নি' : 'Lesson not found'}
-              message={
-                isBangla
-                  ? 'এই লেকচারটি এখন লোড করা যায়নি। অন্য লেসন বেছে নিতে কোর্স সিলেবাসে ফিরে যান।'
-                  : 'This lecture could not be loaded right now. Return to the course syllabus to choose another lesson.'
+              title={
+                isNetworkIssue
+                  ? isBangla
+                    ? 'লেসন লোড করা যায়নি'
+                    : 'Could not load lesson'
+                  : isBangla
+                    ? 'লেসন পাওয়া যায়নি'
+                    : 'Lesson not found'
               }
-              primaryActionLabel={isBangla ? 'ফিরে যান' : 'Go Back'}
-              onPrimaryAction={onBack}
+              message={
+                isNetworkIssue
+                  ? isBangla
+                    ? 'আপনার ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।'
+                    : 'Check your internet connection and tap Retry to reload this lecture.'
+                  : isBangla
+                    ? 'এই লেকচারটি এখন লোড করা যায়নি। অন্য লেসন বেছে নিতে কোর্স সিলেবাসে ফিরে যান।'
+                    : 'This lecture could not be loaded right now. Return to the course syllabus to choose another lesson.'
+              }
+              primaryActionLabel={isBangla ? 'আবার চেষ্টা' : 'Retry'}
+              onPrimaryAction={p.retryCourseDetail}
+              secondaryActionLabel={isBangla ? 'ফিরে যান' : 'Go Back'}
+              onSecondaryAction={onBack}
             />
           )}
         </View>
