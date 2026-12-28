@@ -171,9 +171,9 @@ export function buildLessonVideoHtml(
 
   const sdkScriptTag =
     detectedHost === 'vimeo'
-      ? '<script src="https://player.vimeo.com/api/player.js" async></script>'
+      ? '<script src="https://player.vimeo.com/api/player.js" async onerror="window.__TS_SDK_FAILED__=true;if(window.__TS_POST_ERR__)window.__TS_POST_ERR__(\'Unable to connect to Vimeo player (SSL or network blocked). Tap Retry or Open Browser.\');"></script>'
       : detectedHost === 'youtube'
-        ? '<script src="https://www.youtube.com/iframe_api" async></script>'
+        ? '<script src="https://www.youtube.com/iframe_api" async onerror="window.__TS_SDK_FAILED__=true;if(window.__TS_POST_ERR__)window.__TS_POST_ERR__(\'Unable to connect to YouTube player (SSL or network blocked). Tap Retry or Open Browser.\');"></script>'
         : '';
 
   return `<!DOCTYPE html>
@@ -227,13 +227,27 @@ export function buildLessonVideoHtml(
       var vimeoPlayer = null;
       var ytPlayer = null;
       var ytPollId = null;
+      var hasPlayerReady = false;
 
       function post(payload) {
         try {
+          if (payload && (payload.type === 'VIDEO_LOADED' || payload.type === 'PLAY_STATE')) {
+            hasPlayerReady = true;
+          }
           if (window.ReactNativeWebView && window.ReactNativeWebView.postMessage) {
             window.ReactNativeWebView.postMessage(JSON.stringify(payload));
           }
         } catch (e) {}
+      }
+
+      window.__TS_POST_ERR__ = function(msg) {
+        if (!hasPlayerReady) {
+          post({ type: 'VIDEO_ERROR', message: msg });
+        }
+      };
+
+      if (window.__TS_SDK_FAILED__) {
+        window.__TS_POST_ERR__('Unable to connect to video player (SSL or network blocked). Tap Retry or Open Browser.');
       }
 
       window.__TS_PLAYER__ = {
@@ -358,13 +372,21 @@ export function buildLessonVideoHtml(
         var vimeoTries = 0;
         var vimeoWait = setInterval(function() {
           vimeoTries++;
-          if (attachVimeo() || vimeoTries > 30) {
+          if (attachVimeo()) {
             clearInterval(vimeoWait);
+          } else if (vimeoTries > 32) {
+            clearInterval(vimeoWait);
+            window.__TS_POST_ERR__('Vimeo player could not load on this network. Tap Retry or Open Browser.');
           }
         }, 250);
       }
 
       if ('${detectedHost}' === 'youtube') {
+        setTimeout(function() {
+          if (!ytPlayer && !hasPlayerReady) {
+            window.__TS_POST_ERR__('YouTube player could not load on this network. Tap Retry or Open Browser.');
+          }
+        }, 8000);
         window.onYouTubeIframeAPIReady = function() {
           var frame = document.getElementById('tsPlayerFrame');
           if (!frame || !window.YT || !window.YT.Player) return;
