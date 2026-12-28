@@ -605,7 +605,7 @@ export const LessonVideoContainer: React.FC<LessonVideoContainerProps> = ({
                   style={styles.videoWebView}
                   allowFileAccess={false}
                   allowUniversalAccessFromFileURLs={false}
-                  allowsFullscreenVideo
+                  allowsFullscreenVideo={false}
                   javaScriptEnabled
                   domStorageEnabled
                   mediaPlaybackRequiresUserAction={false}
