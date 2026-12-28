@@ -175,7 +175,7 @@ export const YouTubeVideosScreen: React.FC<YouTubeVideosScreenProps> = ({ onBack
           ]}
         >
           <Ionicons name="search-outline" size={18} color={colors.textMuted} />
-          <TextInput
+          <TextInput accessibilityLabel="Search YouTube masterclasses"
             style={[styles.searchInput, { color: colors.text }]}
             placeholder={
               isBangla

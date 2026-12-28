@@ -468,7 +468,7 @@ export const CorporateInquiryModal: React.FC<CorporateInquiryModalProps> = ({
                   <Text style={[typography.h6, styles.label, { color: colors.text }]}>
                     Company / Organization Name *
                   </Text>
-                  <TextInput
+                  <TextInput accessibilityLabel="Company or organization name"
                     style={[
                       styles.input,
                       {
@@ -494,7 +494,7 @@ export const CorporateInquiryModal: React.FC<CorporateInquiryModalProps> = ({
                   <Text style={[typography.h6, styles.label, { color: colors.text }]}>
                     Your Name & Title *
                   </Text>
-                  <TextInput
+                  <TextInput accessibilityLabel="Contact name and role"
                     style={[
                       styles.input,
                       {
@@ -520,7 +520,7 @@ export const CorporateInquiryModal: React.FC<CorporateInquiryModalProps> = ({
                   <Text style={[typography.h6, styles.label, { color: colors.text }]}>
                     Corporate Work Email *
                   </Text>
-                  <TextInput
+                  <TextInput accessibilityLabel="Work email address"
                     style={[
                       styles.input,
                       {
@@ -548,7 +548,7 @@ export const CorporateInquiryModal: React.FC<CorporateInquiryModalProps> = ({
                   <Text style={[typography.h6, styles.label, { color: colors.text }]}>
                     Phone / WhatsApp (Optional)
                   </Text>
-                  <TextInput
+                  <TextInput accessibilityLabel="Contact phone number"
                     style={[
                       styles.input,
                       {

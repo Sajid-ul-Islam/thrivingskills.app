@@ -136,7 +136,7 @@ export const translations = {
     dataDeletionRequestWeb: 'Data Deletion Request (Web)',
     deleteAccountConfirmTitle: 'Delete Account & Data',
     deleteAccountConfirmMsg:
-      'Are you sure you want to permanently delete your Thriving Skills account?\n\nThis will permanently delete your course enrollments, learning progress, notes, and certificate verification records. This action cannot be reversed.',
+      'Permanently delete your Thriving Skills account?\n\nThis will permanently delete your course enrollments, learning progress, notes, and certificate verification records. This action cannot be reversed.',
     deleteAccountWebPrompt:
       'Please visit https://thrivingskill.com/delete-account/ in your web browser to submit an account deletion request.',
   },

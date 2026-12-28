@@ -40,7 +40,7 @@ export const AuthForgotPasswordForm: React.FC<Props> = ({
         ]}
       >
         <Ionicons name="mail-outline" size={18} color={colors.textMuted} style={styles.inputIcon} />
-        <TextInput
+        <TextInput accessibilityLabel="Email address or username for password reset"
           ref={forgotEmailInputRef}
           style={[styles.input, { color: colors.text }]}
           placeholder="e.g. user@thrivingskill.com or username"

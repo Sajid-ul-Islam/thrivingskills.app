@@ -265,7 +265,7 @@ export const MandatoryReviewModal: React.FC<MandatoryReviewModalProps> = ({
               <Text style={[styles.inputLabel, { color: colors.text }]}>
                 {isBangla ? 'আপনার মতামত / রিভিউ লিখুন:' : 'Your Course Review:'}
               </Text>
-              <TextInput
+              <TextInput accessibilityLabel="Course review feedback"
                 style={[
                   styles.feedbackInput,
                   {

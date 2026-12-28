@@ -287,7 +287,7 @@ export const InstructorsModal: React.FC<InstructorsModalProps> = ({
             ]}
           >
             <Ionicons name="search" size={17} color={colors.textMuted} style={{ marginRight: 8 }} />
-            <TextInput
+            <TextInput accessibilityLabel="Search instructors"
               style={[styles.searchInput, { color: colors.text }]}
               placeholder={
                 isBangla ? 'নাম, পদবি বা দক্ষতা দিয়ে খুঁজুন...' : 'Search by name, role, or skill...'

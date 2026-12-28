@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { View, StyleSheet, Animated, Easing } from 'react-native';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 
 interface LiveAudioWaveformProps {
   isPlaying: boolean;
@@ -14,11 +15,20 @@ export const LiveAudioWaveform: React.FC<LiveAudioWaveformProps> = ({
   primaryColor = '#102F53',
   accentColor = '#E34234',
 }) => {
+  const reduceMotion = useReducedMotion();
   const animatedValues = useRef(
     Array.from({ length: barCount }, () => new Animated.Value(0.2))
   ).current;
 
   useEffect(() => {
+    if (reduceMotion) {
+      animatedValues.forEach((val, i) => {
+        val.stopAnimation();
+        val.setValue(isPlaying ? 0.35 + (i % 4) * 0.14 : 0.18);
+      });
+      return;
+    }
+
     if (!isPlaying) {
       const resetAnimations = animatedValues.map((val) => {
         val.stopAnimation();
@@ -67,7 +77,7 @@ export const LiveAudioWaveform: React.FC<LiveAudioWaveformProps> = ({
       composite.stop();
       animatedValues.forEach((val) => val.stopAnimation());
     };
-  }, [isPlaying, animatedValues]);
+  }, [isPlaying, reduceMotion, animatedValues]);
 
   return (
     <View style={styles.container}>

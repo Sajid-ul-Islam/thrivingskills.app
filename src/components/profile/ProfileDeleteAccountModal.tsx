@@ -139,7 +139,7 @@ export const ProfileDeleteAccountModal: React.FC<ProfileDeleteAccountModalProps>
             <Text style={[styles.inputLabel, { color: colors.text }]}>
               {isBangla ? 'নিশ্চিত করতে বর্তমান পাসওয়ার্ড দিন' : 'Enter Current Password to Confirm'}
             </Text>
-            <TextInput
+            <TextInput accessibilityLabel="Current password to confirm account deletion"
               style={[
                 styles.modalInput,
                 {

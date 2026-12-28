@@ -324,7 +324,7 @@ export const CategoryCoursesModal: React.FC<CategoryCoursesModalProps> = ({
             ]}
           >
             <Ionicons name="search" size={16} color={colors.textMuted} />
-            <TextInput
+            <TextInput accessibilityLabel="Search courses in category"
               style={[styles.searchInput, { color: colors.text }]}
               placeholder={isBangla ? `${categoryTitle}-এ খুঁজুন...` : `Search in ${categoryTitle}...`}
               placeholderTextColor={colors.textLight}

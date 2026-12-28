@@ -171,8 +171,8 @@ export const StorageManagerModal: React.FC<StorageManagerModalProps> = ({ visibl
     Alert.alert(
       isBangla ? 'সংরক্ষিত স্টাডি গাইড মুছুন' : 'Remove Saved Study Guides',
       isBangla
-        ? 'আপনি কি নিশ্চিত যে সব সংরক্ষিত অফলাইন স্টাডি নোট মুছে ফেলতে চান? ভিডিওগুলো যেকোনো সময় অনলাইনে দেখা যাবে।'
-        : 'Are you sure you want to delete all saved offline study notes? Videos remain available via online streaming anytime.',
+        ? 'সব সংরক্ষিত অফলাইন স্টাডি নোট স্থায়ীভাবে মুছে ফেলতে চান? ভিডিওগুলো যেকোনো সময় অনলাইনে দেখা যাবে।'
+        : 'Delete all saved offline study notes? Videos remain available via online streaming anytime.',
       [
         { text: isBangla ? 'বাতিল' : 'Cancel', style: 'cancel' },
         {

@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { View, StyleSheet, Animated, ViewStyle, DimensionValue } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '../../context/ThemeContext';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 
 interface SkeletonBoxProps {
   width?: DimensionValue;
@@ -19,9 +20,14 @@ export const SkeletonBox: React.FC<SkeletonBoxProps> = ({
   style,
 }) => {
   const { isDark } = useTheme();
+  const reduceMotion = useReducedMotion();
   const shimmerAnim = useRef(new Animated.Value(-1)).current;
 
   useEffect(() => {
+    if (reduceMotion) {
+      shimmerAnim.setValue(0);
+      return;
+    }
     const animation = Animated.loop(
       Animated.timing(shimmerAnim, {
         toValue: 1,
@@ -31,7 +37,7 @@ export const SkeletonBox: React.FC<SkeletonBoxProps> = ({
     );
     animation.start();
     return () => animation.stop();
-  }, [shimmerAnim]);
+  }, [reduceMotion, shimmerAnim]);
 
   const baseColor = isDark ? '#1E293B' : '#E2E8F0';
   const highlightColor = isDark ? '#334155' : '#F8FAFC';

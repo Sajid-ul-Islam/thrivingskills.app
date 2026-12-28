@@ -458,7 +458,7 @@ export const CourseQnATab: React.FC<CourseQnATabProps> = ({ courseId, currentLes
                 slides, or timestamps.
               </Text>
 
-              <TextInput
+              <TextInput accessibilityLabel="Ask a question about this lesson"
                 style={[
                   styles.questionInput,
                   {

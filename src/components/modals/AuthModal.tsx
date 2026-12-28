@@ -706,7 +706,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           color={colors.textMuted}
                           style={styles.inputIcon}
                         />
-                        <TextInput
+                        <TextInput accessibilityLabel="Password reset link"
                           style={[styles.input, { color: colors.text }]}
                           placeholder="Paste https://thrivingskill.com/login/?action=rp..."
                           placeholderTextColor={colors.textLight}
@@ -734,7 +734,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           color={colors.textMuted}
                           style={styles.inputIcon}
                         />
-                        <TextInput
+                        <TextInput accessibilityLabel="Account username or email"
                           ref={state.resetLoginInputRef}
                           style={[styles.input, { color: colors.text }]}
                           placeholder="e.g. username"
@@ -769,7 +769,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           color={colors.textMuted}
                           style={styles.inputIcon}
                         />
-                        <TextInput
+                        <TextInput accessibilityLabel="Password reset security key"
                           ref={state.resetKeyInputRef}
                           style={[styles.input, { color: colors.text }]}
                           placeholder="Security key from link (e.g. XYZ123...)"
@@ -804,7 +804,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           color={colors.textMuted}
                           style={styles.inputIcon}
                         />
-                        <TextInput
+                        <TextInput accessibilityLabel="New password"
                           ref={state.newPasswordInputRef}
                           style={[styles.input, { color: colors.text }]}
                           placeholder="Enter new password"
@@ -917,7 +917,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           color={colors.textMuted}
                           style={styles.inputIcon}
                         />
-                        <TextInput
+                        <TextInput accessibilityLabel="Confirm new password"
                           ref={state.confirmPasswordInputRef}
                           style={[styles.input, { color: colors.text }]}
                           placeholder="Re-enter new password"

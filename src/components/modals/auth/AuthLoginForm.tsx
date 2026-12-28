@@ -59,7 +59,7 @@ export const AuthLoginForm: React.FC<Props> = ({
         ]}
       >
         <Ionicons name="mail-outline" size={18} color={colors.textMuted} style={styles.inputIcon} />
-        <TextInput
+        <TextInput accessibilityLabel="Email address or username"
           ref={usernameInputRef}
           style={[styles.input, { color: colors.text }]}
           placeholder="e.g. user@thrivingskill.com or username"
@@ -99,7 +99,7 @@ export const AuthLoginForm: React.FC<Props> = ({
           color={colors.textMuted}
           style={styles.inputIcon}
         />
-        <TextInput
+        <TextInput accessibilityLabel="Password"
           ref={passwordInputRef}
           style={[styles.input, { color: colors.text }]}
           placeholder="Enter your password"

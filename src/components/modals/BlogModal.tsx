@@ -300,7 +300,7 @@ export const BlogModal: React.FC<BlogModalProps> = ({ visible, onClose, initialP
                 ]}
               >
                 <Ionicons name="search" size={18} color={colors.textMuted} />
-                <TextInput
+                <TextInput accessibilityLabel="Search articles"
                   style={[styles.searchInput, { color: colors.text }]}
                   placeholder={
                     isBangla

@@ -255,7 +255,7 @@ export const HelpFaqModal: React.FC<HelpFaqModalProps> = ({ visible, onClose }) 
             ]}
           >
             <Ionicons name="search" size={18} color={colors.textMuted} />
-            <TextInput
+            <TextInput accessibilityLabel="Search help questions"
               style={[styles.searchInput, { color: colors.text }]}
               placeholder={
                 isBangla

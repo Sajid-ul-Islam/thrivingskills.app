@@ -538,7 +538,7 @@ export const SupportContactModal: React.FC<SupportContactModalProps> = ({
                   { backgroundColor: colors.surfaceCard, borderColor: colors.border },
                 ]}
               >
-                <TextInput
+                <TextInput accessibilityLabel="Support request subject"
                   style={[
                     styles.ticketInput,
                     {
@@ -557,7 +557,7 @@ export const SupportContactModal: React.FC<SupportContactModalProps> = ({
                   onChangeText={setTicketSubject}
                 />
 
-                <TextInput
+                <TextInput accessibilityLabel="Support request details"
                   style={[
                     styles.ticketArea,
                     {
