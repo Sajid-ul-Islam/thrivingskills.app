@@ -1,16 +1,27 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   TouchableOpacity,
-  Animated,
-  PanResponder,
   useWindowDimensions,
   TouchableWithoutFeedback,
   Keyboard,
   Platform,
 } from 'react-native';
+import Animated, {
+  Easing,
+  cancelAnimation,
+  interpolate,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withSequence,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../../context/ThemeContext';
@@ -28,7 +39,10 @@ import {
 } from '../../config/crm';
 import { shape } from '../../theme/shapes';
 import { MIN_TOUCH_TARGET, typography } from '../../theme/typography';
+import { REANIMATED_SPRING } from '../../theme/motion';
 import { MessengerIcon } from './MessengerIcon';
+
+const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
 
 const FAB_SIZE = 46;
 const SNAP_MARGIN = 10;
@@ -125,16 +139,19 @@ export const FloatingCrmWidget: React.FC<FloatingCrmWidgetProps> = React.memo(
     const [snappedSide, setSnappedSide] = useState<'left' | 'right'>('right');
     const [menuAnchor, setMenuAnchor] = useState({ x: defaultX, y: defaultY });
 
-    const pan = useRef(new Animated.ValueXY({ x: defaultX, y: defaultY })).current;
+    const panX = useSharedValue(defaultX);
+    const panY = useSharedValue(defaultY);
+    const dragStartX = useSharedValue(defaultX);
+    const dragStartY = useSharedValue(defaultY);
     const currentPos = useRef({ x: defaultX, y: defaultY });
     const hasUserMovedRef = useRef(false);
     const isMountedRef = useRef(true);
     const isMenuOpenRef = useRef(false);
 
-    // Animated values (all driven on the native UI thread via useNativeDriver: true)
-    const animValue = useRef(new Animated.Value(0)).current; // 0 = collapsed, 1 = expanded
-    const flipAnim = useRef(new Animated.Value(0)).current; // 0 = WhatsApp, 1 = Messenger
-    const pulseAnim = useRef(new Animated.Value(1)).current;
+    // Animated values (all driven on the UI thread via Reanimated)
+    const animValue = useSharedValue(0); // 0 = collapsed, 1 = expanded
+    const flipAnim = useSharedValue(0); // 0 = WhatsApp, 1 = Messenger
+    const pulseAnim = useSharedValue(1);
 
     // Auto-change timer ref (WhatsApp <-> Messenger)
     const cycleTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -145,33 +162,24 @@ export const FloatingCrmWidget: React.FC<FloatingCrmWidgetProps> = React.memo(
       isMountedRef.current = true;
       return () => {
         isMountedRef.current = false;
-        pan.stopAnimation();
-        animValue.stopAnimation();
-        flipAnim.stopAnimation();
-        pulseAnim.stopAnimation();
+        cancelAnimation(panX);
+        cancelAnimation(panY);
+        cancelAnimation(animValue);
+        cancelAnimation(flipAnim);
+        cancelAnimation(pulseAnim);
         if (cycleTimerRef.current) {
           clearInterval(cycleTimerRef.current);
           cycleTimerRef.current = null;
         }
       };
-    }, [pan, animValue, flipAnim, pulseAnim]);
-
-    // Track coordinates
-    useEffect(() => {
-      const id = pan.addListener((val) => {
-        currentPos.current = val;
-      });
-      return () => {
-        pan.removeListener(id);
-      };
-    }, [pan]);
+    }, [panX, panY, animValue, flipAnim, pulseAnim]);
 
     // Dismiss support if controlled by parent
     useEffect(() => {
       if (isDismissed) {
         isMenuOpenRef.current = false;
-        animValue.stopAnimation();
-        animValue.setValue(0);
+        cancelAnimation(animValue);
+        animValue.value = 0;
         setExpanded(false);
       }
     }, [isDismissed, animValue]);
@@ -190,12 +198,8 @@ export const FloatingCrmWidget: React.FC<FloatingCrmWidgetProps> = React.memo(
       if (!hasUserMovedRef.current) {
         const targetX = bounds.maxX;
         const targetY = bounds.maxY;
-        Animated.spring(pan, {
-          toValue: { x: targetX, y: targetY },
-          friction: 7,
-          tension: 40,
-          useNativeDriver: true,
-        }).start();
+        panX.value = withSpring(targetX, REANIMATED_SPRING.fabSnap);
+        panY.value = withSpring(targetY, REANIMATED_SPRING.fabSnap);
         currentPos.current = { x: targetX, y: targetY };
         setMenuAnchor({ x: targetX, y: targetY });
         setSnappedSide('right');
@@ -206,12 +210,8 @@ export const FloatingCrmWidget: React.FC<FloatingCrmWidgetProps> = React.memo(
           Math.abs(currentPos.current.x - targetX) > 1 ||
           Math.abs(currentPos.current.y - targetY) > 1
         ) {
-          Animated.spring(pan, {
-            toValue: { x: targetX, y: targetY },
-            friction: 7,
-            tension: 40,
-            useNativeDriver: true,
-          }).start();
+          panX.value = withSpring(targetX, REANIMATED_SPRING.fabSnap);
+          panY.value = withSpring(targetY, REANIMATED_SPRING.fabSnap);
           currentPos.current = { x: targetX, y: targetY };
           setMenuAnchor({ x: targetX, y: targetY });
         }
@@ -225,31 +225,28 @@ export const FloatingCrmWidget: React.FC<FloatingCrmWidgetProps> = React.memo(
       insetLeft,
       insetRight,
       snappedSide,
-      pan,
+      panX,
+      panY,
     ]);
 
-    // Subtle breathing pulse on the FAB when idle & app is active (100% GPU native driver)
+    // Subtle breathing pulse on the FAB when idle & app is active (UI thread)
     useEffect(() => {
       if (isDismissed || expanded || isDragging || !isAppActive || reduceMotion) {
-        pulseAnim.setValue(1);
+        cancelAnimation(pulseAnim);
+        pulseAnim.value = 1;
         return;
       }
-      const pulse = Animated.loop(
-        Animated.sequence([
-          Animated.timing(pulseAnim, {
-            toValue: 1.06,
-            duration: 1300,
-            useNativeDriver: true,
-          }),
-          Animated.timing(pulseAnim, {
-            toValue: 1,
-            duration: 1300,
-            useNativeDriver: true,
-          }),
-        ])
+      pulseAnim.value = withRepeat(
+        withSequence(
+          withTiming(1.06, { duration: 1300 }),
+          withTiming(1, { duration: 1300 })
+        ),
+        -1,
+        false
       );
-      pulse.start();
-      return () => pulse.stop();
+      return () => {
+        cancelAnimation(pulseAnim);
+      };
     }, [isDismissed, expanded, isDragging, isAppActive, reduceMotion, pulseAnim]);
 
     // Auto-change: Alternate between WhatsApp (#25D366) and Messenger (#0084FF) every 3.8s
@@ -261,8 +258,8 @@ export const FloatingCrmWidget: React.FC<FloatingCrmWidgetProps> = React.memo(
           cycleTimerRef.current = null;
         }
         if (reduceMotion) {
-          flipAnim.stopAnimation();
-          flipAnim.setValue(activeChannelRef.current === 'messenger' ? 1 : 0);
+          cancelAnimation(flipAnim);
+          flipAnim.value = activeChannelRef.current === 'messenger' ? 1 : 0;
         }
         return;
       }
@@ -270,11 +267,10 @@ export const FloatingCrmWidget: React.FC<FloatingCrmWidgetProps> = React.memo(
       cycleTimerRef.current = setInterval(() => {
         const next: CrmChannel = activeChannelRef.current === 'whatsapp' ? 'messenger' : 'whatsapp';
         activeChannelRef.current = next;
-        Animated.timing(flipAnim, {
-          toValue: next === 'messenger' ? 1 : 0,
+        flipAnim.value = withTiming(next === 'messenger' ? 1 : 0, {
           duration: 480,
-          useNativeDriver: true,
-        }).start();
+          easing: EASE_OUT,
+        });
       }, AUTO_CHANGE_INTERVAL);
 
       return () => {
@@ -289,14 +285,15 @@ export const FloatingCrmWidget: React.FC<FloatingCrmWidgetProps> = React.memo(
       isMenuOpenRef.current = true;
       setMenuAnchor({ x: currentPos.current.x, y: currentPos.current.y });
       setExpanded(true);
-      animValue.stopAnimation();
-      Animated.spring(animValue, {
-        toValue: 1,
-        friction: 6,
-        tension: 40,
-        useNativeDriver: true,
-      }).start();
+      cancelAnimation(animValue);
+      animValue.value = withSpring(1, REANIMATED_SPRING.snappy);
     }, [animValue]);
+
+    const finishCloseMenu = useCallback(() => {
+      if (isMountedRef.current && !isMenuOpenRef.current) {
+        setExpanded(false);
+      }
+    }, []);
 
     const closeMenu = useCallback(
       (withHaptic = true) => {
@@ -305,18 +302,14 @@ export const FloatingCrmWidget: React.FC<FloatingCrmWidgetProps> = React.memo(
         if (withHaptic) {
           triggerHaptic('selection');
         }
-        animValue.stopAnimation();
-        Animated.timing(animValue, {
-          toValue: 0,
-          duration: 180,
-          useNativeDriver: true,
-        }).start(({ finished }) => {
-          if (finished && isMountedRef.current && !isMenuOpenRef.current) {
-            setExpanded(false);
+        cancelAnimation(animValue);
+        animValue.value = withTiming(0, { duration: 180, easing: EASE_OUT }, (finished) => {
+          if (finished) {
+            scheduleOnRN(finishCloseMenu);
           }
         });
       },
-      [expanded, animValue]
+      [expanded, animValue, finishCloseMenu]
     );
 
     // 1-Tap ON / OFF Toggle (no 'X' needed)
@@ -410,83 +403,118 @@ export const FloatingCrmWidget: React.FC<FloatingCrmWidgetProps> = React.memo(
       }
     }, [closeMenu, onOpenFullModal]);
 
-    // PanResponder tuned for movable drag while keeping 100% reliable tap response:
-    // onStartShouldSetPanResponder is FALSE so taps directly fire TouchableOpacity.onPress
-    // onMoveShouldSetPanResponder activates when user drags > 10 pixels
-    const panResponder = useRef(
-      PanResponder.create({
-        onStartShouldSetPanResponder: () => false,
-        onStartShouldSetPanResponderCapture: () => false,
-        onMoveShouldSetPanResponder: (_, gesture) => {
-          return Math.abs(gesture.dx) > 10 || Math.abs(gesture.dy) > 10;
-        },
-        onMoveShouldSetPanResponderCapture: (_, gesture) => {
-          return Math.abs(gesture.dx) > 10 || Math.abs(gesture.dy) > 10;
-        },
-        onPanResponderGrant: () => {
-          pan.stopAnimation();
-          pan.setOffset({
-            x: currentPos.current.x,
-            y: currentPos.current.y,
-          });
-          pan.setValue({ x: 0, y: 0 });
-          setIsDragging(true);
-          if (layoutRef.current.expanded || isMenuOpenRef.current) {
-            layoutRef.current.closeMenu(false);
-          }
-        },
-        onPanResponderMove: (_, gesture) => {
-          pan.setValue({ x: gesture.dx, y: gesture.dy });
-        },
-        onPanResponderRelease: () => {
-          pan.flattenOffset();
-          setIsDragging(false);
-          hasUserMovedRef.current = true;
+    // Pan gesture tuned for movable drag while keeping reliable tap response
+    const handleDragStart = useCallback(() => {
+      setIsDragging(true);
+      if (layoutRef.current.expanded || isMenuOpenRef.current) {
+        layoutRef.current.closeMenu(false);
+      }
+    }, []);
 
-          const {
-            screenWidth: latestW,
-            screenHeight: latestH,
-            insets: latestInsets,
-            bottomOffset: latestBottomOffset,
-            expanded: isExpandedNow,
-            closeMenu: closeMenuNow,
-          } = layoutRef.current;
+    const handleDragEnd = useCallback(
+      (finalX: number, finalY: number) => {
+        setIsDragging(false);
+        hasUserMovedRef.current = true;
+        currentPos.current = { x: finalX, y: finalY };
 
-          if (isExpandedNow || isMenuOpenRef.current) {
-            closeMenuNow(false);
-          }
+        const {
+          screenWidth: latestW,
+          screenHeight: latestH,
+          insets: latestInsets,
+          bottomOffset: latestBottomOffset,
+          expanded: isExpandedNow,
+          closeMenu: closeMenuNow,
+        } = layoutRef.current;
 
-          const bounds = getDragBounds(
-            latestW,
-            latestH,
-            latestInsets.top,
-            latestInsets.bottom,
-            latestInsets.left,
-            latestInsets.right,
-            latestBottomOffset
-          );
-          const currentCenterX = currentPos.current.x + FAB_SIZE / 2;
-          const isLeft = currentCenterX < latestW / 2;
-          const targetX = isLeft ? bounds.minX : bounds.maxX;
-          const targetY = clamp(currentPos.current.y, bounds.minY, bounds.maxY);
+        if (isExpandedNow || isMenuOpenRef.current) {
+          closeMenuNow(false);
+        }
 
-          setSnappedSide(isLeft ? 'left' : 'right');
-          setMenuAnchor({ x: targetX, y: targetY });
+        const bounds = getDragBounds(
+          latestW,
+          latestH,
+          latestInsets.top,
+          latestInsets.bottom,
+          latestInsets.left,
+          latestInsets.right,
+          latestBottomOffset
+        );
+        const currentCenterX = finalX + FAB_SIZE / 2;
+        const isLeft = currentCenterX < latestW / 2;
+        const targetX = isLeft ? bounds.minX : bounds.maxX;
+        const targetY = clamp(finalY, bounds.minY, bounds.maxY);
 
-          triggerHaptic('light');
-          Animated.spring(pan, {
-            toValue: { x: targetX, y: targetY },
-            friction: 7,
-            tension: 45,
-            useNativeDriver: true,
-          }).start();
-        },
-        onPanResponderTerminate: () => {
-          pan.flattenOffset();
-          setIsDragging(false);
-        },
-      })
-    ).current;
+        currentPos.current = { x: targetX, y: targetY };
+        setSnappedSide(isLeft ? 'left' : 'right');
+        setMenuAnchor({ x: targetX, y: targetY });
+
+        triggerHaptic('light');
+        panX.value = withSpring(targetX, REANIMATED_SPRING.fabSnap);
+        panY.value = withSpring(targetY, REANIMATED_SPRING.fabSnap);
+      },
+      [panX, panY]
+    );
+
+    const handleDragFinalize = useCallback(() => {
+      setIsDragging(false);
+    }, []);
+
+    const panGesture = useMemo(
+      () =>
+        Gesture.Pan()
+          .minDistance(10)
+          .onStart(() => {
+            cancelAnimation(panX);
+            cancelAnimation(panY);
+            dragStartX.value = panX.value;
+            dragStartY.value = panY.value;
+            scheduleOnRN(handleDragStart);
+          })
+          .onUpdate((event) => {
+            panX.value = dragStartX.value + event.translationX;
+            panY.value = dragStartY.value + event.translationY;
+          })
+          .onEnd(() => {
+            scheduleOnRN(handleDragEnd, panX.value, panY.value);
+          })
+          .onFinalize(() => {
+            scheduleOnRN(handleDragFinalize);
+          }),
+      [panX, panY, dragStartX, dragStartY, handleDragStart, handleDragEnd, handleDragFinalize]
+    );
+
+    const openDownward = menuAnchor.y < screenHeight * 0.45;
+
+    // UI-thread animated styles (declared before early return to obey Rules of Hooks)
+    const menuAnimatedStyle = useAnimatedStyle(() => ({
+      opacity: interpolate(animValue.value, [0, 1], [0, 1]),
+      transform: [
+        { translateY: interpolate(animValue.value, [0, 1], [openDownward ? -12 : 16, 0]) },
+        { scale: interpolate(animValue.value, [0, 1], [0.92, 1]) },
+      ],
+    }));
+
+    const fabPositionStyle = useAnimatedStyle(() => ({
+      transform: [{ translateX: panX.value }, { translateY: panY.value }],
+    }));
+
+    const fabScaleStyle = useAnimatedStyle(() => ({
+      transform: [{ scale: expanded || isDragging ? 1 : pulseAnim.value }],
+    }));
+
+    const messengerBgStyle = useAnimatedStyle(() => ({
+      opacity: flipAnim.value,
+    }));
+
+    const whatsappIconStyle = useAnimatedStyle(() => ({
+      opacity: interpolate(flipAnim.value, [0, 0.45, 0.55, 1], [1, 0, 0, 0]),
+      transform: [{ scale: interpolate(flipAnim.value, [0, 0.5, 1], [1, 0.3, 0]) }],
+    }));
+
+    const messengerIconStyle = useAnimatedStyle(() => ({
+      opacity: interpolate(flipAnim.value, [0, 0.45, 0.55, 1], [0, 0, 1, 1]),
+      transform: [{ scale: interpolate(flipAnim.value, [0, 0.5, 1], [0, 0.3, 1]) }],
+    }));
 
     // Hide floating CRM widget while soft keyboard is open so it never overlaps focused inputs
     useEffect(() => {
@@ -508,7 +536,6 @@ export const FloatingCrmWidget: React.FC<FloatingCrmWidgetProps> = React.memo(
       return null;
     }
 
-    const openDownward = menuAnchor.y < screenHeight * 0.45;
     const menuPositionStyle = {
       ...(openDownward
         ? { top: menuAnchor.y + FAB_SIZE + MENU_GAP }
@@ -536,22 +563,6 @@ export const FloatingCrmWidget: React.FC<FloatingCrmWidgetProps> = React.memo(
           }),
     };
 
-    // Animations for speed-dial menu
-    const menuOpacity = animValue.interpolate({
-      inputRange: [0, 1],
-      outputRange: [0, 1],
-    });
-
-    const menuTranslateY = animValue.interpolate({
-      inputRange: [0, 1],
-      outputRange: [openDownward ? -12 : 16, 0],
-    });
-
-    const menuScale = animValue.interpolate({
-      inputRange: [0, 1],
-      outputRange: [0.92, 1],
-    });
-
     return (
       <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, styles.overlayRoot]}>
         {/* Semi-transparent backdrop when menu is expanded */}
@@ -576,14 +587,7 @@ export const FloatingCrmWidget: React.FC<FloatingCrmWidgetProps> = React.memo(
         {/* Expanded Options Menu: rendered outside draggableWrapper so Android hit-testing & screen flips work cleanly */}
         <Animated.View
           pointerEvents={expanded ? 'auto' : 'none'}
-          style={[
-            styles.menuContainer,
-            menuPositionStyle,
-            {
-              opacity: menuOpacity,
-              transform: [{ translateY: menuTranslateY }, { scale: menuScale }],
-            },
-          ]}
+          style={[styles.menuContainer, menuPositionStyle, menuAnimatedStyle]}
         >
           {/* Header Hint */}
           <View
@@ -740,119 +744,75 @@ export const FloatingCrmWidget: React.FC<FloatingCrmWidgetProps> = React.memo(
         </Animated.View>
 
         {/* Main Movable Floating Support FAB */}
-        <Animated.View
-          style={[
-            styles.draggableWrapper,
-            {
-              transform: [{ translateX: pan.x }, { translateY: pan.y }],
-            },
-          ]}
-          {...panResponder.panHandlers}
-        >
-          <Animated.View
-            style={{
-              transform: [{ scale: expanded || isDragging ? 1 : pulseAnim }],
-            }}
-          >
-            <TouchableOpacity
-              onPress={toggleExpand}
-              activeOpacity={0.82}
-              accessibilityRole="button"
-              accessibilityState={{ expanded }}
-              accessibilityLabel={
-                expanded
-                  ? isBangla
-                    ? 'সাপোর্ট অপশন বন্ধ করুন'
-                    : 'Close support options'
-                  : isBangla
-                    ? 'সাপোর্ট চ্যাট খুলুন'
-                    : 'Open support chat'
-              }
-            >
-              <View
-                style={[
-                  styles.fabButton,
-                  {
-                    backgroundColor: BRAND_WHATSAPP,
-                    shadowColor: colors.cardShadow,
-                  },
-                ]}
+        <GestureDetector gesture={panGesture}>
+          <Animated.View style={[styles.draggableWrapper, fabPositionStyle]}>
+            <Animated.View style={fabScaleStyle}>
+              <TouchableOpacity
+                onPress={toggleExpand}
+                activeOpacity={0.82}
+                accessibilityRole="button"
+                accessibilityState={{ expanded }}
+                accessibilityLabel={
+                  expanded
+                    ? isBangla
+                      ? 'সাপোর্ট অপশন বন্ধ করুন'
+                      : 'Close support options'
+                    : isBangla
+                      ? 'সাপোর্ট চ্যাট খুলুন'
+                      : 'Open support chat'
+                }
               >
-                {/* GPU-composited Messenger blue overlay crossfading on top of WhatsApp green */}
-                <Animated.View
-                  pointerEvents="none"
-                  style={[
-                    StyleSheet.absoluteFill,
-                    styles.fabColorLayer,
-                    {
-                      backgroundColor: BRAND_MESSENGER,
-                      opacity: flipAnim,
-                    },
-                  ]}
-                />
-
-                {/* 1. WhatsApp Icon Layer */}
-                <Animated.View
-                  pointerEvents="none"
-                  style={[
-                    styles.iconLayer,
-                    {
-                      opacity: flipAnim.interpolate({
-                        inputRange: [0, 0.45, 0.55, 1],
-                        outputRange: [1, 0, 0, 0],
-                      }),
-                      transform: [
-                        {
-                          scale: flipAnim.interpolate({
-                            inputRange: [0, 0.5, 1],
-                            outputRange: [1, 0.3, 0],
-                          }),
-                        },
-                      ],
-                    },
-                  ]}
-                >
-                  <Ionicons name="logo-whatsapp" size={26} color={colors.onAccent} />
-                </Animated.View>
-
-                {/* 2. Messenger Icon Layer */}
-                <Animated.View
-                  pointerEvents="none"
-                  style={[
-                    styles.iconLayer,
-                    {
-                      opacity: flipAnim.interpolate({
-                        inputRange: [0, 0.45, 0.55, 1],
-                        outputRange: [0, 0, 1, 1],
-                      }),
-                      transform: [
-                        {
-                          scale: flipAnim.interpolate({
-                            inputRange: [0, 0.5, 1],
-                            outputRange: [0, 0.3, 1],
-                          }),
-                        },
-                      ],
-                    },
-                  ]}
-                >
-                  <MessengerIcon size={26} color={colors.onAccent} />
-                </Animated.View>
-
-                {/* Online Availability Dot Indicator */}
                 <View
                   style={[
-                    styles.bubbleStatusDot,
+                    styles.fabButton,
                     {
-                      backgroundColor: colors.success,
-                      borderColor: colors.surfaceCard,
+                      backgroundColor: BRAND_WHATSAPP,
+                      shadowColor: colors.cardShadow,
                     },
                   ]}
-                />
-              </View>
-            </TouchableOpacity>
+                >
+                  {/* GPU-composited Messenger blue overlay crossfading on top of WhatsApp green */}
+                  <Animated.View
+                    pointerEvents="none"
+                    style={[
+                      StyleSheet.absoluteFill,
+                      styles.fabColorLayer,
+                      { backgroundColor: BRAND_MESSENGER },
+                      messengerBgStyle,
+                    ]}
+                  />
+
+                  {/* 1. WhatsApp Icon Layer */}
+                  <Animated.View
+                    pointerEvents="none"
+                    style={[styles.iconLayer, whatsappIconStyle]}
+                  >
+                    <Ionicons name="logo-whatsapp" size={26} color={colors.onAccent} />
+                  </Animated.View>
+
+                  {/* 2. Messenger Icon Layer */}
+                  <Animated.View
+                    pointerEvents="none"
+                    style={[styles.iconLayer, messengerIconStyle]}
+                  >
+                    <MessengerIcon size={26} color={colors.onAccent} />
+                  </Animated.View>
+
+                  {/* Online Availability Dot Indicator */}
+                  <View
+                    style={[
+                      styles.bubbleStatusDot,
+                      {
+                        backgroundColor: colors.success,
+                        borderColor: colors.surfaceCard,
+                      },
+                    ]}
+                  />
+                </View>
+              </TouchableOpacity>
+            </Animated.View>
           </Animated.View>
-        </Animated.View>
+        </GestureDetector>
       </View>
     );
   }

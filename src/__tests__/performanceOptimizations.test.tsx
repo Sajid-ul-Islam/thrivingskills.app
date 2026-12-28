@@ -312,7 +312,8 @@ describe('Performance Optimizations (Fixes 1–4)', () => {
     it('FloatingCrmWidget mounts and unmounts cleanly with zero useNativeDriver: false', async () => {
       const source = readRepoFile('src/components/common/FloatingCrmWidget.tsx');
       expect(source).not.toContain('useNativeDriver: false');
-      expect(source).toContain('useNativeDriver: true');
+      expect(source).toContain('react-native-reanimated');
+      expect(source).toContain('useSharedValue');
 
       const { unmount } = await render(
         <FeedbackProvider>

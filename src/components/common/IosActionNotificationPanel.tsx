@@ -1,14 +1,22 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   View,
   Text,
   StyleSheet,
-  Animated,
   TouchableOpacity,
   Platform,
-  PanResponder,
   Linking,
 } from 'react-native';
+import Animated, {
+  Easing,
+  cancelAnimation,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { scheduleOnRN } from 'react-native-worklets';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -20,7 +28,10 @@ import {
 import { triggerHaptic } from '../../utils/haptics';
 import { AnalyticsService } from '../../services/analytics/analyticsService';
 import { MIN_TOUCH_TARGET } from '../../theme/typography';
+import { REANIMATED_SPRING } from '../../theme/motion';
 import { getSafeImageSource } from '../../utils/imageUtils';
+
+const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
 
 interface IosActionNotificationPanelProps {
   onNavigateToCourse?: (courseId: string) => void;
@@ -38,8 +49,8 @@ export const IosActionNotificationPanel: React.FC<IosActionNotificationPanelProp
   const [activeNotification, setActiveNotification] = useState<InAppNotification | null>(null);
   const [thumbError, setThumbError] = useState(false);
 
-  const translateY = useRef(new Animated.Value(-240)).current;
-  const opacity = useRef(new Animated.Value(0)).current;
+  const translateY = useSharedValue(-240);
+  const opacity = useSharedValue(0);
   const autoDismissTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Subscribe to live notifications dispatched by site sync or app services
@@ -73,20 +84,11 @@ export const IosActionNotificationPanel: React.FC<IosActionNotificationPanelProp
         );
       }
 
-      // Animate entry from top
-      Animated.parallel([
-        Animated.spring(translateY, {
-          toValue: 0,
-          useNativeDriver: true,
-          bounciness: 6,
-          speed: 14,
-        }),
-        Animated.timing(opacity, {
-          toValue: 1,
-          duration: 200,
-          useNativeDriver: true,
-        }),
-      ]).start();
+      // Animate entry from top (UI thread)
+      cancelAnimation(translateY);
+      cancelAnimation(opacity);
+      translateY.value = withSpring(0, REANIMATED_SPRING.snappy);
+      opacity.value = withTiming(1, { duration: 200, easing: EASE_OUT });
 
       // Auto dismiss after 7.5 seconds
       autoDismissTimer.current = setTimeout(() => {
@@ -96,11 +98,17 @@ export const IosActionNotificationPanel: React.FC<IosActionNotificationPanelProp
 
     return () => {
       unsubscribe();
+      cancelAnimation(translateY);
+      cancelAnimation(opacity);
       if (autoDismissTimer.current) {
         clearTimeout(autoDismissTimer.current);
       }
     };
   }, [translateY, opacity]);
+
+  const clearActiveNotification = () => {
+    setActiveNotification(null);
+  };
 
   const dismissNotification = () => {
     if (autoDismissTimer.current) {
@@ -108,36 +116,49 @@ export const IosActionNotificationPanel: React.FC<IosActionNotificationPanelProp
       autoDismissTimer.current = null;
     }
 
-    Animated.parallel([
-      Animated.timing(translateY, {
-        toValue: -240,
-        duration: 220,
-        useNativeDriver: true,
-      }),
-      Animated.timing(opacity, {
-        toValue: 0,
-        duration: 180,
-        useNativeDriver: true,
-      }),
-    ]).start(({ finished }) => {
-      if (finished) setActiveNotification(null);
+    cancelAnimation(translateY);
+    cancelAnimation(opacity);
+    translateY.value = withTiming(-240, { duration: 220, easing: EASE_OUT });
+    opacity.value = withTiming(0, { duration: 180, easing: EASE_OUT }, (finished) => {
+      if (finished) {
+        scheduleOnRN(clearActiveNotification);
+      }
     });
   };
   const dismissNotificationRef = useRef(dismissNotification);
   dismissNotificationRef.current = dismissNotification;
 
-  // Pan gesture to allow learner to swipe up to dismiss
-  const panResponder = useRef(
-    PanResponder.create({
-      onMoveShouldSetPanResponder: (_, gestureState) => gestureState.dy < -6,
-      onPanResponderRelease: (_, gestureState) => {
-        if (gestureState.dy < -15) {
-          triggerHaptic('selection');
-          dismissNotification();
-        }
-      },
-    })
-  ).current;
+  const handleSwipeUpDismiss = () => {
+    triggerHaptic('selection');
+    dismissNotificationRef.current();
+  };
+
+  // Pan gesture to allow learner to swipe up to dismiss (UI thread)
+  const panGesture = useMemo(
+    () =>
+      Gesture.Pan()
+        .activeOffsetY([-6, 1000])
+        .onUpdate((event) => {
+          if (event.translationY < 0) {
+            translateY.value = event.translationY;
+          }
+        })
+        .onEnd((event) => {
+          if (event.translationY < -15 || event.velocityY < -450) {
+            scheduleOnRN(handleSwipeUpDismiss);
+          } else {
+            translateY.value = withSpring(0, REANIMATED_SPRING.snappy);
+          }
+        }),
+    // Shared values are stable references
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
+  const wrapperAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: translateY.value }],
+    opacity: opacity.value,
+  }));
 
   if (!activeNotification) return null;
 
@@ -217,18 +238,15 @@ export const IosActionNotificationPanel: React.FC<IosActionNotificationPanelProp
   };
 
   return (
-    <Animated.View
-      style={[
-        styles.wrapper,
-        {
-          top: Math.max(insets.top, Platform.OS === 'android' ? 24 : 12) + 4,
-          transform: [{ translateY }],
-          opacity,
-        },
-      ]}
-      {...panResponder.panHandlers}
-      pointerEvents="box-none"
-    >
+    <GestureDetector gesture={panGesture}>
+      <Animated.View
+        style={[
+          styles.wrapper,
+          { top: Math.max(insets.top, Platform.OS === 'android' ? 24 : 12) + 4 },
+          wrapperAnimatedStyle,
+        ]}
+        pointerEvents="box-none"
+      >
       <View
         style={[
           styles.container,
@@ -358,7 +376,8 @@ export const IosActionNotificationPanel: React.FC<IosActionNotificationPanelProp
           </TouchableOpacity>
         </View>
       </View>
-    </Animated.View>
+      </Animated.View>
+    </GestureDetector>
   );
 };
 

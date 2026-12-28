@@ -16,12 +16,13 @@ Tracks items from the `emilkowalski/skills` (`animate-expo` + `improve-animation
 ## Installed & Configured (Next Native Build Required)
 - [x] **ProMotion 120fps iOS flag:** Added `ios.infoPlist.CADisableMinimumFrameDurationOnPhone: true` in `app.json`.
 - [x] **Installed `react-native-reanimated` (`4.7.1`) + `react-native-gesture-handler` (`~3.3.0`)** via `npx expo install` (`react-native-worklets` `0.13.4` present) and wrapped root `App.tsx` in `<GestureHandlerRootView>`.
+- [x] **Added `REANIMATED_SPRING` tokens** in `src/theme/motion.ts` and Jest mocks in `jest.setup.ts`.
+- [x] **Migrated standalone `PanResponder` + core `Animated` overlays to UI-thread `react-native-reanimated` + `react-native-gesture-handler`** (using `scheduleOnRN` from `react-native-worklets`):
+  - [x] `src/components/common/ActionToast.tsx`
+  - [x] `src/components/common/ModernSnackbar.tsx`
+  - [x] `src/components/common/IosActionNotificationPanel.tsx`
+  - [x] `src/components/common/FloatingCrmWidget.tsx`
+  - [x] `src/components/player/VideoPlayerGestureOverlay.tsx`
 
-## Incremental Follow-up (After Next Native Build Ships)
-- [ ] Migrate `PanResponder` + core `Animated` incrementally to UI-thread `react-native-reanimated` + `react-native-gesture-handler`:
-  - `src/hooks/useBottomSheetDismiss.ts`
-  - `src/components/common/ActionToast.tsx`
-  - `src/components/common/ModernSnackbar.tsx`
-  - `src/components/common/IosActionNotificationPanel.tsx`
-  - `src/components/common/FloatingCrmWidget.tsx`
-  - `src/components/player/VideoPlayerGestureOverlay.tsx`
+## Deferred (Requires Android `<Modal>` Device Testing)
+- [ ] `src/hooks/useBottomSheetDismiss.ts` (26 `<Modal>` callers): On Android, React Native `<Modal>` renders in a separate native root window outside `<App>`'s `<GestureHandlerRootView>`. Migrate only alongside wrapping each modal root in `<GestureHandlerRootView>` and testing swipe-to-dismiss on a physical Android device.

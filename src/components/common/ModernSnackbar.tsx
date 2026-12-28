@@ -1,13 +1,25 @@
-import React, { useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, Animated, PanResponder, Platform } from 'react-native';
+import React, { useEffect, useMemo } from 'react';
+import { View, Text, StyleSheet, Platform } from 'react-native';
+import Animated, {
+  Easing,
+  cancelAnimation,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SnackbarPayload } from '../../context/FeedbackContext';
 import { shape } from '../../theme/shapes';
 import { typography } from '../../theme/typography';
 import { triggerHaptic } from '../../utils/haptics';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
-import { MOTION_DURATION, MOTION_EASING, MOTION_SPRING } from '../../theme/motion';
+import { MOTION_DURATION, REANIMATED_SPRING } from '../../theme/motion';
 import { SpringPressable } from './SpringPressable';
+
+const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
 
 interface ModernSnackbarProps {
   snackbar: SnackbarPayload | null;
@@ -22,40 +34,44 @@ export const ModernSnackbar: React.FC<ModernSnackbarProps> = ({
 }) => {
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
-  const translateYAnim = useRef(new Animated.Value(48)).current;
-  const opacityAnim = useRef(new Animated.Value(0)).current;
-  const progressAnim = useRef(new Animated.Value(1)).current;
+  const translateY = useSharedValue(48);
+  const opacity = useSharedValue(0);
+  const progress = useSharedValue(1);
 
-  // Swipe-down to dismiss gesture
-  const panResponder = useRef(
-    PanResponder.create({
-      onStartShouldSetPanResponder: () => false,
-      onMoveShouldSetPanResponder: (_, gestureState) => gestureState.dy > 8,
-      onPanResponderMove: (_, gestureState) => {
-        if (gestureState.dy > 0) {
-          translateYAnim.setValue(gestureState.dy);
-        }
-      },
-      onPanResponderRelease: (_, gestureState) => {
-        if (gestureState.dy > 30 || gestureState.vy > 0.5) {
-          triggerHaptic('light');
-          Animated.timing(translateYAnim, {
-            toValue: 120,
-            duration: MOTION_DURATION.toastExit,
-            easing: MOTION_EASING.out,
-            useNativeDriver: true,
-          }).start(({ finished }) => {
-            if (finished) onDismiss();
-          });
-        } else {
-          Animated.spring(translateYAnim, {
-            toValue: 0,
-            ...MOTION_SPRING.snappy,
-          }).start();
-        }
-      },
-    })
-  ).current;
+  const handleSwipeDismissComplete = () => {
+    triggerHaptic('light');
+    onDismiss();
+  };
+
+  // Swipe-down to dismiss gesture (UI thread via Gesture Handler + Reanimated)
+  const panGesture = useMemo(
+    () =>
+      Gesture.Pan()
+        .activeOffsetY([-1000, 8])
+        .onUpdate((event) => {
+          if (event.translationY > 0) {
+            translateY.value = event.translationY;
+          }
+        })
+        .onEnd((event) => {
+          if (event.translationY > 30 || event.velocityY > 500) {
+            translateY.value = withTiming(
+              120,
+              { duration: MOTION_DURATION.toastExit, easing: EASE_OUT },
+              (finished) => {
+                if (finished) {
+                  scheduleOnRN(handleSwipeDismissComplete);
+                }
+              }
+            );
+          } else {
+            translateY.value = withSpring(0, REANIMATED_SPRING.snappy);
+          }
+        }),
+    // Shared values are stable references; onDismiss is invoked on completion
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [onDismiss]
+  );
 
   const snackbarId = snackbar?.id;
   const snackbarDurationMs = snackbar?.durationMs ?? 5000;
@@ -64,50 +80,48 @@ export const ModernSnackbar: React.FC<ModernSnackbarProps> = ({
   useEffect(() => {
     if (!snackbarId) return;
 
-    opacityAnim.setValue(0);
-    progressAnim.setValue(1);
+    cancelAnimation(translateY);
+    cancelAnimation(opacity);
+    cancelAnimation(progress);
+
+    opacity.value = 0;
+    progress.value = 1;
 
     if (reduceMotion) {
-      translateYAnim.setValue(0);
-      Animated.timing(opacityAnim, {
-        toValue: 1,
+      translateY.value = 0;
+      opacity.value = withTiming(1, {
         duration: MOTION_DURATION.micro,
-        easing: MOTION_EASING.out,
-        useNativeDriver: true,
-      }).start();
+        easing: EASE_OUT,
+      });
     } else {
-      translateYAnim.setValue(48);
-      Animated.parallel([
-        Animated.spring(translateYAnim, {
-          toValue: 0,
-          ...MOTION_SPRING.snappy,
-        }),
-        Animated.timing(opacityAnim, {
-          toValue: 1,
-          duration: MOTION_DURATION.sheetExit,
-          easing: MOTION_EASING.out,
-          useNativeDriver: true,
-        }),
-      ]).start();
+      translateY.value = 48;
+      translateY.value = withSpring(0, REANIMATED_SPRING.snappy);
+      opacity.value = withTiming(1, {
+        duration: MOTION_DURATION.sheetExit,
+        easing: EASE_OUT,
+      });
     }
 
     // Countdown progress indicator
     if (snackbarShowProgress) {
-      Animated.timing(progressAnim, {
-        toValue: 0,
-        duration: snackbarDurationMs,
-        useNativeDriver: true,
-      }).start();
+      progress.value = withTiming(0, { duration: snackbarDurationMs, easing: Easing.linear });
     }
-  }, [
-    snackbarId,
-    snackbarDurationMs,
-    snackbarShowProgress,
-    reduceMotion,
-    translateYAnim,
-    opacityAnim,
-    progressAnim,
-  ]);
+
+    return () => {
+      cancelAnimation(translateY);
+      cancelAnimation(opacity);
+      cancelAnimation(progress);
+    };
+  }, [snackbarId, snackbarDurationMs, snackbarShowProgress, reduceMotion, translateY, opacity, progress]);
+
+  const wrapperAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: opacity.value,
+    transform: [{ translateY: translateY.value }],
+  }));
+
+  const progressAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scaleX: progress.value }],
+  }));
 
   if (!snackbar) return null;
 
@@ -122,51 +136,49 @@ export const ModernSnackbar: React.FC<ModernSnackbarProps> = ({
   };
 
   return (
-    <Animated.View
-      style={[
-        styles.wrapper,
-        {
-          bottom: resolvedBottom,
-          opacity: opacityAnim,
-          transform: [{ translateY: translateYAnim }],
-        },
-      ]}
-      pointerEvents="box-none"
-      {...panResponder.panHandlers}
-    >
-      <View style={styles.container} accessibilityRole="alert" accessibilityLiveRegion="polite">
-        <View style={styles.contentRow}>
-          <Text style={[typography.bodyMedium, styles.message]} numberOfLines={2}>
-            {snackbar.message}
-          </Text>
+    <GestureDetector gesture={panGesture}>
+      <Animated.View
+        style={[
+          styles.wrapper,
+          { bottom: resolvedBottom },
+          wrapperAnimatedStyle,
+        ]}
+        pointerEvents="box-none"
+      >
+        <View style={styles.container} accessibilityRole="alert" accessibilityLiveRegion="polite">
+          <View style={styles.contentRow}>
+            <Text style={[typography.bodyMedium, styles.message]} numberOfLines={2}>
+              {snackbar.message}
+            </Text>
 
-          <SpringPressable
-            style={styles.actionBtn}
-            onPress={handleAction}
-            accessibilityRole="button"
-            accessibilityLabel={snackbar.actionLabel}
-          >
-            <Text style={styles.actionText}>{snackbar.actionLabel}</Text>
-          </SpringPressable>
-        </View>
-
-        {/* Animated Countdown Progress Bar */}
-        {snackbar.showProgress !== false && (
-          <View style={styles.progressBarTrack}>
-            <Animated.View
-              style={[
-                styles.progressBarFill,
-                {
-                  width: '100%',
-                  transformOrigin: 'left',
-                  transform: [{ scaleX: progressAnim }],
-                },
-              ]}
-            />
+            <SpringPressable
+              style={styles.actionBtn}
+              onPress={handleAction}
+              accessibilityRole="button"
+              accessibilityLabel={snackbar.actionLabel}
+            >
+              <Text style={styles.actionText}>{snackbar.actionLabel}</Text>
+            </SpringPressable>
           </View>
-        )}
-      </View>
-    </Animated.View>
+
+          {/* Animated Countdown Progress Bar */}
+          {snackbar.showProgress !== false && (
+            <View style={styles.progressBarTrack}>
+              <Animated.View
+                style={[
+                  styles.progressBarFill,
+                  {
+                    width: '100%',
+                    transformOrigin: 'left',
+                  },
+                  progressAnimatedStyle,
+                ]}
+              />
+            </View>
+          )}
+        </View>
+      </Animated.View>
+    </GestureDetector>
   );
 };
 

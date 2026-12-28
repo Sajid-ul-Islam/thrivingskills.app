@@ -1,13 +1,21 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   TouchableOpacity,
-  Animated,
-  PanResponder,
   LayoutChangeEvent,
 } from 'react-native';
+import Animated, {
+  cancelAnimation,
+  interpolate,
+  useAnimatedStyle,
+  useSharedValue,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { scheduleOnRN } from 'react-native-worklets';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { triggerHaptic } from '../../utils/haptics';
 import { MIN_TOUCH_TARGET } from '../../theme/typography';
@@ -77,28 +85,27 @@ export const VideoPlayerGestureOverlay: React.FC<VideoPlayerGestureOverlayProps>
   const scrubWidthRef = useRef<number>(300);
   const [scrubPreviewSeconds, setScrubPreviewSeconds] = useState<number | null>(null);
 
-  // Ripple feedback states for double-tap seek
+  // Ripple feedback states for double-tap seek (UI thread via Reanimated)
   const [leftRippleActive, setLeftRippleActive] = useState<boolean>(false);
   const [rightRippleActive, setRightRippleActive] = useState<boolean>(false);
-  const leftRippleAnim = useRef(new Animated.Value(0)).current;
-  const rightRippleAnim = useRef(new Animated.Value(0)).current;
+  const leftRippleAnim = useSharedValue(0);
+  const rightRippleAnim = useSharedValue(0);
 
-  // Timer refs conforming to AGENTS.md Rule 3
+  // Timer ref conforming to AGENTS.md Rule 3
   const controlsTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const singleTapTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const lastTapRef = useRef<{ time: number; x: number }>({ time: 0, x: 0 });
 
   // Keep state refs up to date
   const isLockedRef = useRef<boolean>(isLocked);
   isLockedRef.current = isLocked;
 
-  // Teardown timers on unmount
+  // Teardown timers & animations on unmount
   useEffect(() => {
     return () => {
       if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
-      if (singleTapTimeoutRef.current) clearTimeout(singleTapTimeoutRef.current);
+      cancelAnimation(leftRippleAnim);
+      cancelAnimation(rightRippleAnim);
     };
-  }, []);
+  }, [leftRippleAnim, rightRippleAnim]);
 
   const dimensionsRef = useRef(dimensions);
   dimensionsRef.current = dimensions;
@@ -134,89 +141,100 @@ export const VideoPlayerGestureOverlay: React.FC<VideoPlayerGestureOverlayProps>
     }
   }, [controlsVisible, isPlaying, isLocked]);
 
-  const triggerDoubleTapSeek = (isLeft: boolean) => {
-    triggerHaptic('light');
-    if (isLeft) {
-      onRewindRef.current(10);
-      setLeftRippleActive(true);
-      leftRippleAnim.setValue(0);
-      Animated.sequence([
-        Animated.timing(leftRippleAnim, {
-          toValue: 1,
-          duration: 250,
-          useNativeDriver: true,
-        }),
-        Animated.timing(leftRippleAnim, {
-          toValue: 0,
-          duration: 350,
-          useNativeDriver: true,
-        }),
-      ]).start(({ finished }) => {
-        if (finished) setLeftRippleActive(false);
-      });
-    } else {
-      onForwardRef.current(10);
-      setRightRippleActive(true);
-      rightRippleAnim.setValue(0);
-      Animated.sequence([
-        Animated.timing(rightRippleAnim, {
-          toValue: 1,
-          duration: 250,
-          useNativeDriver: true,
-        }),
-        Animated.timing(rightRippleAnim, {
-          toValue: 0,
-          duration: 350,
-          useNativeDriver: true,
-        }),
-      ]).start(({ finished }) => {
-        if (finished) setRightRippleActive(false);
-      });
+  const hideLeftRipple = useCallback(() => {
+    setLeftRippleActive(false);
+  }, []);
+
+  const hideRightRipple = useCallback(() => {
+    setRightRippleActive(false);
+  }, []);
+
+  const triggerDoubleTapSeek = useCallback(
+    (isLeft: boolean) => {
+      triggerHaptic('light');
+      if (isLeft) {
+        onRewindRef.current(10);
+        setLeftRippleActive(true);
+        cancelAnimation(leftRippleAnim);
+        leftRippleAnim.value = 0;
+        leftRippleAnim.value = withSequence(
+          withTiming(1, { duration: 250 }),
+          withTiming(0, { duration: 350 }, (finished) => {
+            if (finished) {
+              scheduleOnRN(hideLeftRipple);
+            }
+          })
+        );
+      } else {
+        onForwardRef.current(10);
+        setRightRippleActive(true);
+        cancelAnimation(rightRippleAnim);
+        rightRippleAnim.value = 0;
+        rightRippleAnim.value = withSequence(
+          withTiming(1, { duration: 250 }),
+          withTiming(0, { duration: 350 }, (finished) => {
+            if (finished) {
+              scheduleOnRN(hideRightRipple);
+            }
+          })
+        );
+      }
+    },
+    [leftRippleAnim, rightRippleAnim, hideLeftRipple, hideRightRipple]
+  );
+
+  const handleDoubleTapAtX = useCallback(
+    (x: number) => {
+      if (isLockedRef.current) {
+        triggerHaptic('light');
+        setControlsVisible(true);
+        resetControlsTimerRef.current();
+        return;
+      }
+      const isLeft = x < (dimensionsRef.current.width || 360) / 2;
+      triggerDoubleTapSeek(isLeft);
+    },
+    [triggerDoubleTapSeek]
+  );
+
+  const handleSingleTap = useCallback(() => {
+    if (isLockedRef.current) {
+      triggerHaptic('light');
+      setControlsVisible(true);
+      resetControlsTimerRef.current();
+      return;
     }
-  };
+    setControlsVisible((prev) => !prev);
+    resetControlsTimerRef.current();
+  }, []);
 
-  const panResponder = useRef(
-    PanResponder.create({
-      onStartShouldSetPanResponder: () => true,
-      onPanResponderRelease: (evt, gestureState) => {
-        const isSwipe = Math.abs(gestureState.dy) > 14 || Math.abs(gestureState.dx) > 14;
-        if (isSwipe) return;
+  const composedTapGesture = useMemo(() => {
+    const doubleTap = Gesture.Tap()
+      .numberOfTaps(2)
+      .maxDuration(320)
+      .onEnd((event) => {
+        scheduleOnRN(handleDoubleTapAtX, event.x);
+      });
 
-        // Handle Tap / Double Tap
-        const now = Date.now();
-        const { locationX } = evt.nativeEvent;
-        const last = lastTapRef.current;
-        const delta = now - last.time;
+    const singleTap = Gesture.Tap()
+      .numberOfTaps(1)
+      .maxDuration(250)
+      .onEnd(() => {
+        scheduleOnRN(handleSingleTap);
+      });
 
-        if (isLockedRef.current) {
-          // If locked, tapping just pulses the lock indicator / button
-          triggerHaptic('light');
-          setControlsVisible(true);
-          resetControlsTimerRef.current();
-          return;
-        }
+    return Gesture.Exclusive(doubleTap, singleTap);
+  }, [handleDoubleTapAtX, handleSingleTap]);
 
-        if (delta < 320 && Math.abs(locationX - last.x) < 80) {
-          // Double Tap Detected!
-          if (singleTapTimeoutRef.current) {
-            clearTimeout(singleTapTimeoutRef.current);
-            singleTapTimeoutRef.current = null;
-          }
-          lastTapRef.current = { time: 0, x: 0 };
-          const isLeft = locationX < (dimensionsRef.current.width || 360) / 2;
-          triggerDoubleTapSeek(isLeft);
-        } else {
-          // First tap recorded, defer single tap toggle to distinguish from double tap
-          lastTapRef.current = { time: now, x: locationX };
-          if (singleTapTimeoutRef.current) clearTimeout(singleTapTimeoutRef.current);
-          singleTapTimeoutRef.current = setTimeout(() => {
-            setControlsVisible((prev) => !prev);
-            resetControlsTimerRef.current();
-          }, 320);
-        }
-      },
-    })
-  ).current;
+  const leftRippleStyle = useAnimatedStyle(() => ({
+    opacity: leftRippleAnim.value,
+    transform: [{ scale: interpolate(leftRippleAnim.value, [0, 1], [0.6, 1.2]) }],
+  }));
+
+  const rightRippleStyle = useAnimatedStyle(() => ({
+    opacity: rightRippleAnim.value,
+    transform: [{ scale: interpolate(rightRippleAnim.value, [0, 1], [0.6, 1.2]) }],
+  }));
 
   const onLayout = (e: LayoutChangeEvent) => {
     const { width, height } = e.nativeEvent.layout;
@@ -243,56 +261,33 @@ export const VideoPlayerGestureOverlay: React.FC<VideoPlayerGestureOverlayProps>
   const fsSidePad = isFullscreen ? Math.max(18, safeInsets?.left || 0, safeInsets?.right || 0) : 14;
 
   return (
-    <View style={styles.overlayContainer} onLayout={onLayout} {...panResponder.panHandlers}>
-      {/* DOUBLE TAP REWIND RIPPLE (LEFT) */}
-      {leftRippleActive && (
-        <Animated.View
-          style={[
-            styles.seekRippleBubble,
-            styles.leftRipplePos,
-            {
-              opacity: leftRippleAnim,
-              transform: [
-                {
-                  scale: leftRippleAnim.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [0.6, 1.2],
-                  }),
-                },
-              ],
-            },
-          ]}
-          pointerEvents="none"
-        >
-          <Ionicons name="play-back" size={28} color="#FFFFFF" />
-          <Text style={styles.seekRippleText}>10s</Text>
-        </Animated.View>
-      )}
+    <View style={styles.overlayContainer} onLayout={onLayout} pointerEvents="box-none">
+      {/* Dedicated background tap/double-tap surface behind controls & scrub bar */}
+      <GestureDetector gesture={composedTapGesture}>
+        <View style={StyleSheet.absoluteFill} />
+      </GestureDetector>
 
-      {/* DOUBLE TAP FORWARD RIPPLE (RIGHT) */}
-      {rightRippleActive && (
-        <Animated.View
-          style={[
-            styles.seekRippleBubble,
-            styles.rightRipplePos,
-            {
-              opacity: rightRippleAnim,
-              transform: [
-                {
-                  scale: rightRippleAnim.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [0.6, 1.2],
-                  }),
-                },
-              ],
-            },
-          ]}
-          pointerEvents="none"
-        >
-          <Ionicons name="play-forward" size={28} color="#FFFFFF" />
-          <Text style={styles.seekRippleText}>10s</Text>
-        </Animated.View>
-      )}
+      {/* DOUBLE TAP REWIND RIPPLE (LEFT) */}
+        {leftRippleActive && (
+          <Animated.View
+            style={[styles.seekRippleBubble, styles.leftRipplePos, leftRippleStyle]}
+            pointerEvents="none"
+          >
+            <Ionicons name="play-back" size={28} color="#FFFFFF" />
+            <Text style={styles.seekRippleText}>10s</Text>
+          </Animated.View>
+        )}
+
+        {/* DOUBLE TAP FORWARD RIPPLE (RIGHT) */}
+        {rightRippleActive && (
+          <Animated.View
+            style={[styles.seekRippleBubble, styles.rightRipplePos, rightRippleStyle]}
+            pointerEvents="none"
+          >
+            <Ionicons name="play-forward" size={28} color="#FFFFFF" />
+            <Text style={styles.seekRippleText}>10s</Text>
+          </Animated.View>
+        )}
 
       {/* SCREEN LOCKED FLOATING PADLOCK BADGE */}
       {isLocked ? (
@@ -574,7 +569,7 @@ export const VideoPlayerGestureOverlay: React.FC<VideoPlayerGestureOverlayProps>
           </View>
         )
       )}
-    </View>
+      </View>
   );
 };
 

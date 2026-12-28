@@ -79,6 +79,130 @@ jest.mock('expo-image', () => {
   };
 });
 
+jest.mock('react-native-worklets', () => ({
+  scheduleOnRN: (fn: (...args: any[]) => any, ...args: any[]) => {
+    if (typeof fn === 'function') fn(...args);
+  },
+}));
+
+jest.mock('react-native-reanimated', () => {
+  const React = require('react');
+  const { View, Text, Image, ScrollView } = require('react-native');
+
+  const AnimatedView = React.forwardRef((props: any, ref: any) =>
+    React.createElement(View, { ...props, ref })
+  );
+  AnimatedView.displayName = 'ReanimatedViewMock';
+
+  const AnimatedText = React.forwardRef((props: any, ref: any) =>
+    React.createElement(Text, { ...props, ref })
+  );
+  AnimatedText.displayName = 'ReanimatedTextMock';
+
+  const AnimatedImage = React.forwardRef((props: any, ref: any) =>
+    React.createElement(Image, { ...props, ref })
+  );
+  AnimatedImage.displayName = 'ReanimatedImageMock';
+
+  const AnimatedScrollView = React.forwardRef((props: any, ref: any) =>
+    React.createElement(ScrollView, { ...props, ref })
+  );
+  AnimatedScrollView.displayName = 'ReanimatedScrollViewMock';
+
+  return {
+    __esModule: true,
+    default: {
+      View: AnimatedView,
+      Text: AnimatedText,
+      Image: AnimatedImage,
+      ScrollView: AnimatedScrollView,
+      createAnimatedComponent: (Component: any) => Component,
+    },
+    View: AnimatedView,
+    Text: AnimatedText,
+    Image: AnimatedImage,
+    ScrollView: AnimatedScrollView,
+    useSharedValue: (initial: any) => {
+      const ref = React.useRef({ value: initial });
+      return ref.current;
+    },
+    useAnimatedStyle: (updater: () => any) => updater(),
+    withTiming: (toValue: any, _config?: any, callback?: (finished?: boolean) => void) => {
+      if (callback) callback(true);
+      return toValue;
+    },
+    withSpring: (toValue: any, _config?: any, callback?: (finished?: boolean) => void) => {
+      if (callback) callback(true);
+      return toValue;
+    },
+    withSequence: (...values: any[]) => values[values.length - 1],
+    withRepeat: (value: any) => value,
+    cancelAnimation: jest.fn(),
+    interpolate: (value: number, inputRange: number[], outputRange: number[]) => {
+      if (!inputRange || inputRange.length < 2) return outputRange[0] ?? 0;
+      if (value <= inputRange[0]) return outputRange[0];
+      const last = inputRange.length - 1;
+      if (value >= inputRange[last]) return outputRange[last];
+      for (let i = 0; i < last; i += 1) {
+        if (value >= inputRange[i] && value <= inputRange[i + 1]) {
+          const ratio = (value - inputRange[i]) / Math.max(1e-6, inputRange[i + 1] - inputRange[i]);
+          return outputRange[i] + ratio * (outputRange[i + 1] - outputRange[i]);
+        }
+      }
+      return outputRange[0];
+    },
+    Extrapolation: { CLAMP: 'clamp', EXTEND: 'extend', IDENTITY: 'identity' },
+    Easing: {
+      linear: (t: number) => t,
+      cubic: (t: number) => t * t * t,
+      out: (fn: (t: number) => number) => fn,
+      in: (fn: (t: number) => number) => fn,
+      inOut: (fn: (t: number) => number) => fn,
+      bezier: () => (t: number) => t,
+    },
+    runOnJS: (fn: (...args: any[]) => any) => fn,
+  };
+});
+
+jest.mock('react-native-gesture-handler', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+
+  const createMockGesture = () => {
+    const gesture: any = {
+      activeOffsetY: () => gesture,
+      activeOffsetX: () => gesture,
+      failOffsetX: () => gesture,
+      failOffsetY: () => gesture,
+      minDistance: () => gesture,
+      maxDuration: () => gesture,
+      numberOfTaps: () => gesture,
+      onStart: () => gesture,
+      onBegin: () => gesture,
+      onUpdate: () => gesture,
+      onChange: () => gesture,
+      onEnd: () => gesture,
+      onFinalize: () => gesture,
+      enabled: () => gesture,
+      runOnJS: () => gesture,
+    };
+    return gesture;
+  };
+
+  return {
+    GestureHandlerRootView: ({ children, ...props }: any) =>
+      React.createElement(View, props, children),
+    GestureDetector: ({ children }: any) => children,
+    Gesture: {
+      Pan: createMockGesture,
+      Tap: createMockGesture,
+      Simultaneous: (..._gestures: any[]) => createMockGesture(),
+      Exclusive: (..._gestures: any[]) => createMockGesture(),
+      Race: (..._gestures: any[]) => createMockGesture(),
+    },
+  };
+});
+
 // Default global fetch guard: fail loudly if any test forgets to mock fetch
 globalThis.fetch = jest.fn(() =>
   Promise.reject(new Error('Unmocked network request attempted during Jest unit tests'))

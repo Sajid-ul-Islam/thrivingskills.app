@@ -50,6 +50,27 @@ export const MOTION_SPRING = {
   },
 } as const;
 
+export const REANIMATED_SPRING = {
+  /** Bottom sheet / drawer settle (UI thread) */
+  sheet: {
+    damping: 24,
+    stiffness: 280,
+    mass: 0.9,
+  },
+  /** Toast / snackbar / FAB snappy settle (UI thread) */
+  snappy: {
+    damping: 18,
+    stiffness: 260,
+    mass: 0.8,
+  },
+  /** Floating widget edge snap (UI thread) */
+  fabSnap: {
+    damping: 20,
+    stiffness: 240,
+    mass: 0.85,
+  },
+} as const;
+
 export const PRESS_RETENTION_OFFSET = {
   top: 12,
   bottom: 12,

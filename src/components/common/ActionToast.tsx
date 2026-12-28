@@ -1,13 +1,15 @@
-import React, { useEffect, useRef } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  Animated,
-  TouchableOpacity,
-  PanResponder,
-  Platform,
-} from 'react-native';
+import React, { useEffect, useMemo, useRef } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
+import Animated, {
+  Easing,
+  cancelAnimation,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { scheduleOnRN } from 'react-native-worklets';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ToastPayload, ToastType } from '../../context/FeedbackContext';
@@ -15,7 +17,9 @@ import { shape } from '../../theme/shapes';
 import { typography } from '../../theme/typography';
 import { triggerHaptic } from '../../utils/haptics';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
-import { MOTION_DURATION, MOTION_EASING, MOTION_SPRING } from '../../theme/motion';
+import { MOTION_DURATION, REANIMATED_SPRING } from '../../theme/motion';
+
+const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
 
 interface ActionToastProps {
   toast: ToastPayload | null;
@@ -82,95 +86,95 @@ export const ActionToast: React.FC<ActionToastProps> = ({ toast, onDismiss, bott
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
   const isTop = toast?.position === 'top';
-  const isTopRef = useRef(isTop);
-  isTopRef.current = isTop;
   const onDismissRef = useRef(onDismiss);
   onDismissRef.current = onDismiss;
 
-  const translateYAnim = useRef(new Animated.Value(isTop ? -40 : 40)).current;
-  const opacityAnim = useRef(new Animated.Value(0)).current;
-  const scaleAnim = useRef(new Animated.Value(0.94)).current;
+  const translateY = useSharedValue(isTop ? -40 : 40);
+  const opacity = useSharedValue(0);
+  const scale = useSharedValue(0.94);
 
-  // Swipe-to-dismiss gesture handling
-  const panResponder = useRef(
-    PanResponder.create({
-      onStartShouldSetPanResponder: () => false,
-      onMoveShouldSetPanResponder: (_, gestureState) => {
-        return Math.abs(gestureState.dy) > 8;
-      },
-      onPanResponderMove: (_, gestureState) => {
-        // Drag in the dismissal direction
-        if (isTopRef.current && gestureState.dy < 0) {
-          translateYAnim.setValue(gestureState.dy);
-        } else if (!isTopRef.current && gestureState.dy > 0) {
-          translateYAnim.setValue(gestureState.dy);
-        }
-      },
-      onPanResponderRelease: (_, gestureState) => {
-        const threshold = 35;
-        const top = isTopRef.current;
-        const shouldDismiss = top
-          ? gestureState.dy < -threshold || gestureState.vy < -0.5
-          : gestureState.dy > threshold || gestureState.vy > 0.5;
+  const dismissWithHaptic = () => {
+    triggerHaptic('light');
+    onDismissRef.current();
+  };
 
-        if (shouldDismiss) {
-          triggerHaptic('light');
-          Animated.timing(translateYAnim, {
-            toValue: top ? -100 : 100,
-            duration: MOTION_DURATION.toastExit,
-            easing: MOTION_EASING.out,
-            useNativeDriver: true,
-          }).start(({ finished }) => {
-            if (finished) onDismissRef.current();
-          });
-        } else {
-          // Snap back
-          Animated.spring(translateYAnim, {
-            toValue: 0,
-            ...MOTION_SPRING.snappy,
-          }).start();
-        }
-      },
-    })
-  ).current;
+  // Swipe-to-dismiss gesture handling (UI thread via Gesture Handler + Reanimated)
+  const panGesture = useMemo(
+    () =>
+      Gesture.Pan()
+        .activeOffsetY(isTop ? [-8, 1000] : [-1000, 8])
+        .onUpdate((event) => {
+          if (isTop && event.translationY < 0) {
+            translateY.value = event.translationY;
+          } else if (!isTop && event.translationY > 0) {
+            translateY.value = event.translationY;
+          }
+        })
+        .onEnd((event) => {
+          const threshold = 35;
+          const shouldDismiss = isTop
+            ? event.translationY < -threshold || event.velocityY < -500
+            : event.translationY > threshold || event.velocityY > 500;
+
+          if (shouldDismiss) {
+            translateY.value = withTiming(
+              isTop ? -100 : 100,
+              { duration: MOTION_DURATION.toastExit, easing: EASE_OUT },
+              (finished) => {
+                if (finished) {
+                  scheduleOnRN(dismissWithHaptic);
+                }
+              }
+            );
+          } else {
+            translateY.value = withSpring(0, REANIMATED_SPRING.snappy);
+          }
+        }),
+    // Shared values are stable references
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [isTop]
+  );
 
   const toastId = toast?.id;
   useEffect(() => {
     if (!toastId) return;
 
-    opacityAnim.setValue(0);
+    cancelAnimation(translateY);
+    cancelAnimation(opacity);
+    cancelAnimation(scale);
+
+    opacity.value = 0;
     if (reduceMotion) {
-      translateYAnim.setValue(0);
-      scaleAnim.setValue(1);
-      Animated.timing(opacityAnim, {
-        toValue: 1,
+      translateY.value = 0;
+      scale.value = 1;
+      opacity.value = withTiming(1, {
         duration: MOTION_DURATION.micro,
-        easing: MOTION_EASING.out,
-        useNativeDriver: true,
-      }).start();
+        easing: EASE_OUT,
+      });
       return;
     }
 
-    translateYAnim.setValue(isTop ? -32 : 32);
-    scaleAnim.setValue(0.94);
+    translateY.value = isTop ? -32 : 32;
+    scale.value = 0.94;
 
-    Animated.parallel([
-      Animated.spring(translateYAnim, {
-        toValue: 0,
-        ...MOTION_SPRING.snappy,
-      }),
-      Animated.timing(opacityAnim, {
-        toValue: 1,
-        duration: MOTION_DURATION.sheetExit,
-        easing: MOTION_EASING.out,
-        useNativeDriver: true,
-      }),
-      Animated.spring(scaleAnim, {
-        toValue: 1,
-        ...MOTION_SPRING.snappy,
-      }),
-    ]).start();
-  }, [toastId, isTop, reduceMotion, opacityAnim, scaleAnim, translateYAnim]);
+    translateY.value = withSpring(0, REANIMATED_SPRING.snappy);
+    opacity.value = withTiming(1, {
+      duration: MOTION_DURATION.sheetExit,
+      easing: EASE_OUT,
+    });
+    scale.value = withSpring(1, REANIMATED_SPRING.snappy);
+
+    return () => {
+      cancelAnimation(translateY);
+      cancelAnimation(opacity);
+      cancelAnimation(scale);
+    };
+  }, [toastId, isTop, reduceMotion, opacity, scale, translateY]);
+
+  const wrapperAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: opacity.value,
+    transform: [{ translateY: translateY.value }, { scale: scale.value }],
+  }));
 
   if (!toast) return null;
 
@@ -185,85 +189,88 @@ export const ActionToast: React.FC<ActionToastProps> = ({ toast, onDismiss, bott
     if (callback) callback();
   };
 
+  const dismissQuietly = () => {
+    onDismissRef.current();
+  };
+
   const handleDismiss = () => {
     triggerHaptic('light');
-    Animated.timing(opacityAnim, {
-      toValue: 0,
-      duration: MOTION_DURATION.toastExit,
-      easing: MOTION_EASING.out,
-      useNativeDriver: true,
-    }).start(({ finished }) => {
-      if (finished) onDismissRef.current();
-    });
+    opacity.value = withTiming(
+      0,
+      { duration: MOTION_DURATION.toastExit, easing: EASE_OUT },
+      (finished) => {
+        if (finished) {
+          scheduleOnRN(dismissQuietly);
+        }
+      }
+    );
   };
 
   return (
-    <Animated.View
-      style={[
-        styles.wrapper,
-        isTop ? { top: resolvedTop } : { bottom: resolvedBottom },
-        {
-          opacity: opacityAnim,
-          transform: [{ translateY: translateYAnim }, { scale: scaleAnim }],
-        },
-      ]}
-      pointerEvents="box-none"
-      {...panResponder.panHandlers}
-    >
-      <View
+    <GestureDetector gesture={panGesture}>
+      <Animated.View
         style={[
-          styles.card,
-          {
-            backgroundColor: theme.bg,
-            borderColor: theme.border,
-          },
+          styles.wrapper,
+          isTop ? { top: resolvedTop } : { bottom: resolvedBottom },
+          wrapperAnimatedStyle,
         ]}
-        accessibilityRole="alert"
-        accessibilityLiveRegion="polite"
+        pointerEvents="box-none"
       >
-        {/* Left Icon Pill */}
-        <View style={[styles.iconWrap, { backgroundColor: theme.iconBg }]}>
-          <Ionicons name={(toast.icon || theme.icon) as any} size={18} color={theme.iconColor} />
-        </View>
-
-        {/* Message / Title Container */}
-        <View style={styles.contentWrap}>
-          {toast.title ? (
-            <Text style={[typography.h6, styles.titleText]} numberOfLines={1}>
-              {toast.title}
-            </Text>
-          ) : null}
-          <Text style={[typography.bodyMedium, styles.message]} numberOfLines={2}>
-            {toast.message}
-          </Text>
-        </View>
-
-        {/* Action Button */}
-        {toast.actionLabel && toast.onAction ? (
-          <TouchableOpacity
-            style={[styles.actionBtn, { backgroundColor: theme.actionBg }]}
-            onPress={handleActionPress}
-            activeOpacity={0.8}
-            accessibilityRole="button"
-            accessibilityLabel={toast.actionLabel}
-          >
-            <Text style={[typography.h6, { color: theme.actionText }]}>{toast.actionLabel}</Text>
-          </TouchableOpacity>
-        ) : null}
-
-        {/* Dismiss Button */}
-        <TouchableOpacity
-          style={styles.dismissBtn}
-          onPress={handleDismiss}
-          activeOpacity={0.7}
-          accessibilityRole="button"
-          accessibilityLabel="Dismiss notification"
-          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+        <View
+          style={[
+            styles.card,
+            {
+              backgroundColor: theme.bg,
+              borderColor: theme.border,
+            },
+          ]}
+          accessibilityRole="alert"
+          accessibilityLiveRegion="polite"
         >
-          <Ionicons name="close" size={18} color="#475569" />
-        </TouchableOpacity>
-      </View>
-    </Animated.View>
+          {/* Left Icon Pill */}
+          <View style={[styles.iconWrap, { backgroundColor: theme.iconBg }]}>
+            <Ionicons name={(toast.icon || theme.icon) as any} size={18} color={theme.iconColor} />
+          </View>
+
+          {/* Message / Title Container */}
+          <View style={styles.contentWrap}>
+            {toast.title ? (
+              <Text style={[typography.h6, styles.titleText]} numberOfLines={1}>
+                {toast.title}
+              </Text>
+            ) : null}
+            <Text style={[typography.bodyMedium, styles.message]} numberOfLines={2}>
+              {toast.message}
+            </Text>
+          </View>
+
+          {/* Action Button */}
+          {toast.actionLabel && toast.onAction ? (
+            <TouchableOpacity
+              style={[styles.actionBtn, { backgroundColor: theme.actionBg }]}
+              onPress={handleActionPress}
+              activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel={toast.actionLabel}
+            >
+              <Text style={[typography.h6, { color: theme.actionText }]}>{toast.actionLabel}</Text>
+            </TouchableOpacity>
+          ) : null}
+
+          {/* Dismiss Button */}
+          <TouchableOpacity
+            style={styles.dismissBtn}
+            onPress={handleDismiss}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel="Dismiss notification"
+            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+          >
+            <Ionicons name="close" size={18} color="#475569" />
+          </TouchableOpacity>
+        </View>
+      </Animated.View>
+    </GestureDetector>
   );
 };
 
