@@ -16,6 +16,7 @@ import { LearnPressStatsGrid } from '../cards/LearnPressStatsGrid';
 import { shape } from '../../theme/shapes';
 import { triggerHaptic } from '../../utils/haptics';
 import { getSafeImageSource } from '../../utils/imageUtils';
+import { SpringPressable } from '../common/SpringPressable';
 
 interface ProfileCourseSummaryProps {
   isAuthenticated: boolean;
@@ -434,16 +435,17 @@ export const ProfileCourseSummary: React.FC<ProfileCourseSummaryProps> = ({
                   ? 'কোনো কোর্স এনরোল করা নেই'
                   : 'No enrolled courses found'}
             </Text>
-            <TouchableOpacity
+            <SpringPressable
               style={[styles.browseCatalogBtn, { backgroundColor: colors.primary }]}
               onPress={() => onNavigateTab('Courses')}
+              flashAccent
               accessibilityRole="button"
               accessibilityLabel={isBangla ? 'কোর্স ক্যাটালগ দেখুন' : 'Explore Courses'}
             >
               <Text style={[styles.browseCatalogText, { color: colors.onPrimary }]}>
                 {isBangla ? 'কোর্স ক্যাটালগ দেখুন' : 'Explore Courses'}
               </Text>
-            </TouchableOpacity>
+            </SpringPressable>
           </View>
         ) : (
           <View style={{ gap: 10 }}>

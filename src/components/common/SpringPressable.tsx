@@ -14,7 +14,8 @@ import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { MOTION_DURATION, MOTION_EASING, PRESS_RETENTION_OFFSET } from '../../theme/motion';
 
 export interface SpringPressableProps extends Omit<PressableProps, 'style' | 'children'> {
-  children: React.ReactNode | ((state: { isFlashing: boolean }) => React.ReactNode);
+  children:
+    React.ReactNode | ((state: { isFlashing: boolean; isPressed: boolean }) => React.ReactNode);
   style?: StyleProp<ViewStyle>;
   activeScale?: number;
   activeOpacity?: number;
@@ -81,6 +82,7 @@ export const SpringPressable: React.FC<SpringPressableProps> = ({
   const scaleAnim = useRef(new Animated.Value(1)).current;
   const opacityAnim = useRef(new Animated.Value(1)).current;
   const [isFlashing, setIsFlashing] = useState(false);
+  const [isPressed, setIsPressed] = useState(false);
   const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -128,13 +130,34 @@ export const SpringPressable: React.FC<SpringPressableProps> = ({
     };
   }, [style]);
 
+  const bgColor =
+    typeof innerStyle.backgroundColor === 'string' ? innerStyle.backgroundColor.toLowerCase() : '';
   const shouldFlash =
     flashAccent !== undefined
       ? flashAccent
-      : innerStyle.backgroundColor === '#102F53' || innerStyle.backgroundColor === colors.primary;
+      : bgColor === '#102f53' ||
+        (typeof colors.primary === 'string' && bgColor === colors.primary.toLowerCase());
+
+  const scheduleFlashReset = () => {
+    if (flashTimerRef.current) {
+      clearTimeout(flashTimerRef.current);
+    }
+    flashTimerRef.current = setTimeout(() => {
+      setIsFlashing(false);
+      flashTimerRef.current = null;
+    }, 240);
+  };
 
   const handlePressIn = (event: GestureResponderEvent) => {
     if (!disabled) {
+      setIsPressed(true);
+      if (shouldFlash) {
+        if (flashTimerRef.current) {
+          clearTimeout(flashTimerRef.current);
+          flashTimerRef.current = null;
+        }
+        setIsFlashing(true);
+      }
       if (haptic !== 'none') {
         triggerHaptic(haptic);
       }
@@ -161,6 +184,10 @@ export const SpringPressable: React.FC<SpringPressableProps> = ({
 
   const handlePressOut = (event: GestureResponderEvent) => {
     if (!disabled) {
+      setIsPressed(false);
+      if (shouldFlash) {
+        scheduleFlashReset();
+      }
       if (!reduceMotion) {
         Animated.spring(scaleAnim, {
           toValue: 1,
@@ -185,12 +212,7 @@ export const SpringPressable: React.FC<SpringPressableProps> = ({
   const handlePress = (event: GestureResponderEvent) => {
     if (!disabled && shouldFlash) {
       setIsFlashing(true);
-      if (flashTimerRef.current) {
-        clearTimeout(flashTimerRef.current);
-      }
-      flashTimerRef.current = setTimeout(() => {
-        setIsFlashing(false);
-      }, 220);
+      scheduleFlashReset();
     }
     onPress?.(event);
   };
@@ -215,7 +237,7 @@ export const SpringPressable: React.FC<SpringPressableProps> = ({
           },
         ]}
       >
-        {typeof children === 'function' ? children({ isFlashing }) : children}
+        {typeof children === 'function' ? children({ isFlashing, isPressed }) : children}
       </Animated.View>
     </Pressable>
   );

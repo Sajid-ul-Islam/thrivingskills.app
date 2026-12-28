@@ -221,83 +221,112 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = React.memo(function Her
       <SpringPressable
         onPress={() => onSelectSlide(item)}
         activeScale={0.98}
+        flashAccent={false}
         style={[styles.slideCard, { width: cardWidth }]}
       >
-        {/* Remote Server Banner Image with onError fallback */}
-        {hasImage && (
-          <Image
-            accessible={false}
-            source={getSafeImageSource(item.imageUrl)}
-            style={StyleSheet.absoluteFill}
-            contentFit="cover"
-            cachePolicy="memory-disk"
-            priority="high"
-            transition={200}
-            recyclingKey={item.id}
-            onError={() => setImageErrors((prev) => ({ ...prev, [item.id]: true }))}
-          />
+        {({ isPressed }) => (
+          <>
+            {/* Remote Server Banner Image with onError fallback */}
+            {hasImage && (
+              <Image
+                accessible={false}
+                source={getSafeImageSource(item.imageUrl)}
+                style={StyleSheet.absoluteFill}
+                contentFit="cover"
+                cachePolicy="memory-disk"
+                priority="high"
+                transition={200}
+                recyclingKey={item.id}
+                onError={() => setImageErrors((prev) => ({ ...prev, [item.id]: true }))}
+              />
+            )}
+
+            <LinearGradient
+              colors={
+                hasImage
+                  ? ['rgba(16, 47, 83, 0.75)', 'rgba(15, 23, 42, 0.94)']
+                  : item.gradientColors
+              }
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={[styles.gradient, isTablet && styles.tabletGradient]}
+            >
+              {/* Subtle Background Glow Circles */}
+              <View style={styles.glowCircleOne} />
+              <View style={styles.glowCircleTwo} />
+
+              {/* Top Badge Row */}
+              <View style={styles.badgeRow}>
+                <View style={styles.badge}>
+                  <Ionicons
+                    name={item.badgeIcon as any}
+                    size={isTablet ? 13 : 11}
+                    color="#E34234"
+                  />
+                  <Text
+                    style={[styles.badgeText, isTablet && { fontSize: 11 }]}
+                    numberOfLines={1}
+                    ellipsizeMode="tail"
+                  >
+                    {item.badge}
+                  </Text>
+                </View>
+
+                <View style={styles.verifiedChip}>
+                  <Ionicons name="checkmark-circle" size={isTablet ? 14 : 12} color="#34D399" />
+                  <Text style={[styles.verifiedChipText, isTablet && { fontSize: 11 }]}>
+                    Official
+                  </Text>
+                </View>
+              </View>
+
+              {/* Title & Subtitle */}
+              <Text style={[styles.title, isTablet && styles.tabletTitle]} numberOfLines={2}>
+                {item.title}
+              </Text>
+              <Text style={[styles.subtitle, isTablet && styles.tabletSubtitle]} numberOfLines={2}>
+                {item.subtitle}
+              </Text>
+
+              {/* CTA Row */}
+              <View style={[styles.ctaRow, isTablet && { marginTop: 16 }]}>
+                <View
+                  style={[
+                    styles.ctaBtn,
+                    isTablet && styles.tabletCtaBtn,
+                    isPressed && { backgroundColor: '#E34234' },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.ctaText,
+                      isTablet && { fontSize: 13 },
+                      isPressed && { color: '#FFFFFF' },
+                    ]}
+                  >
+                    {item.ctaText}
+                  </Text>
+                </View>
+                <View style={styles.slideCounterGroup}>
+                  <TouchableOpacity
+                    onPress={toggleManualPause}
+                    style={styles.pauseBtn}
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                      isManualPaused ? 'Play slide carousel' : 'Pause slide carousel'
+                    }
+                    hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+                  >
+                    <Ionicons name={isManualPaused ? 'play' : 'pause'} size={11} color="#FFFFFF" />
+                  </TouchableOpacity>
+                  <Text style={styles.slideCounter}>
+                    {activeIndex + 1}/{slides.length}
+                  </Text>
+                </View>
+              </View>
+            </LinearGradient>
+          </>
         )}
-
-        <LinearGradient
-          colors={
-            hasImage ? ['rgba(16, 47, 83, 0.75)', 'rgba(15, 23, 42, 0.94)'] : item.gradientColors
-          }
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[styles.gradient, isTablet && styles.tabletGradient]}
-        >
-          {/* Subtle Background Glow Circles */}
-          <View style={styles.glowCircleOne} />
-          <View style={styles.glowCircleTwo} />
-
-          {/* Top Badge Row */}
-          <View style={styles.badgeRow}>
-            <View style={styles.badge}>
-              <Ionicons name={item.badgeIcon as any} size={isTablet ? 13 : 11} color="#E34234" />
-              <Text
-                style={[styles.badgeText, isTablet && { fontSize: 11 }]}
-                numberOfLines={1}
-                ellipsizeMode="tail"
-              >
-                {item.badge}
-              </Text>
-            </View>
-
-            <View style={styles.verifiedChip}>
-              <Ionicons name="checkmark-circle" size={isTablet ? 14 : 12} color="#34D399" />
-              <Text style={[styles.verifiedChipText, isTablet && { fontSize: 11 }]}>Official</Text>
-            </View>
-          </View>
-
-          {/* Title & Subtitle */}
-          <Text style={[styles.title, isTablet && styles.tabletTitle]} numberOfLines={2}>
-            {item.title}
-          </Text>
-          <Text style={[styles.subtitle, isTablet && styles.tabletSubtitle]} numberOfLines={2}>
-            {item.subtitle}
-          </Text>
-
-          {/* CTA Row */}
-          <View style={[styles.ctaRow, isTablet && { marginTop: 16 }]}>
-            <View style={[styles.ctaBtn, isTablet && styles.tabletCtaBtn]}>
-              <Text style={[styles.ctaText, isTablet && { fontSize: 13 }]}>{item.ctaText}</Text>
-            </View>
-            <View style={styles.slideCounterGroup}>
-              <TouchableOpacity
-                onPress={toggleManualPause}
-                style={styles.pauseBtn}
-                accessibilityRole="button"
-                accessibilityLabel={isManualPaused ? 'Play slide carousel' : 'Pause slide carousel'}
-                hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-              >
-                <Ionicons name={isManualPaused ? 'play' : 'pause'} size={11} color="#FFFFFF" />
-              </TouchableOpacity>
-              <Text style={styles.slideCounter}>
-                {activeIndex + 1}/{slides.length}
-              </Text>
-            </View>
-          </View>
-        </LinearGradient>
       </SpringPressable>
     );
   };
