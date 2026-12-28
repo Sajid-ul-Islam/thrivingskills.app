@@ -47,15 +47,6 @@ jest.mock('react-native-webview', () => {
   };
 });
 
-jest.mock('react-native-youtube-iframe', () => {
-  const ReactActual = require('react');
-  const { View } = require('react-native');
-  return {
-    __esModule: true,
-    default: (props: any) => ReactActual.createElement(View, { testID: 'mock-yt', ...props }),
-  };
-});
-
 jest.mock('expo-notifications', () => ({
   __esModule: true,
   setNotificationHandler: jest.fn(),
@@ -179,7 +170,7 @@ describe('Full App Logout UI Transition (Android Fabric Modal Race Regression)',
       expect(view.getByText('Welcome Back, Professional')).toBeTruthy();
       expect(view.getByText('Sign In with Credentials')).toBeTruthy();
       expect(
-        view.getByText('Signed out successfully', { includeHiddenElements: true })
+        view.getByText('Signed out', { includeHiddenElements: true })
       ).toBeTruthy();
     });
 

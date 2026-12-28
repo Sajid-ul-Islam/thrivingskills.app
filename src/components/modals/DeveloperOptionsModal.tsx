@@ -340,7 +340,7 @@ export const DeveloperOptionsModal: React.FC<DeveloperOptionsModalProps> = ({
                     <Text
                       style={[styles.outlineBtnText, cacheClearSuccess && { color: '#10B981' }]}
                     >
-                      {cacheClearSuccess ? 'Cache Cleared Successfully!' : 'Clear All Cached Data'}
+                      {cacheClearSuccess ? 'Cache Cleared' : 'Clear All Cached Data'}
                     </Text>
                   </>
                 )}

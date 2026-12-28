@@ -132,6 +132,14 @@ class GeminiNanoModule(
     promise.resolve(map)
   }
 
+  private fun invokeGenerateContent(prompt: String): String? {
+    val model = generativeModelInstance ?: return null
+    val generateMethod = model.javaClass.methods.firstOrNull {
+      it.name == "generateContent" && it.parameterCount >= 1
+    } ?: return null
+    return generateMethod.invoke(model, prompt)?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+  }
+
   @ReactMethod
   fun generateText(prompt: String, options: ReadableMap?, promise: Promise) {
     if (prompt.isBlank()) {
@@ -141,26 +149,17 @@ class GeminiNanoModule(
 
     coroutineScope.launch {
       try {
-        if (isModelReady && generativeModelInstance != null) {
-          // Attempt native inference on GenerativeModel instance
-          val generateMethod = generativeModelInstance!!.javaClass.methods.firstOrNull {
-            it.name == "generateContent" && it.parameterCount >= 1
-          }
-          if (generateMethod != null) {
-            val res = generateMethod.invoke(generativeModelInstance, prompt)
-            val text = res?.toString()?.trim() ?: ""
-            if (text.isNotEmpty()) {
-              withContext(mainDispatcher) {
-                val map = Arguments.createMap().apply {
-                  putString("text", text)
-                  putString("source", "Gemini Nano (On-Device AICore)")
-                  putBoolean("isOffline", true)
-                }
-                promise.resolve(map)
-              }
-              return@launch
+        val text = if (isModelReady) invokeGenerateContent(prompt) else null
+        if (text != null) {
+          withContext(mainDispatcher) {
+            val map = Arguments.createMap().apply {
+              putString("text", text)
+              putString("source", "Gemini Nano (On-Device AICore)")
+              putBoolean("isOffline", true)
             }
+            promise.resolve(map)
           }
+          return@launch
         }
 
         withContext(mainDispatcher) {
@@ -188,30 +187,22 @@ class GeminiNanoModule(
 
     coroutineScope.launch {
       try {
-        if (isModelReady && generativeModelInstance != null) {
-          val prompt = if (isBangla) {
-            "নিম্নলিখিত লেকচারটি ৩টি স্পষ্ট, প্রায়োগিক বুলেট পয়েন্টে সারসংক্ষেপ করুন:\n\n$lectureNotesOrTranscript"
-          } else {
-            "Summarize the following lecture into 3 clear, actionable bullet points with key workplace takeaways:\n\n$lectureNotesOrTranscript"
-          }
-          val generateMethod = generativeModelInstance!!.javaClass.methods.firstOrNull {
-            it.name == "generateContent" && it.parameterCount >= 1
-          }
-          if (generateMethod != null) {
-            val res = generateMethod.invoke(generativeModelInstance, prompt)
-            val text = res?.toString()?.trim() ?: ""
-            if (text.isNotEmpty()) {
-              withContext(mainDispatcher) {
-                val map = Arguments.createMap().apply {
-                  putString("summary", text)
-                  putString("source", "Gemini Nano (Google AI Edge)")
-                  putBoolean("isOffline", true)
-                }
-                promise.resolve(map)
-              }
-              return@launch
+        val prompt = if (isBangla) {
+          "নিম্নলিখিত লেকচারটি ৩টি স্পষ্ট, প্রায়োগিক বুলেট পয়েন্টে সারসংক্ষেপ করুন:\n\n$lectureNotesOrTranscript"
+        } else {
+          "Summarize the following lecture into 3 clear, actionable bullet points with key workplace takeaways:\n\n$lectureNotesOrTranscript"
+        }
+        val text = if (isModelReady) invokeGenerateContent(prompt) else null
+        if (text != null) {
+          withContext(mainDispatcher) {
+            val map = Arguments.createMap().apply {
+              putString("summary", text)
+              putString("source", "Gemini Nano (Google AI Edge)")
+              putBoolean("isOffline", true)
             }
+            promise.resolve(map)
           }
+          return@launch
         }
 
         withContext(mainDispatcher) {

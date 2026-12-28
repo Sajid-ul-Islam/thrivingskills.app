@@ -84,14 +84,14 @@ export const CourseStickyBottomBar: React.FC<CourseStickyBottomBarProps> = ({
             <View style={styles.priceRow}>
               <Text style={[styles.bottomPrice, { color: colors.primary }]} numberOfLines={1}>
                 {isPaidCourse
-                  ? `৳ ${bdtPrice.toLocaleString()}`
+                  ? `৳ ${bdtPrice.toLocaleString('en-US')}`
                   : isBangla
                     ? 'বিনামূল্যে'
                     : 'Free Course'}
               </Text>
               {origBdtPrice > bdtPrice && (
                 <Text style={[styles.bottomOriginalPrice, { color: colors.textMuted }]}>
-                  ৳ {origBdtPrice.toLocaleString()}
+                  ৳ {origBdtPrice.toLocaleString('en-US')}
                 </Text>
               )}
               {discountPercent > 0 && (

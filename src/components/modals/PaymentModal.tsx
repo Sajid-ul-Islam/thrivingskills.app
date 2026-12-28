@@ -77,9 +77,9 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   const { isBundle, priceBdt, subtotalBdt, discountBdt, discountPercent, subCourses } =
     p.resolvedPricing;
   const formattedPrice =
-    priceBdt > 0 ? `৳ ${priceBdt.toLocaleString()}` : p.isBangla ? 'ফ্রি' : 'Free';
-  const formattedSubtotal = `৳ ${subtotalBdt.toLocaleString()}`;
-  const formattedDiscount = `-৳ ${discountBdt.toLocaleString()}`;
+    priceBdt > 0 ? `৳ ${priceBdt.toLocaleString('en-US')}` : p.isBangla ? 'ফ্রি' : 'Free';
+  const formattedSubtotal = `৳ ${subtotalBdt.toLocaleString('en-US')}`;
+  const formattedDiscount = `-৳ ${discountBdt.toLocaleString('en-US')}`;
 
   const handleWebViewNavChange = (navState: WebViewNavigation) => {
     const url = navState.url || '';

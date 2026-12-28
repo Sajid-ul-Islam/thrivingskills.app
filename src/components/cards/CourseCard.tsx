@@ -238,11 +238,11 @@ const CourseCardComponent: React.FC<CourseCardProps> = ({
                     ? isBangla
                       ? 'বিনামূল্যে'
                       : 'Free'
-                    : `৳ ${bdtPrice.toLocaleString()}`}
+                    : `৳ ${bdtPrice.toLocaleString('en-US')}`}
                 </Text>
                 {origBdtPrice > bdtPrice && (
                   <Text style={[styles.originalPrice, { color: colors.textMuted }]}>
-                    ৳ {origBdtPrice.toLocaleString()}
+                    ৳ {origBdtPrice.toLocaleString('en-US')}
                   </Text>
                 )}
               </View>
@@ -414,11 +414,11 @@ const CourseCardComponent: React.FC<CourseCardProps> = ({
                     ? isBangla
                       ? 'বিনামূল্যে'
                       : 'Free'
-                    : `৳ ${bdtPrice.toLocaleString()}`}
+                    : `৳ ${bdtPrice.toLocaleString('en-US')}`}
                 </Text>
                 {origBdtPrice > bdtPrice && (
                   <Text style={[styles.originalPrice, { color: colors.textMuted }]}>
-                    ৳ {origBdtPrice.toLocaleString()}
+                    ৳ {origBdtPrice.toLocaleString('en-US')}
                   </Text>
                 )}
               </View>

@@ -122,7 +122,7 @@ export const CourseQuickPeekModal: React.FC<CourseQuickPeekModalProps> = ({
           >
             {/* 4:3 Course Media Banner */}
             <View style={[styles.mediaWrapper, { backgroundColor: colors.surfaceSubtle }]}>
-              <Image
+              <Image accessibilityLabel={course.title || "Course thumbnail"}
                 source={imageSource}
                 style={styles.mediaImage}
                 contentFit="cover"
@@ -174,7 +174,7 @@ export const CourseQuickPeekModal: React.FC<CourseQuickPeekModalProps> = ({
 
               {/* Instructor Row */}
               <View style={styles.instructorRow}>
-                <Image
+                <Image accessibilityLabel={course.instructor?.name ? `${course.instructor.name} avatar` : "Instructor avatar"}
                   source={getInstructorAvatarSource(
                     course.instructor?.name,
                     course.instructor?.avatar
@@ -287,11 +287,11 @@ export const CourseQuickPeekModal: React.FC<CourseQuickPeekModalProps> = ({
                     ) : (
                       <>
                         <Text style={[styles.currentPrice, { color: colors.primary }]}>
-                          ৳{bdtPrice.toLocaleString()}
+                          ৳{bdtPrice.toLocaleString('en-US')}
                         </Text>
                         {origBdtPrice > bdtPrice && (
                           <Text style={[styles.origPrice, { color: colors.textMuted }]}>
-                            ৳{origBdtPrice.toLocaleString()}
+                            ৳{origBdtPrice.toLocaleString('en-US')}
                           </Text>
                         )}
                       </>

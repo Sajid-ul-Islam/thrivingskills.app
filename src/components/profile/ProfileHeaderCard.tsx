@@ -72,7 +72,7 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
     >
       {user?.cover_photo && !coverError ? (
         <View style={styles.coverPhotoContainer}>
-          <Image
+          <Image accessible={false}
             source={getSafeImageSource(user.cover_photo)}
             style={styles.coverPhotoImage}
             contentFit="cover"
@@ -95,7 +95,7 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
           accessibilityLabel="Open full profile details"
         >
           {avatarUri && !avatarError ? (
-            <Image
+            <Image accessibilityLabel="Profile photo"
               source={getSafeImageSource(avatarUri)}
               style={styles.avatar}
               contentFit="cover"

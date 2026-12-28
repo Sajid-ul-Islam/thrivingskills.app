@@ -287,7 +287,7 @@ export const CourseDetailScreen: React.FC<CourseDetailScreenProps> = ({
       confirmServerEnrollments([course.id], { conversionType: 'free_enrollment_confirmed' });
       refreshCourses().catch(() => {});
       Alert.alert(
-        isBangla ? 'সফলভাবে ভর্তি সম্পন্ন হয়েছে!' : 'Enrolled Successfully!',
+        isBangla ? 'সফলভাবে ভর্তি সম্পন্ন হয়েছে!' : 'Enrolled',
         isBangla
           ? `আপনি সফলভাবে "${course.title}" কোর্সে যুক্ত হয়েছেন। চলুন প্রথম লেকচার শুরু করি!`
           : `You have been enrolled in "${course.title}". Let's start the first lesson!`,

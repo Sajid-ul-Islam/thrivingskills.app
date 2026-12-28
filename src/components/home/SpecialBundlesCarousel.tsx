@@ -97,7 +97,7 @@ export const SpecialBundlesCarousel: React.FC<SpecialBundlesCarouselProps> = Rea
               >
                 {/* Poster Image */}
                 <View style={styles.posterContainer}>
-                  <Image
+                  <Image accessible={false}
                     source={getSafeImageSource(item.posterUrl)}
                     style={styles.posterImage}
                     contentFit="cover"
@@ -150,12 +150,12 @@ export const SpecialBundlesCarousel: React.FC<SpecialBundlesCarouselProps> = Rea
                     <View style={styles.priceColumn}>
                       <Text style={[styles.currentPrice, { color: colors.text }]}>
                         {item.currency}
-                        {item.price.toLocaleString()}
+                        {item.price.toLocaleString('en-US')}
                       </Text>
                       {item.regularPrice > item.price && (
                         <Text style={[styles.regularPrice, { color: colors.textMuted }]}>
                           {item.currency}
-                          {item.regularPrice.toLocaleString()}
+                          {item.regularPrice.toLocaleString('en-US')}
                         </Text>
                       )}
                     </View>

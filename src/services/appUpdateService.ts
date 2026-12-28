@@ -45,7 +45,7 @@ export class AppUpdateService {
       runtimeVersion: Updates.runtimeVersion || APP_VERSION,
       isEmbeddedLaunch: Updates.isEmbeddedLaunch,
       createdAt: Updates.createdAt
-        ? new Date(Updates.createdAt).toLocaleDateString()
+        ? new Date(Updates.createdAt).toLocaleDateString('en-US')
         : 'Initial Build',
       currentVersion: this.CURRENT_VERSION,
     };

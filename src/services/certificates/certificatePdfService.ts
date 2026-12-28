@@ -176,7 +176,7 @@ export function buildCertificateHtml(certificate: Certificate): string {
       <p class="lead">This is to proudly certify that</p>
       <div class="recipient">${studentName}</div>
       <div class="divider"></div>
-      <p class="lead">has successfully completed all required video lessons and assessments for</p>
+      <p class="lead">has completed all required video lessons and assessments for</p>
       <div class="course">${courseTitle}</div>
 
       <div class="footer-grid">

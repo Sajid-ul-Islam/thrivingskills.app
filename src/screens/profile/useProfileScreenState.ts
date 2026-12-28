@@ -170,7 +170,7 @@ export function useProfileScreenState(onNavigateTab: (tab: any) => void) {
       onConfirm: async () => {
         await CacheManager.clearAll();
         showSnackbar({
-          message: isBangla ? 'অ্যাপ ক্যাশ সফলভাবে ক্লিয়ার হয়েছে' : 'App cache cleared successfully',
+          message: isBangla ? 'অ্যাপ ক্যাশ সফলভাবে ক্লিয়ার হয়েছে' : 'App cache cleared',
           actionLabel: isBangla ? 'ঠিক আছে' : 'Dismiss',
           onAction: () => {},
           type: 'success',
@@ -191,7 +191,7 @@ export function useProfileScreenState(onNavigateTab: (tab: any) => void) {
       onNavigateTab('Home');
       await logout();
       showToast({
-        message: isBangla ? 'সফলভাবে সাইন আউট করা হয়েছে' : 'Signed out successfully',
+        message: isBangla ? 'সফলভাবে সাইন আউট করা হয়েছে' : 'Signed out',
         type: 'info',
       });
     } catch (e) {
@@ -309,7 +309,7 @@ export function useProfileScreenState(onNavigateTab: (tab: any) => void) {
       );
       setEditProfileModalVisible(false);
       showToast({
-        message: isBangla ? 'প্রোফাইল সফলভাবে আপডেট করা হয়েছে' : 'Profile updated successfully',
+        message: isBangla ? 'প্রোফাইল সফলভাবে আপডেট করা হয়েছে' : 'Profile updated',
         type: 'success',
       });
     } catch (err: any) {
@@ -404,7 +404,7 @@ export function useProfileScreenState(onNavigateTab: (tab: any) => void) {
           res.message ||
           (isBangla
             ? 'আপনার অ্যাকাউন্টের পাসওয়ার্ড সফলভাবে আপডেট করা হয়েছে।'
-            : 'Your account credentials have been updated successfully.'),
+            : 'Your account credentials have been updated.'),
       });
     } catch (err: any) {
       const msg = err?.message || '';

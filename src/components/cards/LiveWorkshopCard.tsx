@@ -86,7 +86,7 @@ export const LiveWorkshopCard: React.FC<LiveWorkshopCardProps> = ({ workshop }) 
       ]}
     >
       <View style={styles.imageWrapper}>
-        <Image
+        <Image accessible={false}
           source={imageSource}
           style={styles.thumbnail}
           contentFit={thumbError || !workshop.thumbnail ? 'contain' : 'cover'}
@@ -159,7 +159,7 @@ export const LiveWorkshopCard: React.FC<LiveWorkshopCardProps> = ({ workshop }) 
         </View>
 
         <View style={styles.speakerRow}>
-          <Image
+          <Image accessible={false}
             source={speakerAvatarSource}
             style={styles.speakerAvatar}
             contentFit={speakerAvatarError || !workshop.speaker.avatar ? 'contain' : 'cover'}
@@ -184,7 +184,7 @@ export const LiveWorkshopCard: React.FC<LiveWorkshopCardProps> = ({ workshop }) 
               {isBangla ? 'রেজিস্ট্রেশন ফি' : 'Registration'}
             </Text>
             <Text style={[styles.priceValue, { color: colors.primary }]} numberOfLines={1}>
-              {isFree ? (isBangla ? 'বিনামূল্যে' : 'Free') : `৳ ${bdtPrice.toLocaleString()}`}
+              {isFree ? (isBangla ? 'বিনামূল্যে' : 'Free') : `৳ ${bdtPrice.toLocaleString('en-US')}`}
             </Text>
           </View>
 

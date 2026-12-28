@@ -78,7 +78,7 @@ export const AboutTSLModal: React.FC<AboutTSLModalProps> = ({
           ]}
         >
           <View style={styles.headerTitleRow}>
-            <Image
+            <Image accessible={false}
               source={require('../../../assets/icon.png')}
               style={styles.logo}
               contentFit="contain"

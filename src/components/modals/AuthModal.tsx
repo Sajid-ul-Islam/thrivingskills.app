@@ -457,7 +457,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             >
               <View style={styles.brandRowHeader}>
                 <View style={styles.brandLogoBox}>
-                  <Image
+                  <Image accessible={false}
                     source={require('../../../assets/icon.png')}
                     style={styles.brandLogoImg}
                     contentFit="contain"

@@ -272,7 +272,7 @@ export const IosActionNotificationPanel: React.FC<IosActionNotificationPanelProp
           accessibilityLabel={`${title}, ${body}`}
         >
           {thumbnail && !thumbError ? (
-            <Image
+            <Image accessible={false}
               source={getSafeImageSource(thumbnail)}
               style={styles.thumbnail}
               contentFit="cover"

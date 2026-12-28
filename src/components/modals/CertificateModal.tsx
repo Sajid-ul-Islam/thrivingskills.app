@@ -84,7 +84,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
     if (!requireReviewGate()) return;
     try {
       await Share.share({
-        message: `I've successfully completed "${certificate.courseTitle}" on Thriving Skills! Check my verified certificate: ${certificate.verificationUrl}`,
+        message: `I've completed "${certificate.courseTitle}" on Thriving Skills! Check my verified certificate: ${certificate.verificationUrl}`,
         title: `Thriving Skills Certificate - ${certificate.courseTitle}`,
       });
     } catch {
@@ -290,7 +290,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
                 <Text style={styles.certStudentName}>{certificate.studentName}</Text>
                 <View style={styles.certNameDivider} />
 
-                <Text style={styles.certSubText}>has successfully mastered and completed</Text>
+                <Text style={styles.certSubText}>has mastered and completed</Text>
                 <Text style={styles.certCourseTitle}>{certificate.courseTitle}</Text>
 
                 {/* Footer / Signatures */}

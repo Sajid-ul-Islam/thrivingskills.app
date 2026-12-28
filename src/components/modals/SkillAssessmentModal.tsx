@@ -639,7 +639,7 @@ export const SkillAssessmentModal: React.FC<SkillAssessmentModalProps> = ({
                           accessibilityRole="button"
                           accessibilityLabel={`View recommended course: ${c.title}`}
                         >
-                          <Image
+                          <Image accessible={false}
                             source={getSafeImageSource(c.thumbnail)}
                             style={styles.recommendCourseThumb}
                             {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}

@@ -75,7 +75,7 @@ export const CourseDetailHero: React.FC<CourseDetailHeroProps> = ({
     <View style={styles.container}>
       {/* Thumbnail Hero with Preview Button */}
       <View style={[styles.heroWrapper, isTablet && { maxHeight: 380, aspectRatio: 16 / 9 }]}>
-        <Image
+        <Image accessibilityLabel={course.title || "Course banner"}
           source={heroImageSource}
           style={styles.heroThumbnail}
           contentFit={heroThumbError || !course.thumbnail ? 'contain' : 'cover'}
@@ -138,7 +138,7 @@ export const CourseDetailHero: React.FC<CourseDetailHeroProps> = ({
           }
         >
           <View style={styles.trailerThumbWrapper}>
-            <Image
+            <Image accessible={false}
               source={getSafeImageSource(trailerVideo.thumbnail)}
               style={styles.trailerThumb}
               contentFit="cover"
@@ -215,7 +215,7 @@ export const CourseDetailHero: React.FC<CourseDetailHeroProps> = ({
                 <View style={styles.statCell}>
                   <Ionicons name="people-outline" size={16} color={colors.primary} />
                   <Text style={[styles.statValue, { color: colors.text }]} numberOfLines={1}>
-                    {course.enrolledCount.toLocaleString()}
+                    {course.enrolledCount.toLocaleString('en-US')}
                   </Text>
                   <Text style={[styles.statLabel, { color: colors.textMuted }]} numberOfLines={1}>
                     {isBangla ? 'এনরোল্ড' : 'Enrolled'}

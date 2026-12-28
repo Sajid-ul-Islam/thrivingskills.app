@@ -64,6 +64,7 @@ const AuthorAvatar: React.FC<AuthorAvatarProps> = ({
     <View style={styles.avatarWrapper}>
       {!hasError && avatarSource ? (
         <Image
+          accessibilityLabel={name ? `${name} avatar` : 'Instructor avatar'}
           source={avatarSource}
           style={[
             styles.avatar,
@@ -644,7 +645,7 @@ export const InstructorsModal: React.FC<InstructorsModalProps> = ({
                     <View style={styles.statItem}>
                       <Ionicons name="people-outline" size={14} color={colors.textMuted} />
                       <Text style={[styles.statText, { color: colors.text }]}>
-                        {author.studentsCount.toLocaleString()} {isBangla ? 'শিক্ষার্থী' : 'Students'}
+                        {author.studentsCount.toLocaleString('en-US')} {isBangla ? 'শিক্ষার্থী' : 'Students'}
                       </Text>
                     </View>
                   </View>

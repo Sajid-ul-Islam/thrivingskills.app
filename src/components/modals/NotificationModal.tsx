@@ -428,7 +428,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                     accessibilityLabel={`${item.title}, ${item.isRead ? 'read' : 'unread'}`}
                   >
                     {thumbnail ? (
-                      <Image
+                      <Image accessible={false}
                         source={getSafeImageSource(thumbnail)}
                         style={styles.thumbnail}
                         contentFit="cover"

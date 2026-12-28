@@ -385,7 +385,7 @@ export const ThriveGenHub: React.FC<ThriveGenHubProps> = ({
             >
               {/* Thumbnail Container */}
               <View style={styles.thumbnailContainer}>
-                <Image
+                <Image accessible={false}
                   source={getSafeImageSource(item.imageUrl)}
                   style={styles.thumbnailImage}
                   contentFit="cover"
@@ -434,7 +434,7 @@ export const ThriveGenHub: React.FC<ThriveGenHubProps> = ({
                 <View style={styles.cardFooter}>
                   {item.studentsCount > 0 ? (
                     <Text style={[styles.learnersCount, { color: colors.textMuted }]}>
-                      {item.studentsCount.toLocaleString()}+ {isBangla ? 'লার্নার্স' : 'Learners'}
+                      {item.studentsCount.toLocaleString('en-US')}+ {isBangla ? 'লার্নার্স' : 'Learners'}
                     </Text>
                   ) : (
                     <View />

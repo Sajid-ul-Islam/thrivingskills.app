@@ -286,7 +286,7 @@ export const CourseQnATab: React.FC<CourseQnATabProps> = ({ courseId, currentLes
               >
                 {/* Student Header */}
                 <View style={styles.authorRow}>
-                  <Image
+                  <Image accessible={false}
                     source={getSafeImageSource(authorImgUri)}
                     style={styles.authorAvatar}
                     {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}
@@ -347,7 +347,7 @@ export const CourseQnATab: React.FC<CourseQnATabProps> = ({ courseId, currentLes
                     ]}
                   >
                     <View style={styles.instructorHeaderRow}>
-                      <Image
+                      <Image accessible={false}
                         source={getSafeImageSource(
                           item.answer.instructorAvatar &&
                             !item.answer.instructorAvatar.includes('unsplash.com')

@@ -220,7 +220,7 @@ export function useAuthModalState({
       await login(username.trim(), password, false);
       triggerHaptic('success');
       showToast({
-        message: isBangla ? 'সফলভাবে সাইন ইন হয়েছে!' : 'Signed in successfully!',
+        message: isBangla ? 'সফলভাবে সাইন ইন হয়েছে!' : 'Signed in',
         type: 'success',
       });
       setInfoMessage(null);
@@ -624,7 +624,7 @@ export function useAuthModalState({
       showToast({
         message: isBangla
           ? 'পাসওয়ার্ড সফলভাবে সেট হয়েছে! থ্রাইভিং স্কিলসে স্বাগতম'
-          : 'Password set successfully! Welcome to Thriving Skills',
+          : 'Password set. Welcome to Thriving Skills.',
         type: 'success',
       });
       triggerHaptic('success');

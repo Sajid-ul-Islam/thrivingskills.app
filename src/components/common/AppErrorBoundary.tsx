@@ -79,7 +79,7 @@ export class AppErrorBoundary extends Component<Props, State> {
           <View style={styles.content}>
             {/* Logo Wrap */}
             <View style={styles.logoWrap}>
-              <Image
+              <Image accessible={false}
                 source={require('../../../assets/icon.png')}
                 style={styles.logoImage}
                 contentFit="contain"

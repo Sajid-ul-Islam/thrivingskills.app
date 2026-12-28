@@ -450,7 +450,7 @@ export const UniversalSearchModal: React.FC<UniversalSearchModalProps> = ({
             >
               {item.thumbnail ? (
                 <View style={styles.thumbWrapper}>
-                  <Image
+                  <Image accessible={false}
                     source={getSafeImageSource(item.thumbnail)}
                     style={styles.thumb}
                     {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}

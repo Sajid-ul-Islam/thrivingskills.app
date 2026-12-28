@@ -171,7 +171,7 @@ export const HomeBlogInsightsFeed: React.FC<HomeBlogInsightsFeedProps> = React.m
               >
                 {/* Thumbnail */}
                 <View style={styles.thumbnailContainer}>
-                  <Image
+                  <Image accessible={false}
                     source={getSafeImageSource(
                       item.featuredImageUrl ||
                         'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800&auto=format&fit=crop&q=80'

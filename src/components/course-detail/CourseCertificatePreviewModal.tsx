@@ -178,7 +178,7 @@ export const CourseCertificatePreviewModal: React.FC<CourseCertificatePreviewMod
                 <View style={[styles.nameUnderline, { backgroundColor: '#E34234' }]} />
 
                 <Text style={[styles.certBodyText, { color: colors.textMuted }]}>
-                  for successfully mastering all curriculum modules and professional competencies in
+                  for mastering all curriculum modules and professional competencies in
                 </Text>
 
                 <Text style={[styles.certCourseName, { color: colors.primary }]}>

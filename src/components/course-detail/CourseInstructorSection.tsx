@@ -82,7 +82,7 @@ export const CourseInstructorSection: React.FC<CourseInstructorSectionProps> = (
           {typeof instructor.studentsCount === 'number' && instructor.studentsCount > 0 && (
             <View style={styles.instStatItem}>
               <Text style={[styles.instStatVal, { color: colors.text }]}>
-                {instructor.studentsCount.toLocaleString()}
+                {instructor.studentsCount.toLocaleString('en-US')}
               </Text>
               <Text style={[styles.instStatLbl, { color: colors.textMuted }]}>
                 {isBangla ? 'শিক্ষার্থী' : 'Students'}

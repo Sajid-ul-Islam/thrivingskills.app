@@ -154,7 +154,7 @@ export const StorageManagerModal: React.FC<StorageManagerModalProps> = ({ visibl
               await CacheManager.clearAll();
               await calculateStorage();
               triggerHaptic('success');
-              showToast({ message: 'App cache cleared successfully!', type: 'success' });
+              showToast({ message: 'App cache cleared.', type: 'success' });
             } catch {
               showToast({ message: 'Failed to clear cache.', type: 'error' });
             } finally {
