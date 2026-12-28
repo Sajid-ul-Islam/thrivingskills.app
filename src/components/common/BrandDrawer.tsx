@@ -435,13 +435,8 @@ const BrandDrawerContent: React.FC<
                 isBangla ? 'আমাদের কোর্স ইন্সট্রাক্টর দেখুন' : 'View Our Course Authors and Faculty'
               }
             >
-              <View
-                style={[
-                  styles.navIconBg,
-                  { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.16)' : '#ECFDF5' },
-                ]}
-              >
-                <Ionicons name="people-outline" size={18} color={isDark ? '#34D399' : '#059669'} />
+              <View style={[styles.navIconBg, { backgroundColor: colors.primaryLight }]}>
+                <Ionicons name="people-outline" size={18} color={colors.primary} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={[styles.navLabel, { color: colors.text }]}>
@@ -606,25 +601,16 @@ const BrandDrawerContent: React.FC<
               accessibilityRole="button"
               accessibilityLabel={isBangla ? 'টিমের জন্য সাবস্ক্রিপশন কিনুন' : 'Buy For Team'}
             >
-              <View
-                style={[
-                  styles.navIconBg,
-                  { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.18)' : '#ECFDF5' },
-                ]}
-              >
-                <Ionicons
-                  name="business-outline"
-                  size={18}
-                  color={isDark ? '#34D399' : '#059669'}
-                />
+              <View style={[styles.navIconBg, { backgroundColor: colors.primaryLight }]}>
+                <Ionicons name="business-outline" size={18} color={colors.primary} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={[styles.navLabel, { color: colors.text }]}>
                   {isBangla ? 'টিমের জন্য সাবস্ক্রিপশন (Buy For Team)' : 'Buy For Team'}
                 </Text>
               </View>
-              <View style={[styles.pillState, { backgroundColor: isDark ? '#1E3147' : '#DCFCE7' }]}>
-                <Text style={[styles.pillStateText, { color: '#10B981' }]}>TEAMS</Text>
+              <View style={[styles.pillState, { backgroundColor: colors.surfaceSubtle }]}>
+                <Text style={[styles.pillStateText, { color: colors.primary }]}>TEAMS</Text>
               </View>
             </TouchableOpacity>
 
@@ -640,17 +626,8 @@ const BrandDrawerContent: React.FC<
                 isBangla ? 'বিজনেস কনসালট্যান্সি দেখুন' : 'Open Business Consultancy'
               }
             >
-              <View
-                style={[
-                  styles.navIconBg,
-                  { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.18)' : '#ECFDF5' },
-                ]}
-              >
-                <Ionicons
-                  name="trending-up-outline"
-                  size={18}
-                  color={isDark ? '#34D399' : '#059669'}
-                />
+              <View style={[styles.navIconBg, { backgroundColor: colors.primaryLight }]}>
+                <Ionicons name="trending-up-outline" size={18} color={colors.primary} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={[styles.navLabel, { color: colors.text }]}>
