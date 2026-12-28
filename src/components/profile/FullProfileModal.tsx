@@ -186,6 +186,7 @@ export const FullProfileModal: React.FC<FullProfileModalProps> = ({
                   source={getSafeImageSource(user.cover_photo)}
                   style={styles.coverImage}
                   contentFit="cover"
+                  accessible={false}
                 />
               ) : (
                 <View style={styles.coverFallback}>
@@ -199,6 +200,7 @@ export const FullProfileModal: React.FC<FullProfileModalProps> = ({
                   <Image
                     source={getSafeImageSource(avatarUri)}
                     style={[styles.largeAvatar, { borderColor: colors.surfaceCard }]}
+                    accessibilityLabel={`${displayName} profile photo`}
                   />
                 ) : (
                   <View

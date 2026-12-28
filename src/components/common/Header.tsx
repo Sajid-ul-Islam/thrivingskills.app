@@ -131,6 +131,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <Text
                   style={[typography.h4, styles.headerTitle, { color: colors.text }]}
                   numberOfLines={1}
+                  accessibilityRole="header"
                 >
                   {title || 'Thriving Skills'}
                 </Text>
@@ -150,10 +151,14 @@ export const Header: React.FC<HeaderProps> = ({
                 source={require('../../../assets/icon.png')}
                 style={styles.brandAppIcon}
                 contentFit="contain"
+                accessible={false}
               />
 
               <View style={styles.brandTitleCol}>
-                <Text style={[typography.h3, styles.brandTitle, { color: colors.text }]}>
+                <Text
+                  style={[typography.h3, styles.brandTitle, { color: colors.text }]}
+                  accessibilityRole="header"
+                >
                   Thriving<Text style={{ color: '#E34234' }}>Skills</Text>
                 </Text>
                 {title && title !== 'Thriving Skills' ? (

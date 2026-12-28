@@ -145,6 +145,7 @@ const CourseCardComponent: React.FC<CourseCardProps> = ({
               cachePolicy="memory-disk"
               transition={150}
               recyclingKey={course.id}
+              accessible={false}
               onError={() => setThumbError(true)}
             />
             <View style={styles.horizontalBadgeRow}>
@@ -302,6 +303,7 @@ const CourseCardComponent: React.FC<CourseCardProps> = ({
             cachePolicy="memory-disk"
             transition={150}
             recyclingKey={course.id}
+            accessible={false}
             onError={() => setThumbError(true)}
           />
           <View style={styles.badgeRow}>

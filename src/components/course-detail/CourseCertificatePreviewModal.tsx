@@ -152,6 +152,7 @@ export const CourseCertificatePreviewModal: React.FC<CourseCertificatePreviewMod
                     source={require('../../../assets/icon.png')}
                     style={{ width: 34, height: 34, borderRadius: 8, marginBottom: 4 }}
                     contentFit="contain"
+                    accessibilityLabel="Thriving Skills official seal"
                   />
                   <Text style={[styles.certOrgName, { color: colors.text }]}>
                     THRIVING <Text style={{ color: '#E34234' }}>SKILLS</Text> LIMITED

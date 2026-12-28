@@ -8,6 +8,8 @@ import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
 import com.facebook.react.bridge.ReadableArray
 import com.facebook.react.bridge.ReadableMap
+import CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -23,9 +25,14 @@ import kotlinx.coroutines.withContext
  * 3. Search Query Proofreading & Semantic Enhancement
  * 4. Lecture Summaries & Smart Replies
  */
-class GeminiNanoModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaModule(reactContext) {
+class GeminiNanoModule(
+  reactContext: ReactApplicationContext,
+  defaultDispatcher: CoroutineDispatcher = Dispatchers.Default,
+  private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+  private val mainDispatcher: CoroutineDispatcher = Dispatchers.Main,
+) : ReactContextBaseJavaModule(reactContext) {
 
-  private val coroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+  private val coroutineScope = CoroutineScope(SupervisorJob() + defaultDispatcher)
   @Volatile private var isAiCoreInitialized = false
   @Volatile private var isModelReady = false
   @Volatile private var initStatusMessage: String = "Standby"
@@ -55,7 +62,7 @@ class GeminiNanoModule(reactContext: ReactApplicationContext) : ReactContextBase
    * Initializes GenerativeModel from com.google.ai.edge.aicore safely via reflection/dynamic binding.
    * This guarantees clean execution across Android devices with or without AICore system service.
    */
-  private suspend fun initializeAiCoreModel(): Boolean = withContext(Dispatchers.IO) {
+  private suspend fun initializeAiCoreModel(): Boolean = withContext(ioDispatcher) {
     try {
       // Check if AICore package is present on classpath
       val generativeModelClass = try {
@@ -89,7 +96,7 @@ class GeminiNanoModule(reactContext: ReactApplicationContext) : ReactContextBase
           isModelReady = generativeModelInstance != null
           initStatusMessage = if (isModelReady) "Gemini Nano Active (On-Device AICore)" else "AICore Connected (Model Standby)"
           return@withContext true
-        } catch (e: kotlinx.coroutines.CancellationException) {
+        } catch (e: CancellationException) {
           throw e
         } catch (e: Exception) {
           isAiCoreInitialized = true
@@ -101,7 +108,7 @@ class GeminiNanoModule(reactContext: ReactApplicationContext) : ReactContextBase
         isModelReady = false
         initStatusMessage = "Google AI Edge AICore Library Ready"
       }
-    } catch (e: kotlinx.coroutines.CancellationException) {
+    } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {
       isAiCoreInitialized = false
@@ -143,7 +150,7 @@ class GeminiNanoModule(reactContext: ReactApplicationContext) : ReactContextBase
             val res = generateMethod.invoke(generativeModelInstance, prompt)
             val text = res?.toString()?.trim() ?: ""
             if (text.isNotEmpty()) {
-              withContext(Dispatchers.Main) {
+              withContext(mainDispatcher) {
                 val map = Arguments.createMap().apply {
                   putString("text", text)
                   putString("source", "Gemini Nano (On-Device AICore)")
@@ -156,14 +163,16 @@ class GeminiNanoModule(reactContext: ReactApplicationContext) : ReactContextBase
           }
         }
 
-        withContext(Dispatchers.Main) {
+        withContext(mainDispatcher) {
           promise.reject(
             "AICORE_UNAVAILABLE",
             "On-device Gemini Nano (AICore) is not available on this device"
           )
         }
+      } catch (e: CancellationException) {
+        throw e
       } catch (e: Exception) {
-        withContext(Dispatchers.Main) {
+        withContext(mainDispatcher) {
           promise.reject("GENERATION_FAILED", e.message, e)
         }
       }
@@ -192,7 +201,7 @@ class GeminiNanoModule(reactContext: ReactApplicationContext) : ReactContextBase
             val res = generateMethod.invoke(generativeModelInstance, prompt)
             val text = res?.toString()?.trim() ?: ""
             if (text.isNotEmpty()) {
-              withContext(Dispatchers.Main) {
+              withContext(mainDispatcher) {
                 val map = Arguments.createMap().apply {
                   putString("summary", text)
                   putString("source", "Gemini Nano (Google AI Edge)")
@@ -205,14 +214,16 @@ class GeminiNanoModule(reactContext: ReactApplicationContext) : ReactContextBase
           }
         }
 
-        withContext(Dispatchers.Main) {
+        withContext(mainDispatcher) {
           promise.reject(
             "AICORE_UNAVAILABLE",
             "On-device Gemini Nano (AICore) is not available on this device"
           )
         }
+      } catch (e: CancellationException) {
+        throw e
       } catch (e: Exception) {
-        withContext(Dispatchers.Main) {
+        withContext(mainDispatcher) {
           promise.reject("SUMMARIZATION_FAILED", e.message, e)
         }
       }
@@ -235,7 +246,7 @@ class GeminiNanoModule(reactContext: ReactApplicationContext) : ReactContextBase
         replies.pushString("Test me with a quiz")
       }
 
-      withContext(Dispatchers.Main) {
+      withContext(mainDispatcher) {
         promise.resolve(replies)
       }
     }
@@ -255,7 +266,7 @@ class GeminiNanoModule(reactContext: ReactApplicationContext) : ReactContextBase
         else -> trimmed
       }
 
-      withContext(Dispatchers.Main) {
+      withContext(mainDispatcher) {
         val map = Arguments.createMap().apply {
           putString("original", rawQuery)
           putString("enhanced", enhanced)

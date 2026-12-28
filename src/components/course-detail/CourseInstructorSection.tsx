@@ -34,6 +34,7 @@ export const CourseInstructorSection: React.FC<CourseInstructorSectionProps> = (
           <Image
             source={avatarSource}
             style={[styles.instructorAvatar, { borderColor: colors.border }]}
+            accessibilityLabel={instructor.name ? `${instructor.name} avatar` : 'Instructor avatar'}
             onError={() => setAvatarError(true)}
             {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}
           />
