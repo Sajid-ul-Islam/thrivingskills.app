@@ -5,9 +5,9 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
-  Image,
   Platform,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -82,7 +82,7 @@ export class AppErrorBoundary extends Component<Props, State> {
               <Image
                 source={require('../../../assets/icon.png')}
                 style={styles.logoImage}
-                resizeMode="contain"
+                contentFit="contain"
               />
             </View>
 

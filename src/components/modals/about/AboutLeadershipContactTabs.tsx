@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, Image, Linking, Platform } from 'react-native';
+import { View, Text, TouchableOpacity, Linking, Platform } from 'react-native';
+import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Env } from '../../../config/env';
 import { getSafeImageSource } from '../../../utils/imageUtils';
@@ -64,7 +65,7 @@ export const AboutLeadershipTab: React.FC<LeadershipTabProps> = ({
           <Image
             source={leader.localAvatar || getSafeImageSource(leader.webAvatar)}
             style={styles.leaderAvatar}
-            resizeMode="cover"
+            contentFit="cover"
             {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}
           />
           {leader.isFounder ? (

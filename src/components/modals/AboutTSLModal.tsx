@@ -6,9 +6,9 @@ import {
   Modal,
   ScrollView,
   TouchableOpacity,
-  Image,
   Linking,
 } from 'react-native';
+import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../context/ThemeContext';
@@ -81,7 +81,7 @@ export const AboutTSLModal: React.FC<AboutTSLModalProps> = ({
             <Image
               source={require('../../../assets/icon.png')}
               style={styles.logo}
-              resizeMode="contain"
+              contentFit="contain"
             />
             <View style={{ flex: 1, marginLeft: 10 }}>
               <Text style={[styles.companyTitle, { color: colors.text }]}>

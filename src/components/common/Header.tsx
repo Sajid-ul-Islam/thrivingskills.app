@@ -3,11 +3,11 @@ import {
   View,
   Text,
   StyleSheet,
-  Image,
   Platform,
   StatusBar as RNStatusBar,
   Animated,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../../context/ThemeContext';
@@ -149,7 +149,7 @@ export const Header: React.FC<HeaderProps> = ({
               <Image
                 source={require('../../../assets/icon.png')}
                 style={styles.brandAppIcon}
-                resizeMode="contain"
+                contentFit="contain"
               />
 
               <View style={styles.brandTitleCol}>

@@ -5,11 +5,11 @@ import {
   StyleSheet,
   Animated,
   TouchableOpacity,
-  Image,
   Platform,
   PanResponder,
   Linking,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../../context/ThemeContext';
@@ -275,7 +275,7 @@ export const IosActionNotificationPanel: React.FC<IosActionNotificationPanelProp
             <Image
               source={getSafeImageSource(thumbnail)}
               style={styles.thumbnail}
-              resizeMode="cover"
+              contentFit="cover"
               onError={() => setThumbError(true)}
               {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}
             />

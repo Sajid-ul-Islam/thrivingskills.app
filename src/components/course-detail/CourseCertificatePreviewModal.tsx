@@ -5,12 +5,12 @@ import {
   StyleSheet,
   Modal,
   ScrollView,
-  Image,
   TouchableOpacity,
   Linking,
   Alert,
   ActivityIndicator,
 } from 'react-native';
+import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../context/ThemeContext';
@@ -151,7 +151,7 @@ export const CourseCertificatePreviewModal: React.FC<CourseCertificatePreviewMod
                   <Image
                     source={require('../../../assets/icon.png')}
                     style={{ width: 34, height: 34, borderRadius: 8, marginBottom: 4 }}
-                    resizeMode="contain"
+                    contentFit="contain"
                   />
                   <Text style={[styles.certOrgName, { color: colors.text }]}>
                     THRIVING <Text style={{ color: '#E34234' }}>SKILLS</Text> LIMITED

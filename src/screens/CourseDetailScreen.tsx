@@ -206,19 +206,19 @@ export const CourseDetailScreen: React.FC<CourseDetailScreenProps> = ({
     setMandatoryReviewVisible(false);
     if (cert) {
       setCertPreviewVisible(true);
-      Alert.alert(
-        isBangla ? 'সার্টিফিকেট আনলক হয়েছে!' : 'Certificate Unlocked!',
-        isBangla
-          ? 'আপনার রিভিউ সফলভাবে যুক্ত হয়েছে এবং সার্টিফিকেট আনলক করা হয়েছে।'
-          : 'Thank you for your review! Your official verified certificate is now unlocked.'
-      );
+      showToast({
+        type: 'success',
+        message: isBangla
+          ? 'সার্টিফিকেট আনলক হয়েছে! আপনার রিভিউ সফলভাবে যুক্ত হয়েছে।'
+          : 'Certificate unlocked! Thank you for your review.',
+      });
     } else {
-      Alert.alert(
-        isBangla ? 'রিভিউ সংরক্ষিত হয়েছে' : 'Review Saved',
-        isBangla
+      showToast({
+        type: 'success',
+        message: isBangla
           ? 'আপনার রিভিউ সার্ভারে সংরক্ষণ করা হয়েছে।'
-          : 'Your review has been saved on the server.'
-      );
+          : 'Your review has been saved on the server.',
+      });
     }
   };
 
@@ -324,22 +324,22 @@ export const CourseDetailScreen: React.FC<CourseDetailScreenProps> = ({
 
   const handleSubmitReview = async () => {
     if (!isAuthenticated) {
-      Alert.alert(
-        isBangla ? 'সাইন ইন প্রয়োজন' : 'Sign In Required',
-        isBangla
+      showToast({
+        type: 'info',
+        message: isBangla
           ? 'কোর্সে রিভিউ দিতে অনুগ্রহ করে সাইন ইন করুন।'
-          : 'Please sign in to submit a course review.'
-      );
+          : 'Please sign in to submit a course review.',
+      });
       setAuthModalVisible(true);
       return;
     }
     if (!reviewComment.trim() || reviewComment.trim().length < 5) {
-      Alert.alert(
-        isBangla ? 'রিভিউ আবশ্যক' : 'Review Required',
-        isBangla
+      showToast({
+        type: 'warning',
+        message: isBangla
           ? 'অনুগ্রহ করে এই কোর্স সম্পর্কে অন্তত ৫ অক্ষরের মতামত লিখুন।'
-          : 'Please write at least 5 characters sharing your experience with this course.'
-      );
+          : 'Please write at least 5 characters sharing your experience.',
+      });
       return;
     }
     setIsSubmittingReview(true);
@@ -366,20 +366,21 @@ export const CourseDetailScreen: React.FC<CourseDetailScreenProps> = ({
       }
       setWriteReviewModalVisible(false);
       setReviewComment('');
-      Alert.alert(
-        isBangla ? 'রিভিউ জমা দেওয়া হয়েছে!' : 'Review Submitted!',
-        isBangla
-          ? 'আপনার রেটিং এবং মতামত সার্ভারে সংরক্ষিত হয়েছে।'
-          : 'Thank you! Your rating and review have been saved to your account.'
-      );
+      showToast({
+        type: 'success',
+        message: isBangla
+          ? 'রিভিউ জমা দেওয়া হয়েছে! আপনার রেটিং সার্ভারে সংরক্ষিত।'
+          : 'Review submitted and saved to your account.',
+      });
     } catch (err: any) {
-      Alert.alert(
-        isBangla ? 'রিভিউ জমা দেওয়া যায়নি' : 'Review Submission Failed',
-        err?.message ||
+      showToast({
+        type: 'error',
+        message:
+          err?.message ||
           (isBangla
             ? 'সার্ভারে রিভিউ সংরক্ষণ করা যায়নি।'
-            : 'Could not save your review on the server right now.')
-      );
+            : 'Could not save your review on the server right now.'),
+      });
     } finally {
       setIsSubmittingReview(false);
     }

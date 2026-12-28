@@ -10,9 +10,9 @@ import {
   ScrollView,
   Keyboard,
   LayoutAnimation,
-  Image,
   Animated,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { WebView } from 'react-native-webview';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -454,7 +454,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <Image
                     source={require('../../../assets/icon.png')}
                     style={styles.brandLogoImg}
-                    resizeMode="contain"
+                    contentFit="contain"
                   />
                 </View>
                 <View style={styles.brandTitleCol}>

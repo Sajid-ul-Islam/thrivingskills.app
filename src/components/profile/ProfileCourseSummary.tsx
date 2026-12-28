@@ -4,11 +4,11 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  Image,
   TouchableOpacity,
   Platform,
   LayoutAnimation,
 } from 'react-native';
+import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Course, Certificate, LearnPressCourseFilter, UserProgress } from '../../types';
 import { GamificationBadge } from './ProfilePreferencesSection';

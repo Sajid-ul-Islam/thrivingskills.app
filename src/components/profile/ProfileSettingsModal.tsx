@@ -7,7 +7,6 @@ import {
   TextInput,
   TouchableOpacity,
   Switch,
-  Image,
   Linking,
   Modal,
   KeyboardAvoidingView,
@@ -15,6 +14,7 @@ import {
   ActivityIndicator,
   Animated,
 } from 'react-native';
+import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { UserProfile } from '../../services/api/userService';
@@ -747,7 +747,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                     <Image
                       source={getSafeImageSource(coverPhotoUrl || user?.cover_photo)}
                       style={StyleSheet.absoluteFill}
-                      resizeMode="cover"
+                      contentFit="cover"
                       {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}
                     />
                   ) : null}

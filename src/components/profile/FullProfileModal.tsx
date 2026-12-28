@@ -4,12 +4,12 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  Image,
   TouchableOpacity,
   Modal,
   Linking,
   Animated,
 } from 'react-native';
+import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { UserProfile } from '../../services/api/userService';
@@ -185,7 +185,7 @@ export const FullProfileModal: React.FC<FullProfileModalProps> = ({
                 <Image
                   source={getSafeImageSource(user.cover_photo)}
                   style={styles.coverImage}
-                  resizeMode="cover"
+                  contentFit="cover"
                 />
               ) : (
                 <View style={styles.coverFallback}>
