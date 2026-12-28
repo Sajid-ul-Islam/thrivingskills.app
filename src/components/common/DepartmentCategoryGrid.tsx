@@ -823,6 +823,7 @@ const styles = StyleSheet.create({
     width: '48.2%',
     height: 154,
     borderRadius: 18,
+    borderCurve: 'continuous',
     paddingVertical: 14,
     paddingHorizontal: 10,
     alignItems: 'center',
