@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { useLanguage } from '../../context/LanguageContext';
 import { triggerHaptic } from '../../utils/haptics';
 import { shape } from '../../theme/shapes';
 
@@ -23,16 +24,19 @@ export const PiPFloatingPlayer: React.FC<PiPFloatingPlayerProps> = ({
   title,
   currentTimeFormatted,
 }) => {
+  const { isBangla } = useLanguage();
   if (!visible) return null;
 
   return (
     <View style={styles.floatingContainer} pointerEvents="box-none">
       <View style={styles.card}>
-        {/* Top Header Row of PiP Card */}
+        {/* Top Header Row of Mini Controller */}
         <View style={styles.headerRow}>
           <View style={styles.badgeRow}>
             <View style={styles.pipDot} />
-            <Text style={styles.pipBadgeText}>PiP Active</Text>
+            <Text style={styles.pipBadgeText}>
+              {isBangla ? 'মিনি কন্ট্রোলার' : 'Mini Controller'}
+            </Text>
           </View>
           <View style={styles.windowControls}>
             <TouchableOpacity
@@ -43,7 +47,7 @@ export const PiPFloatingPlayer: React.FC<PiPFloatingPlayerProps> = ({
                 onMaximize();
               }}
               accessibilityRole="button"
-              accessibilityLabel="Maximize player"
+              accessibilityLabel={isBangla ? 'প্লেয়ার বড় করুন' : 'Expand player'}
             >
               <Ionicons name="expand" size={15} color="#FFFFFF" />
             </TouchableOpacity>
@@ -55,22 +59,28 @@ export const PiPFloatingPlayer: React.FC<PiPFloatingPlayerProps> = ({
                 onClose();
               }}
               accessibilityRole="button"
-              accessibilityLabel="Close PiP player"
+              accessibilityLabel={isBangla ? 'মিনি কন্ট্রোলার বন্ধ করুন' : 'Close mini controller'}
             >
               <Ionicons name="close" size={15} color="#FFFFFF" />
             </TouchableOpacity>
           </View>
         </View>
 
-        {/* Video simulation preview box */}
+        {/* Compact audio/playback controller body (does not render a live video frame) */}
         <TouchableOpacity
           style={styles.previewBox}
           activeOpacity={0.9}
           onPress={onMaximize}
           accessibilityRole="button"
-          accessibilityLabel={`Maximize player for ${title}`}
+          accessibilityLabel={
+            isBangla ? `${title}-এর প্লেয়ার বড় করুন` : `Return to player for ${title}`
+          }
         >
-          <Ionicons name="tv-outline" size={24} color="#FFFFFF" />
+          <Ionicons
+            name={isPlaying ? 'volume-high-outline' : 'pause-circle-outline'}
+            size={24}
+            color="#FFFFFF"
+          />
           <Text style={styles.previewTitle} numberOfLines={1}>
             {title}
           </Text>
@@ -85,7 +95,15 @@ export const PiPFloatingPlayer: React.FC<PiPFloatingPlayerProps> = ({
               onTogglePlay();
             }}
             accessibilityRole="button"
-            accessibilityLabel={isPlaying ? 'Pause video' : 'Play video'}
+            accessibilityLabel={
+              isPlaying
+                ? isBangla
+                  ? 'ভিডিও বিরতি দিন'
+                  : 'Pause lesson'
+                : isBangla
+                  ? 'ভিডিও চালু করুন'
+                  : 'Play lesson'
+            }
           >
             <Ionicons name={isPlaying ? 'pause' : 'play'} size={14} color="#FFFFFF" />
           </TouchableOpacity>
