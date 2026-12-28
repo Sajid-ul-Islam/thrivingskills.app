@@ -339,11 +339,14 @@ export function useProfileScreenState(onNavigateTab: (tab: any) => void) {
           type: 'info',
         });
       } catch {
-        Alert.alert(
-          isBangla ? 'ত্রুটি' : 'Error',
-          err?.message ||
-            (isBangla ? 'প্রোফাইল সংরক্ষণ ব্যর্থ হয়েছে।' : 'Failed to save profile. Please try again.')
-        );
+        showToast({
+          type: 'error',
+          message:
+            err?.message ||
+            (isBangla
+              ? 'প্রোফাইল সংরক্ষণ ব্যর্থ হয়েছে।'
+              : 'Failed to save profile. Please try again.'),
+        });
       }
     } finally {
       setIsSavingProfile(false);
@@ -352,28 +355,30 @@ export function useProfileScreenState(onNavigateTab: (tab: any) => void) {
 
   const handleChangePassword = async () => {
     if (!currentPass || !newPass || !confirmPass) {
-      Alert.alert(
-        isBangla ? 'অসম্পূর্ণ ফর্ম' : 'Incomplete Form',
-        isBangla ? 'অনুগ্রহ করে সকল পাসওয়ার্ড ঘর পূরণ করুন।' : 'Please fill in all password fields.'
-      );
+      showToast({
+        type: 'warning',
+        message: isBangla
+          ? 'অনুগ্রহ করে সকল পাসওয়ার্ড ঘর পূরণ করুন।'
+          : 'Please fill in all password fields.',
+      });
       return;
     }
     if (newPass !== confirmPass) {
-      Alert.alert(
-        isBangla ? 'পাসওয়ার্ড মেলেনি' : 'Mismatch',
-        isBangla
+      showToast({
+        type: 'warning',
+        message: isBangla
           ? 'নতুন পাসওয়ার্ড ও নিশ্চিতকরণ পাসওয়ার্ড মেলেনি।'
-          : 'New password and confirm password do not match.'
-      );
+          : 'New password and confirm password do not match.',
+      });
       return;
     }
     if (newPass.length < 12) {
-      Alert.alert(
-        isBangla ? 'নিরাপত্তা বার্তা' : 'Security Notice',
-        isBangla
+      showToast({
+        type: 'warning',
+        message: isBangla
           ? 'ওয়েবসাইটের নির্দেশিকা অনুসারে পাসওয়ার্ড কমপক্ষে ১২ অক্ষরের হতে হবে।'
-          : 'The password should be at least twelve characters long as required by the website.'
-      );
+          : 'The password should be at least twelve characters long as required by the website.',
+      });
       return;
     }
     if (!isAuthenticated) {
@@ -393,13 +398,14 @@ export function useProfileScreenState(onNavigateTab: (tab: any) => void) {
       setNewPass('');
       setConfirmPass('');
       setChangePasswordModalVisible(false);
-      Alert.alert(
-        isBangla ? 'পাসওয়ার্ড পরিবর্তিত হয়েছে!' : 'Password Changed!',
-        res.message ||
+      showToast({
+        type: 'success',
+        message:
+          res.message ||
           (isBangla
             ? 'আপনার অ্যাকাউন্টের পাসওয়ার্ড সফলভাবে আপডেট করা হয়েছে।'
-            : 'Your account credentials have been updated successfully.')
-      );
+            : 'Your account credentials have been updated successfully.'),
+      });
     } catch (err: any) {
       const msg = err?.message || '';
       if (
@@ -407,20 +413,21 @@ export function useProfileScreenState(onNavigateTab: (tab: any) => void) {
         err?.code === 'rest_user_incorrect_password' ||
         err?.data?.code === 'rest_user_incorrect_password'
       ) {
-        Alert.alert(
-          isBangla ? 'ভুল বর্তমান পাসওয়ার্ড' : 'Incorrect Current Password',
-          isBangla
+        showToast({
+          type: 'error',
+          message: isBangla
             ? 'আপনার বর্তমান পাসওয়ার্ডটি সঠিক নয়। অনুগ্রহ করে পুনরায় চেক করুন।'
-            : 'Your current password is incorrect. Please check and try again.'
-        );
+            : 'Your current password is incorrect. Please check and try again.',
+        });
       } else {
-        Alert.alert(
-          isBangla ? 'ত্রুটি' : 'Error',
-          msg ||
+        showToast({
+          type: 'error',
+          message:
+            msg ||
             (isBangla
               ? 'পাসওয়ার্ড পরিবর্তন ব্যর্থ হয়েছে।'
-              : 'Failed to change password. Please try again.')
-        );
+              : 'Failed to change password. Please try again.'),
+        });
       }
     } finally {
       setIsChangingPass(false);

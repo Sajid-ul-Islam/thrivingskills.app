@@ -244,12 +244,12 @@ export function usePaymentCheckout({
     if (!validateBillingDetails()) {
       setIsEditingDetails(true);
       triggerHaptic('error');
-      Alert.alert(
-        isBangla ? 'আবশ্যক তথ্য অসম্পূর্ণ' : 'Required Fields Missing',
-        isBangla
+      showToast({
+        type: 'warning',
+        message: isBangla
           ? 'অনুগ্রহ করে লাল চিহ্নিত সকল আবশ্যক তথ্য প্রদান করুন ও শর্তাবলী গ্রহণ করুন।'
-          : 'Please fill in all required fields and agree to the terms to place your order.'
-      );
+          : 'Please fill in all required fields and agree to the terms to place your order.',
+      });
       return;
     }
 
@@ -296,10 +296,12 @@ export function usePaymentCheckout({
       if (!isMountedRef.current || isCancelledRef.current) return;
       setCheckoutWebUrl(resolvedCheckoutUrl);
     } catch (err: any) {
-      Alert.alert(
-        isBangla ? 'ত্রুটি' : 'Checkout Error',
-        err?.message || (isBangla ? 'অর্ডার প্রক্রিয়া শুরু করা যায়নি।' : 'Could not initiate checkout.')
-      );
+      showToast({
+        type: 'error',
+        message:
+          err?.message ||
+          (isBangla ? 'অর্ডার প্রক্রিয়া শুরু করা যায়নি।' : 'Could not initiate checkout.'),
+      });
     } finally {
       if (isMountedRef.current) {
         setIsPlacingOrder(false);
