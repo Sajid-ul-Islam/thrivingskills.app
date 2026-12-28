@@ -230,19 +230,6 @@ export const MyLearningScreen: React.FC<MyLearningScreenProps> = ({
           />
         </View>
 
-        <LearnPressStatsGrid
-          stats={state.lpStats}
-          activeFilter={
-            (['all', 'in-progress', 'finished', 'passed', 'failed'].includes(activeTab)
-              ? activeTab
-              : 'all') as LearnPressCourseFilter
-          }
-          onSelectFilter={(filter) => setActiveTab(filter as TabMode)}
-          colors={colors}
-          isBangla={isBangla}
-          isDark={isDark}
-        />
-
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
