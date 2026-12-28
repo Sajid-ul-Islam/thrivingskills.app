@@ -139,25 +139,11 @@ export const BottomDrawerLeftAction: React.FC<BottomDrawerLeftActionProps> = ({
     );
   }
 
-  if (!onMinimize) return null;
-
-  return (
-    <TouchableOpacity
-      onPress={() => {
-        triggerHaptic('light');
-        onMinimize();
-      }}
-      style={[
-        styles.headerActionBtn,
-        { backgroundColor: isDark ? colors.surfaceSubtle : '#F1F5F9' },
-      ]}
-      hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-      accessibilityRole="button"
-      accessibilityLabel={minimizeLabel || (isBangla ? 'ড্রয়ার মিনিমাইজ করুন' : 'Minimize drawer')}
-    >
-      <Ionicons name="chevron-down" size={20} color={colors.text} />
-    </TouchableOpacity>
-  );
+  // Avoid rendering a duplicate minimize (∨) button alongside the modal's close (×) button;
+  // swipe-down via BottomDrawerGrabHandle and the × button already handle dismissal.
+  void onMinimize;
+  void minimizeLabel;
+  return null;
 };
 
 const styles = StyleSheet.create({

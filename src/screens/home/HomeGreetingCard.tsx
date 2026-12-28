@@ -42,7 +42,6 @@ export const HomeGreetingCard: React.FC<HomeGreetingCardProps> = ({
   avatarError,
   setAvatarError,
   setAuthModalVisible,
-  subscriptionTier,
   streakDays,
   dailyMinutesSpent,
   dailyTargetMinutes,
@@ -108,21 +107,6 @@ export const HomeGreetingCard: React.FC<HomeGreetingCardProps> = ({
     </SpringPressable>
   );
 
-  const renderProBadge = () =>
-    subscriptionTier === 'pro' || subscriptionTier === 'enterprise' ? (
-      <View
-        style={[
-          styles.proBadge,
-          { backgroundColor: isDark ? 'rgba(227, 66, 52, 0.16)' : '#FEE2E2' },
-        ]}
-      >
-        <Ionicons name="star" size={10} color="#E34234" />
-        <Text style={[styles.proBadgeText, { color: '#E34234' }]}>
-          {subscriptionTier.toUpperCase()}
-        </Text>
-      </View>
-    ) : null;
-
   const showGoalAlert = (title: string) => {
     triggerHaptic('light');
     Alert.alert(
@@ -169,7 +153,6 @@ export const HomeGreetingCard: React.FC<HomeGreetingCardProps> = ({
                 <Text style={[styles.salutationText, { color: colors.textMuted }]}>
                   {greetingInfo.salutation}
                 </Text>
-                {renderProBadge()}
               </View>
               <Text style={[styles.tabletGreetingTitle, { color: colors.text }]} numberOfLines={1}>
                 {learnerDisplayName}
@@ -272,7 +255,6 @@ export const HomeGreetingCard: React.FC<HomeGreetingCardProps> = ({
                 <Text style={[styles.salutationText, { color: colors.textMuted }]}>
                   {greetingInfo.salutation}
                 </Text>
-                {renderProBadge()}
               </View>
               <Text style={[styles.greetingTitle, { color: colors.text }]} numberOfLines={1}>
                 {learnerDisplayName}

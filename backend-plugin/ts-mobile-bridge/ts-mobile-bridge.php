@@ -1240,11 +1240,71 @@ class TSMB_Rest_API
     public static function init(): void
     {
         add_action('rest_api_init', [__CLASS__, 'register_routes']);
+        add_filter('rest_pre_dispatch', [__CLASS__, 'handle_localhost_cors_preflight'], 10, 3);
+        add_filter('rest_pre_serve_request', [__CLASS__, 'send_localhost_cors_headers'], 15, 4);
         add_action('template_redirect', [__CLASS__, 'maybe_serve_certificate_verification'], 2);
         add_action('save_post_lp_course', [__CLASS__, 'clear_feed_cache']);
         add_filter('rest_request_before_callbacks', [__CLASS__, 'guard_learnpress_paid_enroll'], 10, 3);
         add_filter('learn_press_user_can_enroll_course', [__CLASS__, 'filter_learnpress_can_enroll_course'], 10, 3);
         add_filter('learn-press/user/can-enroll/course', [__CLASS__, 'filter_learnpress_can_enroll_course'], 10, 3);
+    }
+
+    private static function get_allowed_localhost_origin(): string
+    {
+        $is_enabled = (defined('TSMB_ALLOW_LOCALHOST_CORS') && TSMB_ALLOW_LOCALHOST_CORS)
+            || (defined('WP_DEBUG') && WP_DEBUG);
+        if (!$is_enabled) {
+            return '';
+        }
+
+        $origin = isset($_SERVER['HTTP_ORIGIN']) ? trim((string) wp_unslash($_SERVER['HTTP_ORIGIN'])) : '';
+        if ($origin !== '' && preg_match('#^https?://(?:localhost|127\.0\.0\.1)(?::\d{1,5})?$#i', $origin)) {
+            return $origin;
+        }
+        return '';
+    }
+
+    /**
+     * Responds to CORS preflight OPTIONS requests from local Expo Web dev servers.
+     *
+     * @param mixed           $result
+     * @param WP_REST_Server  $server
+     * @param WP_REST_Request $request
+     * @return mixed
+     */
+    public static function handle_localhost_cors_preflight($result, $server, $request)
+    {
+        if (
+            $request instanceof WP_REST_Request
+            && strtoupper($request->get_method()) === 'OPTIONS'
+            && self::get_allowed_localhost_origin() !== ''
+        ) {
+            return new WP_REST_Response(null, 204);
+        }
+        return $result;
+    }
+
+    /**
+     * Sends CORS headers for localhost / 127.0.0.1 origins (Expo Web local development).
+     *
+     * @param bool             $served
+     * @param WP_HTTP_Response $result
+     * @param WP_REST_Request  $request
+     * @param WP_REST_Server   $server
+     * @return bool
+     */
+    public static function send_localhost_cors_headers($served, $result, $request, $server)
+    {
+        $origin = self::get_allowed_localhost_origin();
+        if ($origin !== '' && !headers_sent()) {
+            header('Access-Control-Allow-Origin: ' . $origin);
+            header('Vary: Origin', false);
+            header('Access-Control-Allow-Credentials: true');
+            header('Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS');
+            header('Access-Control-Allow-Headers: Authorization, Content-Type, X-WP-Nonce, X-Requested-With, Accept, Origin');
+            header('Access-Control-Max-Age: 600');
+        }
+        return $served;
     }
 
     public static function register_routes(): void
