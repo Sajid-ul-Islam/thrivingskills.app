@@ -65,7 +65,6 @@ export const ScrollToTopPill: React.FC<ScrollToTopPillProps> = ({
       pointerEvents={visible ? 'auto' : 'none'}
       style={[
         styles.container,
-        alignment === 'right' ? { alignSelf: 'flex-end', right: 16 } : null,
         {
           bottom: bottomOffset,
           opacity: anim,
@@ -102,7 +101,9 @@ export const ScrollToTopPill: React.FC<ScrollToTopPillProps> = ({
 const styles = StyleSheet.create({
   container: {
     position: 'absolute',
-    alignSelf: 'center',
+    left: 0,
+    right: 0,
+    alignItems: 'center',
     zIndex: 90,
     elevation: 8,
   },
