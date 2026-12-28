@@ -374,6 +374,7 @@ export const CategoryCoursesModal: React.FC<CategoryCoursesModalProps> = ({
                   }}
                   accessibilityRole="tab"
                   accessibilityState={{ selected }}
+                  accessibilityLabel={label}
                 >
                   <Text
                     style={[

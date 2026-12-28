@@ -529,6 +529,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <TouchableOpacity
                     accessibilityRole="tab"
                     accessibilityState={{ selected: state.mode === 'login' }}
+                    accessibilityLabel={isBangla ? 'সাইন ইন ট্যাব' : 'Sign In tab'}
                     style={[
                       styles.tabSwitchItem,
                       state.mode === 'login' && [
@@ -559,6 +560,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <TouchableOpacity
                     accessibilityRole="tab"
                     accessibilityState={{ selected: state.mode === 'register' }}
+                    accessibilityLabel={isBangla ? 'রেজিস্ট্রেশন ট্যাব' : 'Register tab'}
                     style={[
                       styles.tabSwitchItem,
                       state.mode === 'register' && [
@@ -794,6 +796,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           onPress={() => state.setShowNewPassword(!state.showNewPassword)}
                           style={styles.eyeButton}
                           accessibilityRole="button"
+                          accessibilityLabel={
+                            state.showNewPassword ? 'Hide new password' : 'Show new password'
+                          }
                         >
                           <Ionicons
                             name={state.showNewPassword ? 'eye-off-outline' : 'eye-outline'}
@@ -916,6 +921,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       disabled={state.isSettingPassword}
                       activeOpacity={0.88}
                       accessibilityRole="button"
+                      accessibilityLabel="Save Password and Sign In"
                     >
                       {state.isSettingPassword ? (
                         <ActivityIndicator color="#FFFFFF" size="small" />
@@ -942,6 +948,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                         state.setInfoMessage(null);
                       }}
                       accessibilityRole="button"
+                      accessibilityLabel="Back to Sign In"
                     >
                       <Ionicons name="arrow-back" size={16} color={colors.primary} />
                       <Text style={[styles.backToLoginText, { color: colors.primary }]}>

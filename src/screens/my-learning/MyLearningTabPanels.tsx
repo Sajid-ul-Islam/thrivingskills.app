@@ -403,6 +403,9 @@ export const HistoryTabPanel: React.FC<{
               style={[styles.resumeBtn, { backgroundColor: colors.primary, marginTop: 10 }]}
               onPress={() => onNavigateToLesson(item.course.id, item.lesson?.id || '')}
               accessibilityRole="button"
+              accessibilityLabel={
+                isBangla ? `${item.course.title} চালিয়ে যান` : `Resume ${item.course.title}`
+              }
             >
               <Ionicons name="play" size={14} color={colors.onPrimary} />
               <Text style={[styles.resumeBtnText, { color: colors.onPrimary }]}>
@@ -469,6 +472,12 @@ export const CertificatesTabPanel: React.FC<{
                 shadowColor: colors.cardShadow,
               },
             ]}
+            accessibilityRole="button"
+            accessibilityLabel={
+              isReviewed
+                ? `${cert.courseTitle} certificate`
+                : `Review course to unlock ${cert.courseTitle} certificate`
+            }
             onPress={() => {
               if (!isReviewed) {
                 const targetCourse = courses.find((c) => c.id === cert.courseId);
@@ -485,7 +494,6 @@ export const CertificatesTabPanel: React.FC<{
               }
             }}
             activeOpacity={0.85}
-            accessibilityRole="button"
           >
             <View
               style={[
@@ -597,6 +605,9 @@ export const SavedTabPanel: React.FC<{
             }}
             onPress={onOpenYouTube}
             accessibilityRole="button"
+            accessibilityLabel={
+              isBangla ? 'ইউটিউব মাস্টারক্লাস ব্রাউজ করুন' : 'Browse YouTube Masterclasses'
+            }
           >
             <Ionicons name="logo-youtube" size={16} color="#FFFFFF" />
             <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 13 }}>
@@ -649,6 +660,9 @@ export const SavedTabPanel: React.FC<{
               onPress={() => onNavigateToCourse(course.id)}
               activeOpacity={0.85}
               accessibilityRole="button"
+              accessibilityLabel={
+                isBangla ? `${course.title} কোর্স খুলুন` : `Open saved course ${course.title}`
+              }
             >
               <Image
                 source={getSafeImageSource(course.thumbnail)}

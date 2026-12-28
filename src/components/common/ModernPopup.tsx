@@ -195,6 +195,8 @@ export const ModernPopup: React.FC<ModernPopupProps> = ({ popup, onDismiss }) =>
           style={StyleSheet.absoluteFill}
           activeOpacity={1}
           onPress={handleCancel}
+          accessibilityRole="button"
+          accessibilityLabel="Dismiss dialog"
         />
 
         <Animated.View

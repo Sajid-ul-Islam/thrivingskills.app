@@ -144,6 +144,7 @@ export const AuthLoginForm: React.FC<Props> = ({
         }}
         style={styles.forgotPasswordTouch}
         accessibilityRole="button"
+        accessibilityLabel="Have a verification link? Enter code"
       >
         <Text style={[styles.forgotPasswordText, { color: colors.primary }]}>
           Have a verification link?
@@ -158,6 +159,7 @@ export const AuthLoginForm: React.FC<Props> = ({
         }}
         style={styles.forgotPasswordTouch}
         accessibilityRole="button"
+        accessibilityLabel="Forgot Password"
       >
         <Text style={[styles.forgotPasswordText, { color: colors.primary }]}>Forgot Password?</Text>
       </TouchableOpacity>
@@ -169,6 +171,7 @@ export const AuthLoginForm: React.FC<Props> = ({
       disabled={isLoading}
       activeOpacity={0.88}
       accessibilityRole="button"
+      accessibilityLabel="Sign In with Credentials"
     >
       {isLoading ? (
         <ActivityIndicator color="#FFFFFF" size="small" />

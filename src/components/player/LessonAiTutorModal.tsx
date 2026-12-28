@@ -602,6 +602,7 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
                       }}
                       accessibilityRole="button"
                       accessibilityState={{ selected: active }}
+                      accessibilityLabel={`Select ${item.label} AI provider`}
                     >
                       <Text
                         style={[

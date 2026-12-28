@@ -85,7 +85,7 @@ export const ModernSnackbar: React.FC<ModernSnackbarProps> = ({
       Animated.timing(progressAnim, {
         toValue: 0,
         duration: snackbarDurationMs,
-        useNativeDriver: false,
+        useNativeDriver: true,
       }).start();
     }
   }, [
@@ -145,10 +145,9 @@ export const ModernSnackbar: React.FC<ModernSnackbarProps> = ({
               style={[
                 styles.progressBarFill,
                 {
-                  width: progressAnim.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: ['0%', '100%'],
-                  }),
+                  width: '100%',
+                  transformOrigin: 'left',
+                  transform: [{ scaleX: progressAnim }],
                 },
               ]}
             />

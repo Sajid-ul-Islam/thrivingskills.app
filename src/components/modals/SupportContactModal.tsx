@@ -350,6 +350,7 @@ export const SupportContactModal: React.FC<SupportContactModalProps> = ({
                     }}
                     accessibilityRole="button"
                     accessibilityState={{ selected: isSelected }}
+                    accessibilityLabel={topic.label}
                   >
                     <Ionicons
                       name={topic.icon as any}

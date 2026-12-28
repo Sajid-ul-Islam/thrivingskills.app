@@ -474,6 +474,7 @@ export const CoursesScreen: React.FC<CoursesScreenProps> = React.memo(function C
                 onPress={chip.onPress}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: chip.selected }}
+                accessibilityLabel={chip.label}
                 hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
               >
                 <Ionicons
@@ -516,6 +517,7 @@ export const CoursesScreen: React.FC<CoursesScreenProps> = React.memo(function C
                   handlePriceFilterSelect('all');
                 }}
                 accessibilityRole="button"
+                accessibilityLabel={isBangla ? 'সকল ফিল্টার মুছুন' : 'Clear all quick filters'}
                 hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
               >
                 <Ionicons name="close-circle" size={12} color="#E34234" />

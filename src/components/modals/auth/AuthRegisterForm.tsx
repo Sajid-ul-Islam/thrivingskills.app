@@ -391,6 +391,7 @@ export const AuthRegisterForm: React.FC<Props> = ({
           setInfoMessage(null);
         }}
         accessibilityRole="button"
+        accessibilityLabel={isBangla ? 'সাইন ইন করুন' : 'Sign In'}
       >
         <Text style={[styles.switchActionText, { color: colors.primary }]}>
           {isBangla ? ' সাইন ইন করুন' : ' Sign In'}
@@ -405,6 +406,11 @@ export const AuthRegisterForm: React.FC<Props> = ({
           setErrorMessage(null);
         }}
         accessibilityRole="button"
+        accessibilityLabel={
+          isBangla
+            ? 'ইমেইল ভেরিফিকেশন বা পাসওয়ার্ড রিসেট লিংক লিখুন'
+            : 'Have a verification or reset link? Enter here'
+        }
       >
         <Text style={{ fontSize: 12, color: colors.textMuted, textDecorationLine: 'underline' }}>
           {isBangla

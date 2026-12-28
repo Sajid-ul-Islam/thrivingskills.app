@@ -95,6 +95,7 @@ export const AuthForgotPasswordForm: React.FC<Props> = ({
         setInfoMessage(null);
       }}
       accessibilityRole="button"
+      accessibilityLabel="Back to Sign In"
     >
       <Ionicons name="arrow-back" size={16} color={colors.primary} />
       <Text style={[styles.backToLoginText, { color: colors.primary }]}>Back to Sign In</Text>

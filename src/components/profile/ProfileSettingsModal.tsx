@@ -302,6 +302,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                     }}
                     accessibilityRole="tab"
                     accessibilityState={{ selected: isActive }}
+                    accessibilityLabel={tab.label}
                   >
                     <Text
                       style={[

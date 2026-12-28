@@ -119,12 +119,12 @@ export const ModernBanner: React.FC<ModernBannerProps> = ({
           toValue: 1,
           friction: 8,
           tension: 100,
-          useNativeDriver: false,
+          useNativeDriver: true,
         }),
         Animated.timing(opacityAnim, {
           toValue: 1,
           duration: 200,
-          useNativeDriver: false,
+          useNativeDriver: true,
         }),
       ]).start();
     } else {
@@ -132,12 +132,12 @@ export const ModernBanner: React.FC<ModernBannerProps> = ({
         Animated.timing(heightAnim, {
           toValue: 0,
           duration: 180,
-          useNativeDriver: false,
+          useNativeDriver: true,
         }),
         Animated.timing(opacityAnim, {
           toValue: 0,
           duration: 150,
-          useNativeDriver: false,
+          useNativeDriver: true,
         }),
       ]).start();
     }
@@ -154,7 +154,7 @@ export const ModernBanner: React.FC<ModernBannerProps> = ({
     Animated.timing(opacityAnim, {
       toValue: 0,
       duration: 150,
-      useNativeDriver: false,
+      useNativeDriver: true,
     }).start(({ finished }) => {
       if (finished) onDismiss();
     });

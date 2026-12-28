@@ -325,6 +325,7 @@ export const InstructorsModal: React.FC<InstructorsModalProps> = ({
                 ],
               ]}
               accessibilityRole="button"
+              accessibilityLabel={isBangla ? 'সকল ইন্সট্রাক্টর' : `All instructors (${counts.all})`}
             >
               <Text
                 style={[
@@ -353,6 +354,9 @@ export const InstructorsModal: React.FC<InstructorsModalProps> = ({
                 ],
               ]}
               accessibilityRole="button"
+              accessibilityLabel={
+                isBangla ? 'ফাউন্ডার্স ও টিম' : `Founders and Team (${counts.leadership})`
+              }
             >
               <Text
                 style={[
@@ -385,6 +389,7 @@ export const InstructorsModal: React.FC<InstructorsModalProps> = ({
                 ],
               ]}
               accessibilityRole="button"
+              accessibilityLabel={isBangla ? 'ফ্যাকাল্টি' : `Faculty (${counts.faculty})`}
             >
               <Text
                 style={[

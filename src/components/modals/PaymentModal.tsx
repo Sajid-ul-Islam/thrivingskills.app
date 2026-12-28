@@ -402,6 +402,9 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                     }}
                     accessibilityRole="tab"
                     accessibilityState={{ selected: isActive }}
+                    accessibilityLabel={
+                      tabKey === 'checkout' ? 'Checkout tab' : 'Sync enrollment tab'
+                    }
                   >
                     <Ionicons
                       name={tabKey === 'checkout' ? 'card-outline' : 'sync-outline'}

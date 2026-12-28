@@ -397,6 +397,11 @@ export const AuthRegisterSuccessView: React.FC<Props> = ({
               onSwitchToSetPassword();
             }}
             accessibilityRole="button"
+            accessibilityLabel={
+              isBangla
+                ? 'ইমেইল লিংক কপি করেছেন? এখানে পেস্ট করুন'
+                : 'Have a link from email? Enter key here'
+            }
           >
             <Text style={[styles.keyEntryLinkText, { color: colors.textMuted }]}>
               {isBangla

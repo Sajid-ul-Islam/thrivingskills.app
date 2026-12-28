@@ -473,6 +473,7 @@ export const LocalSearchModal: React.FC<LocalSearchModalProps> = ({
                     ]}
                     accessibilityRole="button"
                     accessibilityState={{ selected: isSelected }}
+                    accessibilityLabel={`Filter by ${f.label}`}
                   >
                     <Text
                       style={[

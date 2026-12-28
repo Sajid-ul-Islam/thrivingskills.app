@@ -312,6 +312,7 @@ export const MandatoryReviewModal: React.FC<MandatoryReviewModalProps> = ({
               onPress={handleSubmit}
               disabled={isSubmitting}
               accessibilityRole="button"
+              accessibilityLabel="Submit course review"
               activeOpacity={0.85}
             >
               {isSubmitting ? (

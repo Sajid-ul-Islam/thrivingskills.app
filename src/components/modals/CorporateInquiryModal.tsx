@@ -379,6 +379,7 @@ export const CorporateInquiryModal: React.FC<CorporateInquiryModalProps> = ({
                   style={[styles.doneBtn, { backgroundColor: colors.primary }]}
                   onPress={handleResetAndClose}
                   accessibilityRole="button"
+                  accessibilityLabel="Done and close corporate inquiry"
                 >
                   <Text style={[typography.button, { color: colors.onPrimary }]}>Done</Text>
                 </TouchableOpacity>
@@ -411,6 +412,7 @@ export const CorporateInquiryModal: React.FC<CorporateInquiryModalProps> = ({
                         }}
                         accessibilityRole="radio"
                         accessibilityState={{ selected: isSelected }}
+                        accessibilityLabel={`${serv.label}: ${serv.desc}`}
                       >
                         <View
                           style={[
@@ -448,6 +450,7 @@ export const CorporateInquiryModal: React.FC<CorporateInquiryModalProps> = ({
                     setStep(2);
                   }}
                   accessibilityRole="button"
+                  accessibilityLabel="Continue to contact info"
                 >
                   <Text style={[typography.button, { color: colors.onPrimary }]}>
                     Continue to Contact Info
@@ -580,6 +583,7 @@ export const CorporateInquiryModal: React.FC<CorporateInquiryModalProps> = ({
                       setStep(1);
                     }}
                     accessibilityRole="button"
+                    accessibilityLabel="Back to solution selection"
                   >
                     <Ionicons name="arrow-back" size={16} color={colors.text} />
                     <Text style={[typography.button, { color: colors.text }]}>Back</Text>
@@ -589,6 +593,7 @@ export const CorporateInquiryModal: React.FC<CorporateInquiryModalProps> = ({
                     style={[styles.nextBtn, { backgroundColor: colors.primary }]}
                     onPress={handleNextFromStep2}
                     accessibilityRole="button"
+                    accessibilityLabel="Review inquiry details"
                   >
                     <Text style={[typography.button, { color: colors.onPrimary }]}>Review</Text>
                     <Ionicons name="arrow-forward" size={16} color={colors.onPrimary} />
@@ -620,6 +625,7 @@ export const CorporateInquiryModal: React.FC<CorporateInquiryModalProps> = ({
                           }}
                           accessibilityRole="radio"
                           accessibilityState={{ selected: active }}
+                          accessibilityLabel={`Team size ${size}`}
                         >
                           <Text
                             style={[
@@ -742,6 +748,7 @@ export const CorporateInquiryModal: React.FC<CorporateInquiryModalProps> = ({
                       setStep(2);
                     }}
                     accessibilityRole="button"
+                    accessibilityLabel="Edit contact info"
                   >
                     <Ionicons name="arrow-back" size={16} color={colors.text} />
                     <Text style={[typography.button, { color: colors.text }]}>Edit</Text>
@@ -752,6 +759,7 @@ export const CorporateInquiryModal: React.FC<CorporateInquiryModalProps> = ({
                     onPress={handleSubmit}
                     disabled={isSubmitting}
                     accessibilityRole="button"
+                    accessibilityLabel="Submit corporate inquiry request"
                   >
                     {isSubmitting ? (
                       <ActivityIndicator size="small" color={colors.onPrimary} />
