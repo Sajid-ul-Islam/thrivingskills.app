@@ -171,8 +171,8 @@ export const IosActionNotificationPanel: React.FC<IosActionNotificationPanelProp
       case 'update':
         return {
           label: 'PLATFORM UPDATE',
-          bg: '#F0FDF4',
-          text: '#16A34A',
+          bg: '#E8EEF5',
+          text: '#102F53',
           icon: 'megaphone' as const,
         };
       default:

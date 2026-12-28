@@ -148,7 +148,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
       case 'recommendation':
         return { name: 'sparkles', color: '#102F53', bg: '#E8EEF5' };
       case 'update':
-        return { name: 'megaphone', color: '#047857', bg: '#DCFCE7' };
+        return { name: 'megaphone', color: '#102F53', bg: '#E8EEF5' };
       case 'assignment':
         return { name: 'calendar', color: '#1D4476', bg: '#EFF6FF' };
       case 'workshop':
