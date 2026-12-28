@@ -31,7 +31,8 @@
         "EXPO_PUBLIC_API_URL": "https://staging.thrivingskill.com/wp-json",
         "EXPO_PUBLIC_SITE_URL": "https://staging.thrivingskill.com",
         "EXPO_PUBLIC_WP_ADMIN_URL": "https://staging.thrivingskill.com/wp-admin/",
-        "EXPO_PUBLIC_DEFAULT_ENVIRONMENT": "staging"
+        "EXPO_PUBLIC_DEFAULT_ENVIRONMENT": "staging",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       }
     },
     "production": {
@@ -43,7 +44,8 @@
         "EXPO_PUBLIC_API_URL": "https://thrivingskill.com/wp-json",
         "EXPO_PUBLIC_SITE_URL": "https://thrivingskill.com",
         "EXPO_PUBLIC_WP_ADMIN_URL": "https://thrivingskill.com/wp-admin/",
-        "EXPO_PUBLIC_DEFAULT_ENVIRONMENT": "production"
+        "EXPO_PUBLIC_DEFAULT_ENVIRONMENT": "production",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       }
     },
     "production-apk": {
