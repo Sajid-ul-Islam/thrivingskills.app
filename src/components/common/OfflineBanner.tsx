@@ -62,9 +62,7 @@ export const OfflineBanner: React.FC<OfflineBannerProps> = ({ onRetry, onOpenOff
             {isBangla ? 'অফলাইন মোড' : 'Offline Mode'}
           </Text>
           <Text style={[typography.caption, { color: subtitleColor }]} numberOfLines={1}>
-            {isBangla
-              ? 'ক্যাশ করা কোর্স ও সেভড লেসন'
-              : 'Cached courses & saved lessons'}
+            {isBangla ? 'ক্যাশ করা কোর্স ও সেভড লেসন' : 'Cached courses & saved lessons'}
           </Text>
         </View>
       </View>

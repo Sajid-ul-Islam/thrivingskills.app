@@ -160,11 +160,7 @@ export const HomeQuickNavPills: React.FC<HomeQuickNavPillsProps> = ({
                   style={[
                     styles.badgeText,
                     {
-                      color: item.badgeColor
-                        ? '#E34234'
-                        : isDark
-                          ? '#E2E8F0'
-                          : colors.primary,
+                      color: item.badgeColor ? '#E34234' : isDark ? '#E2E8F0' : colors.primary,
                     },
                   ]}
                 >
