@@ -10,6 +10,8 @@ import {
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { WebView } from 'react-native-webview';
+import * as ScreenOrientation from 'expo-screen-orientation';
+import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useFeedbackActions } from '../../context/FeedbackContext';
@@ -172,6 +174,33 @@ export const LessonVideoContainer: React.FC<LessonVideoContainerProps> = ({
   useEffect(() => {
     setVideoAspectRatio(null);
   }, [currentLesson.id, activeVideoUrl]);
+
+  // Real OS orientation locking when entering/exiting fullscreen on native devices
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    if (isFullscreen) {
+      ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE).catch(() => {});
+    } else {
+      ScreenOrientation.unlockAsync().catch(() => {});
+    }
+    return () => {
+      ScreenOrientation.unlockAsync().catch(() => {});
+    };
+  }, [isFullscreen]);
+
+  // Keep screen awake while actively watching video (skip in audio-only Commute Mode)
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    const KEEP_AWAKE_TAG = 'ts-lesson-video-player';
+    if (isPlaying && !isCommuteMode && effectiveHasVideo && canPlayVideo) {
+      activateKeepAwakeAsync(KEEP_AWAKE_TAG).catch(() => {});
+    } else {
+      deactivateKeepAwake(KEEP_AWAKE_TAG).catch(() => {});
+    }
+    return () => {
+      deactivateKeepAwake(KEEP_AWAKE_TAG).catch(() => {});
+    };
+  }, [isPlaying, isCommuteMode, effectiveHasVideo, canPlayVideo]);
 
   useEffect(() => {
     hasPlayerReadyRef.current = false;

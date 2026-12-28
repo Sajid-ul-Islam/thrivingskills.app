@@ -15,7 +15,9 @@ This tracks the remaining video-rendering improvements that require **backend/ho
   - Unlocks native OS Picture-in-Picture, reliable background audio in Commute Mode, real offline downloads, hardware buffering, and `VideoPlayerGestureOverlay` controls through the existing `NativeMedia3Player.tsx` (`expo-video`) without a UI rewrite.
 - [ ] **Populate `_tsmb_transcript` post meta** on WordPress lessons so Skill Assistant and the Transcript tab receive real course audio/video transcripts.
 
+## Installed & Wired (Next Native Build Required)
+- [x] **Installed `expo-screen-orientation`** and wired OS landscape lock/unlock in `LessonVideoContainer.tsx` (plugin registered in `app.json`).
+- [x] **Installed `expo-keep-awake`** and wired wake-lock during active non-commute video playback in `LessonVideoContainer.tsx`.
+
 ## Future Native Binary Build
-- [ ] **Install `expo-screen-orientation`** (requires native rebuild) to replace the CSS-transform `forcedLandscapeFrame` rotation in `LessonVideoContainer.tsx` with real OS landscape orientation locking.
 - [ ] **Adaptive quality selection & caching** inside `NativeMedia3Player.tsx`: wire `streamQuality` to real HLS bitrate/track selection in `expo-video`.
-- [ ] **Keep screen awake during playback** (e.g., `expo-keep-awake`, requires native rebuild if not linked).

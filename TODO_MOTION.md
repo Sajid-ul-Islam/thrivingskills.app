@@ -13,9 +13,12 @@ Tracks items from the `emilkowalski/skills` (`animate-expo` + `improve-animation
 - [x] Added gentle upward rubber-band drag resistance (`dy * 0.12`) in `useBottomSheetDismiss.ts`.
 - [x] Unified `SlidingTabBarIndicator.tsx` onto the shared `useReducedMotion()` hook.
 
-## Deferred to Next Native Build
-- [ ] **ProMotion 120fps iOS flag:** Add `ios.infoPlist.CADisableMinimumFrameDurationOnPhone: true` in `app.json` and verify on a 120Hz device.
-- [ ] **Migrate `PanResponder` + core `Animated` to UI-thread `react-native-reanimated` + `react-native-gesture-handler`** (requires native rebuild + `GestureHandlerRootView` wrapper):
+## Installed & Configured (Next Native Build Required)
+- [x] **ProMotion 120fps iOS flag:** Added `ios.infoPlist.CADisableMinimumFrameDurationOnPhone: true` in `app.json`.
+- [x] **Installed `react-native-reanimated` (`4.7.1`) + `react-native-gesture-handler` (`~3.3.0`)** via `npx expo install` (`react-native-worklets` `0.13.4` present) and wrapped root `App.tsx` in `<GestureHandlerRootView>`.
+
+## Incremental Follow-up (After Next Native Build Ships)
+- [ ] Migrate `PanResponder` + core `Animated` incrementally to UI-thread `react-native-reanimated` + `react-native-gesture-handler`:
   - `src/hooks/useBottomSheetDismiss.ts`
   - `src/components/common/ActionToast.tsx`
   - `src/components/common/ModernSnackbar.tsx`

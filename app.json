@@ -17,7 +17,8 @@
       "infoPlist": {
         "UIBackgroundModes": [
           "audio"
-        ]
+        ],
+        "CADisableMinimumFrameDurationOnPhone": true
       }
     },
     "android": {
@@ -129,7 +130,8 @@
         }
       ],
       "expo-image",
-      "expo-sharing"
+      "expo-sharing",
+      "expo-screen-orientation"
     ],
     "extra": {
       "eas": {
