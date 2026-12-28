@@ -258,6 +258,8 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
               cacheEnabled={false}
               thirdPartyCookiesEnabled
               allowsBackForwardNavigationGestures
+              mixedContentMode="never"
+              setSupportMultipleWindows={false}
               originWhitelist={getCheckoutOriginWhitelist(Env.SITE_URL)}
             />
 

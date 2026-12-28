@@ -293,9 +293,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <WebView
               source={{ uri: `${Env.SITE_URL}/register/` }}
               style={[styles.webView, { backgroundColor: colors.background }]}
-              originWhitelist={['https://*']}
+              originWhitelist={
+                Env.currentEnvironment === 'production'
+                  ? [Env.SITE_URL || 'https://thrivingskill.com', 'https://www.thrivingskill.com']
+                  : [Env.SITE_URL || 'https://thrivingskill.com']
+              }
               allowFileAccess={false}
               allowUniversalAccessFromFileURLs={false}
+              mixedContentMode="never"
+              setSupportMultipleWindows={false}
               incognito={true}
               sharedCookiesEnabled={false}
               cacheEnabled={false}

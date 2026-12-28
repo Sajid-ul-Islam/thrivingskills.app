@@ -18,9 +18,9 @@ import kotlin.math.sqrt
  */
 class LiteRtModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaModule(reactContext) {
 
-  private var isInitialized = false
-  private var isGpuEnabled = false
-  private var initError: String? = null
+  @Volatile private var isInitialized = false
+  @Volatile private var isGpuEnabled = false
+  @Volatile private var initError: String? = null
 
   override fun getName(): String {
     return "LiteRtModule"

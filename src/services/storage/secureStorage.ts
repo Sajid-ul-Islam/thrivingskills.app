@@ -108,7 +108,7 @@ export class SecureStorageService {
           });
           // Remove plaintext token from disk
           await AsyncStorage.removeItem(LEGACY_ASYNC_TOKEN_KEY).catch(() => {});
-          console.log('[SecureStorage] Migrated legacy auth token to hardware-backed SecureStore.');
+          if (__DEV__) { console.log('[SecureStorage] Migrated legacy auth token to hardware-backed SecureStore.'); }
           return legacyToken;
         }
         if (legacyToken) {
@@ -125,7 +125,7 @@ export class SecureStorageService {
               await SecureStore.setItemAsync(SECURE_AUTH_TOKEN_KEY, userToken, {
                 keychainAccessible: SecureStore.WHEN_UNLOCKED,
               });
-              console.log('[SecureStorage] Extracted and secured token from stored user profile.');
+              if (__DEV__) { console.log('[SecureStorage] Extracted and secured token from stored user profile.'); }
               return userToken;
             }
           } catch {}

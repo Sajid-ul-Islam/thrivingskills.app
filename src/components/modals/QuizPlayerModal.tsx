@@ -284,7 +284,9 @@ export const QuizPlayerModal: React.FC<QuizPlayerModalProps> = ({
     }
     if (score >= 70 && quizId && isLiveLearnPressQuiz) {
       LessonsService.finishQuiz(quizId).catch((err) => {
-        console.log('[QuizPlayerModal] LearnPress background quiz sync:', err?.message || err);
+        if (__DEV__) {
+          console.log('[QuizPlayerModal] LearnPress background quiz sync:', err?.message || err);
+        }
       });
     }
   };

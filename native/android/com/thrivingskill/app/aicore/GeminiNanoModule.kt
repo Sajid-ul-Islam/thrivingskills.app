@@ -89,6 +89,8 @@ class GeminiNanoModule(reactContext: ReactApplicationContext) : ReactContextBase
           isModelReady = generativeModelInstance != null
           initStatusMessage = if (isModelReady) "Gemini Nano Active (On-Device AICore)" else "AICore Connected (Model Standby)"
           return@withContext true
+        } catch (e: kotlinx.coroutines.CancellationException) {
+          throw e
         } catch (e: Exception) {
           isAiCoreInitialized = true
           isModelReady = false
@@ -99,6 +101,8 @@ class GeminiNanoModule(reactContext: ReactApplicationContext) : ReactContextBase
         isModelReady = false
         initStatusMessage = "Google AI Edge AICore Library Ready"
       }
+    } catch (e: kotlinx.coroutines.CancellationException) {
+      throw e
     } catch (e: Exception) {
       isAiCoreInitialized = false
       isModelReady = false
