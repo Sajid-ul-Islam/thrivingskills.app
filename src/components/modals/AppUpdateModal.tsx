@@ -18,6 +18,7 @@ import { triggerHaptic } from '../../utils/haptics';
 import { typography, MIN_TOUCH_TARGET } from '../../theme/typography';
 import { shape } from '../../theme/shapes';
 import { APP_VERSION } from '../../config/appVersion';
+import { Env } from '../../config/env';
 import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
 import {
   BottomDrawerBackdrop,
@@ -123,7 +124,8 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({ visible, onClose
             <View style={styles.headerText}>
               <Text style={[styles.title, { color: colors.text }]}>App Updates</Text>
               <Text style={[styles.subtitle, { color: colors.textMuted }]}>
-                v{updateInfo.currentVersion} • Channel: {updateInfo.channel}
+                Version {updateInfo.currentVersion}
+                {__DEV__ || Env.isDeveloperModeUnlocked ? ` • Channel: ${updateInfo.channel}` : ''}
               </Text>
             </View>
             <TouchableOpacity
@@ -142,26 +144,38 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({ visible, onClose
             </TouchableOpacity>
           </View>
 
-          {/* Channel Info Capsule */}
-          <View
-            style={[
-              styles.channelBadgeRow,
-              { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
-            ]}
-          >
-            <View style={styles.channelBadgeItem}>
-              <Ionicons name="git-branch-outline" size={13} color={colors.primary} />
-              <Text style={[styles.channelBadgeText, { color: colors.text }]}>
-                EAS OTA Channel: <Text style={{ fontWeight: '700' }}>{updateInfo.channel}</Text>
-              </Text>
+          {/* Channel Info Capsule (Developer / QA only) */}
+          {(__DEV__ || Env.isDeveloperModeUnlocked) && (
+            <View
+              style={[
+                styles.channelBadgeRow,
+                { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
+              ]}
+            >
+              <View style={styles.channelBadgeItem}>
+                <Ionicons name="git-branch-outline" size={13} color={colors.primary} />
+                <Text style={[styles.channelBadgeText, { color: colors.text }]}>
+                  EAS OTA Channel: <Text style={{ fontWeight: '700' }}>{updateInfo.channel}</Text>
+                </Text>
+              </View>
+              <View style={[styles.channelBadgeItem, { flexShrink: 1, minWidth: 0 }]}>
+                <Ionicons name="layers-outline" size={13} color={colors.secondary} />
+                <Text
+                  selectable
+                  numberOfLines={1}
+                  ellipsizeMode="middle"
+                  style={[styles.channelBadgeText, { color: colors.text, flexShrink: 1 }]}
+                >
+                  Runtime:{' '}
+                  <Text style={{ fontWeight: '700', fontVariant: ['tabular-nums'] }}>
+                    {updateInfo.runtimeVersion && updateInfo.runtimeVersion.length > 14
+                      ? `${updateInfo.runtimeVersion.slice(0, 8)}…${updateInfo.runtimeVersion.slice(-4)}`
+                      : updateInfo.runtimeVersion}
+                  </Text>
+                </Text>
+              </View>
             </View>
-            <View style={styles.channelBadgeItem}>
-              <Ionicons name="layers-outline" size={13} color={colors.secondary} />
-              <Text style={[styles.channelBadgeText, { color: colors.text }]}>
-                Runtime: <Text style={{ fontWeight: '700' }}>{updateInfo.runtimeVersion}</Text>
-              </Text>
-            </View>
-          </View>
+          )}
 
           {/* State card */}
           {updateReady ? (
@@ -172,10 +186,10 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({ visible, onClose
               ]}
             >
               <Ionicons name="checkmark-circle" size={40} color={colors.success} />
-              <Text style={[styles.stateTitle, { color: colors.success }]}>OTA Update Ready!</Text>
+              <Text style={[styles.stateTitle, { color: colors.success }]}>Update Ready!</Text>
               <Text style={[styles.stateBody, { color: colors.text }]}>
-                A new version of Thriving Skills is downloaded and ready over-the-air. Tap below to
-                apply it now.
+                A new version of Thriving Skills has been downloaded and is ready to install. Tap
+                below to apply it now.
               </Text>
             </View>
           ) : apkUpdateReady ? (
@@ -345,17 +359,22 @@ const styles = StyleSheet.create({
   },
   channelBadgeRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 8,
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: shape.medium,
+    borderCurve: 'continuous',
     borderWidth: 1,
   },
   channelBadgeItem: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
+    flexShrink: 1,
+    minWidth: 0,
   },
   channelBadgeText: {
     fontSize: 11,

@@ -388,18 +388,18 @@ export const ProfilePreferencesSection: React.FC<ProfilePreferencesSectionProps>
               onOpenLocalSearch();
             }}
             accessibilityRole="button"
-            accessibilityLabel={isBangla ? 'অন-ডিভাইস ফাস্ট সার্চ খুলুন' : 'Open On-Device Fast Search'}
+            accessibilityLabel={isBangla ? 'অফলাইন সার্চ খুলুন' : 'Open Offline Search'}
           >
             <View style={styles.settingLeft}>
               <Ionicons name="search" size={20} color={colors.primary} />
               <View style={styles.settingTextCol}>
                 <Text style={[styles.settingLabel, { color: colors.text }]}>
-                  {isBangla ? 'অন-ডিভাইস ফাস্ট সার্চ (FTS)' : 'On-Device Fast Search (FTS)'}
+                  {isBangla ? 'অফলাইন সার্চ' : 'Offline Search'}
                 </Text>
                 <Text style={[styles.settingSubtext, { color: colors.textMuted }]}>
                   {isBangla
-                    ? 'কোর্স, লেকচার ও নোটস নিমেষে সার্চ করুন'
-                    : 'Instant inverted index search across offline content'}
+                    ? 'সংরক্ষিত কোর্স, লেকচার ও নোটস দ্রুত খুঁজুন'
+                    : 'Search saved courses, lectures & notes anytime'}
                 </Text>
               </View>
             </View>
@@ -523,24 +523,24 @@ export const ProfilePreferencesSection: React.FC<ProfilePreferencesSectionProps>
               onOpenUpdateModal();
             }}
             accessibilityRole="button"
-            accessibilityLabel={isBangla ? 'ইন-অ্যাপ আপডেট দেখুন' : 'Check in-app OTA updates'}
+            accessibilityLabel={isBangla ? 'অ্যাপ আপডেট দেখুন' : 'Check for app updates'}
           >
             <View style={styles.settingLeft}>
               <Ionicons name="cloud-download-outline" size={20} color={colors.primary} />
               <View style={styles.settingTextCol}>
                 <Text style={[styles.settingLabel, { color: colors.text }]}>
-                  {isBangla ? 'ইন-অ্যাপ আপডেট (OTA)' : 'In-App Updates (OTA)'}
+                  {isBangla ? 'অ্যাপ আপডেট' : 'App Updates'}
                 </Text>
                 <Text style={[styles.settingSubtext, { color: colors.textMuted }]}>
                   {isBangla
-                    ? 'APK রি-বিল্ড ছাড়াই নতুন ফিচার পান'
-                    : 'Instant updates without rebuilding APK'}
+                    ? 'নতুন ফিচার ও উন্নতি যাচাই করুন'
+                    : 'Check for the latest features & improvements'}
                 </Text>
               </View>
             </View>
             <View style={[styles.langPill, { backgroundColor: colors.primaryLight }]}>
               <Text style={[styles.langPillText, { color: colors.primary, fontWeight: '800' }]}>
-                OTA Engine
+                {isBangla ? 'যাচাই' : 'Check'}
               </Text>
             </View>
           </TouchableOpacity>

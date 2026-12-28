@@ -375,9 +375,16 @@ export const DeveloperOptionsModal: React.FC<DeveloperOptionsModalProps> = ({
               <View style={styles.infoRow}>
                 <Text style={styles.infoKey}>Active API Host</Text>
                 <Text
+                  selectable
+                  numberOfLines={1}
+                  ellipsizeMode="middle"
                   style={[
                     styles.infoVal,
-                    { color: currentEnv === 'production' ? '#10B981' : '#E34234' },
+                    {
+                      flexShrink: 1,
+                      textAlign: 'right',
+                      color: currentEnv === 'production' ? '#10B981' : '#E34234',
+                    },
                   ]}
                 >
                   {Env.API_URL.replace(/^https?:\/\//, '')}

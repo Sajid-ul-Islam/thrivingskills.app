@@ -59,5 +59,7 @@ backend-plugin/vendor/
 # local agent / session scratch files
 .freebuff/
 .agents/teamwork/
+.expo-ota-verify/
+.scratch/
 
 

@@ -320,9 +320,16 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
 
                 {/* Credential ID */}
                 <View style={styles.credentialRow}>
-                  <Text style={styles.credentialText}>
+                  <Text
+                    selectable
+                    numberOfLines={1}
+                    ellipsizeMode="middle"
+                    style={styles.credentialText}
+                  >
                     Credential ID:{' '}
-                    <Text style={{ fontWeight: '700' }}>{certificate.credentialId}</Text>
+                    <Text style={{ fontWeight: '700', fontVariant: ['tabular-nums'] }}>
+                      {certificate.credentialId}
+                    </Text>
                   </Text>
                 </View>
 
