@@ -117,6 +117,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   if (p.checkoutWebUrl) {
     const injectedCheckoutJs = buildCheckoutAutofillScript({
       siteUrl: Env.SITE_URL,
+      courseId: course.id,
       firstName: p.firstName,
       lastName: p.lastName,
       email: p.email,

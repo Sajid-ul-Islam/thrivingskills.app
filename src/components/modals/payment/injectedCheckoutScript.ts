@@ -1,5 +1,6 @@
 export interface CheckoutAutofillParams {
   siteUrl: string;
+  courseId?: string | number;
   firstName: string;
   lastName: string;
   email: string;
@@ -15,6 +16,7 @@ export interface CheckoutAutofillParams {
  */
 export function buildCheckoutAutofillScript({
   siteUrl,
+  courseId,
   firstName,
   lastName,
   email,
@@ -27,6 +29,22 @@ export function buildCheckoutAutofillScript({
     (function() {
       function runAutofill() {
         try {
+          if (
+            ${JSON.stringify(courseId ? String(courseId) : '')} &&
+            document.body &&
+            document.body.classList.contains('logged-in') &&
+            (window.location.pathname === '/' || window.location.pathname.indexOf('/my-account') === 0) &&
+            !window.location.pathname.includes('/checkout') &&
+            !window.location.pathname.includes('/order-received')
+          ) {
+            var restoreKey = 'ts_checkout_restored_' + ${JSON.stringify(courseId ? String(courseId) : '')};
+            if (!window.sessionStorage || !window.sessionStorage.getItem(restoreKey)) {
+              try { if (window.sessionStorage) window.sessionStorage.setItem(restoreKey, '1'); } catch (e) {}
+              window.location.replace(${JSON.stringify(courseId ? `${siteUrl}/checkout/?add-to-cart=${courseId}` : `${siteUrl}/checkout/`)});
+              return;
+            }
+          }
+
           if (window.location.pathname.includes('/cart')) {
             window.location.replace(${JSON.stringify(`${siteUrl}/checkout/`)});
             return;
