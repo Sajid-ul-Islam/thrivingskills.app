@@ -226,12 +226,16 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = React.memo(function Her
       >
         {({ isPressed }) => (
           <>
-            {/* Remote Server Banner Image with onError fallback */}
+            {/* Remote Server Banner Image shown cleanly above text panel */}
             {hasImage && (
               <Image
                 accessible={false}
                 source={getSafeImageSource(item.imageUrl)}
-                style={StyleSheet.absoluteFill}
+                style={{
+                  width: '100%',
+                  height: isTablet ? 180 : 146,
+                  backgroundColor: '#102F53',
+                }}
                 contentFit="cover"
                 cachePolicy="memory-disk"
                 priority="high"
@@ -242,11 +246,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = React.memo(function Her
             )}
 
             <LinearGradient
-              colors={
-                hasImage
-                  ? ['rgba(16, 47, 83, 0.75)', 'rgba(15, 23, 42, 0.94)']
-                  : item.gradientColors
-              }
+              colors={item.gradientColors}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={[styles.gradient, isTablet && styles.tabletGradient]}
