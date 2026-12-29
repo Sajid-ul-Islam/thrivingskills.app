@@ -10,7 +10,11 @@ export type ByokProvider =
   | 'openrouter'
   | 'grok'
   | 'qwen'
-  | 'zai';
+  | 'zai'
+  | 'meta'
+  | 'mistral'
+  | 'cohere'
+  | 'together';
 
 export interface ByokPublicConfig {
   provider: ByokProvider;
@@ -38,6 +42,10 @@ const PROVIDER_LABELS: Record<ByokProvider, string> = {
   grok: 'xAI Grok',
   qwen: 'Alibaba Qwen',
   zai: 'Z.ai (GLM)',
+  meta: 'Meta Llama',
+  mistral: 'Mistral AI',
+  cohere: 'Cohere',
+  together: 'Together AI',
 };
 
 const DEFAULT_MODELS: Record<ByokProvider, string> = {
@@ -50,6 +58,10 @@ const DEFAULT_MODELS: Record<ByokProvider, string> = {
   grok: 'grok-3-mini',
   qwen: 'qwen-plus',
   zai: 'glm-4-flash',
+  meta: 'Llama-3.3-70B-Instruct',
+  mistral: 'mistral-small-latest',
+  cohere: 'command-a-03-2025',
+  together: 'meta-llama/Llama-3.3-70B-Instruct-Turbo',
 };
 
 let cachedConfigs: ByokPublicConfig[] | undefined = undefined;
@@ -72,6 +84,7 @@ export function detectProviderFromKey(rawKey: string): ByokProvider | null {
   if (key.startsWith('sk-or-v1-') || key.startsWith('sk-or-')) return 'openrouter';
   if (key.startsWith('gsk_')) return 'groq';
   if (key.startsWith('xai-')) return 'grok';
+  if (key.startsWith('LLM|')) return 'meta';
   if (key.startsWith('sk-proj-')) return 'openai';
   if (key.startsWith('sk-')) return 'openai';
   return null;
@@ -180,7 +193,17 @@ async function probeProviderModels(
     }
 
     const endpointMap: Record<
-      'openai' | 'deepseek' | 'groq' | 'openrouter' | 'grok' | 'qwen' | 'zai',
+      | 'openai'
+      | 'deepseek'
+      | 'groq'
+      | 'openrouter'
+      | 'grok'
+      | 'qwen'
+      | 'zai'
+      | 'meta'
+      | 'mistral'
+      | 'cohere'
+      | 'together',
       string
     > = {
       openai: 'https://api.openai.com/v1/models',
@@ -190,6 +213,10 @@ async function probeProviderModels(
       grok: 'https://api.x.ai/v1/models',
       qwen: 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/models',
       zai: 'https://api.z.ai/api/paas/v4/models',
+      meta: 'https://api.llama.com/compat/v1/models',
+      mistral: 'https://api.mistral.ai/v1/models',
+      cohere: 'https://api.cohere.com/compatibility/v1/models',
+      together: 'https://api.together.xyz/v1/models',
     };
 
     const res = await fetchWithTimeout(endpointMap[provider], {
@@ -538,7 +565,17 @@ export class ByokAiService {
     }
 
     const chatEndpoints: Record<
-      'openai' | 'deepseek' | 'groq' | 'openrouter' | 'grok' | 'qwen' | 'zai',
+      | 'openai'
+      | 'deepseek'
+      | 'groq'
+      | 'openrouter'
+      | 'grok'
+      | 'qwen'
+      | 'zai'
+      | 'meta'
+      | 'mistral'
+      | 'cohere'
+      | 'together',
       string
     > = {
       openai: 'https://api.openai.com/v1/chat/completions',
@@ -548,6 +585,10 @@ export class ByokAiService {
       grok: 'https://api.x.ai/v1/chat/completions',
       qwen: 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions',
       zai: 'https://api.z.ai/api/paas/v4/chat/completions',
+      meta: 'https://api.llama.com/compat/v1/chat/completions',
+      mistral: 'https://api.mistral.ai/v1/chat/completions',
+      cohere: 'https://api.cohere.com/compatibility/v1/chat/completions',
+      together: 'https://api.together.xyz/v1/chat/completions',
     };
 
     const res = await fetchWithTimeout(
