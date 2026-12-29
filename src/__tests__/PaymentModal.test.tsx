@@ -134,12 +134,31 @@ jest.mock('../services/api/coursesService', () => ({
   },
 }));
 
+const mockIsSslcommerzNativeAvailable = jest.fn(() => false);
+const mockStartSslcommerzNativePayment = jest.fn<
+  Promise<{
+    status: 'SUCCESS' | 'FAILED' | 'CANCELLED' | 'UNAVAILABLE';
+    tranId?: string;
+    valId?: string;
+    errorMessage?: string;
+  }>,
+  [any]
+>(async () => ({
+  status: 'UNAVAILABLE',
+}));
+
+jest.mock('../../modules/sslcommerz-native', () => ({
+  isSslcommerzNativeAvailable: () => mockIsSslcommerzNativeAvailable(),
+  startSslcommerzNativePayment: (params: any) => mockStartSslcommerzNativePayment(params),
+}));
+
 jest.mock('../services/api/companionService', () => ({
   CompanionService: {
     createWebViewHandoffUrl: jest.fn(async ({ courseId }: { courseId?: string | number }) => ({
       loginUrl: `https://thrivingskill.com/?tsmb_handoff=single_use_tok_${courseId || '0'}`,
       expiresIn: 120,
     })),
+    initSslcommerzPayment: jest.fn(async () => ({ mode: 'webview' as const })),
   },
 }));
 
@@ -189,6 +208,9 @@ describe('PaymentModal (Issue 14 checkout hardening)', () => {
     mockAuthUser = { ...defaultMockAuthUser };
     capturedWebViewProps = null;
     webViewRenderCount = 0;
+    mockIsSslcommerzNativeAvailable.mockReturnValue(false);
+    mockStartSslcommerzNativePayment.mockResolvedValue({ status: 'UNAVAILABLE' });
+    (CompanionService.initSslcommerzPayment as jest.Mock).mockResolvedValue({ mode: 'webview' });
     (CoursesService.getWooCommerceProductPricing as jest.Mock).mockResolvedValue({
       id: '88180',
       priceBdt: 1850,
@@ -633,5 +655,144 @@ describe('PaymentModal (Issue 14 checkout hardening)', () => {
     } finally {
       jest.useRealTimers();
     }
+  });
+
+  it('completes native SSLCommerz payment via server verification without opening WebView on SUCCESS', async () => {
+    const onClose = jest.fn();
+    const onSuccess = jest.fn();
+
+    mockIsSslcommerzNativeAvailable.mockReturnValue(true);
+    (CompanionService.initSslcommerzPayment as jest.Mock).mockResolvedValue({
+      mode: 'native',
+      orderId: '5012',
+      orderKey: 'wc_order_native_5012',
+      tranId: 'TSMB-5012-ABC123',
+      sessionKey: 'ssl_session_key_xyz',
+      gatewayPageUrl: 'https://sandbox.sslcommerz.com/EasyCheckOut/test',
+      amount: 1850,
+      currency: 'BDT',
+      isSandbox: true,
+      productName: 'Generative AI for Professionals',
+    });
+    mockStartSslcommerzNativePayment.mockResolvedValue({
+      status: 'SUCCESS' as any,
+      tranId: 'TSMB-5012-ABC123',
+      valId: 'VAL_998877',
+    });
+    (CoursesService.verifyServerEnrollment as jest.Mock).mockResolvedValue({
+      enrolled: true,
+      enrolledCourseIds: ['88180'],
+      orderStatus: 'completed',
+    });
+
+    await render(
+      <PaymentModal visible={true} course={sampleCourse} onClose={onClose} onSuccess={onSuccess} />
+    );
+    await waitFor(() => {
+      expect(CoursesService.getWooCommerceProductPricing).toHaveBeenCalled();
+    });
+
+    await fireEvent.press(screen.getByRole('checkbox'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Proceed to Secure Checkout' }));
+
+    await waitFor(() => {
+      expect(onSuccess).toHaveBeenCalledWith('88180');
+    });
+    expect(CompanionService.initSslcommerzPayment).toHaveBeenCalledWith(
+      expect.objectContaining({
+        courseId: '88180',
+        email: 'learner42@example.com',
+      })
+    );
+    expect(mockStartSslcommerzNativePayment).toHaveBeenCalledWith(
+      expect.objectContaining({
+        sessionKey: 'ssl_session_key_xyz',
+        tranId: 'TSMB-5012-ABC123',
+        amount: 1850,
+      })
+    );
+    expect(CoursesService.verifyServerEnrollment).toHaveBeenCalledWith('88180', {
+      orderId: '5012',
+      orderKey: 'wc_order_native_5012',
+    });
+    // WebView MUST NOT open when native payment succeeds
+    expect(capturedWebViewProps).toBeNull();
+  });
+
+  it('shows warning toast and keeps course locked when native SSLCommerz payment is CANCELLED', async () => {
+    const onClose = jest.fn();
+    const onSuccess = jest.fn();
+
+    mockIsSslcommerzNativeAvailable.mockReturnValue(true);
+    (CompanionService.initSslcommerzPayment as jest.Mock).mockResolvedValue({
+      mode: 'native',
+      orderId: '5013',
+      orderKey: 'wc_order_native_5013',
+      tranId: 'TSMB-5013-DEF456',
+      sessionKey: 'ssl_session_key_cancel',
+      amount: 1850,
+      currency: 'BDT',
+    });
+    mockStartSslcommerzNativePayment.mockResolvedValue({
+      status: 'CANCELLED' as any,
+      errorMessage: 'Payment cancelled by user.',
+    });
+
+    await render(
+      <PaymentModal visible={true} course={sampleCourse} onClose={onClose} onSuccess={onSuccess} />
+    );
+    await waitFor(() => {
+      expect(CoursesService.getWooCommerceProductPricing).toHaveBeenCalled();
+    });
+
+    await fireEvent.press(screen.getByRole('checkbox'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Proceed to Secure Checkout' }));
+
+    await waitFor(() => {
+      expect(mockShowToast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: 'warning',
+          message: 'Payment cancelled by user.',
+        })
+      );
+    });
+    expect(onSuccess).not.toHaveBeenCalled();
+    expect(capturedWebViewProps).toBeNull();
+  });
+
+  it('seamlessly falls back to WebView checkout when native SSLCommerz returns UNAVAILABLE', async () => {
+    const onClose = jest.fn();
+    const onSuccess = jest.fn();
+
+    mockIsSslcommerzNativeAvailable.mockReturnValue(true);
+    (CompanionService.initSslcommerzPayment as jest.Mock).mockResolvedValue({
+      mode: 'native',
+      orderId: '5014',
+      orderKey: 'wc_order_native_5014',
+      tranId: 'TSMB-5014-GHI789',
+      sessionKey: 'ssl_session_key_fallback',
+      amount: 1850,
+      currency: 'BDT',
+    });
+    mockStartSslcommerzNativePayment.mockResolvedValue({
+      status: 'UNAVAILABLE',
+    });
+
+    await render(
+      <PaymentModal visible={true} course={sampleCourse} onClose={onClose} onSuccess={onSuccess} />
+    );
+    await waitFor(() => {
+      expect(CoursesService.getWooCommerceProductPricing).toHaveBeenCalled();
+    });
+
+    await fireEvent.press(screen.getByRole('checkbox'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Proceed to Secure Checkout' }));
+
+    await waitFor(() => {
+      expect(capturedWebViewProps).not.toBeNull();
+      expect(capturedWebViewProps.source?.uri).toBe(
+        'https://thrivingskill.com/?tsmb_handoff=single_use_tok_88180'
+      );
+    });
   });
 });

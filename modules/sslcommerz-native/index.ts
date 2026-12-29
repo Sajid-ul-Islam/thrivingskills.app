@@ -1,12 +1,16 @@
 import { requireOptionalNativeModule } from 'expo-modules-core';
 
+/**
+ * Parameters for native SSLCommerz checkout.
+ * Note: store_passwd is NEVER transmitted to or stored in the mobile client;
+ * sessions are initialized server-side via SSLCommerz's Session API.
+ */
 export interface SslcommerzPaymentRequest {
-  storeId: string;
-  storePassword?: string;
+  sessionKey: string;
+  gatewayPageUrl?: string;
+  tranId: string;
   amount: number;
   currency?: string;
-  tranId: string;
-  productCategory?: string;
   productName?: string;
   customerName?: string;
   customerEmail?: string;
@@ -14,7 +18,6 @@ export interface SslcommerzPaymentRequest {
   customerAddress?: string;
   customerCity?: string;
   customerCountry?: string;
-  ipnUrl?: string;
   isSandbox?: boolean;
 }
 
@@ -49,6 +52,7 @@ export async function startSslcommerzNativePayment(
   if (!NativeModule) {
     return {
       status: 'UNAVAILABLE',
+      tranId: params.tranId,
       errorMessage: 'SslcommerzNative module is not linked in this binary.',
     };
   }

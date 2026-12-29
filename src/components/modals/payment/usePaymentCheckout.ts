@@ -374,6 +374,77 @@ export function usePaymentCheckout({
 
       updateUserProfile({ phone: cleanPhone, city: cleanCity }, true).catch(() => {});
 
+      if (isSslcommerzNativeAvailable()) {
+        const nativeInit = await CompanionService.initSslcommerzPayment({
+          courseId: course.id,
+          firstName: cleanFirstName,
+          lastName: cleanLastName,
+          email: cleanEmail,
+          phone: cleanPhone,
+          city: cleanCity,
+          address: cleanAddress,
+        });
+
+        if (
+          !isMountedRef.current ||
+          isCancelledRef.current ||
+          activeUserIdRef.current !== submitUserId
+        ) {
+          return;
+        }
+
+        if (
+          nativeInit?.mode === 'native' &&
+          nativeInit.sessionKey &&
+          nativeInit.tranId &&
+          nativeInit.amount
+        ) {
+          const nativeResult = await startSslcommerzNativePayment({
+            sessionKey: nativeInit.sessionKey,
+            gatewayPageUrl: nativeInit.gatewayPageUrl,
+            tranId: nativeInit.tranId,
+            amount: nativeInit.amount,
+            currency: nativeInit.currency ?? 'BDT',
+            productName: nativeInit.productName ?? course.title,
+            customerName: `${cleanFirstName} ${cleanLastName}`.trim(),
+            customerEmail: cleanEmail,
+            customerPhone: cleanPhone,
+            customerAddress: cleanAddress,
+            customerCity: cleanCity || 'Dhaka',
+            customerCountry: 'Bangladesh',
+            isSandbox: nativeInit.isSandbox,
+          });
+
+          if (
+            !isMountedRef.current ||
+            isCancelledRef.current ||
+            activeUserIdRef.current !== submitUserId
+          ) {
+            return;
+          }
+
+          if (nativeResult.status === 'SUCCESS') {
+            const orderUrl = nativeInit.orderId
+              ? `${Env.SITE_URL}/checkout/order-received/${encodeURIComponent(nativeInit.orderId)}/?key=${encodeURIComponent(nativeInit.orderKey || '')}`
+              : `${Env.SITE_URL}/checkout/order-received/`;
+            await verifyCheckoutCompletionOnServer(orderUrl);
+            return;
+          }
+
+          if (nativeResult.status === 'CANCELLED' || nativeResult.status === 'FAILED') {
+            triggerHaptic('error');
+            showToast({
+              type: 'warning',
+              message:
+                nativeResult.errorMessage ||
+                (isBangla ? 'পেমেন্ট সম্পন্ন হয়নি।' : 'Payment was not completed.'),
+            });
+            return;
+          }
+          // If UNAVAILABLE, seamlessly fall through to WebView checkout.
+        }
+      }
+
       const fallbackCheckoutUrl = `${Env.SITE_URL}/checkout/?add-to-cart=${course.id}`;
       let resolvedCheckoutUrl = fallbackCheckoutUrl;
       try {

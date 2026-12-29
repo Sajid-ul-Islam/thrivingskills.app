@@ -23,11 +23,26 @@ class SslcommerzNativeModule : Module() {
 
     AsyncFunction("startPayment") { params: Map<String, Any?>, promise: Promise ->
       val activity = appContext.currentActivity
+      val tranId = params["tranId"] as? String
+      val sessionKey = (params["sessionKey"] as? String)?.trim().orEmpty()
+
       if (activity == null) {
         promise.resolve(
           mapOf(
             "status" to "FAILED",
+            "tranId" to tranId,
             "errorMessage" to "No active Android activity available for SSLCommerz checkout."
+          )
+        )
+        return@AsyncFunction
+      }
+
+      if (sessionKey.isEmpty()) {
+        promise.resolve(
+          mapOf(
+            "status" to "UNAVAILABLE",
+            "tranId" to tranId,
+            "errorMessage" to "Missing server-issued SSLCommerz sessionKey."
           )
         )
         return@AsyncFunction
@@ -37,18 +52,17 @@ class SslcommerzNativeModule : Module() {
         promise.resolve(
           mapOf(
             "status" to "UNAVAILABLE",
+            "tranId" to tranId,
             "errorMessage" to "SSLCommerz Android SDK .aar is not present in modules/sslcommerz-native/android/libs/."
           )
         )
         return@AsyncFunction
       }
 
-      // When the official SSLCommerz .aar is placed in android/libs/, invoke
-      // IntegrateSSLCommerz.getInstance(activity, sslCommerzInitialization)
-      //   .addSSLCommerzInitialization(sslCommerzInitialization)
-      //   .buildApiCall(listener)
-      // and resolve promise with SUCCESS / FAILED / CANCELLED + tranId / valId.
-      val tranId = params["tranId"] as? String
+      // Server-side Session API model: never accept storePassword on the client.
+      // Once the official SSLCommerz .aar is placed in android/libs/, launch the
+      // native payment sheet using the server-issued `sessionKey` / `gatewayPageUrl`
+      // and resolve with SUCCESS / FAILED / CANCELLED + tranId / valId.
       promise.resolve(
         mapOf(
           "status" to "UNAVAILABLE",

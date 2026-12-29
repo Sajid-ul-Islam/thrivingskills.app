@@ -444,7 +444,6 @@ export class CompanionService {
 
   static async initSslcommerzPayment(params: {
     courseId: string | number;
-    amount: number;
     firstName: string;
     lastName: string;
     email: string;
@@ -455,12 +454,12 @@ export class CompanionService {
     mode: 'native' | 'webview';
     orderId?: string;
     orderKey?: string;
-    storeId?: string;
     tranId?: string;
+    sessionKey?: string;
+    gatewayPageUrl?: string;
     amount?: number;
     currency?: string;
     isSandbox?: boolean;
-    ipnUrl?: string;
     productName?: string;
   } | null> {
     try {
@@ -468,7 +467,6 @@ export class CompanionService {
         Endpoints.COMPANION.SSLCOMMERZ_INIT,
         {
           course_id: Number(params.courseId) || params.courseId,
-          amount: params.amount,
           first_name: params.firstName,
           last_name: params.lastName,
           email: params.email,
@@ -478,19 +476,32 @@ export class CompanionService {
         },
         { retries: 0 }
       );
-      if (!res || res.mode !== 'native' || !res.store_id || !res.tran_id) {
+      const sessionKey = typeof res?.session_key === 'string' ? res.session_key.trim() : '';
+      const tranId = typeof res?.tran_id === 'string' ? res.tran_id.trim() : '';
+      const gatewayPageUrl =
+        typeof res?.gateway_page_url === 'string' ? res.gateway_page_url.trim() : '';
+      const amount = Number(res?.amount);
+
+      if (
+        !res ||
+        res.mode !== 'native' ||
+        !sessionKey ||
+        !tranId ||
+        !Number.isFinite(amount) ||
+        amount <= 0
+      ) {
         return { mode: 'webview' };
       }
       return {
         mode: 'native',
         orderId: res.order_id ? String(res.order_id) : undefined,
         orderKey: res.order_key ? String(res.order_key) : undefined,
-        storeId: String(res.store_id),
-        tranId: String(res.tran_id),
-        amount: Number(res.amount) || params.amount,
+        tranId,
+        sessionKey,
+        gatewayPageUrl: gatewayPageUrl || undefined,
+        amount,
         currency: String(res.currency || 'BDT'),
         isSandbox: Boolean(res.is_sandbox),
-        ipnUrl: res.ipn_url ? String(res.ipn_url) : undefined,
         productName: res.product_name ? String(res.product_name) : undefined,
       };
     } catch {
