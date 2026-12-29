@@ -1,7 +1,16 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SecureStorageService } from '../storage/secureStorage';
 
-export type ByokProvider = 'gemini' | 'claude' | 'openai' | 'deepseek' | 'groq' | 'openrouter';
+export type ByokProvider =
+  | 'gemini'
+  | 'claude'
+  | 'openai'
+  | 'deepseek'
+  | 'groq'
+  | 'openrouter'
+  | 'grok'
+  | 'qwen'
+  | 'zai';
 
 export interface ByokPublicConfig {
   provider: ByokProvider;
@@ -26,6 +35,9 @@ const PROVIDER_LABELS: Record<ByokProvider, string> = {
   deepseek: 'DeepSeek',
   groq: 'Groq',
   openrouter: 'OpenRouter',
+  grok: 'xAI Grok',
+  qwen: 'Alibaba Qwen',
+  zai: 'Z.ai (GLM)',
 };
 
 const DEFAULT_MODELS: Record<ByokProvider, string> = {
@@ -35,6 +47,9 @@ const DEFAULT_MODELS: Record<ByokProvider, string> = {
   deepseek: 'deepseek-chat',
   groq: 'llama-3.3-70b-versatile',
   openrouter: 'openai/gpt-4o-mini',
+  grok: 'grok-3-mini',
+  qwen: 'qwen-plus',
+  zai: 'glm-4-flash',
 };
 
 let cachedConfigs: ByokPublicConfig[] | undefined = undefined;
@@ -56,6 +71,7 @@ export function detectProviderFromKey(rawKey: string): ByokProvider | null {
   if (key.startsWith('sk-ant-')) return 'claude';
   if (key.startsWith('sk-or-v1-') || key.startsWith('sk-or-')) return 'openrouter';
   if (key.startsWith('gsk_')) return 'groq';
+  if (key.startsWith('xai-')) return 'grok';
   if (key.startsWith('sk-proj-')) return 'openai';
   if (key.startsWith('sk-')) return 'openai';
   return null;
@@ -163,11 +179,17 @@ async function probeProviderModels(
       return { ok: true, model: chosen };
     }
 
-    const endpointMap: Record<'openai' | 'deepseek' | 'groq' | 'openrouter', string> = {
+    const endpointMap: Record<
+      'openai' | 'deepseek' | 'groq' | 'openrouter' | 'grok' | 'qwen' | 'zai',
+      string
+    > = {
       openai: 'https://api.openai.com/v1/models',
       deepseek: 'https://api.deepseek.com/models',
       groq: 'https://api.groq.com/openai/v1/models',
       openrouter: 'https://openrouter.ai/api/v1/models',
+      grok: 'https://api.x.ai/v1/models',
+      qwen: 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/models',
+      zai: 'https://api.z.ai/api/paas/v4/models',
     };
 
     const res = await fetchWithTimeout(endpointMap[provider], {
@@ -515,11 +537,17 @@ export class ByokAiService {
       return { text, providerLabel: config.providerLabel, model: config.model };
     }
 
-    const chatEndpoints: Record<'openai' | 'deepseek' | 'groq' | 'openrouter', string> = {
+    const chatEndpoints: Record<
+      'openai' | 'deepseek' | 'groq' | 'openrouter' | 'grok' | 'qwen' | 'zai',
+      string
+    > = {
       openai: 'https://api.openai.com/v1/chat/completions',
       deepseek: 'https://api.deepseek.com/chat/completions',
       groq: 'https://api.groq.com/openai/v1/chat/completions',
       openrouter: 'https://openrouter.ai/api/v1/chat/completions',
+      grok: 'https://api.x.ai/v1/chat/completions',
+      qwen: 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions',
+      zai: 'https://api.z.ai/api/paas/v4/chat/completions',
     };
 
     const res = await fetchWithTimeout(
