@@ -54,7 +54,11 @@ export const HomeFeatureGrid: React.FC<HomeFeatureGridProps> = React.memo(functi
                 styles.card,
                 {
                   backgroundColor: isDark ? colors.surfaceCard : '#0A1C33',
-                  borderColor: isDark ? colors.border : 'rgba(255, 255, 255, 0.1)',
+                  borderColor: isDark ? colors.border : 'rgba(255, 255, 255, 0.14)',
+                  borderCurve: 'continuous',
+                  boxShadow: isDark
+                    ? '0 8px 20px rgba(0, 0, 0, 0.3)'
+                    : '0 8px 20px rgba(10, 28, 51, 0.14)',
                 },
               ]}
               activeScale={0.97}

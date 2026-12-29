@@ -135,7 +135,14 @@ export const HomeGreetingCard: React.FC<HomeGreetingCardProps> = ({
     <View
       style={[
         styles.greetingCard,
-        { backgroundColor: isDark ? colors.surfaceCard : '#FFFFFF', borderColor: colors.border },
+        {
+          backgroundColor: isDark ? colors.surfaceCard : '#FFFFFF',
+          borderColor: colors.border,
+          borderCurve: 'continuous',
+          boxShadow: isDark
+            ? '0 8px 24px rgba(0, 0, 0, 0.28)'
+            : '0 8px 24px rgba(16, 47, 83, 0.08)',
+        },
       ]}
     >
       {isTablet ? (

@@ -222,7 +222,14 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = React.memo(function Her
         onPress={() => onSelectSlide(item)}
         activeScale={0.98}
         flashAccent={false}
-        style={[styles.slideCard, { width: cardWidth }]}
+        style={[
+          styles.slideCard,
+          {
+            width: cardWidth,
+            borderCurve: 'continuous',
+            boxShadow: '0 12px 28px rgba(16, 47, 83, 0.14)',
+          },
+        ]}
       >
         {({ isPressed }) => (
           <>
