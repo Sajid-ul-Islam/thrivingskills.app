@@ -13,6 +13,11 @@ export interface ByokPublicConfig {
 
 const BYOK_SECRET_KEY = 'thriving_skill_byok_api_key';
 const BYOK_META_STORAGE_KEY = '@thrivingskill_byok_meta_v1';
+const BYOK_KEYS_META_STORAGE_KEY = '@thrivingskill_byok_keys_v1';
+
+function getSecretKeyForProvider(provider: ByokProvider): string {
+  return `${BYOK_SECRET_KEY}_${provider}`;
+}
 
 const PROVIDER_LABELS: Record<ByokProvider, string> = {
   gemini: 'Google Gemini',
@@ -32,7 +37,7 @@ const DEFAULT_MODELS: Record<ByokProvider, string> = {
   openrouter: 'openai/gpt-4o-mini',
 };
 
-let cachedMeta: ByokPublicConfig | null | undefined = undefined;
+let cachedConfigs: ByokPublicConfig[] | undefined = undefined;
 
 function maskApiKey(key: string): string {
   const trimmed = key.trim();
@@ -192,28 +197,54 @@ export class ByokAiService {
     return PROVIDER_LABELS[provider];
   }
 
-  static async getConfig(): Promise<ByokPublicConfig | null> {
-    if (cachedMeta !== undefined) {
-      return cachedMeta;
+  static async getConfigs(): Promise<ByokPublicConfig[]> {
+    if (cachedConfigs !== undefined) {
+      return cachedConfigs;
     }
     try {
+      const rawList = await AsyncStorage.getItem(BYOK_KEYS_META_STORAGE_KEY);
+      if (rawList) {
+        const parsedList = JSON.parse(rawList);
+        if (Array.isArray(parsedList) && parsedList.length > 0) {
+          const valid: ByokPublicConfig[] = [];
+          for (const item of parsedList) {
+            if (item?.provider && item?.model) {
+              const sec = await SecureStorageService.getSecretItem(
+                getSecretKeyForProvider(item.provider)
+              );
+              if (sec) valid.push(item);
+            }
+          }
+          cachedConfigs = valid;
+          return valid;
+        }
+      }
+
+      // Migrate legacy single-key storage if present
       const raw = await AsyncStorage.getItem(BYOK_META_STORAGE_KEY);
       if (!raw) {
-        cachedMeta = null;
-        return null;
+        cachedConfigs = [];
+        return [];
       }
       const parsed = JSON.parse(raw) as ByokPublicConfig;
       const secret = await SecureStorageService.getSecretItem(BYOK_SECRET_KEY);
       if (!secret || !parsed?.provider || !parsed?.model) {
-        cachedMeta = null;
-        return null;
+        cachedConfigs = [];
+        return [];
       }
-      cachedMeta = parsed;
-      return parsed;
+      await SecureStorageService.setSecretItem(getSecretKeyForProvider(parsed.provider), secret);
+      cachedConfigs = [parsed];
+      await AsyncStorage.setItem(BYOK_KEYS_META_STORAGE_KEY, JSON.stringify(cachedConfigs));
+      return cachedConfigs;
     } catch {
-      cachedMeta = null;
-      return null;
+      cachedConfigs = [];
+      return [];
     }
+  }
+
+  static async getConfig(): Promise<ByokPublicConfig | null> {
+    const configs = await this.getConfigs();
+    return configs[0] || null;
   }
 
   /**
@@ -268,6 +299,7 @@ export class ByokAiService {
       );
     }
 
+    await SecureStorageService.setSecretItem(getSecretKeyForProvider(matchedProvider), apiKey);
     await SecureStorageService.setSecretItem(BYOK_SECRET_KEY, apiKey);
     const config: ByokPublicConfig = {
       provider: matchedProvider,
@@ -276,16 +308,43 @@ export class ByokAiService {
       maskedKey: maskApiKey(apiKey),
       updatedAt: new Date().toISOString(),
     };
-    cachedMeta = config;
-    await AsyncStorage.setItem(BYOK_META_STORAGE_KEY, JSON.stringify(config));
+    const existing = await this.getConfigs();
+    const nextConfigs = [config, ...existing.filter((c) => c.provider !== matchedProvider)];
+    cachedConfigs = nextConfigs;
+    await Promise.all([
+      AsyncStorage.setItem(BYOK_META_STORAGE_KEY, JSON.stringify(config)),
+      AsyncStorage.setItem(BYOK_KEYS_META_STORAGE_KEY, JSON.stringify(nextConfigs)),
+    ]);
     return config;
   }
 
+  static async removeKey(provider: ByokProvider): Promise<ByokPublicConfig[]> {
+    const existing = await this.getConfigs();
+    const nextConfigs = existing.filter((c) => c.provider !== provider);
+    cachedConfigs = nextConfigs;
+    await SecureStorageService.removeSecretItem(getSecretKeyForProvider(provider));
+    await AsyncStorage.setItem(BYOK_KEYS_META_STORAGE_KEY, JSON.stringify(nextConfigs));
+    if (nextConfigs[0]) {
+      await AsyncStorage.setItem(BYOK_META_STORAGE_KEY, JSON.stringify(nextConfigs[0]));
+    } else {
+      await Promise.all([
+        SecureStorageService.removeSecretItem(BYOK_SECRET_KEY),
+        AsyncStorage.removeItem(BYOK_META_STORAGE_KEY).catch(() => {}),
+      ]);
+    }
+    return nextConfigs;
+  }
+
   static async clearKey(): Promise<void> {
-    cachedMeta = null;
+    const existing = await this.getConfigs();
+    cachedConfigs = [];
     await Promise.all([
+      ...existing.map((c) =>
+        SecureStorageService.removeSecretItem(getSecretKeyForProvider(c.provider))
+      ),
       SecureStorageService.removeSecretItem(BYOK_SECRET_KEY),
       AsyncStorage.removeItem(BYOK_META_STORAGE_KEY).catch(() => {}),
+      AsyncStorage.removeItem(BYOK_KEYS_META_STORAGE_KEY).catch(() => {}),
     ]);
   }
 
@@ -303,11 +362,45 @@ export class ByokAiService {
     history: { role: 'user' | 'assistant' | 'system'; content: string }[];
     isBangla: boolean;
   }): Promise<{ text: string; providerLabel: string; model: string }> {
-    const config = await this.getConfig();
-    const apiKey = await SecureStorageService.getSecretItem(BYOK_SECRET_KEY);
-    if (!config || !apiKey) {
+    const configs = await this.getConfigs();
+    if (configs.length === 0) {
       throw new Error('NO_BYOK_KEY');
     }
+
+    let lastError: Error | null = null;
+    for (const config of configs) {
+      const apiKey = await SecureStorageService.getSecretItem(
+        getSecretKeyForProvider(config.provider)
+      );
+      if (!apiKey) continue;
+      try {
+        return await this.executeProviderQuestion(config, apiKey, params);
+      } catch (err: any) {
+        lastError = err instanceof Error ? err : new Error(String(err?.message || 'API error'));
+      }
+    }
+
+    throw lastError || new Error('NO_BYOK_KEY');
+  }
+
+  private static async executeProviderQuestion(
+    config: ByokPublicConfig,
+    apiKey: string,
+    params: {
+      question: string;
+      courseTitle: string;
+      courseCategory?: string;
+      courseDescription?: string;
+      moduleTitle?: string;
+      lessonTitle: string;
+      lessonSummary?: string;
+      transcript?: string;
+      studentNotes?: string[];
+      instructorName: string;
+      history: { role: 'user' | 'assistant' | 'system'; content: string }[];
+      isBangla: boolean;
+    }
+  ): Promise<{ text: string; providerLabel: string; model: string }> {
 
     const cleanSummary = (params.lessonSummary || '')
       .replace(/<[^>]+>/g, ' ')

@@ -128,8 +128,8 @@ export class AiTutorService {
         available: false,
         source: 'unavailable',
         text: isBangla
-          ? `আপনার ${byokConfig.provider} API Key থেকে উত্তর পাওয়া যায়নি:\n${byokErrorMsg}\n\nউপরের 🔑 Key আইকনে ট্যাপ করে Key বা ইন্টারনেট সংযোগ পরীক্ষা করুন।`
-          : `Your ${byokConfig.provider} key returned an error:\n${byokErrorMsg}\n\nTap the 🔑 Key icon above to check your API key or internet connection.`,
+          ? `আপনার সংযুক্ত ${byokConfig.providerLabel} Key দিয়ে উত্তর পাওয়া যায়নি।\n\nকারণ: ${byokErrorMsg}\n\nসমাধান:\n• উপরের 🔑 Key আইকনে ট্যাপ করে নতুন বা ব্যাকআপ API Key (যেমন Gemini বা Groq) যোগ করুন — একটি Key কাজ না করলে অ্যাপ স্বয়ংক্রিয়ভাবে পরের Key ব্যবহার করবে।\n• ফ্রি API Key পাবেন: aistudio.google.com/apikey (Gemini) অথবা console.groq.com/keys (Groq)।`
+          : `Could not get a response from your connected ${byokConfig.providerLabel} key.\n\nReason: ${byokErrorMsg}\n\nHow to fix:\n• Tap the 🔑 Key icon above to update your key or add a backup key (e.g. Gemini + Groq) — Skill Assistant automatically falls back to your next key if one fails.\n• Get a free API key at aistudio.google.com/apikey (Gemini) or console.groq.com/keys (Groq).`,
       };
     }
 
@@ -140,8 +140,8 @@ export class AiTutorService {
       available: false,
       source: 'unavailable',
       text: isBangla
-        ? `${topicLabel} সম্পর্কে উত্তর পেতে উপরের 🔑 Key আইকনে ট্যাপ করে আপনার Gemini, Groq, DeepSeek বা OpenAI API Key যুক্ত করুন (এটি কোর্স ও লেকচারের শিরোনাম কনটেক্সট হিসেবে ব্যবহার করবে)।\n\nঅথবা নিচের কুইজ, ফ্ল্যাশকার্ড বা নোটস ট্যাব ব্যবহার করুন।`
-        : `To get AI answers for ${topicLabel}, tap the 🔑 Key icon above to connect your Gemini, Groq, DeepSeek, or OpenAI API key — Skill Assistant will use the course & lesson title as context.\n\nYou can also use the Quiz, Flashcards, or Notes tools below.`,
+        ? `${topicLabel} সম্পর্কে AI উত্তর পেতে একটি API Key প্রয়োজন (কোনো API Key যুক্ত করা নেই)।\n\nকোথায় পাবেন:\n• Google Gemini (ফ্রি): aistudio.google.com/apikey\n• Groq (ফ্রি ও দ্রুত): console.groq.com/keys\n• DeepSeek / OpenAI: platform.deepseek.com\n\nউপরের 🔑 Key আইকনে ট্যাপ করে ১টি বা একাধিক Key দিন — একটি কাজ না করলে পরেরটি স্বয়ংক্রিয়ভাবে কাজ করবে।`
+        : `To get AI answers for ${topicLabel}, connect an API key (no key is connected yet).\n\nWhere to get a free API key:\n• Google Gemini (Free): aistudio.google.com/apikey\n• Groq (Free & fast): console.groq.com/keys\n• DeepSeek / OpenAI: platform.deepseek.com\n\nTap the 🔑 Key icon above to add one or multiple keys — if one hits a limit, Skill Assistant automatically falls back to the next key.`,
     };
   }
 
