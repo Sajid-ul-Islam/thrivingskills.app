@@ -92,7 +92,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               : 'Admin Account'
             : isBangla
               ? 'শিক্ষার্থী প্রোফাইল'
-              : 'Student Profile'
+              : 'Learner Profile'
         }
         subtitle={
           isAdmin

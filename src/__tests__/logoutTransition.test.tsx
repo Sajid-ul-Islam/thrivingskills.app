@@ -147,7 +147,7 @@ describe('Full App Logout UI Transition (Android Fabric Modal Race Regression)',
     await fireEvent.press(view.getByLabelText('Profile'));
 
     await waitFor(() => {
-      expect(view.getByText('Student Profile')).toBeTruthy();
+      expect(view.getByText('Learner Profile')).toBeTruthy();
       expect(view.getByLabelText('Sign Out')).toBeTruthy();
     });
 
