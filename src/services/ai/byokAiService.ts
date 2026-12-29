@@ -115,7 +115,15 @@ function pickBestGeminiModel(models: any[]): string {
         Array.isArray(m?.supportedGenerationMethods) &&
         m.supportedGenerationMethods.includes('generateContent')
     )
-    .map((m) => String(m.name).replace(/^models\//, ''));
+    .map((m) => String(m.name).replace(/^models\//, ''))
+    .filter(
+      (n) =>
+        !n.includes('-tts') &&
+        !n.includes('image') &&
+        !n.includes('audio') &&
+        !n.includes('embedding') &&
+        !n.includes('aqa')
+    );
 
   const preferred = [
     'gemini-2.5-flash',
@@ -125,7 +133,11 @@ function pickBestGeminiModel(models: any[]): string {
     'gemini-1.5-pro',
   ];
   for (const p of preferred) {
-    const match = names.find((n) => n === p || n.startsWith(`${p}-`));
+    const exact = names.find((n) => n === p);
+    if (exact) return exact;
+  }
+  for (const p of preferred) {
+    const match = names.find((n) => n.startsWith(`${p}-`));
     if (match) return match;
   }
   return names[0] || DEFAULT_MODELS.gemini;
@@ -498,6 +510,12 @@ export class ByokAiService {
       .map((m) => ({ role: m.role as 'user' | 'assistant', content: m.content }));
 
     if (config.provider === 'gemini') {
+      const safeGeminiModel =
+        config.model.includes('-tts') ||
+        config.model.includes('image') ||
+        config.model.includes('audio')
+          ? DEFAULT_MODELS.gemini
+          : config.model;
       const contents = [
         ...recentTurns.map((m) => ({
           role: m.role === 'assistant' ? 'model' : 'user',
@@ -506,7 +524,7 @@ export class ByokAiService {
         { role: 'user', parts: [{ text: params.question }] },
       ];
       const res = await fetchWithTimeout(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(config.model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(safeGeminiModel)}:generateContent?key=${encodeURIComponent(apiKey)}`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
