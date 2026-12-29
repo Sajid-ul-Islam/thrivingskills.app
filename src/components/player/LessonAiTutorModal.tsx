@@ -58,7 +58,7 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
   const [messages, setMessages] = useState<TutorMessage[]>([]);
   const [inputText, setInputText] = useState('');
   const [isThinking, setIsThinking] = useState(false);
-  const [nanoStatus, setNanoStatus] = useState<string>('Study Assistant');
+  const [nanoStatus, setNanoStatus] = useState<string>('Skill Assistant');
   const [isNanoOfflineReady, setIsNanoOfflineReady] = useState(false);
   const [byokConfig, setByokConfig] = useState<ByokPublicConfig | null>(null);
   const [showByokPanel, setShowByokPanel] = useState(false);
@@ -108,7 +108,7 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
               ? 'Gemini Nano (On-Device)'
               : isBangla
                 ? 'স্টাডি সহায়ক (AI অনুপলব্ধ)'
-                : 'Study Assistant (AI Unavailable)'
+                : 'Skill Assistant (AI Unavailable)'
         );
         AiTutorService.getSmartReplies('', isBangla)
           .then((replies) => {
@@ -562,7 +562,7 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
                             ? 'Gemini Nano (On-Device)'
                             : isBangla
                               ? 'স্টাডি সহায়ক (AI অনুপলব্ধ)'
-                              : 'Study Assistant (AI Unavailable)'
+                              : 'Skill Assistant (AI Unavailable)'
                         );
                       }}
                       accessibilityRole="button"

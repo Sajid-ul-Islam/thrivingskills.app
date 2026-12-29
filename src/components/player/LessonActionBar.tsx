@@ -57,14 +57,14 @@ export const LessonActionBar: React.FC<LessonActionBarProps> = ({
           }}
           activeOpacity={0.8}
           accessibilityRole="button"
-          accessibilityLabel={isBangla ? 'স্টাডি অ্যাসিস্ট্যান্ট খুলুন' : 'Open Study Assistant'}
+          accessibilityLabel={isBangla ? 'স্কিল অ্যাসিস্ট্যান্ট খুলুন' : 'Open Skill Assistant'}
         >
           <Ionicons name="sparkles" size={14} color="#E34234" />
           <Text
             style={[styles.aiTutorBtnText, { color: isDark ? '#FF8A80' : '#E34234' }]}
             numberOfLines={1}
           >
-            {isBangla ? 'স্টাডি' : 'Study Helper'}
+            {isBangla ? 'স্কিল অ্যাসিস্ট্যান্ট' : 'Skill Assistant'}
           </Text>
         </TouchableOpacity>
 
