@@ -442,6 +442,62 @@ export class CompanionService {
     }
   }
 
+  static async initSslcommerzPayment(params: {
+    courseId: string | number;
+    amount: number;
+    firstName: string;
+    lastName: string;
+    email: string;
+    phone: string;
+    city: string;
+    address: string;
+  }): Promise<{
+    mode: 'native' | 'webview';
+    orderId?: string;
+    orderKey?: string;
+    storeId?: string;
+    tranId?: string;
+    amount?: number;
+    currency?: string;
+    isSandbox?: boolean;
+    ipnUrl?: string;
+    productName?: string;
+  } | null> {
+    try {
+      const res = await HttpClient.post<any>(
+        Endpoints.COMPANION.SSLCOMMERZ_INIT,
+        {
+          course_id: Number(params.courseId) || params.courseId,
+          amount: params.amount,
+          first_name: params.firstName,
+          last_name: params.lastName,
+          email: params.email,
+          phone: params.phone,
+          city: params.city,
+          address: params.address,
+        },
+        { retries: 0 }
+      );
+      if (!res || res.mode !== 'native' || !res.store_id || !res.tran_id) {
+        return { mode: 'webview' };
+      }
+      return {
+        mode: 'native',
+        orderId: res.order_id ? String(res.order_id) : undefined,
+        orderKey: res.order_key ? String(res.order_key) : undefined,
+        storeId: String(res.store_id),
+        tranId: String(res.tran_id),
+        amount: Number(res.amount) || params.amount,
+        currency: String(res.currency || 'BDT'),
+        isSandbox: Boolean(res.is_sandbox),
+        ipnUrl: res.ipn_url ? String(res.ipn_url) : undefined,
+        productName: res.product_name ? String(res.product_name) : undefined,
+      };
+    } catch {
+      return null;
+    }
+  }
+
   private static normalizeWatchPositions(raw: any): Record<string, Record<string, number>> {
     const out: Record<string, Record<string, number>> = {};
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {

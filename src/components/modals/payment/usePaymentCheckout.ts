@@ -18,6 +18,10 @@ import {
   resolveServerCheckoutPricingAndBundle,
 } from '../../../services/checkout/checkoutHelpers';
 import { buildCheckoutAutofillScript } from './injectedCheckoutScript';
+import {
+  isSslcommerzNativeAvailable,
+  startSslcommerzNativePayment,
+} from '../../../../modules/sslcommerz-native';
 import { triggerHaptic } from '../../../utils/haptics';
 
 export { CHECKOUT_AUTOFILL_KEY, getScopedCheckoutAutofillKey };

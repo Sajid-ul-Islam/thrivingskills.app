@@ -1411,6 +1411,18 @@ class TSMB_Rest_API
             'permission_callback' => [__CLASS__, 'check_authenticated_user'],
         ]);
 
+        register_rest_route(self::NAMESPACE, '/checkout/sslcommerz-init', [
+            'methods'             => 'POST',
+            'callback'            => [__CLASS__, 'init_sslcommerz_checkout'],
+            'permission_callback' => [__CLASS__, 'check_authenticated_user'],
+        ]);
+
+        register_rest_route(self::NAMESPACE, '/checkout/sslcommerz-ipn', [
+            'methods'             => 'POST',
+            'callback'            => [__CLASS__, 'handle_sslcommerz_ipn'],
+            'permission_callback' => '__return_true',
+        ]);
+
         register_rest_route(self::NAMESPACE, '/learning-state', [
             'methods'             => 'GET',
             'callback'            => [__CLASS__, 'get_learning_state'],
@@ -1797,6 +1809,169 @@ class TSMB_Rest_API
             'login_url'  => add_query_arg('tsmb_handoff', $code, home_url('/')),
             'expires_in' => 120,
         ]);
+    }
+
+    /**
+     * Initializes a native SSLCommerz checkout session for a course/product.
+     * Creates a pending WooCommerce order and returns storeId, tranId, amount, and IPN URL.
+     */
+    public static function init_sslcommerz_checkout($request)
+    {
+        $user_id = get_current_user_id();
+        if ($user_id <= 0) {
+            return new WP_Error('rest_forbidden', __('Authentication required.', 'ts-mobile-bridge'), ['status' => 401]);
+        }
+
+        $params = is_object($request) && method_exists($request, 'get_json_params') ? $request->get_json_params() : [];
+        if (!is_array($params)) {
+            $params = [];
+        }
+
+        $course_id = absint($params['course_id'] ?? ($request->get_param('course_id') ?? 0));
+        if ($course_id <= 0) {
+            return new WP_Error('tsmb_invalid_course', __('Valid course_id is required.', 'ts-mobile-bridge'), ['status' => 400]);
+        }
+
+        $ssl_settings = get_option('woocommerce_sslcommerz_settings', []);
+        $store_id = defined('TSMB_SSLCOMMERZ_STORE_ID')
+            ? TSMB_SSLCOMMERZ_STORE_ID
+            : (string) ($ssl_settings['store_id'] ?? '');
+        $store_passwd = defined('TSMB_SSLCOMMERZ_STORE_PASSWD')
+            ? TSMB_SSLCOMMERZ_STORE_PASSWD
+            : (string) ($ssl_settings['store_password'] ?? '');
+        $is_sandbox = defined('TSMB_SSLCOMMERZ_SANDBOX')
+            ? (bool) TSMB_SSLCOMMERZ_SANDBOX
+            : (($ssl_settings['testmode'] ?? 'no') === 'yes');
+
+        if ($store_id === '' || $store_passwd === '') {
+            return rest_ensure_response([
+                'status'  => 'fallback_webview',
+                'mode'    => 'webview',
+                'message' => 'SSLCommerz store credentials are not configured for native checkout.',
+            ]);
+        }
+
+        if (!function_exists('wc_create_order') || !function_exists('wc_get_product')) {
+            return rest_ensure_response([
+                'status' => 'fallback_webview',
+                'mode'   => 'webview',
+            ]);
+        }
+
+        $product = wc_get_product($course_id);
+        $amount = $product ? floatval($product->get_price()) : floatval($params['amount'] ?? 0);
+        if ($amount <= 0) {
+            return new WP_Error('tsmb_invalid_amount', __('Invalid course price for SSLCommerz.', 'ts-mobile-bridge'), ['status' => 400]);
+        }
+
+        $user = get_userdata($user_id);
+        $order = wc_create_order(['customer_id' => $user_id, 'status' => 'pending']);
+        if (is_wp_error($order)) {
+            return $order;
+        }
+        if ($product) {
+            $order->add_product($product, 1);
+        }
+
+        $first_name = sanitize_text_field((string) ($params['first_name'] ?? ($user ? $user->first_name : '')));
+        $last_name  = sanitize_text_field((string) ($params['last_name'] ?? ($user ? $user->last_name : '')));
+        $email      = sanitize_email((string) ($params['email'] ?? ($user ? $user->user_email : '')));
+        $phone      = sanitize_text_field((string) ($params['phone'] ?? ''));
+        $city       = sanitize_text_field((string) ($params['city'] ?? 'Dhaka'));
+        $address    = sanitize_text_field((string) ($params['address'] ?? ''));
+
+        $order->set_address([
+            'first_name' => $first_name,
+            'last_name'  => $last_name,
+            'email'      => $email,
+            'phone'      => $phone,
+            'city'       => $city,
+            'address_1'  => $address,
+            'country'    => 'BD',
+        ], 'billing');
+        $order->set_payment_method('sslcommerz');
+        $order->set_payment_method_title('SSLCommerz Native');
+        $order->calculate_totals();
+
+        $tran_id = 'TSMB-' . $order->get_id() . '-' . wp_generate_password(6, false, false);
+        $order->update_meta_data('_tsmb_ssl_tran_id', $tran_id);
+        $order->update_meta_data('_tsmb_course_id', $course_id);
+        $order->save();
+
+        return rest_ensure_response([
+            'status'          => 'success',
+            'mode'            => 'native',
+            'order_id'        => (string) $order->get_id(),
+            'order_key'       => $order->get_order_key(),
+            'store_id'        => $store_id,
+            'tran_id'         => $tran_id,
+            'amount'          => $amount,
+            'currency'        => 'BDT',
+            'is_sandbox'      => $is_sandbox,
+            'ipn_url'         => rest_url(self::NAMESPACE . '/checkout/sslcommerz-ipn'),
+            'product_name'    => $product ? $product->get_name() : ('Course #' . $course_id),
+        ]);
+    }
+
+    /**
+     * Validates SSLCommerz IPN callback server-to-server and marks the WooCommerce order paid.
+     */
+    public static function handle_sslcommerz_ipn($request)
+    {
+        $val_id  = sanitize_text_field((string) ($request->get_param('val_id') ?? ''));
+        $tran_id = sanitize_text_field((string) ($request->get_param('tran_id') ?? ''));
+        $status  = strtoupper(sanitize_text_field((string) ($request->get_param('status') ?? '')));
+
+        if ($val_id === '' || $tran_id === '' || !in_array($status, ['VALID', 'VALIDATED'], true)) {
+            return new WP_Error('tsmb_invalid_ipn', __('Invalid SSLCommerz IPN payload.', 'ts-mobile-bridge'), ['status' => 400]);
+        }
+
+        $ssl_settings = get_option('woocommerce_sslcommerz_settings', []);
+        $store_id = defined('TSMB_SSLCOMMERZ_STORE_ID')
+            ? TSMB_SSLCOMMERZ_STORE_ID
+            : (string) ($ssl_settings['store_id'] ?? '');
+        $store_passwd = defined('TSMB_SSLCOMMERZ_STORE_PASSWD')
+            ? TSMB_SSLCOMMERZ_STORE_PASSWD
+            : (string) ($ssl_settings['store_password'] ?? '');
+        $is_sandbox = defined('TSMB_SSLCOMMERZ_SANDBOX')
+            ? (bool) TSMB_SSLCOMMERZ_SANDBOX
+            : (($ssl_settings['testmode'] ?? 'no') === 'yes');
+
+        if ($store_id === '' || $store_passwd === '') {
+            return new WP_Error('tsmb_ssl_unconfigured', __('SSLCommerz credentials not configured.', 'ts-mobile-bridge'), ['status' => 500]);
+        }
+
+        $validator_base = $is_sandbox
+            ? 'https://sandbox.sslcommerz.com/validator/api/validationserverAPI.php'
+            : 'https://securepay.sslcommerz.com/validator/api/validationserverAPI.php';
+
+        $verify_url = add_query_arg([
+            'val_id'       => $val_id,
+            'store_id'     => $store_id,
+            'store_passwd' => $store_passwd,
+            'format'       => 'json',
+        ], $validator_base);
+
+        $response = wp_remote_get($verify_url, ['timeout' => 20]);
+        if (is_wp_error($response)) {
+            return new WP_Error('tsmb_ssl_verify_failed', $response->get_error_message(), ['status' => 502]);
+        }
+
+        $body = json_decode(wp_remote_retrieve_body($response), true);
+        $verified_status = strtoupper((string) ($body['status'] ?? ''));
+        if (!in_array($verified_status, ['VALID', 'VALIDATED'], true) || ($body['tran_id'] ?? '') !== $tran_id) {
+            return new WP_Error('tsmb_ssl_mismatch', __('SSLCommerz transaction verification failed.', 'ts-mobile-bridge'), ['status' => 400]);
+        }
+
+        if (preg_match('/^TSMB-(\d+)-/', $tran_id, $m) && function_exists('wc_get_order')) {
+            $order = wc_get_order(intval($m[1]));
+            if ($order && !$order->is_paid()) {
+                $order->payment_complete($val_id);
+                $order->add_order_note('Verified via SSLCommerz Native IPN (val_id: ' . $val_id . ')');
+            }
+        }
+
+        return rest_ensure_response(['status' => 'ok', 'tran_id' => $tran_id]);
     }
 
     public static function revoke_token($request)

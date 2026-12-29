@@ -1,0 +1,61 @@
+package expo.modules.sslcommerznative
+
+import expo.modules.kotlin.Promise
+import expo.modules.kotlin.modules.Module
+import expo.modules.kotlin.modules.ModuleDefinition
+
+class SslcommerzNativeModule : Module() {
+  private fun isSdkClassPresent(): Boolean {
+    return try {
+      Class.forName("com.sslwireless.sslcommerzlibrary.model.initializer.SSLCommerzInitialization")
+      true
+    } catch (_: ClassNotFoundException) {
+      false
+    }
+  }
+
+  override fun definition() = ModuleDefinition {
+    Name("SslcommerzNative")
+
+    Function("isSdkLinked") {
+      isSdkClassPresent()
+    }
+
+    AsyncFunction("startPayment") { params: Map<String, Any?>, promise: Promise ->
+      val activity = appContext.currentActivity
+      if (activity == null) {
+        promise.resolve(
+          mapOf(
+            "status" to "FAILED",
+            "errorMessage" to "No active Android activity available for SSLCommerz checkout."
+          )
+        )
+        return@AsyncFunction
+      }
+
+      if (!isSdkClassPresent()) {
+        promise.resolve(
+          mapOf(
+            "status" to "UNAVAILABLE",
+            "errorMessage" to "SSLCommerz Android SDK .aar is not present in modules/sslcommerz-native/android/libs/."
+          )
+        )
+        return@AsyncFunction
+      }
+
+      // When the official SSLCommerz .aar is placed in android/libs/, invoke
+      // IntegrateSSLCommerz.getInstance(activity, sslCommerzInitialization)
+      //   .addSSLCommerzInitialization(sslCommerzInitialization)
+      //   .buildApiCall(listener)
+      // and resolve promise with SUCCESS / FAILED / CANCELLED + tranId / valId.
+      val tranId = params["tranId"] as? String
+      promise.resolve(
+        mapOf(
+          "status" to "UNAVAILABLE",
+          "tranId" to tranId,
+          "errorMessage" to "SSLCommerz native SDK listener hookup pending .aar integration."
+        )
+      )
+    }
+  }
+}
