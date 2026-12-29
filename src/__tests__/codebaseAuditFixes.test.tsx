@@ -405,8 +405,8 @@ describe('Full Codebase Audit Regression Fixes', () => {
     expect(coursesHeaderSrc).toContain('Search courses, Generative AI, Excel formulas...');
     expect(smokeFlow).toContain('Search courses, Generative AI, Excel formulas...');
 
-    expect(lessonActionSrc).toContain("'Study Helper'");
-    expect(smokeFlow).toContain('"Study Helper"');
+    expect(lessonActionSrc).toContain("'Open Skill Assistant'");
+    expect(smokeFlow).toContain('"Open Skill Assistant"');
 
     expect(headerSrc).toContain('accessibilityLabel="Go back"');
     expect(smokeFlow).toContain('"Go back"');

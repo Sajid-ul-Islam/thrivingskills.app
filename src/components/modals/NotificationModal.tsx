@@ -9,7 +9,6 @@ import {
   Linking,
   Platform,
   ActivityIndicator,
-  Animated,
   Alert,
 } from 'react-native';
 import { Image } from 'expo-image';

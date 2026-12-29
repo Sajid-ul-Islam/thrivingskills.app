@@ -70,5 +70,4 @@ node scripts/audit_app.js
 node scripts/verify_wcag_contrast.js
 node scripts/verify_ux_principles.js
 node scripts/verify_ui_ux_laws.js
-node scripts/verify_layout_and_safe_areas.js
 ```

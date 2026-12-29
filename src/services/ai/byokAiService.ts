@@ -48,6 +48,22 @@ const PROVIDER_LABELS: Record<ByokProvider, string> = {
   together: 'Together AI',
 };
 
+export const BYOK_PROVIDER_OPTIONS: readonly { id: ByokProvider; shortLabel: string }[] = [
+  { id: 'gemini', shortLabel: 'Gemini' },
+  { id: 'groq', shortLabel: 'Groq' },
+  { id: 'openai', shortLabel: 'GPT' },
+  { id: 'claude', shortLabel: 'Claude' },
+  { id: 'deepseek', shortLabel: 'DeepSeek' },
+  { id: 'grok', shortLabel: 'Grok' },
+  { id: 'qwen', shortLabel: 'Qwen' },
+  { id: 'zai', shortLabel: 'Z.ai' },
+  { id: 'meta', shortLabel: 'Meta' },
+  { id: 'mistral', shortLabel: 'Mistral' },
+  { id: 'cohere', shortLabel: 'Cohere' },
+  { id: 'together', shortLabel: 'Together' },
+  { id: 'openrouter', shortLabel: 'OpenRouter' },
+];
+
 const DEFAULT_MODELS: Record<ByokProvider, string> = {
   gemini: 'gemini-2.5-flash',
   claude: 'claude-3-5-sonnet-latest',
@@ -342,16 +358,31 @@ export class ByokAiService {
     } else {
       const guessed = detectProviderFromKey(apiKey);
       if (guessed) candidates.push(guessed);
-      // Both OpenAI and DeepSeek use `sk-` prefixes; probe DeepSeek automatically if OpenAI rejects `sk-`
+      // OpenAI, DeepSeek, and Alibaba Qwen all use `sk-` prefixes; probe automatically if OpenAI rejects `sk-`
       if (
         apiKey.startsWith('sk-') &&
         !apiKey.startsWith('sk-proj-') &&
         !apiKey.startsWith('sk-ant-')
       ) {
         if (!candidates.includes('deepseek')) candidates.push('deepseek');
+        if (!candidates.includes('qwen')) candidates.push('qwen');
       }
       if (candidates.length === 0) {
-        candidates.push('openai', 'gemini', 'claude', 'deepseek', 'groq', 'openrouter');
+        candidates.push(
+          'gemini',
+          'groq',
+          'openai',
+          'claude',
+          'deepseek',
+          'grok',
+          'qwen',
+          'zai',
+          'meta',
+          'mistral',
+          'cohere',
+          'together',
+          'openrouter'
+        );
       }
     }
 
@@ -443,6 +474,7 @@ export class ByokAiService {
       throw new Error('NO_BYOK_KEY');
     }
 
+    const errors: string[] = [];
     let lastError: Error | null = null;
     for (const config of configs) {
       const apiKey = await SecureStorageService.getSecretItem(
@@ -452,10 +484,19 @@ export class ByokAiService {
       try {
         return await this.executeProviderQuestion(config, apiKey, params);
       } catch (err: any) {
-        lastError = err instanceof Error ? err : new Error(String(err?.message || 'API error'));
+        const msg = err instanceof Error ? err.message : String(err?.message || 'API error');
+        lastError = err instanceof Error ? err : new Error(msg);
+        errors.push(
+          msg.toLowerCase().includes(config.providerLabel.toLowerCase())
+            ? msg
+            : `${config.providerLabel}: ${msg}`
+        );
       }
     }
 
+    if (errors.length > 1) {
+      throw new Error(errors.join(' | '));
+    }
     throw lastError || new Error('NO_BYOK_KEY');
   }
 
@@ -477,7 +518,6 @@ export class ByokAiService {
       isBangla: boolean;
     }
   ): Promise<{ text: string; providerLabel: string; model: string }> {
-
     const cleanSummary = (params.lessonSummary || '')
       .replace(/<[^>]+>/g, ' ')
       .replace(/\s+/g, ' ')

@@ -64,7 +64,7 @@ appId: com.thrivingskill.app
 
 - runFlow:
     when:
-      notVisible: "Study Helper"
+      notVisible: "Open Skill Assistant"
     commands:
       - runFlow:
           when:
@@ -74,7 +74,7 @@ appId: com.thrivingskill.app
 
 - runFlow:
     when:
-      notVisible: "Study Helper"
+      notVisible: "Open Skill Assistant"
     commands:
       - runFlow:
           when:
@@ -84,7 +84,7 @@ appId: com.thrivingskill.app
 
 - runFlow:
     when:
-      notVisible: "Study Helper"
+      notVisible: "Open Skill Assistant"
     commands:
       - runFlow:
           when:
@@ -99,7 +99,7 @@ appId: com.thrivingskill.app
 
 - runFlow:
     when:
-      visible: "Study Helper"
+      visible: "Open Skill Assistant"
     commands:
       - assertVisible: "Lectures"
       - assertVisible: "Complete|Completed"

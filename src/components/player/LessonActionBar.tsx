@@ -25,7 +25,7 @@ export const LessonActionBar: React.FC<LessonActionBarProps> = ({
   onOpenAiTutor,
   onMarkComplete,
 }) => {
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const { isBangla } = useLanguage();
 
   return (
@@ -44,12 +44,7 @@ export const LessonActionBar: React.FC<LessonActionBarProps> = ({
       <View style={[styles.actionRowRight, { width: '100%', alignItems: 'center' }]}>
         {/* Study Assistant Trigger */}
         <TouchableOpacity
-          style={{
-            minWidth: 40,
-            minHeight: 40,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
+          style={styles.iconActionBtn}
           onPress={() => {
             triggerHaptic('light');
             onOpenAiTutor();
@@ -63,12 +58,7 @@ export const LessonActionBar: React.FC<LessonActionBarProps> = ({
 
         {/* Spaced repetition flashcards */}
         <TouchableOpacity
-          style={{
-            minWidth: 40,
-            minHeight: 40,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
+          style={styles.iconActionBtn}
           onPress={() => {
             triggerHaptic('light');
             onOpenFlashcards();
@@ -152,26 +142,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
-  aiTutorBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
+  iconActionBtn: {
+    minWidth: MIN_TOUCH_TARGET,
     minHeight: MIN_TOUCH_TARGET,
-    borderRadius: 22,
-    borderWidth: 1,
-  },
-  aiTutorBtnText: {
-    fontSize: 11,
-    fontWeight: '800',
-  },
-  headerActionBtn: {
-    width: MIN_TOUCH_TARGET,
-    height: MIN_TOUCH_TARGET,
-    borderRadius: 22,
-    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },

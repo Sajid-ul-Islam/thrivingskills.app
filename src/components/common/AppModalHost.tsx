@@ -54,6 +54,28 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
   } = useAuth();
   const { activeVideo, playerMode, closePlayer, minimizePlayer, playVideo } = useYouTube();
   const wasAuthenticatedRef = useRef<boolean>(isAuthenticated);
+  const isAuthenticatedRef = useRef<boolean>(isAuthenticated);
+  isAuthenticatedRef.current = isAuthenticated;
+
+  // Whenever an interactive sign-in/registration completes (AuthModal open or splash already dismissed),
+  // ensure BrandSplashScreen stays hidden, close AuthModal, and direct the user to Home.
+  // Cold-launch restored sessions keep the initial BrandSplashScreen poster until dismissed.
+  useEffect(() => {
+    if (isAuthenticated && (isAuthModalVisible || !isSplashVisible)) {
+      setIsSplashVisible(false);
+      setAuthModalVisible(false);
+      if (!wasAuthenticatedRef.current) {
+        onNavigateTab('Home');
+      }
+    }
+  }, [
+    isAuthenticated,
+    isAuthModalVisible,
+    isSplashVisible,
+    setIsSplashVisible,
+    setAuthModalVisible,
+    onNavigateTab,
+  ]);
 
   useEffect(() => {
     if (sessionExpiredNotice) {
@@ -86,7 +108,7 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
       if (isAuthOpen) {
         clearSessionExpiredNotice();
         setAuthModalVisible(false);
-        if (!isAuthenticated) {
+        if (!isAuthenticatedRef.current) {
           setIsSplashVisible(true);
         }
         return true;
@@ -172,7 +194,7 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
           onClose={() => {
             clearSessionExpiredNotice();
             setAuthModalVisible(false);
-            if (!isAuthenticated) {
+            if (!isAuthenticatedRef.current) {
               setIsSplashVisible(true);
             }
           }}

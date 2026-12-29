@@ -38,35 +38,35 @@ export const SearchSpotlightBar: React.FC<SearchSpotlightBarProps> = ({
       {/* Primary Search Launcher Bar */}
       {!hideSearchBox && (
         <TouchableOpacity
-        style={[
-          styles.searchBox,
-          isTablet && { minHeight: 52, paddingHorizontal: 16 },
-          {
-            backgroundColor: isDark ? colors.surfaceCard : '#FFFFFF',
-            borderColor: colors.border,
-          },
-        ]}
-        onPress={onPress}
-        activeOpacity={0.85}
-        accessibilityRole="button"
-        accessibilityLabel={isBangla ? 'কোর্স ও টপিক সার্চ করুন' : 'Search courses and topics'}
-      >
-        <Ionicons name="search" size={isTablet ? 20 : 18} color={colors.primary} />
-        <Text
           style={[
-            styles.placeholderText,
-            isTablet && { fontSize: 14 },
-            { color: colors.textMuted },
+            styles.searchBox,
+            isTablet && { minHeight: 52, paddingHorizontal: 16 },
+            {
+              backgroundColor: isDark ? colors.surfaceCard : '#FFFFFF',
+              borderColor: colors.border,
+            },
           ]}
-          numberOfLines={1}
+          onPress={onPress}
+          activeOpacity={0.85}
+          accessibilityRole="button"
+          accessibilityLabel={isBangla ? 'কোর্স ও টপিক সার্চ করুন' : 'Search courses and topics'}
         >
-          {isBangla ? 'কোর্স ও স্কিল সার্চ করুন...' : 'Search courses and skills...'}
-        </Text>
-        <View style={[styles.cmdKChip, { backgroundColor: colors.surfaceSubtle }]}>
-          <Ionicons name="search" size={12} color={colors.primary} />
-          <Text style={[styles.cmdKText, { color: colors.primary }]}>Quick Search</Text>
-        </View>
-      </TouchableOpacity>
+          <Ionicons name="search" size={isTablet ? 20 : 18} color={colors.primary} />
+          <Text
+            style={[
+              styles.placeholderText,
+              isTablet && { fontSize: 14 },
+              { color: colors.textMuted },
+            ]}
+            numberOfLines={1}
+          >
+            {isBangla ? 'কোর্স ও স্কিল সার্চ করুন...' : 'Search courses and skills...'}
+          </Text>
+          <View style={[styles.cmdKChip, { backgroundColor: colors.surfaceSubtle }]}>
+            <Ionicons name="search" size={12} color={colors.primary} />
+            <Text style={[styles.cmdKText, { color: colors.primary }]}>Quick Search</Text>
+          </View>
+        </TouchableOpacity>
       )}
 
       {/* Trending Tag Chips */}

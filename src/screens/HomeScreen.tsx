@@ -388,7 +388,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(function HomeScr
   const [blogModalVisible, setBlogModalVisible] = useState(false);
   const [selectedBlogId, setSelectedBlogId] = useState<string | number | undefined>(undefined);
   const [supportModalVisible, setSupportModalVisible] = useState(false);
-  const [showHeaderSearch, setShowHeaderSearch] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [avatarError, setAvatarError] = useState(false);
@@ -457,7 +456,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(function HomeScr
   const handleScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const offsetY = event.nativeEvent.contentOffset.y;
     setIsScrolled((prev) => (offsetY > 8 ? (prev ? prev : true) : prev ? false : prev));
-    setShowHeaderSearch((prev) => (offsetY > 140 ? (prev ? prev : true) : prev ? false : prev));
     setShowScrollTop((prev) => (offsetY > 480 ? (prev ? prev : true) : prev ? false : prev));
   }, []);
 

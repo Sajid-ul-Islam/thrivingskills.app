@@ -10,7 +10,6 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
-  Animated,
   Alert,
   Share,
 } from 'react-native';
@@ -24,6 +23,7 @@ import { RichMarkdownText } from './RichMarkdownText';
 import { triggerHaptic } from '../../utils/haptics';
 import { AiTutorService, AiTutorContext, TutorMessage } from '../../services/ai/aiTutorService';
 import {
+  BYOK_PROVIDER_OPTIONS,
   ByokAiService,
   ByokProvider,
   ByokPublicConfig,
@@ -152,7 +152,8 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
   };
   const [nanoStatus, setNanoStatus] = useState<string>('Skill Assistant');
   const [isNanoOfflineReady, setIsNanoOfflineReady] = useState(false);
-  const [byokConfig, setByokConfig] = useState<ByokPublicConfig | null>(null);
+  const [byokConfigs, setByokConfigs] = useState<ByokPublicConfig[]>([]);
+  const byokConfig = byokConfigs[0] || null;
   const [showByokPanel, setShowByokPanel] = useState(false);
   const [byokKeyInput, setByokKeyInput] = useState('');
   const [showByokKey, setShowByokKey] = useState(false);
@@ -186,16 +187,19 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
     if (!visible) return;
     let active = true;
 
-    Promise.all([AiTutorService.getExecutionStatus(), ByokAiService.getConfig()])
-      .then(([status, savedByok]) => {
+    Promise.all([AiTutorService.getExecutionStatus(), ByokAiService.getConfigs()])
+      .then(([status, savedConfigs]) => {
         if (!active) return;
-        setByokConfig(savedByok);
+        setByokConfigs(savedConfigs);
+        const savedByok = savedConfigs[0] || null;
         const ready = Boolean(status.isAvailable);
         const aiActive = Boolean(savedByok) || ready;
         setIsNanoOfflineReady(aiActive);
         setNanoStatus(
           savedByok
-            ? `${savedByok.providerLabel} • ${savedByok.model}`
+            ? savedConfigs.length > 1
+              ? `${savedByok.providerLabel} +${savedConfigs.length - 1}`
+              : `${savedByok.providerLabel} • ${savedByok.model}`
             : ready
               ? 'Gemini Nano (On-Device)'
               : isBangla
@@ -624,43 +628,75 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
                   )}
                 </View>
 
-                {byokConfig && (
-                  <View
-                    style={[
-                      styles.byokActiveCard,
-                      { backgroundColor: colors.surfaceCard, borderColor: colors.border },
-                    ]}
-                  >
-                    <View style={{ flex: 1 }}>
-                      <Text style={[styles.byokActiveLabel, { color: colors.text }]}>
-                        {byokConfig.providerLabel} • {byokConfig.model}
-                      </Text>
-                      <Text style={[styles.byokMaskedText, { color: colors.textMuted }]}>
-                        {byokConfig.maskedKey}
-                      </Text>
-                    </View>
-                    <TouchableOpacity
-                      style={styles.byokRemoveBtn}
-                      onPress={async () => {
-                        triggerHaptic('light');
-                        await ByokAiService.clearKey();
-                        setByokConfig(null);
-                        const status = await AiTutorService.getExecutionStatus();
-                        const ready = Boolean(status.isAvailable);
-                        setIsNanoOfflineReady(ready);
-                        setNanoStatus(
-                          ready
-                            ? 'Gemini Nano (On-Device)'
-                            : isBangla
-                              ? 'স্টাডি সহায়ক (AI অনুপলব্ধ)'
-                              : 'Skill Assistant (AI Unavailable)'
-                        );
-                      }}
-                      accessibilityRole="button"
-                      accessibilityLabel="Remove saved API key"
-                    >
-                      <Text style={styles.byokRemoveText}>{isBangla ? 'মুছুন' : 'Remove'}</Text>
-                    </TouchableOpacity>
+                {byokConfigs.length > 0 && (
+                  <View style={{ gap: 6, marginBottom: 8 }}>
+                    {byokConfigs.map((cfg, idx) => (
+                      <View
+                        key={cfg.provider}
+                        style={[
+                          styles.byokActiveCard,
+                          {
+                            backgroundColor: colors.surfaceCard,
+                            borderColor: colors.border,
+                            marginBottom: 0,
+                          },
+                        ]}
+                      >
+                        <View style={{ flex: 1 }}>
+                          <Text
+                            style={[styles.byokActiveLabel, { color: colors.text }]}
+                            numberOfLines={1}
+                          >
+                            {cfg.providerLabel} • {cfg.model}
+                            {idx === 0 && byokConfigs.length > 1
+                              ? isBangla
+                                ? ' (প্রধান)'
+                                : ' (Primary)'
+                              : ''}
+                          </Text>
+                          <Text style={[styles.byokMaskedText, { color: colors.textMuted }]}>
+                            {cfg.maskedKey}
+                            {idx > 0
+                              ? isBangla
+                                ? ' • ব্যাকআপ অটো-ফলব্যাক'
+                                : ' • Auto-fallback backup'
+                              : ''}
+                          </Text>
+                        </View>
+                        <TouchableOpacity
+                          style={styles.byokRemoveBtn}
+                          onPress={async () => {
+                            triggerHaptic('light');
+                            const remaining = await ByokAiService.removeKey(cfg.provider);
+                            setByokConfigs(remaining);
+                            const nextPrimary = remaining[0] || null;
+                            if (nextPrimary) {
+                              setIsNanoOfflineReady(true);
+                              setNanoStatus(
+                                remaining.length > 1
+                                  ? `${nextPrimary.providerLabel} +${remaining.length - 1}`
+                                  : `${nextPrimary.providerLabel} • ${nextPrimary.model}`
+                              );
+                            } else {
+                              const status = await AiTutorService.getExecutionStatus();
+                              const ready = Boolean(status.isAvailable);
+                              setIsNanoOfflineReady(ready);
+                              setNanoStatus(
+                                ready
+                                  ? 'Gemini Nano (On-Device)'
+                                  : isBangla
+                                    ? 'স্টাডি সহায়ক (AI অনুপলব্ধ)'
+                                    : 'Skill Assistant (AI Unavailable)'
+                              );
+                            }
+                          }}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Remove ${cfg.providerLabel} API key`}
+                        >
+                          <Text style={styles.byokRemoveText}>{isBangla ? 'মুছুন' : 'Remove'}</Text>
+                        </TouchableOpacity>
+                      </View>
+                    ))}
                   </View>
                 )}
 
@@ -669,17 +705,10 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
                   showsHorizontalScrollIndicator={false}
                   contentContainerStyle={styles.byokProviderRow}
                 >
-                  {(
-                    [
-                      { id: 'auto', label: isBangla ? 'অটো' : 'Auto' },
-                      { id: 'gemini', label: 'Gemini' },
-                      { id: 'claude', label: 'Claude' },
-                      { id: 'openai', label: 'GPT' },
-                      { id: 'deepseek', label: 'DeepSeek' },
-                      { id: 'groq', label: 'Groq' },
-                      { id: 'openrouter', label: 'OpenRouter' },
-                    ] as const
-                  ).map((item) => {
+                  {[
+                    { id: 'auto' as const, label: isBangla ? 'অটো' : 'Auto' },
+                    ...BYOK_PROVIDER_OPTIONS.map((p) => ({ id: p.id, label: p.shortLabel })),
+                  ].map((item) => {
                     const active = selectedProvider === item.id;
                     return (
                       <TouchableOpacity
@@ -759,10 +788,15 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
                         byokKeyInput,
                         selectedProvider
                       );
+                      const updatedConfigs = await ByokAiService.getConfigs();
                       triggerHaptic('success');
-                      setByokConfig(saved);
+                      setByokConfigs(updatedConfigs);
                       setIsNanoOfflineReady(true);
-                      setNanoStatus(`${saved.providerLabel} • ${saved.model}`);
+                      setNanoStatus(
+                        updatedConfigs.length > 1
+                          ? `${saved.providerLabel} +${updatedConfigs.length - 1}`
+                          : `${saved.providerLabel} • ${saved.model}`
+                      );
                       setByokKeyInput('');
                       setShowByokPanel(false);
                     } catch (err: any) {

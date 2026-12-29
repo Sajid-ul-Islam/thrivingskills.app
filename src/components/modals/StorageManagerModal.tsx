@@ -9,7 +9,6 @@ import {
   Switch,
   ActivityIndicator,
   Alert,
-  Animated,
   Platform,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';

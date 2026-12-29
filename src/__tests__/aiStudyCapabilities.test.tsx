@@ -259,7 +259,7 @@ describe('Honest AI gating, BM25 keyword search & recommendations, and verified 
 
     await waitFor(() => {
       expect(screen.getByTestId('ai-tutor-status-badge')).toBeTruthy();
-      expect(screen.getByText('Study Assistant (AI Unavailable)')).toBeTruthy();
+      expect(screen.getByText('Skill Assistant (AI Unavailable)')).toBeTruthy();
     });
   });
 });

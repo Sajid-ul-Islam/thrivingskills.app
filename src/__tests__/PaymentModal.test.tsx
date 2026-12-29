@@ -95,6 +95,15 @@ jest.mock('../context/LearningContext', () => ({
   }),
 }));
 
+const mockShowToast = jest.fn();
+
+jest.mock('../context/FeedbackContext', () => ({
+  useFeedbackActions: () => ({
+    showToast: mockShowToast,
+    hideToast: jest.fn(),
+  }),
+}));
+
 jest.mock('../theme/responsive', () => ({
   useResponsive: () => ({ isTablet: false }),
 }));
@@ -198,9 +207,13 @@ describe('PaymentModal (Issue 14 checkout hardening)', () => {
     const checkbox = screen.getByRole('checkbox');
     expect(checkbox.props.accessibilityState?.checked).toBe(false);
 
-    // Tapping Proceed before checking terms must block WebView launch and show validation alert
+    // Tapping Proceed before checking terms must block WebView launch and show non-blocking warning toast
     await fireEvent.press(screen.getByRole('button', { name: 'Proceed to Secure Checkout' }));
-    expect(Alert.alert).toHaveBeenCalled();
+    expect(mockShowToast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'warning',
+      })
+    );
     expect(capturedWebViewProps).toBeNull();
 
     // Explicitly tick terms checkbox

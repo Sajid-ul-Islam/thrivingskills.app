@@ -132,6 +132,14 @@ export function useLessonPlayerState({
   const course = getCourseById(courseId);
   const hasCourseModules = Boolean(course?.modules && course.modules.length > 0);
 
+  const isMountedRef = useRef(true);
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
   // Hydrate full course curriculum on direct entry (Resume / Deep Link / Offline Deck) when catalog course has modules: []
   useEffect(() => {
     if (hasCourseModules || !courseId || attemptedDetailCourseIdRef.current === courseId) {
@@ -142,9 +150,11 @@ export function useLessonPlayerState({
     setIsLoadingCourseDetail(true);
     setCourseDetailError(false);
     loadCourseDetail(courseId)
+      .then((detail) => {
+        if (mounted && !detail) setCourseDetailError(true);
+      })
       .catch(() => {
         if (mounted) setCourseDetailError(true);
-        return null;
       })
       .finally(() => {
         if (mounted) setIsLoadingCourseDetail(false);
@@ -159,12 +169,14 @@ export function useLessonPlayerState({
     setIsLoadingCourseDetail(true);
     setCourseDetailError(false);
     loadCourseDetail(courseId)
+      .then((detail) => {
+        if (isMountedRef.current && !detail) setCourseDetailError(true);
+      })
       .catch(() => {
-        setCourseDetailError(true);
-        return null;
+        if (isMountedRef.current) setCourseDetailError(true);
       })
       .finally(() => {
-        setIsLoadingCourseDetail(false);
+        if (isMountedRef.current) setIsLoadingCourseDetail(false);
       });
   };
 

@@ -23,7 +23,6 @@ import {
   MandatoryReviewModal,
   AnimatedTabContent,
   StateView,
-  LearnPressStatsGrid,
   ProfileLearningAnalytics,
   ScrollToTopPill,
 } from '../components';

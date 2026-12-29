@@ -165,130 +165,133 @@ export const QuickNoteBottomSheet: React.FC<QuickNoteBottomSheetProps> = ({
             },
           ]}
         >
-        <BottomDrawerGrabHandle
-          panGesture={panGesture}
-          onPress={handleMinimize}
-          accessibilityLabel="Swipe down or tap to minimize note editor"
-        />
+          <BottomDrawerGrabHandle
+            panGesture={panGesture}
+            onPress={handleMinimize}
+            accessibilityLabel="Swipe down or tap to minimize note editor"
+          />
 
-        {/* Top Header */}
-        <View style={[styles.headerRow, { borderBottomColor: colors.border }]}>
-          <View style={styles.headerLeft}>
-            <View style={styles.iconCircle}>
-              <Ionicons name="create-outline" size={18} color="#FFFFFF" />
-            </View>
-            <View style={styles.titleCol}>
-              <View style={styles.titleTagRow}>
-                <Text style={[styles.headerTitle, { color: colors.text }]}>Add Study Note</Text>
-                <View style={styles.timestampBadge}>
-                  <Ionicons name="time" size={12} color="#E34234" />
-                  <Text style={styles.timestampText}>{timestamp}</Text>
-                </View>
+          {/* Top Header */}
+          <View style={[styles.headerRow, { borderBottomColor: colors.border }]}>
+            <View style={styles.headerLeft}>
+              <View style={styles.iconCircle}>
+                <Ionicons name="create-outline" size={18} color="#FFFFFF" />
               </View>
-              <Text style={[styles.lessonSubtitle, { color: colors.textMuted }]} numberOfLines={1}>
-                {lessonTitle}
-              </Text>
+              <View style={styles.titleCol}>
+                <View style={styles.titleTagRow}>
+                  <Text style={[styles.headerTitle, { color: colors.text }]}>Add Study Note</Text>
+                  <View style={styles.timestampBadge}>
+                    <Ionicons name="time" size={12} color="#E34234" />
+                    <Text style={styles.timestampText}>{timestamp}</Text>
+                  </View>
+                </View>
+                <Text
+                  style={[styles.lessonSubtitle, { color: colors.textMuted }]}
+                  numberOfLines={1}
+                >
+                  {lessonTitle}
+                </Text>
+              </View>
+            </View>
+
+            <View style={styles.headerRight}>
+              <BottomDrawerLeftAction
+                onMinimize={handleMinimize}
+                minimizeLabel="Minimize note editor"
+              />
+              <TouchableOpacity
+                style={styles.closeBtn}
+                onPress={() => {
+                  triggerHaptic('light');
+                  handleDiscardAndClose();
+                }}
+                accessibilityRole="button"
+                accessibilityLabel="Close note editor"
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              >
+                <Ionicons name="close" size={20} color={colors.textMuted} />
+              </TouchableOpacity>
             </View>
           </View>
 
-          <View style={styles.headerRight}>
-            <BottomDrawerLeftAction
-              onMinimize={handleMinimize}
-              minimizeLabel="Minimize note editor"
-            />
-            <TouchableOpacity
-              style={styles.closeBtn}
-              onPress={() => {
-                triggerHaptic('light');
-                handleDiscardAndClose();
-              }}
-              accessibilityRole="button"
-              accessibilityLabel="Close note editor"
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            >
-              <Ionicons name="close" size={20} color={colors.textMuted} />
-            </TouchableOpacity>
+          {/* Quick Tags Strip */}
+          <View style={styles.tagsStrip}>
+            {quickTags.map((tag, idx) => (
+              <TouchableOpacity
+                key={idx}
+                style={[
+                  styles.tagChip,
+                  { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
+                ]}
+                onPress={() => addTag(tag.insert)}
+                accessibilityRole="button"
+                accessibilityLabel={`Add tag: ${tag.label}`}
+              >
+                <Ionicons name={tag.icon} size={12} color={colors.primary} />
+                <Text style={[styles.tagText, { color: colors.text }]}>{tag.label}</Text>
+              </TouchableOpacity>
+            ))}
           </View>
-        </View>
 
-        {/* Quick Tags Strip */}
-        <View style={styles.tagsStrip}>
-          {quickTags.map((tag, idx) => (
-            <TouchableOpacity
-              key={idx}
-              style={[
-                styles.tagChip,
-                { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
-              ]}
-              onPress={() => addTag(tag.insert)}
-              accessibilityRole="button"
-              accessibilityLabel={`Add tag: ${tag.label}`}
-            >
-              <Ionicons name={tag.icon} size={12} color={colors.primary} />
-              <Text style={[styles.tagText, { color: colors.text }]}>{tag.label}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-
-        {/* Note Input */}
-        <TextInput
-          accessibilityLabel="Lesson note"
-          style={[
-            styles.textInput,
-            {
-              backgroundColor: colors.surfaceSubtle,
-              borderColor: colors.border,
-              color: colors.text,
-            },
-          ]}
-          placeholder="Type your notes, timestamped bookmark, or insight..."
-          placeholderTextColor={colors.textLight}
-          value={noteText}
-          onChangeText={setNoteText}
-          multiline
-          numberOfLines={3}
-          autoFocus
-        />
-
-        {/* Actions Row */}
-        <View style={styles.actionsRow}>
-          <TouchableOpacity
-            style={[styles.cancelBtn, { borderColor: colors.border }]}
-            onPress={handleDiscardAndClose}
-            accessibilityRole="button"
-            accessibilityLabel="Discard note"
-          >
-            <Text style={[styles.cancelText, { color: colors.textMuted }]}>Cancel</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
+          {/* Note Input */}
+          <TextInput
+            accessibilityLabel="Lesson note"
             style={[
-              styles.saveBtn,
+              styles.textInput,
               {
-                backgroundColor: noteText.trim().length > 0 ? '#102F53' : colors.surfaceSubtle,
-                opacity: noteText.trim().length > 0 ? 1 : 0.6,
+                backgroundColor: colors.surfaceSubtle,
+                borderColor: colors.border,
+                color: colors.text,
               },
             ]}
-            onPress={handleSave}
-            disabled={!noteText.trim()}
-            accessibilityRole="button"
-            accessibilityLabel="Save study note"
-          >
-            <Ionicons
-              name="checkmark"
-              size={16}
-              color={noteText.trim().length > 0 ? '#FFFFFF' : colors.textMuted}
-            />
-            <Text
-              style={[
-                styles.saveText,
-                { color: noteText.trim().length > 0 ? '#FFFFFF' : colors.textMuted },
-              ]}
+            placeholder="Type your notes, timestamped bookmark, or insight..."
+            placeholderTextColor={colors.textLight}
+            value={noteText}
+            onChangeText={setNoteText}
+            multiline
+            numberOfLines={3}
+            autoFocus
+          />
+
+          {/* Actions Row */}
+          <View style={styles.actionsRow}>
+            <TouchableOpacity
+              style={[styles.cancelBtn, { borderColor: colors.border }]}
+              onPress={handleDiscardAndClose}
+              accessibilityRole="button"
+              accessibilityLabel="Discard note"
             >
-              Save Note
-            </Text>
-          </TouchableOpacity>
-        </View>
+              <Text style={[styles.cancelText, { color: colors.textMuted }]}>Cancel</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[
+                styles.saveBtn,
+                {
+                  backgroundColor: noteText.trim().length > 0 ? '#102F53' : colors.surfaceSubtle,
+                  opacity: noteText.trim().length > 0 ? 1 : 0.6,
+                },
+              ]}
+              onPress={handleSave}
+              disabled={!noteText.trim()}
+              accessibilityRole="button"
+              accessibilityLabel="Save study note"
+            >
+              <Ionicons
+                name="checkmark"
+                size={16}
+                color={noteText.trim().length > 0 ? '#FFFFFF' : colors.textMuted}
+              />
+              <Text
+                style={[
+                  styles.saveText,
+                  { color: noteText.trim().length > 0 ? '#FFFFFF' : colors.textMuted },
+                ]}
+              >
+                Save Note
+              </Text>
+            </TouchableOpacity>
+          </View>
         </Animated.View>
       </Reanimated.View>
     </KeyboardAvoidingView>
