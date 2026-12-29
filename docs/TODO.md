@@ -12,6 +12,10 @@
 ## 📅 Immediate Office TODO List (Next Session Priorities)
 
 ### P0 — Release Blockers (Must Complete Before Production Promotion)
+- [ ] **[PRE-BUILD REMINDER] Implement Profile & Cover Image Upload (`expo-image-picker` + `ts-mobile-bridge`)**:
+  - **Must be implemented BEFORE the next APK/AAB build** (since `expo-image-picker` is a native module and changes the native `runtimeVersion`).
+  - Backend (`ts-mobile-bridge.php`): Add `POST /wp-json/thrivingskill/v1/profile/media` using `media_handle_upload()` + `update_user_meta($uid, 'tsmb_avatar_url' / 'tsmb_cover_url')` and hook `get_avatar_url` + `/users/me`.
+  - Mobile (`FullProfileModal.tsx`): Add tap-to-change avatar & cover photo via `expo-image-picker`.
 - [ ] **Complete SSLCommerz Sandbox Checkout & Paid-Course Unlock (`Staging`)**:
   - Open SSLCommerz Sandbox (`testbox`) via `/auth/webview-handoff` for `ts_qa_subscriber` (`#24933`) / Course `#11580` (`৳750`, e.g. retry pending Order `#87794` or place a fresh order).
   - Use **Mobile Banking -> bKash/Nagad -> Success** on SSLCommerz Sandbox (no real card needed), then test a **Fail/Cancel** order too.
