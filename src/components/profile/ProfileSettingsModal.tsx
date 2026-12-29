@@ -16,7 +16,8 @@ import {
 import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { UserProfile } from '../../services/api/userService';
+import { UserProfile, ProfileMediaType } from '../../services/api/userService';
+import type { ProfileImageSource } from '../../utils/profileImagePicker';
 import { triggerHaptic } from '../../utils/haptics';
 import { MIN_TOUCH_TARGET } from '../../theme/typography';
 import { useResponsive } from '../../theme/responsive';
@@ -68,6 +69,8 @@ interface ProfileSettingsModalProps {
   setSocialLinkedin: (val: string) => void;
   handleSaveProfile: () => void;
   isSavingProfile: boolean;
+  uploadingMediaType?: ProfileMediaType | null;
+  onUploadProfileMedia?: (type: ProfileMediaType, source: ProfileImageSource) => void;
 
   // Password tab props
   currentPass: string;
@@ -164,6 +167,8 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
   setSocialLinkedin,
   handleSaveProfile,
   isSavingProfile,
+  uploadingMediaType = null,
+  onUploadProfileMedia,
   currentPass,
   setCurrentPass,
   newPass,
@@ -242,7 +247,6 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                 borderColor: colors.border,
                 maxHeight: '92%',
               },
-              ,
               sheetAnimatedStyle,
             ]}
           >
@@ -622,12 +626,79 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                     )}
                   </View>
                   <Text style={[styles.avatarNameBig, { color: colors.text }]}>
-                    {displayName || 'Student Profile'}
+                    {displayName || (isBangla ? 'শিক্ষার্থী প্রোফাইল' : 'Learner Profile')}
                   </Text>
                   <Text style={[styles.avatarSubBig, { color: colors.textMuted }]}>
-                    Select a professional avatar preset or paste your custom image URL. Changes sync
-                    directly to your official LMS profile.
+                    {isBangla
+                      ? 'ডিভাইস থেকে নতুন ছবি আপলোড করুন অথবা নিচের প্রিসেট/URL বেছে নিন।'
+                      : 'Upload a photo directly from your device or choose a preset below. Changes sync to your LMS profile.'}
                   </Text>
+
+                  {onUploadProfileMedia ? (
+                    <View style={styles.uploadActionRow}>
+                      <TouchableOpacity
+                        style={[
+                          styles.uploadPrimaryBtn,
+                          { backgroundColor: isDark ? colors.primary : '#102F53' },
+                        ]}
+                        onPress={() => {
+                          triggerHaptic('light');
+                          onUploadProfileMedia('avatar', 'library');
+                        }}
+                        disabled={uploadingMediaType !== null}
+                        activeOpacity={0.85}
+                        accessibilityRole="button"
+                        accessibilityLabel={
+                          isBangla
+                            ? 'গ্যালারি থেকে প্রোফাইল ছবি আপলোড করুন'
+                            : 'Upload avatar from gallery'
+                        }
+                      >
+                        {uploadingMediaType === 'avatar' ? (
+                          <ActivityIndicator size="small" color={isDark ? '#0F172A' : '#FFFFFF'} />
+                        ) : (
+                          <>
+                            <Ionicons
+                              name="images-outline"
+                              size={16}
+                              color={isDark ? '#0F172A' : '#FFFFFF'}
+                            />
+                            <Text
+                              style={[
+                                styles.uploadPrimaryText,
+                                { color: isDark ? '#0F172A' : '#FFFFFF' },
+                              ]}
+                            >
+                              {isBangla ? 'গ্যালারি থেকে নিন' : 'Upload Photo'}
+                            </Text>
+                          </>
+                        )}
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        style={[
+                          styles.uploadSecondaryBtn,
+                          { borderColor: colors.border, backgroundColor: colors.surfaceSubtle },
+                        ]}
+                        onPress={() => {
+                          triggerHaptic('light');
+                          onUploadProfileMedia('avatar', 'camera');
+                        }}
+                        disabled={uploadingMediaType !== null}
+                        activeOpacity={0.85}
+                        accessibilityRole="button"
+                        accessibilityLabel={
+                          isBangla
+                            ? 'ক্যামেরা দিয়ে প্রোফাইল ছবি তুলুন'
+                            : 'Take avatar photo with camera'
+                        }
+                      >
+                        <Ionicons name="camera-outline" size={16} color={colors.primary} />
+                        <Text style={[styles.uploadSecondaryText, { color: colors.primary }]}>
+                          {isBangla ? 'ক্যামেরা' : 'Camera'}
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
+                  ) : null}
 
                   {/* Preset Avatars Grid */}
                   <View style={{ width: '100%', marginTop: 16 }}>
@@ -783,9 +854,74 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                     <Text style={styles.coverCardSub}>Executive Learning & Career Advancement</Text>
                   </View>
                   <Text style={[styles.avatarSubBig, { color: colors.textMuted, marginTop: 14 }]}>
-                    Cover banners appear across your student profile header, verified certificates,
-                    and LMS portfolios.
+                    {isBangla
+                      ? 'আপনার ডিভাইস থেকে কভার ছবি আপলোড করুন অথবা নিচের প্রিসেট থিম বেছে নিন।'
+                      : 'Upload a custom cover banner from your device or choose a preset theme below.'}
                   </Text>
+
+                  {onUploadProfileMedia ? (
+                    <View style={styles.uploadActionRow}>
+                      <TouchableOpacity
+                        style={[
+                          styles.uploadPrimaryBtn,
+                          { backgroundColor: isDark ? colors.primary : '#102F53' },
+                        ]}
+                        onPress={() => {
+                          triggerHaptic('light');
+                          onUploadProfileMedia('cover', 'library');
+                        }}
+                        disabled={uploadingMediaType !== null}
+                        activeOpacity={0.85}
+                        accessibilityRole="button"
+                        accessibilityLabel={
+                          isBangla
+                            ? 'গ্যালারি থেকে কভার ছবি আপলোড করুন'
+                            : 'Upload cover photo from gallery'
+                        }
+                      >
+                        {uploadingMediaType === 'cover' ? (
+                          <ActivityIndicator size="small" color={isDark ? '#0F172A' : '#FFFFFF'} />
+                        ) : (
+                          <>
+                            <Ionicons
+                              name="images-outline"
+                              size={16}
+                              color={isDark ? '#0F172A' : '#FFFFFF'}
+                            />
+                            <Text
+                              style={[
+                                styles.uploadPrimaryText,
+                                { color: isDark ? '#0F172A' : '#FFFFFF' },
+                              ]}
+                            >
+                              {isBangla ? 'কভার আপলোড করুন' : 'Upload Cover'}
+                            </Text>
+                          </>
+                        )}
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        style={[
+                          styles.uploadSecondaryBtn,
+                          { borderColor: colors.border, backgroundColor: colors.surfaceSubtle },
+                        ]}
+                        onPress={() => {
+                          triggerHaptic('light');
+                          onUploadProfileMedia('cover', 'camera');
+                        }}
+                        disabled={uploadingMediaType !== null}
+                        activeOpacity={0.85}
+                        accessibilityRole="button"
+                        accessibilityLabel={
+                          isBangla ? 'ক্যামেরা দিয়ে কভার ছবি তুলুন' : 'Take cover photo with camera'
+                        }
+                      >
+                        <Ionicons name="camera-outline" size={16} color={colors.primary} />
+                        <Text style={[styles.uploadSecondaryText, { color: colors.primary }]}>
+                          {isBangla ? 'ক্যামেরা' : 'Camera'}
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
+                  ) : null}
 
                   {/* Cover Presets */}
                   <View style={{ width: '100%', marginTop: 16 }}>
@@ -1288,11 +1424,47 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 16,
     paddingVertical: 8,
+    minHeight: MIN_TOUCH_TARGET,
     borderRadius: 8,
     borderWidth: 1,
     marginTop: 14,
   },
   secondaryActionText: {
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  uploadActionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    width: '100%',
+    marginTop: 14,
+  },
+  uploadPrimaryBtn: {
+    flex: 1,
+    minHeight: MIN_TOUCH_TARGET,
+    borderRadius: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingHorizontal: 14,
+  },
+  uploadPrimaryText: {
+    fontSize: 13,
+    fontWeight: '800',
+  },
+  uploadSecondaryBtn: {
+    minHeight: MIN_TOUCH_TARGET,
+    borderRadius: 10,
+    borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingHorizontal: 16,
+  },
+  uploadSecondaryText: {
     fontSize: 13,
     fontWeight: '700',
   },

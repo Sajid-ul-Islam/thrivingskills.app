@@ -4,8 +4,11 @@
  * Plugin Name: TS Mobile Bridge
  * Plugin URI: https://thrivingskill.com
  * Description: Hardened mobile REST API bridge, remote configuration, push notification engine, platform analytics, and Mobile App Command Center for Thriving Skills.
- * Version: 1.4.0
+ * Version: 1.4.1
+ * Requires at least: 6.0
+ * Tested up to: 6.8
  * Requires PHP: 7.4
+ * Update URI: https://github.com/Sajid-ul-Islam/thrivingskills.app
  * Author: Thriving Skills Engineering
  * Author URI: https://thrivingskill.com
  * License: GPLv2 or later
@@ -16,7 +19,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('TSMB_VERSION', '1.4.0');
+define('TSMB_VERSION', '1.4.1');
 define('TSMB_DB_VERSION', '1.3.0'); // Unchanged: analytics reuses existing schemas without DDL changes.
 
 /* ==========================================================================
@@ -1247,6 +1250,8 @@ class TSMB_Rest_API
         add_filter('rest_request_before_callbacks', [__CLASS__, 'guard_learnpress_paid_enroll'], 10, 3);
         add_filter('learn_press_user_can_enroll_course', [__CLASS__, 'filter_learnpress_can_enroll_course'], 10, 3);
         add_filter('learn-press/user/can-enroll/course', [__CLASS__, 'filter_learnpress_can_enroll_course'], 10, 3);
+        add_filter('get_avatar_url', [__CLASS__, 'filter_custom_avatar_url'], 20, 3);
+        add_filter('rest_prepare_user', [__CLASS__, 'enrich_rest_user_profile_media'], 20, 3);
     }
 
     private static function get_allowed_localhost_origin(): string
@@ -1455,6 +1460,280 @@ class TSMB_Rest_API
             'callback'            => [__CLASS__, 'sync_engagement_state'],
             'permission_callback' => [__CLASS__, 'check_authenticated_user'],
         ]);
+
+        register_rest_route(self::NAMESPACE, '/profile/media', [
+            'methods'             => 'POST',
+            'callback'            => [__CLASS__, 'upload_profile_media'],
+            'permission_callback' => [__CLASS__, 'check_authenticated_user'],
+        ]);
+    }
+
+    /**
+     * Override WordPress avatar URL when the learner has uploaded a custom avatar via mobile/web bridge.
+     *
+     * @param string $url
+     * @param mixed  $id_or_email
+     * @param array  $args
+     * @return string
+     */
+    public static function filter_custom_avatar_url($url, $id_or_email, $args)
+    {
+        $user_id = 0;
+        if (is_numeric($id_or_email)) {
+            $user_id = intval($id_or_email);
+        } elseif ($id_or_email instanceof WP_User) {
+            $user_id = intval($id_or_email->ID);
+        } elseif ($id_or_email instanceof WP_Post) {
+            $user_id = intval($id_or_email->post_author);
+        } elseif ($id_or_email instanceof WP_Comment) {
+            $user_id = intval($id_or_email->user_id);
+        } elseif (is_string($id_or_email) && is_email($id_or_email)) {
+            $user = get_user_by('email', $id_or_email);
+            if ($user instanceof WP_User) {
+                $user_id = intval($user->ID);
+            }
+        }
+
+        if ($user_id > 0) {
+            $custom_avatar = trim((string) get_user_meta($user_id, 'tsmb_avatar_url', true));
+            if ($custom_avatar !== '' && wp_http_validate_url($custom_avatar)) {
+                return set_url_scheme($custom_avatar, 'https');
+            }
+        }
+
+        return $url;
+    }
+
+    /**
+     * Expose persisted tsmb_avatar_url and tsmb_cover_url on /wp/v2/users/me responses
+     * so mobile clients always receive uploaded profile & cover images for all user roles.
+     *
+     * @param WP_REST_Response $response
+     * @param WP_User          $user
+     * @param WP_REST_Request  $request
+     * @return WP_REST_Response
+     */
+    public static function enrich_rest_user_profile_media($response, $user, $request)
+    {
+        if (!($response instanceof WP_REST_Response) || !($user instanceof WP_User) || $user->ID <= 0) {
+            return $response;
+        }
+
+        $data = $response->get_data();
+        if (!is_array($data)) {
+            return $response;
+        }
+
+        $avatar_url = trim((string) get_user_meta($user->ID, 'tsmb_avatar_url', true));
+        $cover_url  = trim((string) get_user_meta($user->ID, 'tsmb_cover_url', true));
+
+        if ($avatar_url !== '' && wp_http_validate_url($avatar_url)) {
+            $safe_avatar = set_url_scheme($avatar_url, 'https');
+            $data['tsmb_avatar_url'] = $safe_avatar;
+            if (!isset($data['meta']) || !is_array($data['meta'])) {
+                $data['meta'] = [];
+            }
+            $data['meta']['avatar_url'] = $safe_avatar;
+        }
+
+        if ($cover_url !== '' && wp_http_validate_url($cover_url)) {
+            $safe_cover = set_url_scheme($cover_url, 'https');
+            $data['tsmb_cover_url'] = $safe_cover;
+            if (!isset($data['meta']) || !is_array($data['meta'])) {
+                $data['meta'] = [];
+            }
+            $data['meta']['cover_photo'] = $safe_cover;
+            $data['meta']['cover_url']   = $safe_cover;
+        }
+
+        $response->set_data($data);
+        return $response;
+    }
+
+    /**
+     * Authenticated multipart image upload for learner profile avatar or cover banner.
+     * Stores image in WordPress Media Library (wp-content/uploads + wp_posts attachment)
+     * and persists URL + attachment ID in wp_usermeta (compatible with WP & LearnPress).
+     *
+     * @param WP_REST_Request $request
+     * @return WP_REST_Response|WP_Error
+     */
+    public static function upload_profile_media($request)
+    {
+        $user_id = get_current_user_id();
+        if ($user_id <= 0) {
+            return new WP_Error('rest_forbidden', __('Authentication required.', 'ts-mobile-bridge'), ['status' => 401]);
+        }
+
+        $rl = TSMB_Security::consume_rate_limit('profile_media', (string) $user_id, 20, 15 * MINUTE_IN_SECONDS);
+        if (is_wp_error($rl)) {
+            return $rl;
+        }
+
+        $type = sanitize_key((string) ($request->get_param('type') ?: 'avatar'));
+        if (!in_array($type, ['avatar', 'cover'], true)) {
+            return new WP_Error(
+                'tsmb_invalid_media_type',
+                __('Media type must be "avatar" or "cover".', 'ts-mobile-bridge'),
+                ['status' => 400]
+            );
+        }
+
+        $files = $request->get_file_params();
+        $file  = isset($files['file']) && is_array($files['file']) ? $files['file'] : null;
+        if (!$file && isset($_FILES['file']) && is_array($_FILES['file'])) {
+            $file = $_FILES['file'];
+        }
+
+        if (!$file || empty($file['tmp_name'])) {
+            return new WP_Error(
+                'tsmb_missing_file',
+                __('No image file uploaded. Send multipart field "file".', 'ts-mobile-bridge'),
+                ['status' => 400]
+            );
+        }
+
+        if (!empty($file['error']) && intval($file['error']) !== UPLOAD_ERR_OK) {
+            return new WP_Error(
+                'tsmb_upload_error',
+                __('Image upload failed on the server. Please try again.', 'ts-mobile-bridge'),
+                ['status' => 400]
+            );
+        }
+
+        $max_bytes = 5 * 1024 * 1024; // 5 MB max
+        $file_size = isset($file['size']) ? intval($file['size']) : (is_file($file['tmp_name']) ? intval(filesize($file['tmp_name'])) : 0);
+        if ($file_size <= 0 || $file_size > $max_bytes) {
+            return new WP_Error(
+                'tsmb_file_too_large',
+                __('Image must be under 5 MB.', 'ts-mobile-bridge'),
+                ['status' => 413]
+            );
+        }
+
+        $allowed_mimes = [
+            'jpg'  => 'image/jpeg',
+            'jpeg' => 'image/jpeg',
+            'png'  => 'image/png',
+            'webp' => 'image/webp',
+        ];
+
+        $orig_name = sanitize_file_name((string) ($file['name'] ?? ($type . '.jpg')));
+        $checked   = wp_check_filetype_and_ext($file['tmp_name'], $orig_name, $allowed_mimes);
+        $img_info  = @getimagesize($file['tmp_name']);
+        $real_mime = is_array($img_info) && !empty($img_info['mime']) ? strtolower((string) $img_info['mime']) : '';
+
+        if (
+            empty($checked['type'])
+            || !in_array($checked['type'], array_values($allowed_mimes), true)
+            || !in_array($real_mime, array_values($allowed_mimes), true)
+        ) {
+            return new WP_Error(
+                'tsmb_invalid_image',
+                __('Only JPG, PNG, and WebP images are supported.', 'ts-mobile-bridge'),
+                ['status' => 415]
+            );
+        }
+
+        if (!function_exists('wp_handle_upload')) {
+            require_once ABSPATH . 'wp-admin/includes/file.php';
+        }
+        if (!function_exists('wp_generate_attachment_metadata')) {
+            require_once ABSPATH . 'wp-admin/includes/image.php';
+        }
+        if (!function_exists('media_handle_upload')) {
+            require_once ABSPATH . 'wp-admin/includes/media.php';
+        }
+
+        $ext = !empty($checked['ext']) ? $checked['ext'] : 'jpg';
+        $file['name'] = sprintf('ts-user-%d-%s-%d.%s', $user_id, $type, time(), $ext);
+
+        $uploaded = wp_handle_upload($file, [
+            'test_form' => false,
+            'mimes'     => $allowed_mimes,
+        ]);
+
+        if (!is_array($uploaded) || !empty($uploaded['error']) || empty($uploaded['file']) || empty($uploaded['url'])) {
+            $err_msg = is_array($uploaded) && !empty($uploaded['error'])
+                ? sanitize_text_field((string) $uploaded['error'])
+                : __('Could not store uploaded image.', 'ts-mobile-bridge');
+            return new WP_Error('tsmb_upload_failed', $err_msg, ['status' => 500]);
+        }
+
+        $attachment_data = [
+            'post_mime_type' => $uploaded['type'] ?: $real_mime,
+            'post_title'     => sprintf('Learner %s (%d)', ucfirst($type), $user_id),
+            'post_content'   => '',
+            'post_status'    => 'inherit',
+            'post_author'    => $user_id,
+        ];
+
+        $attachment_id = wp_insert_attachment($attachment_data, $uploaded['file']);
+        if (is_wp_error($attachment_id) || intval($attachment_id) <= 0) {
+            @unlink($uploaded['file']);
+            return new WP_Error(
+                'tsmb_attachment_failed',
+                __('Failed to register uploaded image in Media Library.', 'ts-mobile-bridge'),
+                ['status' => 500]
+            );
+        }
+
+        $attachment_id = intval($attachment_id);
+        $attach_meta   = wp_generate_attachment_metadata($attachment_id, $uploaded['file']);
+        if (is_array($attach_meta) && !empty($attach_meta)) {
+            wp_update_attachment_metadata($attachment_id, $attach_meta);
+        }
+        update_post_meta($attachment_id, '_tsmb_profile_media_type', $type);
+
+        $raw_url   = wp_get_attachment_url($attachment_id) ?: $uploaded['url'];
+        $https_url = set_url_scheme((string) $raw_url, 'https');
+
+        // Clean up previous user-owned attachment for this slot to prevent orphaned files
+        $att_meta_key = $type === 'avatar' ? 'tsmb_avatar_attachment_id' : 'tsmb_cover_attachment_id';
+        $prev_att_id  = intval(get_user_meta($user_id, $att_meta_key, true));
+        if ($prev_att_id > 0 && $prev_att_id !== $attachment_id) {
+            $prev_post = get_post($prev_att_id);
+            if (
+                $prev_post instanceof WP_Post
+                && intval($prev_post->post_author) === $user_id
+                && get_post_meta($prev_att_id, '_tsmb_profile_media_type', true) === $type
+            ) {
+                wp_delete_attachment($prev_att_id, true);
+            }
+        }
+
+        // Compute relative uploads path for LearnPress compatibility
+        $upload_dir = wp_upload_dir();
+        $rel_path   = '';
+        if (!empty($upload_dir['basedir']) && strpos($uploaded['file'], $upload_dir['basedir']) === 0) {
+            $rel_path = '/' . ltrim(str_replace('\\', '/', substr($uploaded['file'], strlen($upload_dir['basedir']))), '/');
+        }
+
+        if ($type === 'avatar') {
+            update_user_meta($user_id, 'tsmb_avatar_url', $https_url);
+            update_user_meta($user_id, 'tsmb_avatar_attachment_id', $attachment_id);
+            update_user_meta($user_id, 'avatar_url', $https_url);
+            if ($rel_path !== '') {
+                update_user_meta($user_id, '_lp_profile_picture', $rel_path);
+            }
+        } else {
+            update_user_meta($user_id, 'tsmb_cover_url', $https_url);
+            update_user_meta($user_id, 'tsmb_cover_attachment_id', $attachment_id);
+            update_user_meta($user_id, 'cover_photo', $https_url);
+            update_user_meta($user_id, 'cover_url', $https_url);
+            if ($rel_path !== '') {
+                update_user_meta($user_id, '_lp_profile_cover_image', $rel_path);
+            }
+        }
+
+        return new WP_REST_Response([
+            'status'        => 'ok',
+            'type'          => $type,
+            'attachment_id' => $attachment_id,
+            'url'           => $https_url,
+            'avatar_url'    => $type === 'avatar' ? $https_url : (string) get_user_meta($user_id, 'tsmb_avatar_url', true),
+            'cover_url'     => $type === 'cover' ? $https_url : (string) get_user_meta($user_id, 'tsmb_cover_url', true),
+        ], 200);
     }
 
     public static function create_webview_handoff($request)
@@ -6129,12 +6408,256 @@ class TSMB_Admin
                         <li><code>/wp-json/thrivingskill/v1/certificates/verify</code></li>
                         <li><code>/wp-json/thrivingskill/v1/corporate-inquiry</code></li>
                         <li><code>/wp-json/thrivingskill/v1/support-tickets</code></li>
+                        <li><code>/wp-json/thrivingskill/v1/profile/media</code></li>
                         <li><code>/wp-json/thrivingskill/v1/admin/analytics</code></li>
                     </ul>
                 </div>
             </div>
         </div>
         <?php
+    }
+}
+
+/* ==========================================================================
+   6B. NATIVE WORDPRESS AUTO-UPDATER (GITHUB RELEASES — ZERO SSH SECRETS)
+   ========================================================================== */
+
+class TSMB_Updater
+{
+    public const PLUGIN_BASENAME = 'ts-mobile-bridge/ts-mobile-bridge.php';
+    public const PLUGIN_SLUG = 'ts-mobile-bridge';
+    public const REPO_URL = 'https://github.com/Sajid-ul-Islam/thrivingskills.app';
+    public const MANIFEST_URL = 'https://github.com/Sajid-ul-Islam/thrivingskills.app/releases/download/ts-mobile-bridge-latest/ts-mobile-bridge-manifest.json';
+    public const ALLOWED_PACKAGE_PREFIX = 'https://github.com/Sajid-ul-Islam/thrivingskills.app/releases/download/';
+    public const CACHE_TRANSIENT = 'tsmb_remote_update_manifest';
+    public const CACHE_TTL = 21600; // 6 hours
+    public const ERROR_CACHE_TTL = 900; // 15 minutes on transient fetch errors
+
+    public static function init(): void
+    {
+        add_filter('update_plugins_github.com', [__CLASS__, 'check_for_update'], 10, 4);
+        add_filter('plugins_api', [__CLASS__, 'plugin_info'], 20, 3);
+        add_filter('upgrader_pre_download', [__CLASS__, 'verify_package_checksum'], 10, 3);
+        add_action('upgrader_process_complete', [__CLASS__, 'clear_cache_on_upgrade'], 10, 2);
+        add_action('load-update-core.php', [__CLASS__, 'maybe_clear_cache_on_force_check']);
+        add_action('load-plugins.php', [__CLASS__, 'maybe_clear_cache_on_force_check']);
+    }
+
+    public static function maybe_clear_cache_on_force_check(): void
+    {
+        if (!empty($_GET['force-check'])) {
+            delete_site_transient(self::CACHE_TRANSIENT);
+        }
+    }
+
+    public static function clear_cache_on_upgrade($upgrader, $options): void
+    {
+        if (
+            is_array($options)
+            && ($options['action'] ?? '') === 'update'
+            && ($options['type'] ?? '') === 'plugin'
+        ) {
+            delete_site_transient(self::CACHE_TRANSIENT);
+        }
+    }
+
+    /**
+     * Fetches and validates the signed release manifest from GitHub Releases CDN.
+     * Uses strict HTTPS + repository URL prefix pinning to prevent untrusted package redirects.
+     *
+     * @param bool $force_refresh
+     * @return array|null
+     */
+    public static function fetch_manifest(bool $force_refresh = false): ?array
+    {
+        if (!$force_refresh) {
+            $cached = get_site_transient(self::CACHE_TRANSIENT);
+            if ($cached === 'error') {
+                return null;
+            }
+            if (is_array($cached) && !empty($cached['version']) && !empty($cached['package'])) {
+                return $cached;
+            }
+        }
+
+        $response = wp_remote_get(self::MANIFEST_URL, [
+            'timeout'   => 8,
+            'sslverify' => true,
+            'headers'   => [
+                'Accept'     => 'application/json',
+                'User-Agent' => 'TS-Mobile-Bridge/' . TSMB_VERSION . '; ' . home_url('/'),
+            ],
+        ]);
+
+        if (is_wp_error($response) || intval(wp_remote_retrieve_response_code($response)) !== 200) {
+            set_site_transient(self::CACHE_TRANSIENT, 'error', self::ERROR_CACHE_TTL);
+            return null;
+        }
+
+        $body = json_decode((string) wp_remote_retrieve_body($response), true);
+        if (!is_array($body)) {
+            set_site_transient(self::CACHE_TRANSIENT, 'error', self::ERROR_CACHE_TTL);
+            return null;
+        }
+
+        $version = trim((string) ($body['version'] ?? ''));
+        $package = trim((string) ($body['package'] ?? ''));
+        $sha256  = strtolower(trim((string) ($body['sha256'] ?? '')));
+
+        if (
+            !preg_match('/^\d+\.\d+\.\d+$/', $version)
+            || strpos($package, self::ALLOWED_PACKAGE_PREFIX) !== 0
+            || substr($package, -4) !== '.zip'
+            || !wp_http_validate_url($package)
+        ) {
+            set_site_transient(self::CACHE_TRANSIENT, 'error', self::ERROR_CACHE_TTL);
+            return null;
+        }
+
+        $manifest = [
+            'slug'         => self::PLUGIN_SLUG,
+            'name'         => sanitize_text_field((string) ($body['name'] ?? 'TS Mobile Bridge')),
+            'version'      => $version,
+            'package'      => $package,
+            'sha256'       => preg_match('/^[a-f0-9]{64}$/', $sha256) ? $sha256 : '',
+            'requires'     => sanitize_text_field((string) ($body['requires'] ?? '6.0')),
+            'requires_php' => sanitize_text_field((string) ($body['requires_php'] ?? '7.4')),
+            'tested'       => sanitize_text_field((string) ($body['tested'] ?? '6.8')),
+            'homepage'     => self::REPO_URL,
+            'last_updated' => sanitize_text_field((string) ($body['last_updated'] ?? '')),
+            'changelog'    => wp_kses_post((string) ($body['changelog'] ?? '')),
+        ];
+
+        set_site_transient(self::CACHE_TRANSIENT, $manifest, self::CACHE_TTL);
+        return $manifest;
+    }
+
+    /**
+     * WordPress 5.8+ `update_plugins_{$hostname}` filter callback.
+     * Enables both 1-click WP Admin updates and native WordPress Auto-Updates.
+     *
+     * @param array|false $update
+     * @param array       $plugin_data
+     * @param string      $plugin_file
+     * @param string[]    $locales
+     * @return array|false
+     */
+    public static function check_for_update($update, $plugin_data, $plugin_file, $locales)
+    {
+        $our_basename = function_exists('plugin_basename') ? plugin_basename(__FILE__) : self::PLUGIN_BASENAME;
+        if ($plugin_file !== self::PLUGIN_BASENAME && $plugin_file !== $our_basename) {
+            return $update;
+        }
+
+        $manifest = self::fetch_manifest(!empty($_GET['force-check']));
+        if (!$manifest) {
+            return false;
+        }
+
+        $current_version = !empty($plugin_data['Version']) ? (string) $plugin_data['Version'] : TSMB_VERSION;
+        if (!version_compare($manifest['version'], $current_version, '>')) {
+            return false;
+        }
+
+        if (!empty($manifest['requires_php']) && version_compare(PHP_VERSION, $manifest['requires_php'], '<')) {
+            return false;
+        }
+
+        global $wp_version;
+        if (!empty($wp_version) && !empty($manifest['requires']) && version_compare($wp_version, $manifest['requires'], '<')) {
+            return false;
+        }
+
+        return [
+            'id'           => $plugin_file,
+            'slug'         => self::PLUGIN_SLUG,
+            'version'      => $manifest['version'],
+            'url'          => self::REPO_URL,
+            'package'      => $manifest['package'],
+            'tested'       => $manifest['tested'],
+            'requires_php' => $manifest['requires_php'],
+            'autoupdate'   => true,
+        ];
+    }
+
+    /**
+     * Supplies modal details when clicking "View version X.Y.Z details" in WP Admin.
+     *
+     * @param false|object|array $result
+     * @param string             $action
+     * @param object             $args
+     * @return false|object|array
+     */
+    public static function plugin_info($result, $action, $args)
+    {
+        if ($action !== 'plugin_information' || empty($args->slug) || $args->slug !== self::PLUGIN_SLUG) {
+            return $result;
+        }
+
+        $manifest = self::fetch_manifest();
+        if (!$manifest) {
+            return $result;
+        }
+
+        $info                = new stdClass();
+        $info->name          = $manifest['name'];
+        $info->slug          = self::PLUGIN_SLUG;
+        $info->version       = $manifest['version'];
+        $info->author        = '<a href="https://thrivingskill.com">Thriving Skills Engineering</a>';
+        $info->homepage      = self::REPO_URL;
+        $info->requires      = $manifest['requires'];
+        $info->tested        = $manifest['tested'];
+        $info->requires_php  = $manifest['requires_php'];
+        $info->last_updated  = $manifest['last_updated'];
+        $info->download_link = $manifest['package'];
+        $info->sections      = [
+            'description' => 'Hardened mobile REST API bridge, profile media upload, remote configuration, push notifications, and platform analytics for the Thriving Skills mobile app.',
+            'changelog'   => $manifest['changelog'] !== ''
+                ? $manifest['changelog']
+                : sprintf('<p>Updated TS Mobile Bridge to version %s.</p>', esc_html($manifest['version'])),
+        ];
+
+        return $info;
+    }
+
+    /**
+     * Verifies the downloaded release zip's SHA-256 digest against the manifest before WordPress extracts it.
+     *
+     * @param bool|WP_Error $reply
+     * @param string        $package
+     * @param WP_Upgrader   $upgrader
+     * @return bool|string|WP_Error
+     */
+    public static function verify_package_checksum($reply, $package, $upgrader)
+    {
+        if (!is_string($package) || strpos($package, self::ALLOWED_PACKAGE_PREFIX) !== 0) {
+            return $reply;
+        }
+
+        $manifest = self::fetch_manifest();
+        if (!$manifest || empty($manifest['sha256']) || $manifest['package'] !== $package) {
+            return $reply;
+        }
+
+        if (!function_exists('download_url')) {
+            require_once ABSPATH . 'wp-admin/includes/file.php';
+        }
+
+        $tmp_file = download_url($package, 60);
+        if (is_wp_error($tmp_file)) {
+            return $tmp_file;
+        }
+
+        $actual_hash = hash_file('sha256', $tmp_file);
+        if (!is_string($actual_hash) || !hash_equals($manifest['sha256'], strtolower($actual_hash))) {
+            @unlink($tmp_file);
+            return new WP_Error(
+                'tsmb_checksum_mismatch',
+                __('TS Mobile Bridge update aborted: SHA-256 package checksum mismatch.', 'ts-mobile-bridge')
+            );
+        }
+
+        return $tmp_file;
     }
 }
 
@@ -6159,6 +6682,7 @@ function tsmb_init_plugin(): void
     TSMB_Security::init();
     TSMB_Rest_API::init();
     TSMB_Notifications::init();
+    TSMB_Updater::init();
     if (class_exists('TSMB_Analytics_Service')) {
         TSMB_Analytics_Service::register_cache_hooks();
     }

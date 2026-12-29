@@ -98,5 +98,6 @@ export const Endpoints = {
     CORPORATE_INQUIRY: '/thrivingskill/v1/corporate-inquiry',
     SUPPORT_TICKETS: '/thrivingskill/v1/support-tickets',
     ENGAGEMENT_SYNC: '/thrivingskill/v1/engagement-sync',
+    PROFILE_MEDIA: '/thrivingskill/v1/profile/media',
   },
 } as const;

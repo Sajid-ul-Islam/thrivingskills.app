@@ -154,6 +154,8 @@ export const ProfileHubModals: React.FC<ProfileHubModalsProps> = ({
         streakDays={streakDays}
         totalHoursLearned={state.totalHoursLearned}
         onSelectCertificate={(cert) => state.setSelectedCert(cert)}
+        uploadingMediaType={state.uploadingMediaType}
+        onChangeProfileMedia={state.promptUploadMedia}
       />
     )}
 
@@ -192,6 +194,8 @@ export const ProfileHubModals: React.FC<ProfileHubModalsProps> = ({
         setSocialLinkedin={state.setSocialLinkedin}
         handleSaveProfile={state.handleSaveProfile}
         isSavingProfile={state.isSavingProfile}
+        uploadingMediaType={state.uploadingMediaType}
+        onUploadProfileMedia={state.handlePickAndUploadMedia}
         currentPass={state.currentPass}
         setCurrentPass={state.setCurrentPass}
         newPass={state.newPass}

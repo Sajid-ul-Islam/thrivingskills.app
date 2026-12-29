@@ -1,6 +1,23 @@
+import { Platform } from 'react-native';
 import { HttpClient } from './httpClient';
 import { Endpoints } from './endpoints';
 import { WpUser, UserSocialLinks } from '../../types';
+
+export type ProfileMediaType = 'avatar' | 'cover';
+
+export interface ProfileMediaFile {
+  uri: string;
+  name?: string;
+  mimeType?: string;
+}
+
+export interface ProfileMediaUploadResult {
+  type: ProfileMediaType;
+  url: string;
+  attachmentId?: number;
+  avatarUrl?: string;
+  coverUrl?: string;
+}
 
 export interface ProfileUpdatePayload {
   name?: string;
@@ -74,12 +91,14 @@ export class UserService {
       const city =
         lpCity || data.meta?.city || data.meta?.billing_city || data.meta?.shipping_city || '';
       const avatar =
+        data.tsmb_avatar_url ||
         lpAvatar ||
         data.meta?.avatar_url ||
         data.avatar_urls?.['96'] ||
         data.avatar_urls?.['48'] ||
         '';
-      const cover_photo = lpCover || data.meta?.cover_photo || data.meta?.cover_url || '';
+      const cover_photo =
+        data.tsmb_cover_url || lpCover || data.meta?.cover_photo || data.meta?.cover_url || '';
 
       return {
         id: data.id,
@@ -212,6 +231,65 @@ export class UserService {
    */
   static async getLearnPressUser(userId: string | number): Promise<any> {
     return HttpClient.get(Endpoints.LEARNPRESS.USER_DETAIL(userId));
+  }
+
+  /**
+   * Upload a learner profile avatar or cover image directly to WordPress Media Library
+   * via the authenticated TS Mobile Bridge endpoint (/thrivingskill/v1/profile/media).
+   */
+  static async uploadProfileMedia(
+    type: ProfileMediaType,
+    file: ProfileMediaFile
+  ): Promise<ProfileMediaUploadResult> {
+    if (!file?.uri) {
+      throw new Error('Please choose an image before uploading.');
+    }
+
+    const mimeType = file.mimeType || 'image/jpeg';
+    const ext = mimeType === 'image/png' ? 'png' : mimeType === 'image/webp' ? 'webp' : 'jpg';
+    const fileName = file.name || `profile-${type}.${ext}`;
+
+    const formData = new FormData();
+    formData.append('type', type);
+
+    if (Platform.OS === 'web') {
+      const resp = await fetch(file.uri);
+      const blob = await resp.blob();
+      formData.append('file', blob, fileName);
+    } else {
+      formData.append('file', {
+        uri: file.uri,
+        name: fileName,
+        type: mimeType,
+      } as any);
+    }
+
+    const res = await HttpClient.postMultipart<{
+      status?: string;
+      type?: ProfileMediaType;
+      attachment_id?: number;
+      url?: string;
+      avatar_url?: string;
+      cover_url?: string;
+    }>(Endpoints.COMPANION.PROFILE_MEDIA, formData, {
+      timeoutMs: 30000,
+    });
+
+    const uploadedUrl = String(
+      res?.url || (type === 'avatar' ? res?.avatar_url : res?.cover_url) || ''
+    ).trim();
+
+    if (!uploadedUrl) {
+      throw new Error('Server did not return an image URL. Please try again.');
+    }
+
+    return {
+      type,
+      url: uploadedUrl,
+      attachmentId: typeof res?.attachment_id === 'number' ? res.attachment_id : undefined,
+      avatarUrl: res?.avatar_url || (type === 'avatar' ? uploadedUrl : undefined),
+      coverUrl: res?.cover_url || (type === 'cover' ? uploadedUrl : undefined),
+    };
   }
 
   /**

@@ -1,0 +1,118 @@
+name: Publish WordPress Plugin Auto-Update Release
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'backend-plugin/ts-mobile-bridge/**'
+      - 'scripts/package_plugin.py'
+  workflow_dispatch:
+
+concurrency:
+  group: publish-plugin-release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish-plugin:
+    name: Build & Publish ts-mobile-bridge Release Asset
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Validate PHP syntax
+        run: |
+          php -l backend-plugin/ts-mobile-bridge/ts-mobile-bridge.php
+          for f in backend-plugin/ts-mobile-bridge/includes/*.php; do
+            [ -f "$f" ] && php -l "$f"
+          done
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Package plugin zip & generate SHA-256 update manifest
+        id: pkg
+        run: |
+          set -euo pipefail
+          VERSION=$(php -r '
+            $src = file_get_contents("backend-plugin/ts-mobile-bridge/ts-mobile-bridge.php");
+            preg_match("/^\s*\*\s*Version:\s*([0-9]+\.[0-9]+\.[0-9]+)/m", $src, $h);
+            preg_match("/define\(\s*\x27TSMB_VERSION\x27\s*,\s*\x27([0-9]+\.[0-9]+\.[0-9]+)\x27\s*\)/", $src, $c);
+            if (empty($h[1]) || empty($c[1]) || $h[1] !== $c[1]) {
+              fwrite(STDERR, "Plugin header Version and TSMB_VERSION must match.\n");
+              exit(1);
+            }
+            echo $h[1];
+          ')
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+          python3 scripts/package_plugin.py
+
+          ZIP_NAME="ts-mobile-bridge-${VERSION}.zip"
+          OUT_DIR="/tmp/tsmb-release"
+          mkdir -p "$OUT_DIR"
+          cp backend-plugin/ts-mobile-bridge.zip "${OUT_DIR}/${ZIP_NAME}"
+          rm -f backend-plugin/ts-mobile-bridge.zip
+
+          SHA256=$(sha256sum "${OUT_DIR}/${ZIP_NAME}" | awk '{print $1}')
+          echo "sha256=${SHA256}" >> "$GITHUB_OUTPUT"
+          echo "zip_name=${ZIP_NAME}" >> "$GITHUB_OUTPUT"
+
+          COMMIT_MSG=$(git log -1 --pretty=%s)
+          NOW_UTC=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+
+          VERSION="$VERSION" ZIP_NAME="$ZIP_NAME" SHA256="$SHA256" REPO="${GITHUB_REPOSITORY}" COMMIT_MSG="$COMMIT_MSG" NOW_UTC="$NOW_UTC" \
+          python3 - <<'PY'
+          import json, os
+
+          version = os.environ["VERSION"]
+          zip_name = os.environ["ZIP_NAME"]
+          sha256 = os.environ["SHA256"]
+          repo = os.environ["REPO"]
+          commit_msg = os.environ["COMMIT_MSG"]
+          now_utc = os.environ["NOW_UTC"]
+
+          manifest = {
+              "slug": "ts-mobile-bridge",
+              "name": "TS Mobile Bridge",
+              "version": version,
+              "package": f"https://github.com/{repo}/releases/download/ts-mobile-bridge-latest/{zip_name}",
+              "sha256": sha256,
+              "requires": "6.0",
+              "requires_php": "7.4",
+              "tested": "6.8",
+              "homepage": f"https://github.com/{repo}",
+              "last_updated": now_utc,
+              "changelog": f"<p><strong>v{version}</strong> — {commit_msg}</p>",
+          }
+
+          with open("/tmp/tsmb-release/ts-mobile-bridge-manifest.json", "w", encoding="utf-8") as f:
+              json.dump(manifest, f, indent=2)
+          print(json.dumps(manifest, indent=2))
+          PY
+
+      - name: Publish to GitHub Release (ts-mobile-bridge-latest)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="ts-mobile-bridge-latest"
+          ZIP_PATH="/tmp/tsmb-release/${{ steps.pkg.outputs.zip_name }}"
+          MANIFEST_PATH="/tmp/tsmb-release/ts-mobile-bridge-manifest.json"
+          NOTES="Automated WordPress plugin auto-update feed for **TS Mobile Bridge v${{ steps.pkg.outputs.version }}**.\n\n- Package: \`${{ steps.pkg.outputs.zip_name }}\`\n- SHA-256: \`${{ steps.pkg.outputs.sha256 }}\`\n\nWordPress sites with TS Mobile Bridge installed check \`ts-mobile-bridge-manifest.json\` automatically with zero SSH secrets required."
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ZIP_PATH" "$MANIFEST_PATH" --clobber
+            gh release edit "$TAG" --title "TS Mobile Bridge Plugin (v${{ steps.pkg.outputs.version }})" --notes "$(printf '%b' "$NOTES")"
+          else
+            gh release create "$TAG" "$ZIP_PATH" "$MANIFEST_PATH" \
+              --title "TS Mobile Bridge Plugin (v${{ steps.pkg.outputs.version }})" \
+              --notes "$(printf '%b' "$NOTES")" \
+              --latest=false
+          fi

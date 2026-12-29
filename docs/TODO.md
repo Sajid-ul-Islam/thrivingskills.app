@@ -12,10 +12,10 @@
 ## 📅 Immediate Office TODO List (Next Session Priorities)
 
 ### P0 — Release Blockers (Must Complete Before Production Promotion)
-- [ ] **[PRE-BUILD REMINDER] Implement Profile & Cover Image Upload (`expo-image-picker` + `ts-mobile-bridge`)**:
-  - **Must be implemented BEFORE the next APK/AAB build** (since `expo-image-picker` is a native module and changes the native `runtimeVersion`).
-  - Backend (`ts-mobile-bridge.php`): Add `POST /wp-json/thrivingskill/v1/profile/media` using `media_handle_upload()` + `update_user_meta($uid, 'tsmb_avatar_url' / 'tsmb_cover_url')` and hook `get_avatar_url` + `/users/me`.
-  - Mobile (`FullProfileModal.tsx`): Add tap-to-change avatar & cover photo via `expo-image-picker`.
+- [x] **[PRE-BUILD REMINDER] Implement Profile & Cover Image Upload (`expo-image-picker` + `ts-mobile-bridge`)**:
+  - Installed & configured `expo-image-picker` in `package.json` + `app.json` (with `microphonePermission: false` for minimal Play permissions).
+  - Backend (`ts-mobile-bridge.php`): Added `POST /wp-json/thrivingskill/v1/profile/media` (MIME + `getimagesize` + 5 MB validation, `wp_handle_upload` + `wp_insert_attachment` in WP Media Library, automatic cleanup of previous user-owned attachment, `tsmb_avatar_url` / `tsmb_cover_url` + LearnPress `_lp_profile_picture` / `_lp_profile_cover_image` usermeta) plus `get_avatar_url` and `rest_prepare_user` hooks. *(Remember to upload the updated `ts-mobile-bridge` plugin to Staging/Production WordPress when promoting!)*
+  - Mobile (`FullProfileModal.tsx`, `ProfileSettingsModal.tsx`, `UserService.uploadProfileMedia`, `profileImagePicker.ts`): Added tap-to-change avatar & cover photo from Gallery or Camera with instant profile sync.
 - [ ] **Complete SSLCommerz Sandbox Checkout & Paid-Course Unlock (`Staging`)**:
   - Open SSLCommerz Sandbox (`testbox`) via `/auth/webview-handoff` for `ts_qa_subscriber` (`#24933`) / Course `#11580` (`৳750`, e.g. retry pending Order `#87794` or place a fresh order).
   - Use **Mobile Banking -> bKash/Nagad -> Success** on SSLCommerz Sandbox (no real card needed), then test a **Fail/Cancel** order too.

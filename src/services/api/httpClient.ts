@@ -141,11 +141,12 @@ export class HttpClient {
   private static createHeaders(
     isGet: boolean,
     token: string | null,
-    customHeaders?: HeadersInit
+    customHeaders?: HeadersInit,
+    isFormData: boolean = false
   ): Record<string, string> {
     const headers: Record<string, string> = {
       Accept: 'application/json',
-      ...(isGet ? {} : { 'Content-Type': 'application/json' }),
+      ...(isGet || isFormData ? {} : { 'Content-Type': 'application/json' }),
       ...(customHeaders as Record<string, string>),
     };
 
@@ -204,7 +205,8 @@ export class HttpClient {
       !baseUrl &&
       Boolean(fallbackBaseUrl) &&
       fallbackBaseUrl !== Env.API_URL;
-    const headers = this.createHeaders(isGet, token, customHeaders);
+    const isFormData = typeof FormData !== 'undefined' && fetchOptions.body instanceof FormData;
+    const headers = this.createHeaders(isGet, token, customHeaders, isFormData);
 
     if (Env.DEBUG_API) {
       console.log(`[API ${logLabel}] ${options.method || 'GET'} ${fullUrl}`);
@@ -446,6 +448,18 @@ export class HttpClient {
       ...options,
       method: 'POST',
       body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+  }
+
+  static postMultipart<T = any>(
+    endpoint: string,
+    formData: FormData,
+    options?: Omit<RequestOptions, 'body' | 'method'>
+  ): Promise<T> {
+    return this.request<T>(endpoint, {
+      ...options,
+      method: 'POST',
+      body: formData,
     });
   }
 

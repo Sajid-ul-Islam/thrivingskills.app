@@ -1,9 +1,18 @@
 import React, { useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Modal, Linking } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  Modal,
+  Linking,
+  ActivityIndicator,
+} from 'react-native';
 import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { UserProfile } from '../../services/api/userService';
+import { UserProfile, ProfileMediaType } from '../../services/api/userService';
 import { Certificate } from '../../types';
 import { triggerHaptic } from '../../utils/haptics';
 import { getSafeImageSource } from '../../utils/imageUtils';
@@ -29,6 +38,8 @@ export interface FullProfileModalProps {
   streakDays?: number;
   totalHoursLearned?: string;
   onSelectCertificate?: (cert: Certificate) => void;
+  uploadingMediaType?: ProfileMediaType | null;
+  onChangeProfileMedia?: (type: ProfileMediaType) => void;
 }
 
 export const FullProfileModal: React.FC<FullProfileModalProps> = ({
@@ -48,6 +59,8 @@ export const FullProfileModal: React.FC<FullProfileModalProps> = ({
   streakDays = 0,
   totalHoursLearned = '0.0',
   onSelectCertificate,
+  uploadingMediaType = null,
+  onChangeProfileMedia,
 }) => {
   const insets = useSafeAreaInsets();
   const editTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -131,7 +144,6 @@ export const FullProfileModal: React.FC<FullProfileModalProps> = ({
                 borderColor: colors.border,
                 paddingBottom: Math.max(insets.bottom, 20),
               },
-              ,
               sheetAnimatedStyle,
             ]}
           >
@@ -189,28 +201,87 @@ export const FullProfileModal: React.FC<FullProfileModalProps> = ({
                   </View>
                 )}
 
+                {isAuthenticated && onChangeProfileMedia ? (
+                  <TouchableOpacity
+                    style={styles.coverEditBtn}
+                    onPress={() => onChangeProfileMedia('cover')}
+                    disabled={uploadingMediaType !== null}
+                    activeOpacity={0.82}
+                    accessibilityRole="button"
+                    accessibilityLabel={isBangla ? 'কভার ছবি পরিবর্তন করুন' : 'Change cover photo'}
+                  >
+                    {uploadingMediaType === 'cover' ? (
+                      <ActivityIndicator size="small" color="#FFFFFF" />
+                    ) : (
+                      <>
+                        <Ionicons name="camera-outline" size={15} color="#FFFFFF" />
+                        <Text style={styles.coverEditBtnText}>{isBangla ? 'কভার' : 'Cover'}</Text>
+                      </>
+                    )}
+                  </TouchableOpacity>
+                ) : null}
+
                 {/* Large Overlapping Avatar */}
                 <View style={styles.avatarAnchor}>
-                  {avatarUri ? (
-                    <Image
-                      source={getSafeImageSource(avatarUri)}
-                      style={[styles.largeAvatar, { borderColor: colors.surfaceCard }]}
-                      accessibilityLabel={`${displayName} profile photo`}
-                    />
-                  ) : (
-                    <View
-                      style={[
-                        styles.largeAvatar,
-                        styles.avatarFallback,
-                        { backgroundColor: colors.primary, borderColor: colors.surfaceCard },
-                      ]}
-                    >
-                      <Text style={[styles.avatarInitial, { color: colors.onPrimary }]}>
-                        {displayName.charAt(0).toUpperCase()}
-                      </Text>
-                    </View>
-                  )}
-                  <View style={styles.statusDot} />
+                  <TouchableOpacity
+                    activeOpacity={isAuthenticated && onChangeProfileMedia ? 0.85 : 1}
+                    disabled={
+                      !isAuthenticated || !onChangeProfileMedia || uploadingMediaType !== null
+                    }
+                    onPress={() => onChangeProfileMedia?.('avatar')}
+                    accessibilityRole={
+                      isAuthenticated && onChangeProfileMedia ? 'button' : undefined
+                    }
+                    accessibilityLabel={
+                      isAuthenticated && onChangeProfileMedia
+                        ? isBangla
+                          ? 'প্রোফাইল ছবি পরিবর্তন করুন'
+                          : 'Change profile photo'
+                        : `${displayName} profile photo`
+                    }
+                  >
+                    {avatarUri ? (
+                      <Image
+                        source={getSafeImageSource(avatarUri)}
+                        style={[styles.largeAvatar, { borderColor: colors.surfaceCard }]}
+                        accessible={false}
+                      />
+                    ) : (
+                      <View
+                        style={[
+                          styles.largeAvatar,
+                          styles.avatarFallback,
+                          { backgroundColor: colors.primary, borderColor: colors.surfaceCard },
+                        ]}
+                      >
+                        <Text style={[styles.avatarInitial, { color: colors.onPrimary }]}>
+                          {displayName.charAt(0).toUpperCase()}
+                        </Text>
+                      </View>
+                    )}
+
+                    {uploadingMediaType === 'avatar' ? (
+                      <View
+                        style={[
+                          styles.avatarUploadingOverlay,
+                          { backgroundColor: colors.primary, opacity: 0.78 },
+                        ]}
+                      >
+                        <ActivityIndicator size="small" color={colors.onPrimary} />
+                      </View>
+                    ) : isAuthenticated && onChangeProfileMedia ? (
+                      <View
+                        style={[
+                          styles.avatarCameraBadge,
+                          { backgroundColor: colors.primary, borderColor: colors.surfaceCard },
+                        ]}
+                      >
+                        <Ionicons name="camera" size={13} color={colors.onPrimary} />
+                      </View>
+                    ) : (
+                      <View style={styles.statusDot} />
+                    )}
+                  </TouchableOpacity>
                 </View>
               </View>
 
@@ -836,10 +907,50 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(227, 66, 52, 0.08)',
     borderRadius: 16,
   },
+  coverEditBtn: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    minWidth: 44,
+    minHeight: 44,
+    paddingHorizontal: 12,
+    borderRadius: 22,
+    backgroundColor: 'rgba(16, 47, 83, 0.78)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.28)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 5,
+  },
+  coverEditBtnText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '700',
+  },
   avatarAnchor: {
     position: 'absolute',
     bottom: -36,
     left: 20,
+  },
+  avatarCameraBadge: {
+    position: 'absolute',
+    bottom: 0,
+    right: -2,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: '#102F53',
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarUploadingOverlay: {
+    ...StyleSheet.absoluteFill,
+    borderRadius: 38,
+    backgroundColor: 'rgba(16, 47, 83, 0.6)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   largeAvatar: {
     width: 76,

@@ -130,6 +130,14 @@
         }
       ],
       "expo-image",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Thriving Skills to choose a photo for your learner profile avatar or cover banner.",
+          "cameraPermission": "Allow Thriving Skills to take a photo for your learner profile avatar or cover banner.",
+          "microphonePermission": false
+        }
+      ],
       "expo-sharing",
       "expo-screen-orientation"
     ],

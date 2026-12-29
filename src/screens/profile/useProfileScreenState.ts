@@ -7,7 +7,8 @@ import { useAuth } from '../../context/AuthContext';
 import { useFeedback } from '../../context/FeedbackContext';
 import { triggerHaptic } from '../../utils/haptics';
 import { Course, Certificate, LearnPressCourseFilter } from '../../types';
-import { UserService } from '../../services/api/userService';
+import { UserService, ProfileMediaType } from '../../services/api/userService';
+import { pickProfileImage, ProfileImageSource } from '../../utils/profileImagePicker';
 import { CacheManager } from '../../services/cache/cacheManager';
 import { CoursesService } from '../../services/api/coursesService';
 import { Env, ApiEnvironment } from '../../config/env';
@@ -71,6 +72,7 @@ export function useProfileScreenState(onNavigateTab: (tab: any) => void) {
   );
   const [customBio, setCustomBio] = useState(user?.description || '');
   const [isSavingProfile, setIsSavingProfile] = useState(false);
+  const [uploadingMediaType, setUploadingMediaType] = useState<ProfileMediaType | null>(null);
 
   const [serverEnv, setServerEnv] = useState<ApiEnvironment>(Env.currentEnvironment);
   const [devModalVisible, setDevModalVisible] = useState(false);
@@ -250,6 +252,141 @@ export function useProfileScreenState(onNavigateTab: (tab: any) => void) {
       },
     });
   };
+
+  const handlePickAndUploadMedia = useCallback(
+    async (type: ProfileMediaType, source: ProfileImageSource) => {
+      if (!isAuthenticated) {
+        setFullProfileModalVisible(false);
+        setEditProfileModalVisible(false);
+        setAuthModalVisible(true);
+        return;
+      }
+      if (uploadingMediaType !== null) return;
+
+      try {
+        const picked = await pickProfileImage(type, source);
+        if (picked.status === 'canceled') return;
+
+        if (picked.status === 'permission_denied') {
+          triggerHaptic('warning');
+          showToast({
+            type: 'warning',
+            message:
+              picked.source === 'camera'
+                ? isBangla
+                  ? 'ছবি তুলতে ডিভাইস সেটিংস থেকে ক্যামেরা অনুমতি দিন।'
+                  : 'Please allow camera access in device settings to take a photo.'
+                : isBangla
+                  ? 'ছবি বেছে নিতে ডিভাইস সেটিংস থেকে গ্যালারি অনুমতি দিন।'
+                  : 'Please allow photo library access in device settings.',
+          });
+          return;
+        }
+
+        if (picked.status === 'file_too_large') {
+          triggerHaptic('warning');
+          showToast({
+            type: 'warning',
+            message: isBangla
+              ? 'ছবির সাইজ ৫ এমবি-এর কম হতে হবে।'
+              : 'Selected image must be smaller than 5 MB.',
+          });
+          return;
+        }
+
+        setUploadingMediaType(type);
+        const uploaded = await UserService.uploadProfileMedia(type, picked.file);
+
+        if (type === 'avatar') {
+          setAvatarUrl(uploaded.url);
+          await updateUserProfile({ avatar: uploaded.url }, false);
+        } else {
+          setCoverPhotoUrl(uploaded.url);
+          await updateUserProfile({ cover_photo: uploaded.url }, false);
+        }
+
+        triggerHaptic('success');
+        showToast({
+          type: 'success',
+          message:
+            type === 'avatar'
+              ? isBangla
+                ? 'প্রোফাইল ছবি সফলভাবে আপডেট হয়েছে'
+                : 'Profile photo updated'
+              : isBangla
+                ? 'কভার ছবি সফলভাবে আপডেট হয়েছে'
+                : 'Cover photo updated',
+        });
+      } catch (err: any) {
+        triggerHaptic('error');
+        const isMissingEndpoint = err?.status === 404 || err?.code === 'rest_no_route';
+        showToast({
+          type: 'error',
+          message: isMissingEndpoint
+            ? isBangla
+              ? 'সার্ভারে ছবি আপলোড ফিচারটি এখনও সক্রিয় করা হয়নি (প্লাগইন আপডেট প্রয়োজন)।'
+              : 'Server media upload endpoint is not active yet. Please update the WordPress companion plugin.'
+            : err?.message ||
+              (isBangla
+                ? 'ছবি আপলোড করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।'
+                : 'Could not upload image. Please try again.'),
+        });
+      } finally {
+        setUploadingMediaType(null);
+      }
+    },
+    [
+      isAuthenticated,
+      uploadingMediaType,
+      setAuthModalVisible,
+      showToast,
+      isBangla,
+      updateUserProfile,
+    ]
+  );
+
+  const promptUploadMedia = useCallback(
+    (type: ProfileMediaType) => {
+      if (!isAuthenticated) {
+        setFullProfileModalVisible(false);
+        setAuthModalVisible(true);
+        return;
+      }
+      if (uploadingMediaType !== null) return;
+      triggerHaptic('light');
+      Alert.alert(
+        type === 'avatar'
+          ? isBangla
+            ? 'প্রোফাইল ছবি পরিবর্তন করুন'
+            : 'Update Profile Photo'
+          : isBangla
+            ? 'কভার ছবি পরিবর্তন করুন'
+            : 'Update Cover Photo',
+        isBangla
+          ? 'গ্যালারি থেকে ছবি নির্বাচন করুন অথবা ক্যামেরায় নতুন ছবি তুলুন।'
+          : 'Choose an image from your gallery or take a new photo with your camera.',
+        [
+          {
+            text: isBangla ? 'গ্যালারি থেকে নিন' : 'Choose from Gallery',
+            onPress: () => {
+              void handlePickAndUploadMedia(type, 'library');
+            },
+          },
+          {
+            text: isBangla ? 'ক্যামেরা দিয়ে তুলুন' : 'Take Photo',
+            onPress: () => {
+              void handlePickAndUploadMedia(type, 'camera');
+            },
+          },
+          {
+            text: isBangla ? 'বাতিল' : 'Cancel',
+            style: 'cancel',
+          },
+        ]
+      );
+    },
+    [isAuthenticated, uploadingMediaType, isBangla, setAuthModalVisible, handlePickAndUploadMedia]
+  );
 
   const handleSaveProfile = async () => {
     if (!isAuthenticated) {
@@ -647,6 +784,9 @@ export function useProfileScreenState(onNavigateTab: (tab: any) => void) {
     customName,
     customBio,
     isSavingProfile,
+    uploadingMediaType,
+    handlePickAndUploadMedia,
+    promptUploadMedia,
     serverEnv,
     setServerEnv,
     devModalVisible,
