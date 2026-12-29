@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 interface RichMarkdownTextProps {
@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   inlineCode: {
-    fontFamily: 'monospace',
+    fontFamily: Platform.select({ ios: 'Menlo', android: 'monospace', default: 'monospace' }),
     fontSize: 12.5,
     paddingHorizontal: 4,
     borderRadius: 4,
