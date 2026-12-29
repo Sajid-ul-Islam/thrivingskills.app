@@ -470,6 +470,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(function HomeScr
   const sections = useMemo<HomeSectionItem[]>(() => {
     const items: HomeSectionItem[] = [
       { key: 'greeting', type: 'greeting' },
+      { key: 'search', type: 'search' },
       { key: 'hero', type: 'hero' },
       { key: 'flashSale', type: 'flashSale' },
     ];
@@ -775,7 +776,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(function HomeScr
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <Header
         isScrolled={isScrolled}
-        showSearch={showHeaderSearch}
+        showSearch
         onOpenSearch={onOpenSearch}
         onOpenSubscription={onOpenSubscription}
         onOpenNotifications={onOpenNotifications}

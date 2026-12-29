@@ -8,6 +8,7 @@ import { shape } from '../../theme/shapes';
 interface SearchSpotlightBarProps {
   onPress: () => void;
   onSelectTag?: (tag: string) => void;
+  hideSearchBox?: boolean;
 }
 
 const TRENDING_TAGS: {
@@ -23,7 +24,11 @@ const TRENDING_TAGS: {
   { label: 'Growth Marketing', query: 'marketing', icon: 'rocket-outline' },
 ];
 
-export const SearchSpotlightBar: React.FC<SearchSpotlightBarProps> = ({ onPress, onSelectTag }) => {
+export const SearchSpotlightBar: React.FC<SearchSpotlightBarProps> = ({
+  onPress,
+  onSelectTag,
+  hideSearchBox = false,
+}) => {
   const { colors, isDark } = useTheme();
   const { isBangla } = useLanguage();
   const { isTablet } = useResponsive();
@@ -31,7 +36,8 @@ export const SearchSpotlightBar: React.FC<SearchSpotlightBarProps> = ({ onPress,
   return (
     <View style={styles.container}>
       {/* Primary Search Launcher Bar */}
-      <TouchableOpacity
+      {!hideSearchBox && (
+        <TouchableOpacity
         style={[
           styles.searchBox,
           isTablet && { minHeight: 52, paddingHorizontal: 16 },
@@ -61,6 +67,7 @@ export const SearchSpotlightBar: React.FC<SearchSpotlightBarProps> = ({ onPress,
           <Text style={[styles.cmdKText, { color: colors.primary }]}>Quick Search</Text>
         </View>
       </TouchableOpacity>
+      )}
 
       {/* Trending Tag Chips */}
       <View style={styles.tagsRow}>
