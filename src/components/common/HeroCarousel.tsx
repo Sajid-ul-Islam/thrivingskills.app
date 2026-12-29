@@ -233,10 +233,10 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = React.memo(function Her
                 source={getSafeImageSource(item.imageUrl)}
                 style={{
                   width: '100%',
-                  height: isTablet ? 180 : 146,
+                  aspectRatio: 16 / 9,
                   backgroundColor: '#102F53',
                 }}
-                contentFit="cover"
+                contentFit="contain"
                 cachePolicy="memory-disk"
                 priority="high"
                 transition={200}
