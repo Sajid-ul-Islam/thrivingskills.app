@@ -1,13 +1,18 @@
-import fs from 'fs';
-import path from 'path';
+const nodeFs = require('fs');
+const nodePath = require('path');
 
 describe('WordPress Native Plugin Auto-Updater (Option A — Zero SSH Secrets)', () => {
-  const rootDir = path.resolve(__dirname, '../..');
-  const phpPath = path.join(rootDir, 'backend-plugin', 'ts-mobile-bridge', 'ts-mobile-bridge.php');
-  const workflowPath = path.join(rootDir, '.github', 'workflows', 'publish-plugin-release.yml');
+  const rootDir = nodePath.resolve(process.cwd());
+  const phpPath = nodePath.join(
+    rootDir,
+    'backend-plugin',
+    'ts-mobile-bridge',
+    'ts-mobile-bridge.php'
+  );
+  const workflowPath = nodePath.join(rootDir, '.github', 'workflows', 'publish-plugin-release.yml');
 
   it('declares Update URI and registers TSMB_Updater with strict package pinning & SHA-256 checks', () => {
-    const php = fs.readFileSync(phpPath, 'utf8');
+    const php: string = nodeFs.readFileSync(phpPath, 'utf8');
 
     expect(php).toContain('Update URI: https://github.com/Sajid-ul-Islam/thrivingskills.app');
     expect(php).toContain('class TSMB_Updater');
@@ -34,7 +39,7 @@ describe('WordPress Native Plugin Auto-Updater (Option A — Zero SSH Secrets)',
   });
 
   it('publishes release zip + SHA-256 manifest automatically via built-in GITHUB_TOKEN with zero SSH secrets', () => {
-    const workflow = fs.readFileSync(workflowPath, 'utf8');
+    const workflow: string = nodeFs.readFileSync(workflowPath, 'utf8');
 
     expect(workflow).toContain('backend-plugin/ts-mobile-bridge/**');
     expect(workflow).toContain('secrets.GITHUB_TOKEN');
