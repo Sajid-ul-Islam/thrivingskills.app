@@ -32,30 +32,33 @@ export const LessonAccessBanners: React.FC<LessonAccessBannersProps> = ({
       <View
         style={[
           styles.adminBanner,
-          { backgroundColor: '#102F53', borderColor: 'rgba(227, 66, 52, 0.4)' },
+          {
+            backgroundColor: '#102F53',
+            borderColor: 'rgba(227, 66, 52, 0.4)',
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            paddingVertical: 7,
+            paddingHorizontal: 12,
+          },
         ]}
       >
-        <View style={styles.adminBannerLeft}>
+        <View style={[styles.adminBannerLeft, { flex: 1, minWidth: 0 }]}>
           <Ionicons name="shield-checkmark" size={14} color="#E34234" />
-          <Text style={styles.adminBannerTitle}>
-            {isAdmin ? 'ADMINISTRATOR ACCESS ACTIVE' : 'DEVELOPER ACCESS ACTIVE'}
+          <Text style={styles.adminBannerTitle} numberOfLines={1}>
+            {isAdmin ? 'Admin Access' : 'Dev Access'}
           </Text>
         </View>
-        <Text style={styles.adminBannerSub}>
-          {isBangla
-            ? 'মাস্টার বাইপাস সক্রিয়: কোর্সের সকল ভিডিও আনলক করা হয়েছে'
-            : 'Master bypass: Unrestricted playback of all course videos'}
-        </Text>
-        <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
+        <View style={{ flexDirection: 'row', gap: 6, flexShrink: 0 }}>
           {typeof __DEV__ !== 'undefined' && __DEV__ && (
             <TouchableOpacity
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
-                gap: 5,
+                gap: 4,
                 backgroundColor: '#E34234',
-                paddingHorizontal: 10,
-                paddingVertical: 5,
+                paddingHorizontal: 8,
+                paddingVertical: 4,
                 borderRadius: 6,
               }}
               onPress={() => {
@@ -65,9 +68,9 @@ export const LessonAccessBanners: React.FC<LessonAccessBannersProps> = ({
               accessibilityRole="button"
               accessibilityLabel="Test Certificate Generation"
             >
-              <Ionicons name="ribbon" size={12} color="#FFFFFF" />
-              <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '800' }}>
-                {isBangla ? 'সার্টিফিকেট টেস্ট' : 'Test Certificate'}
+              <Ionicons name="ribbon" size={11} color="#FFFFFF" />
+              <Text style={{ color: '#FFFFFF', fontSize: 10.5, fontWeight: '800' }}>
+                {isBangla ? 'সার্টিফিকেট' : 'Test Cert'}
               </Text>
             </TouchableOpacity>
           )}
@@ -76,10 +79,10 @@ export const LessonAccessBanners: React.FC<LessonAccessBannersProps> = ({
             style={{
               flexDirection: 'row',
               alignItems: 'center',
-              gap: 5,
+              gap: 4,
               backgroundColor: 'rgba(255, 255, 255, 0.15)',
-              paddingHorizontal: 10,
-              paddingVertical: 5,
+              paddingHorizontal: 8,
+              paddingVertical: 4,
               borderRadius: 6,
             }}
             onPress={() => {
@@ -89,9 +92,9 @@ export const LessonAccessBanners: React.FC<LessonAccessBannersProps> = ({
             accessibilityRole="button"
             accessibilityLabel="Test Mandatory Review Modal"
           >
-            <Ionicons name="star" size={12} color="#FFFFFF" />
-            <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '700' }}>
-              {isBangla ? 'রিভিউ মডাল টেস্ট' : 'Test Review'}
+            <Ionicons name="star" size={11} color="#FFFFFF" />
+            <Text style={{ color: '#FFFFFF', fontSize: 10.5, fontWeight: '700' }}>
+              {isBangla ? 'রিভিউ' : 'Test Review'}
             </Text>
           </TouchableOpacity>
         </View>

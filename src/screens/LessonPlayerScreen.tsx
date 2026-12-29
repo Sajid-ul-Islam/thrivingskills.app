@@ -127,12 +127,10 @@ export const LessonPlayerScreen: React.FC<LessonPlayerScreenProps> = ({
                     flexDirection: 'row',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    gap: 4,
-                    paddingHorizontal: 10,
-                    paddingVertical: 6,
+                    width: MIN_TOUCH_TARGET,
+                    height: MIN_TOUCH_TARGET,
                     borderRadius: 22,
                     borderWidth: 1,
-                    minHeight: MIN_TOUCH_TARGET,
                   },
                   p.isFocusMode
                     ? { backgroundColor: 'rgba(227, 66, 52, 0.12)', borderColor: '#E34234' }
@@ -158,18 +156,9 @@ export const LessonPlayerScreen: React.FC<LessonPlayerScreenProps> = ({
               >
                 <Ionicons
                   name={p.isFocusMode ? 'scan' : 'scan-outline'}
-                  size={14}
+                  size={18}
                   color={p.isFocusMode ? '#E34234' : colors.text}
                 />
-                <Text
-                  style={{
-                    fontSize: 11,
-                    fontWeight: '700',
-                    color: p.isFocusMode ? '#E34234' : colors.text,
-                  }}
-                >
-                  {isBangla ? 'ফোকাস' : 'Focus'}
-                </Text>
               </TouchableOpacity>
 
               <TouchableOpacity
