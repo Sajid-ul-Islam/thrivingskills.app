@@ -306,27 +306,29 @@ const CourseCardComponent: React.FC<CourseCardProps> = ({
             accessible={false}
             onError={() => setThumbError(true)}
           />
-          <View style={styles.badgeRow}>
-            {course.badge && (
-              <View style={[styles.badgeTag, { backgroundColor: colors.badgeBackground }]}>
-                <Text
-                  style={[styles.badgeText, { color: colors.badgeText }]}
-                  numberOfLines={1}
-                  ellipsizeMode="tail"
-                >
-                  {course.badge}
-                </Text>
-              </View>
-            )}
-            {discountPercent > 0 && (
-              <View style={[styles.discountTag, { backgroundColor: '#E34234' }]}>
-                <Text style={styles.discountTagText}>-{discountPercent}% OFF</Text>
-              </View>
-            )}
-          </View>
         </View>
 
         <View style={styles.content}>
+          {(course.badge || discountPercent > 0) && (
+            <View style={styles.badgeRow}>
+              {course.badge && (
+                <View style={[styles.badgeTag, { backgroundColor: colors.badgeBackground }]}>
+                  <Text
+                    style={[styles.badgeText, { color: colors.badgeText }]}
+                    numberOfLines={1}
+                    ellipsizeMode="tail"
+                  >
+                    {course.badge}
+                  </Text>
+                </View>
+              )}
+              {discountPercent > 0 && (
+                <View style={[styles.discountTag, { backgroundColor: '#E34234' }]}>
+                  <Text style={styles.discountTagText}>-{discountPercent}% OFF</Text>
+                </View>
+              )}
+            </View>
+          )}
           <View style={styles.topInfo}>
             <View style={[styles.titleContainer, { minHeight: isBangla ? 46 : 42 }]}>
               <Text
@@ -485,15 +487,11 @@ const styles = StyleSheet.create({
     resizeMode: 'cover',
   },
   badgeRow: {
-    position: 'absolute',
-    top: 10,
-    left: 10,
-    zIndex: 8,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    maxWidth: '72%',
     flexWrap: 'wrap',
+    marginBottom: 6,
   },
   discountTag: {
     paddingHorizontal: 7,
