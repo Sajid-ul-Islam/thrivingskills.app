@@ -31,6 +31,8 @@ import {
 
 import { SpringPressable } from '../common/SpringPressable';
 
+import Reanimated from 'react-native-reanimated';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 interface CorporateInquiryModalProps {
   visible: boolean;
   onClose: () => void;
@@ -206,7 +208,7 @@ export const CorporateInquiryModal: React.FC<CorporateInquiryModalProps> = ({
     setStep((s) => (s === 3 ? 2 : 1));
   };
 
-  const { panTranslateY, panHandlers, handleBackOrDismiss } = useBottomSheetDismiss({
+  const { sheetAnimatedStyle, panGesture, handleBackOrDismiss } = useBottomSheetDismiss({
     visible,
     onDismiss: effectiveDismiss,
     canGoBack: canStepBack,
@@ -223,567 +225,596 @@ export const CorporateInquiryModal: React.FC<CorporateInquiryModalProps> = ({
         handleBackOrDismiss();
       }}
     >
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
-        style={[styles.overlay, isTablet && styles.overlayTablet]}
-      >
-        <BottomDrawerBackdrop
-          onPress={effectiveDismiss}
-          accessibilityLabel="Close inquiry dialog"
-        />
-        <Animated.View
-          style={[
-            styles.modalContainer,
-            isTablet && styles.modalContainerTablet,
-            {
-              backgroundColor: colors.surfaceCard,
-              borderColor: colors.border,
-              paddingBottom: Math.max(insets.bottom, 20) + 8,
-              transform: [{ translateY: panTranslateY }],
-            },
-          ]}
-          accessibilityViewIsModal={true}
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+          style={[styles.overlay, isTablet && styles.overlayTablet]}
         >
-          <BottomDrawerGrabHandle
-            panHandlers={panHandlers}
+          <BottomDrawerBackdrop
             onPress={effectiveDismiss}
-            accessibilityLabel="Swipe down or tap to close inquiry dialog"
+            accessibilityLabel="Close inquiry dialog"
           />
-
-          {/* Header */}
-          <View style={[styles.header, { borderBottomColor: colors.border }]}>
-            <View style={styles.headerLeft}>
-              <BottomDrawerLeftAction
-                canGoBack={canStepBack}
-                onBack={handleStepBack}
-                onMinimize={effectiveDismiss}
-                backLabel="Previous step"
-                minimizeLabel="Minimize inquiry"
-              />
-              <Ionicons name="business" size={20} color={colors.primary} />
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={[typography.h4, { color: colors.text }]} numberOfLines={1}>
-                  Enterprise Solutions
-                </Text>
-                <Text style={[typography.caption, { color: colors.textMuted }]} numberOfLines={1}>
-                  {submitted ? 'Request Confirmed' : `Step ${step} of 3 • ${stepLabels[step - 1]}`}
-                </Text>
-              </View>
-            </View>
-            <TouchableOpacity
-              onPress={effectiveDismiss}
-              style={styles.closeBtn}
-              accessibilityRole="button"
-              accessibilityLabel="Close inquiry dialog"
-            >
-              <Ionicons name="close" size={22} color={colors.textMuted} />
-            </TouchableOpacity>
-          </View>
-
-          {/* Progressive Disclosure Step Indicator */}
-          {!submitted && (
-            <View style={[styles.stepperContainer, { borderBottomColor: colors.borderSubtle }]}>
-              <View style={[styles.progressTrack, { backgroundColor: colors.surfaceSubtle }]}>
-                <View
-                  style={[
-                    styles.progressFill,
-                    { backgroundColor: colors.primary, width: `${(step / 3) * 100}%` },
-                  ]}
-                />
-              </View>
-              <View style={styles.stepDotsRow}>
-                {stepLabels.map((lbl, idx) => {
-                  const sNum = idx + 1;
-                  const isDone = step > sNum;
-                  const isCurrent = step === sNum;
-                  return (
-                    <View key={lbl} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                      {isDone && (
-                        <Ionicons name="checkmark-circle" size={13} color={colors.primary} />
-                      )}
-                      <Text
-                        style={[
-                          typography.caption,
-                          {
-                            color: isCurrent || isDone ? colors.primary : colors.textMuted,
-                            fontWeight: isCurrent ? '700' : '500',
-                          },
-                        ]}
-                      >
-                        {isDone ? lbl : `${sNum}. ${lbl}`}
-                      </Text>
-                    </View>
-                  );
-                })}
-              </View>
-            </View>
-          )}
-
-          <ScrollView
-            contentContainerStyle={styles.scrollContent}
-            keyboardShouldPersistTaps="handled"
-            keyboardDismissMode="on-drag"
+          <Reanimated.View
+            style={[
+              styles.modalContainer,
+              isTablet && styles.modalContainerTablet,
+              {
+                backgroundColor: colors.surfaceCard,
+                borderColor: colors.border,
+                paddingBottom: Math.max(insets.bottom, 20) + 8,
+              },
+              ,
+              sheetAnimatedStyle,
+            ]}
+            accessibilityViewIsModal={true}
           >
-            {submitted ? (
-              <View style={styles.successContainer}>
-                <View style={[styles.successIconBg, { backgroundColor: colors.primaryLight }]}>
-                  <Ionicons name="checkmark-circle" size={48} color={colors.primary} />
-                </View>
-                <Text style={[typography.h3, styles.successTitle, { color: colors.text }]}>
-                  Proposal Request Received!
-                </Text>
-                <Text
-                  style={[
-                    typography.bodySmall,
-                    styles.successSubtitle,
-                    { color: colors.textMuted },
-                  ]}
-                >
-                  Our Enterprise Strategic Advisor will contact {contactName} at {workEmail} within
-                  24 hours with a custom {selectedService} proposal for {teamSize} learners.
-                </Text>
+            <BottomDrawerGrabHandle
+              panGesture={panGesture}
+              onPress={effectiveDismiss}
+              accessibilityLabel="Swipe down or tap to close inquiry dialog"
+            />
 
-                {referenceId ? (
+            {/* Header */}
+            <View style={[styles.header, { borderBottomColor: colors.border }]}>
+              <View style={styles.headerLeft}>
+                <BottomDrawerLeftAction
+                  canGoBack={canStepBack}
+                  onBack={handleStepBack}
+                  onMinimize={effectiveDismiss}
+                  backLabel="Previous step"
+                  minimizeLabel="Minimize inquiry"
+                />
+                <Ionicons name="business" size={20} color={colors.primary} />
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={[typography.h4, { color: colors.text }]} numberOfLines={1}>
+                    Enterprise Solutions
+                  </Text>
+                  <Text style={[typography.caption, { color: colors.textMuted }]} numberOfLines={1}>
+                    {submitted
+                      ? 'Request Confirmed'
+                      : `Step ${step} of 3 • ${stepLabels[step - 1]}`}
+                  </Text>
+                </View>
+              </View>
+              <TouchableOpacity
+                onPress={effectiveDismiss}
+                style={styles.closeBtn}
+                accessibilityRole="button"
+                accessibilityLabel="Close inquiry dialog"
+              >
+                <Ionicons name="close" size={22} color={colors.textMuted} />
+              </TouchableOpacity>
+            </View>
+
+            {/* Progressive Disclosure Step Indicator */}
+            {!submitted && (
+              <View style={[styles.stepperContainer, { borderBottomColor: colors.borderSubtle }]}>
+                <View style={[styles.progressTrack, { backgroundColor: colors.surfaceSubtle }]}>
                   <View
                     style={[
-                      styles.contactBox,
-                      {
-                        backgroundColor: colors.primaryLight,
-                        borderColor: colors.primary,
-                        marginBottom: 12,
-                      },
+                      styles.progressFill,
+                      { backgroundColor: colors.primary, width: `${(step / 3) * 100}%` },
                     ]}
-                  >
-                    <Text style={[typography.caption, { color: colors.textMuted }]}>
-                      Tracking Reference ID
-                    </Text>
-                    <Text style={[typography.h5, { color: colors.primary }]}>{referenceId}</Text>
-                  </View>
-                ) : null}
-
-                <View
-                  style={[
-                    styles.contactBox,
-                    { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
-                  ]}
-                >
-                  <Text style={[typography.h6, { color: colors.text, marginBottom: 2 }]}>
-                    Direct Enterprise Hotline
-                  </Text>
-                  <Text style={[typography.h5, { color: colors.primary }]}>+880 1312-100288</Text>
-                  <Text style={[typography.caption, { color: colors.textMuted }]}>
-                    support@thrivingskill.com
-                  </Text>
+                  />
                 </View>
-
-                <SpringPressable
-                  style={[styles.doneBtn, { backgroundColor: colors.primary }]}
-                  onPress={handleResetAndClose}
-                  accessibilityRole="button"
-                  accessibilityLabel="Done and close corporate inquiry"
-                >
-                  <Text style={[typography.button, { color: colors.onPrimary }]}>Done</Text>
-                </SpringPressable>
-              </View>
-            ) : step === 1 ? (
-              <>
-                <Text style={[typography.bodySmall, { color: colors.textMuted, marginBottom: 14 }]}>
-                  Select the primary solution your organization needs. You can adjust details in the
-                  next steps.
-                </Text>
-
-                <View style={styles.solutionsList}>
-                  {ENTERPRISE_SOLUTIONS.map((serv) => {
-                    const isSelected = selectedService === serv.id;
+                <View style={styles.stepDotsRow}>
+                  {stepLabels.map((lbl, idx) => {
+                    const sNum = idx + 1;
+                    const isDone = step > sNum;
+                    const isCurrent = step === sNum;
                     return (
-                      <TouchableOpacity
-                        key={serv.id}
-                        style={[
-                          styles.solutionCard,
-                          {
-                            backgroundColor: isSelected
-                              ? colors.primaryLight
-                              : colors.surfaceSubtle,
-                            borderColor: isSelected ? colors.primary : colors.border,
-                          },
-                        ]}
-                        onPress={() => {
-                          triggerHaptic('selection');
-                          setSelectedService(serv.id);
-                        }}
-                        accessibilityRole="radio"
-                        accessibilityState={{ selected: isSelected }}
-                        accessibilityLabel={`${serv.label}: ${serv.desc}`}
+                      <View
+                        key={lbl}
+                        style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
                       >
-                        <View
+                        {isDone && (
+                          <Ionicons name="checkmark-circle" size={13} color={colors.primary} />
+                        )}
+                        <Text
                           style={[
-                            styles.solutionIconWrap,
-                            { backgroundColor: isSelected ? colors.primary : colors.surfaceCard },
+                            typography.caption,
+                            {
+                              color: isCurrent || isDone ? colors.primary : colors.textMuted,
+                              fontWeight: isCurrent ? '700' : '500',
+                            },
                           ]}
                         >
-                          <Ionicons
-                            name={serv.icon as any}
-                            size={18}
-                            color={isSelected ? colors.onPrimary : colors.primary}
-                          />
-                        </View>
-                        <View style={{ flex: 1 }}>
-                          <Text style={[typography.h5, { color: colors.text }]}>{serv.label}</Text>
-                          <Text style={[typography.caption, { color: colors.textMuted }]}>
-                            {serv.desc}
-                          </Text>
-                        </View>
-                        <Ionicons
-                          name={isSelected ? 'checkmark-circle' : 'ellipse-outline'}
-                          size={22}
-                          color={isSelected ? colors.primary : colors.textMuted}
-                        />
-                      </TouchableOpacity>
+                          {isDone ? lbl : `${sNum}. ${lbl}`}
+                        </Text>
+                      </View>
                     );
                   })}
                 </View>
+              </View>
+            )}
 
-                <SpringPressable
-                  style={[styles.primaryBtn, { backgroundColor: colors.primary }]}
-                  onPress={() => {
-                    triggerHaptic('selection');
-                    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-                    setStep(2);
-                  }}
-                  accessibilityRole="button"
-                  accessibilityLabel="Continue to contact info"
-                >
-                  <Text style={[typography.button, { color: colors.onPrimary }]}>
-                    Continue to Contact Info
+            <ScrollView
+              contentContainerStyle={styles.scrollContent}
+              keyboardShouldPersistTaps="handled"
+              keyboardDismissMode="on-drag"
+            >
+              {submitted ? (
+                <View style={styles.successContainer}>
+                  <View style={[styles.successIconBg, { backgroundColor: colors.primaryLight }]}>
+                    <Ionicons name="checkmark-circle" size={48} color={colors.primary} />
+                  </View>
+                  <Text style={[typography.h3, styles.successTitle, { color: colors.text }]}>
+                    Proposal Request Received!
                   </Text>
-                  <Ionicons name="arrow-forward" size={18} color={colors.onPrimary} />
-                </SpringPressable>
-              </>
-            ) : step === 2 ? (
-              <>
-                <Text style={[typography.bodySmall, { color: colors.textMuted, marginBottom: 14 }]}>
-                  Tell us who we should prepare the {selectedService} proposal for.
-                </Text>
-
-                <View style={styles.formGroup}>
-                  <Text style={[typography.h6, styles.label, { color: colors.text }]}>
-                    Company / Organization Name *
-                  </Text>
-                  <TextInput
-                    accessibilityLabel="Company or organization name"
+                  <Text
                     style={[
-                      styles.input,
-                      {
-                        backgroundColor: colors.surfaceSubtle,
-                        borderColor: companyError ? colors.danger : colors.border,
-                        color: colors.text,
-                      },
+                      typography.bodySmall,
+                      styles.successSubtitle,
+                      { color: colors.textMuted },
                     ]}
-                    placeholder="e.g. Apex Holdings / BRAC"
-                    placeholderTextColor={colors.textLight}
-                    value={companyName}
-                    onChangeText={setCompanyName}
-                    onBlur={() => setTouched((p) => ({ ...p, companyName: true }))}
-                  />
-                  {companyError ? (
-                    <Text style={[typography.caption, { color: colors.danger, marginTop: 4 }]}>
-                      {companyError}
-                    </Text>
-                  ) : null}
-                </View>
-
-                <View style={styles.formGroup}>
-                  <Text style={[typography.h6, styles.label, { color: colors.text }]}>
-                    Your Name & Title *
+                  >
+                    Our Enterprise Strategic Advisor will contact {contactName} at {workEmail}{' '}
+                    within 24 hours with a custom {selectedService} proposal for {teamSize}{' '}
+                    learners.
                   </Text>
-                  <TextInput
-                    accessibilityLabel="Contact name and role"
-                    style={[
-                      styles.input,
-                      {
-                        backgroundColor: colors.surfaceSubtle,
-                        borderColor: contactError ? colors.danger : colors.border,
-                        color: colors.text,
-                      },
-                    ]}
-                    placeholder="e.g. Tanvir Ahmed, Head of HR"
-                    placeholderTextColor={colors.textLight}
-                    value={contactName}
-                    onChangeText={setContactName}
-                    onBlur={() => setTouched((p) => ({ ...p, contactName: true }))}
-                  />
-                  {contactError ? (
-                    <Text style={[typography.caption, { color: colors.danger, marginTop: 4 }]}>
-                      {contactError}
-                    </Text>
-                  ) : null}
-                </View>
 
-                <View style={styles.formGroup}>
-                  <Text style={[typography.h6, styles.label, { color: colors.text }]}>
-                    Corporate Work Email *
-                  </Text>
-                  <TextInput
-                    accessibilityLabel="Work email address"
-                    style={[
-                      styles.input,
-                      {
-                        backgroundColor: colors.surfaceSubtle,
-                        borderColor: emailError ? colors.danger : colors.border,
-                        color: colors.text,
-                      },
-                    ]}
-                    placeholder="name@company.com"
-                    placeholderTextColor={colors.textLight}
-                    keyboardType="email-address"
-                    autoCapitalize="none"
-                    value={workEmail}
-                    onChangeText={setWorkEmail}
-                    onBlur={() => setTouched((p) => ({ ...p, workEmail: true }))}
-                  />
-                  {emailError ? (
-                    <Text style={[typography.caption, { color: colors.danger, marginTop: 4 }]}>
-                      {emailError}
-                    </Text>
+                  {referenceId ? (
+                    <View
+                      style={[
+                        styles.contactBox,
+                        {
+                          backgroundColor: colors.primaryLight,
+                          borderColor: colors.primary,
+                          marginBottom: 12,
+                        },
+                      ]}
+                    >
+                      <Text style={[typography.caption, { color: colors.textMuted }]}>
+                        Tracking Reference ID
+                      </Text>
+                      <Text style={[typography.h5, { color: colors.primary }]}>{referenceId}</Text>
+                    </View>
                   ) : null}
-                </View>
 
-                <View style={styles.formGroup}>
-                  <Text style={[typography.h6, styles.label, { color: colors.text }]}>
-                    Phone / WhatsApp (Optional)
-                  </Text>
-                  <TextInput
-                    accessibilityLabel="Contact phone number"
+                  <View
                     style={[
-                      styles.input,
-                      {
-                        backgroundColor: colors.surfaceSubtle,
-                        borderColor: phoneError ? colors.danger : colors.border,
-                        color: colors.text,
-                      },
-                    ]}
-                    placeholder="+880 17XXXXXXXX"
-                    placeholderTextColor={colors.textLight}
-                    keyboardType="phone-pad"
-                    value={phone}
-                    onChangeText={setPhone}
-                    onBlur={() => setTouched((p) => ({ ...p, phone: true }))}
-                  />
-                  {phoneError ? (
-                    <Text style={[typography.caption, { color: colors.danger, marginTop: 4 }]}>
-                      {phoneError}
-                    </Text>
-                  ) : null}
-                </View>
-
-                <View style={styles.wizardNavRow}>
-                  <TouchableOpacity
-                    style={[
-                      styles.backBtn,
+                      styles.contactBox,
                       { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
                     ]}
-                    onPress={() => {
-                      triggerHaptic('light');
-                      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-                      setStep(1);
-                    }}
-                    accessibilityRole="button"
-                    accessibilityLabel="Back to solution selection"
                   >
-                    <Ionicons name="arrow-back" size={16} color={colors.text} />
-                    <Text style={[typography.button, { color: colors.text }]}>Back</Text>
-                  </TouchableOpacity>
+                    <Text style={[typography.h6, { color: colors.text, marginBottom: 2 }]}>
+                      Direct Enterprise Hotline
+                    </Text>
+                    <Text style={[typography.h5, { color: colors.primary }]}>+880 1312-100288</Text>
+                    <Text style={[typography.caption, { color: colors.textMuted }]}>
+                      support@thrivingskill.com
+                    </Text>
+                  </View>
 
                   <SpringPressable
-                    style={[styles.nextBtn, { backgroundColor: colors.primary }]}
-                    onPress={handleNextFromStep2}
+                    style={[styles.doneBtn, { backgroundColor: colors.primary }]}
+                    onPress={handleResetAndClose}
                     accessibilityRole="button"
-                    accessibilityLabel="Review inquiry details"
+                    accessibilityLabel="Done and close corporate inquiry"
                   >
-                    <Text style={[typography.button, { color: colors.onPrimary }]}>Review</Text>
-                    <Ionicons name="arrow-forward" size={16} color={colors.onPrimary} />
+                    <Text style={[typography.button, { color: colors.onPrimary }]}>Done</Text>
                   </SpringPressable>
                 </View>
-              </>
-            ) : (
-              <>
-                <View style={styles.formGroup}>
-                  <Text style={[typography.h6, styles.label, { color: colors.text }]}>
-                    Team Size to Upskill
+              ) : step === 1 ? (
+                <>
+                  <Text
+                    style={[typography.bodySmall, { color: colors.textMuted, marginBottom: 14 }]}
+                  >
+                    Select the primary solution your organization needs. You can adjust details in
+                    the next steps.
                   </Text>
-                  <View style={styles.pillRow}>
-                    {TEAM_SIZES.map((size) => {
-                      const active = teamSize === size;
+
+                  <View style={styles.solutionsList}>
+                    {ENTERPRISE_SOLUTIONS.map((serv) => {
+                      const isSelected = selectedService === serv.id;
                       return (
                         <TouchableOpacity
-                          key={size}
+                          key={serv.id}
                           style={[
-                            styles.sizePill,
+                            styles.solutionCard,
                             {
-                              backgroundColor: active ? colors.primary : colors.surfaceSubtle,
-                              borderColor: active ? colors.primary : colors.border,
+                              backgroundColor: isSelected
+                                ? colors.primaryLight
+                                : colors.surfaceSubtle,
+                              borderColor: isSelected ? colors.primary : colors.border,
                             },
                           ]}
                           onPress={() => {
                             triggerHaptic('selection');
-                            setTeamSize(size);
+                            setSelectedService(serv.id);
                           }}
                           accessibilityRole="radio"
-                          accessibilityState={{ selected: active }}
-                          accessibilityLabel={`Team size ${size}`}
+                          accessibilityState={{ selected: isSelected }}
+                          accessibilityLabel={`${serv.label}: ${serv.desc}`}
                         >
-                          <Text
+                          <View
                             style={[
-                              typography.button,
-                              { color: active ? colors.onPrimary : colors.text },
+                              styles.solutionIconWrap,
+                              { backgroundColor: isSelected ? colors.primary : colors.surfaceCard },
                             ]}
                           >
-                            {size}
-                          </Text>
+                            <Ionicons
+                              name={serv.icon as any}
+                              size={18}
+                              color={isSelected ? colors.onPrimary : colors.primary}
+                            />
+                          </View>
+                          <View style={{ flex: 1 }}>
+                            <Text style={[typography.h5, { color: colors.text }]}>
+                              {serv.label}
+                            </Text>
+                            <Text style={[typography.caption, { color: colors.textMuted }]}>
+                              {serv.desc}
+                            </Text>
+                          </View>
+                          <Ionicons
+                            name={isSelected ? 'checkmark-circle' : 'ellipse-outline'}
+                            size={22}
+                            color={isSelected ? colors.primary : colors.textMuted}
+                          />
                         </TouchableOpacity>
                       );
                     })}
                   </View>
-                  <View
-                    style={[
-                      styles.volumeDiscountPill,
-                      {
-                        backgroundColor: colors.accentLight,
-                        borderColor: colors.accent,
-                      },
-                    ]}
-                  >
-                    <Ionicons name="pricetag" size={13} color={colors.accent} />
-                    <Text style={[styles.volumeDiscountText, { color: colors.text }]}>
-                      {teamSize === '5-20'
-                        ? '10% Team Volume Discount Applied (Save ৳3,000+)'
-                        : teamSize === '20-50'
-                          ? '20% Team Volume Discount Applied (Most Popular • Save ৳12,000+)'
-                          : teamSize === '50-200'
-                            ? '30% Enterprise Cohort Discount Applied (Save ৳45,000+)'
-                            : 'Custom White-Label LMS + Unlimited Enterprise Cohort Licensing'}
-                    </Text>
-                  </View>
-                </View>
 
-                {/* Review Summary Card */}
-                <View
-                  style={[
-                    styles.summaryCard,
-                    { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
-                  ]}
-                >
-                  <Text style={[typography.h5, { color: colors.text, marginBottom: 8 }]}>
-                    Proposal Request Summary
-                  </Text>
-                  <View style={styles.summaryRow}>
-                    <Text style={[typography.caption, { color: colors.textMuted }]}>Solution:</Text>
-                    <Text style={[typography.bodySmall, { color: colors.text, fontWeight: '700' }]}>
-                      {selectedService}
-                    </Text>
-                  </View>
-                  <View style={styles.summaryRow}>
-                    <Text style={[typography.caption, { color: colors.textMuted }]}>Company:</Text>
-                    <Text style={[typography.bodySmall, { color: colors.text, fontWeight: '700' }]}>
-                      {companyName}
-                    </Text>
-                  </View>
-                  <View style={styles.summaryRow}>
-                    <Text style={[typography.caption, { color: colors.textMuted }]}>Contact:</Text>
-                    <Text style={[typography.bodySmall, { color: colors.text, fontWeight: '700' }]}>
-                      {contactName}
-                    </Text>
-                  </View>
-                  <View style={styles.summaryRow}>
-                    <Text style={[typography.caption, { color: colors.textMuted }]}>
-                      Work Email:
-                    </Text>
-                    <Text style={[typography.bodySmall, { color: colors.text, fontWeight: '700' }]}>
-                      {workEmail}
-                    </Text>
-                  </View>
-                  <View style={styles.summaryRow}>
-                    <Text style={[typography.caption, { color: colors.textMuted }]}>
-                      Team Size:
-                    </Text>
-                    <Text
-                      style={[typography.bodySmall, { color: colors.primary, fontWeight: '700' }]}
-                    >
-                      {teamSize} learners
-                    </Text>
-                  </View>
-                </View>
-
-                {submitError ? (
-                  <View
-                    style={[
-                      styles.summaryCard,
-                      {
-                        backgroundColor: colors.dangerLight,
-                        borderColor: colors.danger,
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        gap: 8,
-                        marginBottom: 14,
-                      },
-                    ]}
-                    accessibilityRole="alert"
-                  >
-                    <Ionicons name="alert-circle" size={18} color={colors.danger} />
-                    <Text
-                      style={[
-                        typography.caption,
-                        { color: colors.danger, flex: 1, fontWeight: '600' },
-                      ]}
-                    >
-                      {submitError}
-                    </Text>
-                  </View>
-                ) : null}
-
-                <View style={styles.wizardNavRow}>
-                  <TouchableOpacity
-                    style={[
-                      styles.backBtn,
-                      { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
-                    ]}
+                  <SpringPressable
+                    style={[styles.primaryBtn, { backgroundColor: colors.primary }]}
                     onPress={() => {
-                      triggerHaptic('light');
+                      triggerHaptic('selection');
                       LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
                       setStep(2);
                     }}
                     accessibilityRole="button"
-                    accessibilityLabel="Edit contact info"
+                    accessibilityLabel="Continue to contact info"
                   >
-                    <Ionicons name="arrow-back" size={16} color={colors.text} />
-                    <Text style={[typography.button, { color: colors.text }]}>Edit</Text>
-                  </TouchableOpacity>
-
-                  <SpringPressable
-                    style={[styles.nextBtn, { backgroundColor: colors.primary }]}
-                    onPress={handleSubmit}
-                    disabled={isSubmitting}
-                    accessibilityRole="button"
-                    accessibilityLabel="Submit corporate inquiry request"
-                  >
-                    {isSubmitting ? (
-                      <ActivityIndicator size="small" color={colors.onPrimary} />
-                    ) : (
-                      <>
-                        <Text style={[typography.button, { color: colors.onPrimary }]}>
-                          Submit Request
-                        </Text>
-                        <Ionicons name="checkmark-circle" size={18} color={colors.onPrimary} />
-                      </>
-                    )}
+                    <Text style={[typography.button, { color: colors.onPrimary }]}>
+                      Continue to Contact Info
+                    </Text>
+                    <Ionicons name="arrow-forward" size={18} color={colors.onPrimary} />
                   </SpringPressable>
-                </View>
-              </>
-            )}
-          </ScrollView>
-        </Animated.View>
-      </KeyboardAvoidingView>
+                </>
+              ) : step === 2 ? (
+                <>
+                  <Text
+                    style={[typography.bodySmall, { color: colors.textMuted, marginBottom: 14 }]}
+                  >
+                    Tell us who we should prepare the {selectedService} proposal for.
+                  </Text>
+
+                  <View style={styles.formGroup}>
+                    <Text style={[typography.h6, styles.label, { color: colors.text }]}>
+                      Company / Organization Name *
+                    </Text>
+                    <TextInput
+                      accessibilityLabel="Company or organization name"
+                      style={[
+                        styles.input,
+                        {
+                          backgroundColor: colors.surfaceSubtle,
+                          borderColor: companyError ? colors.danger : colors.border,
+                          color: colors.text,
+                        },
+                      ]}
+                      placeholder="e.g. Apex Holdings / BRAC"
+                      placeholderTextColor={colors.textLight}
+                      value={companyName}
+                      onChangeText={setCompanyName}
+                      onBlur={() => setTouched((p) => ({ ...p, companyName: true }))}
+                    />
+                    {companyError ? (
+                      <Text style={[typography.caption, { color: colors.danger, marginTop: 4 }]}>
+                        {companyError}
+                      </Text>
+                    ) : null}
+                  </View>
+
+                  <View style={styles.formGroup}>
+                    <Text style={[typography.h6, styles.label, { color: colors.text }]}>
+                      Your Name & Title *
+                    </Text>
+                    <TextInput
+                      accessibilityLabel="Contact name and role"
+                      style={[
+                        styles.input,
+                        {
+                          backgroundColor: colors.surfaceSubtle,
+                          borderColor: contactError ? colors.danger : colors.border,
+                          color: colors.text,
+                        },
+                      ]}
+                      placeholder="e.g. Tanvir Ahmed, Head of HR"
+                      placeholderTextColor={colors.textLight}
+                      value={contactName}
+                      onChangeText={setContactName}
+                      onBlur={() => setTouched((p) => ({ ...p, contactName: true }))}
+                    />
+                    {contactError ? (
+                      <Text style={[typography.caption, { color: colors.danger, marginTop: 4 }]}>
+                        {contactError}
+                      </Text>
+                    ) : null}
+                  </View>
+
+                  <View style={styles.formGroup}>
+                    <Text style={[typography.h6, styles.label, { color: colors.text }]}>
+                      Corporate Work Email *
+                    </Text>
+                    <TextInput
+                      accessibilityLabel="Work email address"
+                      style={[
+                        styles.input,
+                        {
+                          backgroundColor: colors.surfaceSubtle,
+                          borderColor: emailError ? colors.danger : colors.border,
+                          color: colors.text,
+                        },
+                      ]}
+                      placeholder="name@company.com"
+                      placeholderTextColor={colors.textLight}
+                      keyboardType="email-address"
+                      autoCapitalize="none"
+                      value={workEmail}
+                      onChangeText={setWorkEmail}
+                      onBlur={() => setTouched((p) => ({ ...p, workEmail: true }))}
+                    />
+                    {emailError ? (
+                      <Text style={[typography.caption, { color: colors.danger, marginTop: 4 }]}>
+                        {emailError}
+                      </Text>
+                    ) : null}
+                  </View>
+
+                  <View style={styles.formGroup}>
+                    <Text style={[typography.h6, styles.label, { color: colors.text }]}>
+                      Phone / WhatsApp (Optional)
+                    </Text>
+                    <TextInput
+                      accessibilityLabel="Contact phone number"
+                      style={[
+                        styles.input,
+                        {
+                          backgroundColor: colors.surfaceSubtle,
+                          borderColor: phoneError ? colors.danger : colors.border,
+                          color: colors.text,
+                        },
+                      ]}
+                      placeholder="+880 17XXXXXXXX"
+                      placeholderTextColor={colors.textLight}
+                      keyboardType="phone-pad"
+                      value={phone}
+                      onChangeText={setPhone}
+                      onBlur={() => setTouched((p) => ({ ...p, phone: true }))}
+                    />
+                    {phoneError ? (
+                      <Text style={[typography.caption, { color: colors.danger, marginTop: 4 }]}>
+                        {phoneError}
+                      </Text>
+                    ) : null}
+                  </View>
+
+                  <View style={styles.wizardNavRow}>
+                    <TouchableOpacity
+                      style={[
+                        styles.backBtn,
+                        { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
+                      ]}
+                      onPress={() => {
+                        triggerHaptic('light');
+                        LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+                        setStep(1);
+                      }}
+                      accessibilityRole="button"
+                      accessibilityLabel="Back to solution selection"
+                    >
+                      <Ionicons name="arrow-back" size={16} color={colors.text} />
+                      <Text style={[typography.button, { color: colors.text }]}>Back</Text>
+                    </TouchableOpacity>
+
+                    <SpringPressable
+                      style={[styles.nextBtn, { backgroundColor: colors.primary }]}
+                      onPress={handleNextFromStep2}
+                      accessibilityRole="button"
+                      accessibilityLabel="Review inquiry details"
+                    >
+                      <Text style={[typography.button, { color: colors.onPrimary }]}>Review</Text>
+                      <Ionicons name="arrow-forward" size={16} color={colors.onPrimary} />
+                    </SpringPressable>
+                  </View>
+                </>
+              ) : (
+                <>
+                  <View style={styles.formGroup}>
+                    <Text style={[typography.h6, styles.label, { color: colors.text }]}>
+                      Team Size to Upskill
+                    </Text>
+                    <View style={styles.pillRow}>
+                      {TEAM_SIZES.map((size) => {
+                        const active = teamSize === size;
+                        return (
+                          <TouchableOpacity
+                            key={size}
+                            style={[
+                              styles.sizePill,
+                              {
+                                backgroundColor: active ? colors.primary : colors.surfaceSubtle,
+                                borderColor: active ? colors.primary : colors.border,
+                              },
+                            ]}
+                            onPress={() => {
+                              triggerHaptic('selection');
+                              setTeamSize(size);
+                            }}
+                            accessibilityRole="radio"
+                            accessibilityState={{ selected: active }}
+                            accessibilityLabel={`Team size ${size}`}
+                          >
+                            <Text
+                              style={[
+                                typography.button,
+                                { color: active ? colors.onPrimary : colors.text },
+                              ]}
+                            >
+                              {size}
+                            </Text>
+                          </TouchableOpacity>
+                        );
+                      })}
+                    </View>
+                    <View
+                      style={[
+                        styles.volumeDiscountPill,
+                        {
+                          backgroundColor: colors.accentLight,
+                          borderColor: colors.accent,
+                        },
+                      ]}
+                    >
+                      <Ionicons name="pricetag" size={13} color={colors.accent} />
+                      <Text style={[styles.volumeDiscountText, { color: colors.text }]}>
+                        {teamSize === '5-20'
+                          ? '10% Team Volume Discount Applied (Save ৳3,000+)'
+                          : teamSize === '20-50'
+                            ? '20% Team Volume Discount Applied (Most Popular • Save ৳12,000+)'
+                            : teamSize === '50-200'
+                              ? '30% Enterprise Cohort Discount Applied (Save ৳45,000+)'
+                              : 'Custom White-Label LMS + Unlimited Enterprise Cohort Licensing'}
+                      </Text>
+                    </View>
+                  </View>
+
+                  {/* Review Summary Card */}
+                  <View
+                    style={[
+                      styles.summaryCard,
+                      { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
+                    ]}
+                  >
+                    <Text style={[typography.h5, { color: colors.text, marginBottom: 8 }]}>
+                      Proposal Request Summary
+                    </Text>
+                    <View style={styles.summaryRow}>
+                      <Text style={[typography.caption, { color: colors.textMuted }]}>
+                        Solution:
+                      </Text>
+                      <Text
+                        style={[typography.bodySmall, { color: colors.text, fontWeight: '700' }]}
+                      >
+                        {selectedService}
+                      </Text>
+                    </View>
+                    <View style={styles.summaryRow}>
+                      <Text style={[typography.caption, { color: colors.textMuted }]}>
+                        Company:
+                      </Text>
+                      <Text
+                        style={[typography.bodySmall, { color: colors.text, fontWeight: '700' }]}
+                      >
+                        {companyName}
+                      </Text>
+                    </View>
+                    <View style={styles.summaryRow}>
+                      <Text style={[typography.caption, { color: colors.textMuted }]}>
+                        Contact:
+                      </Text>
+                      <Text
+                        style={[typography.bodySmall, { color: colors.text, fontWeight: '700' }]}
+                      >
+                        {contactName}
+                      </Text>
+                    </View>
+                    <View style={styles.summaryRow}>
+                      <Text style={[typography.caption, { color: colors.textMuted }]}>
+                        Work Email:
+                      </Text>
+                      <Text
+                        style={[typography.bodySmall, { color: colors.text, fontWeight: '700' }]}
+                      >
+                        {workEmail}
+                      </Text>
+                    </View>
+                    <View style={styles.summaryRow}>
+                      <Text style={[typography.caption, { color: colors.textMuted }]}>
+                        Team Size:
+                      </Text>
+                      <Text
+                        style={[typography.bodySmall, { color: colors.primary, fontWeight: '700' }]}
+                      >
+                        {teamSize} learners
+                      </Text>
+                    </View>
+                  </View>
+
+                  {submitError ? (
+                    <View
+                      style={[
+                        styles.summaryCard,
+                        {
+                          backgroundColor: colors.dangerLight,
+                          borderColor: colors.danger,
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          gap: 8,
+                          marginBottom: 14,
+                        },
+                      ]}
+                      accessibilityRole="alert"
+                    >
+                      <Ionicons name="alert-circle" size={18} color={colors.danger} />
+                      <Text
+                        style={[
+                          typography.caption,
+                          { color: colors.danger, flex: 1, fontWeight: '600' },
+                        ]}
+                      >
+                        {submitError}
+                      </Text>
+                    </View>
+                  ) : null}
+
+                  <View style={styles.wizardNavRow}>
+                    <TouchableOpacity
+                      style={[
+                        styles.backBtn,
+                        { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
+                      ]}
+                      onPress={() => {
+                        triggerHaptic('light');
+                        LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+                        setStep(2);
+                      }}
+                      accessibilityRole="button"
+                      accessibilityLabel="Edit contact info"
+                    >
+                      <Ionicons name="arrow-back" size={16} color={colors.text} />
+                      <Text style={[typography.button, { color: colors.text }]}>Edit</Text>
+                    </TouchableOpacity>
+
+                    <SpringPressable
+                      style={[styles.nextBtn, { backgroundColor: colors.primary }]}
+                      onPress={handleSubmit}
+                      disabled={isSubmitting}
+                      accessibilityRole="button"
+                      accessibilityLabel="Submit corporate inquiry request"
+                    >
+                      {isSubmitting ? (
+                        <ActivityIndicator size="small" color={colors.onPrimary} />
+                      ) : (
+                        <>
+                          <Text style={[typography.button, { color: colors.onPrimary }]}>
+                            Submit Request
+                          </Text>
+                          <Ionicons name="checkmark-circle" size={18} color={colors.onPrimary} />
+                        </>
+                      )}
+                    </SpringPressable>
+                  </View>
+                </>
+              )}
+            </ScrollView>
+          </Reanimated.View>
+        </KeyboardAvoidingView>
+      </GestureHandlerRootView>
     </Modal>
   );
 };

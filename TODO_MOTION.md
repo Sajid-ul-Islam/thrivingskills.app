@@ -3,6 +3,7 @@
 Tracks items from the `emilkowalski/skills` (`animate-expo` + `improve-animations`) audit that require a **new native binary build** (deferred to preserve OTA compatibility with currently installed builds).
 
 ## Completed (OTA-safe)
+
 - [x] Created centralized motion tokens in `src/theme/motion.ts` (`MOTION_EASING`, `MOTION_DURATION`, `MOTION_SPRING`, `PRESS_RETENTION_OFFSET`).
 - [x] Replaced `Easing.in(Easing.cubic)` exit curves with `MOTION_EASING.out` in `Header.tsx` and `QuickNoteBottomSheet.tsx`.
 - [x] Removed vertical `translateY` slide on peer tab switches in `AnimatedTabContent.tsx` (now uses a crisp `90ms` opacity fade).
@@ -14,6 +15,7 @@ Tracks items from the `emilkowalski/skills` (`animate-expo` + `improve-animation
 - [x] Unified `SlidingTabBarIndicator.tsx` onto the shared `useReducedMotion()` hook.
 
 ## Installed & Configured (Next Native Build Required)
+
 - [x] **ProMotion 120fps iOS flag:** Added `ios.infoPlist.CADisableMinimumFrameDurationOnPhone: true` in `app.json`.
 - [x] **Installed `react-native-reanimated` (`4.7.1`) + `react-native-gesture-handler` (`~3.3.0`)** via `npx expo install` (`react-native-worklets` `0.13.4` present) and wrapped root `App.tsx` in `<GestureHandlerRootView>`.
 - [x] **Added `REANIMATED_SPRING` tokens** in `src/theme/motion.ts` and Jest mocks in `jest.setup.ts`.
@@ -24,5 +26,4 @@ Tracks items from the `emilkowalski/skills` (`animate-expo` + `improve-animation
   - [x] `src/components/common/FloatingCrmWidget.tsx`
   - [x] `src/components/player/VideoPlayerGestureOverlay.tsx`
 
-## Deferred (Requires Android `<Modal>` Device Testing)
-- [ ] `src/hooks/useBottomSheetDismiss.ts` (26 `<Modal>` callers): On Android, React Native `<Modal>` renders in a separate native root window outside `<App>`'s `<GestureHandlerRootView>`. Migrate only alongside wrapping each modal root in `<GestureHandlerRootView>` and testing swipe-to-dismiss on a physical Android device.
+  - [x] `src/hooks/useBottomSheetDismiss.ts` (+ all 25 modal/sheet callers wrapped in `<GestureHandlerRootView>` and `Reanimated.View`)

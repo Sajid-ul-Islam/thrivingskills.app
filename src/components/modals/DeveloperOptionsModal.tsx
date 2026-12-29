@@ -26,6 +26,8 @@ import {
   BottomDrawerLeftAction,
 } from '../common/BottomDrawerControls';
 
+import Reanimated from 'react-native-reanimated';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 export interface DeveloperOptionsModalProps {
   visible: boolean;
   onClose: () => void;
@@ -41,7 +43,7 @@ export const DeveloperOptionsModal: React.FC<DeveloperOptionsModalProps> = ({
 }) => {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
-  const { panTranslateY, panHandlers } = useBottomSheetDismiss({
+  const { sheetAnimatedStyle, panGesture } = useBottomSheetDismiss({
     visible,
     onDismiss: onClose,
   });
@@ -146,266 +148,269 @@ export const DeveloperOptionsModal: React.FC<DeveloperOptionsModalProps> = ({
       onRequestClose={onClose}
       statusBarTranslucent
     >
-      <View style={styles.backdrop}>
-        <BottomDrawerBackdrop onPress={onClose} accessibilityLabel="Close developer options" />
-        <Animated.View
-          style={[
-            styles.sheetContainer,
-            {
-              paddingBottom: Math.max(insets.bottom, 16),
-              paddingTop: 4,
-              transform: [{ translateY: panTranslateY }],
-            },
-          ]}
-        >
-          <BottomDrawerGrabHandle
-            panHandlers={panHandlers}
-            onPress={onClose}
-            accessibilityLabel="Swipe down or tap to close developer options"
-          />
-
-          {/* Header */}
-          <View style={styles.headerRow}>
-            <View style={styles.headerLeft}>
-              <BottomDrawerLeftAction
-                onMinimize={onClose}
-                minimizeLabel="Minimize developer options"
-              />
-              <View style={styles.devBadge}>
-                <Ionicons name="code-slash" size={18} color="#E34234" />
-              </View>
-              <View>
-                <Text style={styles.headerTitle}>Developer Options</Text>
-                <Text style={styles.headerSubtitle}>Diagnostics & Testing Console</Text>
-              </View>
-            </View>
-            <TouchableOpacity
-              onPress={onClose}
-              style={styles.closeBtn}
-              accessibilityRole="button"
-              accessibilityLabel="Close developer options"
-              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-            >
-              <Ionicons name="close" size={20} color="#CBD5E1" />
-            </TouchableOpacity>
-          </View>
-
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={styles.scrollContent}
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <View style={styles.backdrop}>
+          <BottomDrawerBackdrop onPress={onClose} accessibilityLabel="Close developer options" />
+          <Reanimated.View
+            style={[
+              styles.sheetContainer,
+              {
+                paddingBottom: Math.max(insets.bottom, 16),
+                paddingTop: 4,
+              },
+              ,
+              sheetAnimatedStyle,
+            ]}
           >
-            {/* Standard Mode Card (Prominent Return to Normal Mode Action) */}
-            <View style={styles.standardModeCard}>
-              <View style={styles.standardModeHeader}>
-                <View style={styles.standardModeBadge}>
-                  <Ionicons name="shield-checkmark" size={18} color="#10B981" />
+            <BottomDrawerGrabHandle
+              panGesture={panGesture}
+              onPress={onClose}
+              accessibilityLabel="Swipe down or tap to close developer options"
+            />
+
+            {/* Header */}
+            <View style={styles.headerRow}>
+              <View style={styles.headerLeft}>
+                <BottomDrawerLeftAction
+                  onMinimize={onClose}
+                  minimizeLabel="Minimize developer options"
+                />
+                <View style={styles.devBadge}>
+                  <Ionicons name="code-slash" size={18} color="#E34234" />
                 </View>
-                <View style={{ flex: 1, minWidth: 0 }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                    <Text style={styles.standardModeTitle}>Standard / Normal Mode</Text>
-                    <View style={styles.recommendedBadge}>
-                      <Text style={styles.recommendedBadgeText}>NORMAL</Text>
-                    </View>
+                <View>
+                  <Text style={styles.headerTitle}>Developer Options</Text>
+                  <Text style={styles.headerSubtitle}>Diagnostics & Testing Console</Text>
+                </View>
+              </View>
+              <TouchableOpacity
+                onPress={onClose}
+                style={styles.closeBtn}
+                accessibilityRole="button"
+                accessibilityLabel="Close developer options"
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              >
+                <Ionicons name="close" size={20} color="#CBD5E1" />
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={styles.scrollContent}
+            >
+              {/* Standard Mode Card (Prominent Return to Normal Mode Action) */}
+              <View style={styles.standardModeCard}>
+                <View style={styles.standardModeHeader}>
+                  <View style={styles.standardModeBadge}>
+                    <Ionicons name="shield-checkmark" size={18} color="#10B981" />
                   </View>
-                  <Text style={styles.standardModeDesc}>
-                    Exit developer mode and return to standard user experience. Resets server to
-                    Live Production (thrivingskill.com), disables test bypasses, and hides developer
-                    console.
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                      <Text style={styles.standardModeTitle}>Standard / Normal Mode</Text>
+                      <View style={styles.recommendedBadge}>
+                        <Text style={styles.recommendedBadgeText}>NORMAL</Text>
+                      </View>
+                    </View>
+                    <Text style={styles.standardModeDesc}>
+                      Exit developer mode and return to standard user experience. Resets server to
+                      Live Production (thrivingskill.com), disables test bypasses, and hides
+                      developer console.
+                    </Text>
+                  </View>
+                </View>
+
+                <TouchableOpacity
+                  style={styles.standardModeBtn}
+                  onPress={handleReturnToStandardMode}
+                  activeOpacity={0.85}
+                  accessibilityRole="button"
+                  accessibilityLabel="Switch to Standard Mode"
+                >
+                  <Ionicons name="arrow-undo-circle" size={18} color="#FFFFFF" />
+                  <Text style={styles.standardModeBtnText}>Switch to Standard Mode</Text>
+                </TouchableOpacity>
+              </View>
+
+              {/* Section 1: Server Environment (Development builds only) */}
+              {Env.canSwitchEnvironment && (
+                <View style={styles.sectionCard}>
+                  <View style={styles.sectionHeader}>
+                    <Ionicons name="server-outline" size={16} color="#E34234" />
+                    <Text style={styles.sectionTitle}>Server Environment</Text>
+                  </View>
+                  <Text style={styles.sectionDesc}>
+                    Switch between live production WordPress and staging server.
+                  </Text>
+
+                  <View style={styles.envGrid}>
+                    <TouchableOpacity
+                      style={[
+                        styles.envOption,
+                        currentEnv === 'production' && styles.envOptionActive,
+                      ]}
+                      onPress={() => handleSwitchEnv('production')}
+                      activeOpacity={0.8}
+                      accessibilityRole="button"
+                      accessibilityLabel="Switch to Live Production Environment"
+                    >
+                      <View style={styles.envOptionHeader}>
+                        <Text
+                          style={[
+                            styles.envOptionTitle,
+                            currentEnv === 'production' && styles.envOptionTitleActive,
+                          ]}
+                        >
+                          Live Production
+                        </Text>
+                        {currentEnv === 'production' && (
+                          <Ionicons name="checkmark-circle" size={16} color="#10B981" />
+                        )}
+                      </View>
+                      <Text style={styles.envOptionUrl}>https://thrivingskill.com</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      style={[
+                        styles.envOption,
+                        currentEnv === 'staging' && styles.envOptionActiveStaging,
+                      ]}
+                      onPress={() => handleSwitchEnv('staging')}
+                      activeOpacity={0.8}
+                      accessibilityRole="button"
+                      accessibilityLabel="Switch to Staging Server Environment"
+                    >
+                      <View style={styles.envOptionHeader}>
+                        <Text
+                          style={[
+                            styles.envOptionTitle,
+                            currentEnv === 'staging' && styles.envOptionTitleActiveStaging,
+                          ]}
+                        >
+                          Staging Testing
+                        </Text>
+                        {currentEnv === 'staging' && (
+                          <Ionicons name="checkmark-circle" size={16} color="#E34234" />
+                        )}
+                      </View>
+                      <Text style={styles.envOptionUrl}>https://staging.thrivingskill.com</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              )}
+
+              {onDirectBypass && (
+                <View style={styles.sectionCard}>
+                  <TouchableOpacity
+                    style={styles.actionBtn}
+                    onPress={() => {
+                      triggerHaptic('medium');
+                      onClose();
+                      onDirectBypass();
+                    }}
+                    activeOpacity={0.8}
+                    accessibilityRole="button"
+                    accessibilityLabel="Bypass Splash to Main App"
+                  >
+                    <Ionicons name="flash-outline" size={16} color="#FFFFFF" />
+                    <Text style={styles.actionBtnText}>Bypass Splash to Main App</Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+
+              {/* Section 3: Cache & Storage Management */}
+              <View style={styles.sectionCard}>
+                <View style={styles.sectionHeader}>
+                  <Ionicons name="trash-outline" size={16} color="#38BDF8" />
+                  <Text style={styles.sectionTitle}>Cache & Storage</Text>
+                </View>
+
+                <TouchableOpacity
+                  style={[styles.outlineBtn, cacheClearSuccess && styles.outlineBtnSuccess]}
+                  onPress={handleClearAppCache}
+                  disabled={isClearingCache}
+                  activeOpacity={0.8}
+                  accessibilityRole="button"
+                  accessibilityLabel="Clear All Cached Data"
+                >
+                  {isClearingCache ? (
+                    <ActivityIndicator size="small" color="#38BDF8" />
+                  ) : (
+                    <>
+                      <Ionicons
+                        name={cacheClearSuccess ? 'checkmark-circle' : 'refresh-outline'}
+                        size={16}
+                        color={cacheClearSuccess ? '#10B981' : '#38BDF8'}
+                      />
+                      <Text
+                        style={[styles.outlineBtnText, cacheClearSuccess && { color: '#10B981' }]}
+                      >
+                        {cacheClearSuccess ? 'Cache Cleared' : 'Clear All Cached Data'}
+                      </Text>
+                    </>
+                  )}
+                </TouchableOpacity>
+              </View>
+
+              {/* Section 4: Device & Build Diagnostics */}
+              <View style={styles.sectionCard}>
+                <View style={styles.sectionHeader}>
+                  <Ionicons name="information-circle-outline" size={16} color="#CBD5E1" />
+                  <Text style={styles.sectionTitle}>Build & Device Info</Text>
+                </View>
+
+                <View style={styles.infoRow}>
+                  <Text style={styles.infoKey}>App Version</Text>
+                  <Text style={styles.infoVal}>
+                    v{APP_VERSION} (Build {APP_VERSION_CODE})
+                  </Text>
+                </View>
+                <View style={styles.infoRow}>
+                  <Text style={styles.infoKey}>Platform / OS</Text>
+                  <Text style={styles.infoVal}>
+                    {Platform.OS} {Platform.Version ? `(${Platform.Version})` : ''}
+                  </Text>
+                </View>
+                <View style={styles.infoRow}>
+                  <Text style={styles.infoKey}>Screen Viewport</Text>
+                  <Text style={styles.infoVal}>
+                    {Math.round(width)} × {Math.round(height)} dp
+                  </Text>
+                </View>
+                <View style={styles.infoRow}>
+                  <Text style={styles.infoKey}>Active API Host</Text>
+                  <Text
+                    selectable
+                    numberOfLines={1}
+                    ellipsizeMode="middle"
+                    style={[
+                      styles.infoVal,
+                      {
+                        flexShrink: 1,
+                        textAlign: 'right',
+                        color: currentEnv === 'production' ? '#10B981' : '#E34234',
+                      },
+                    ]}
+                  >
+                    {Env.API_URL.replace(/^https?:\/\//, '')}
                   </Text>
                 </View>
               </View>
 
+              {/* Lock Dev Options Button */}
               <TouchableOpacity
-                style={styles.standardModeBtn}
-                onPress={handleReturnToStandardMode}
-                activeOpacity={0.85}
-                accessibilityRole="button"
-                accessibilityLabel="Switch to Standard Mode"
-              >
-                <Ionicons name="arrow-undo-circle" size={18} color="#FFFFFF" />
-                <Text style={styles.standardModeBtnText}>Switch to Standard Mode</Text>
-              </TouchableOpacity>
-            </View>
-
-            {/* Section 1: Server Environment (Development builds only) */}
-            {Env.canSwitchEnvironment && (
-              <View style={styles.sectionCard}>
-                <View style={styles.sectionHeader}>
-                  <Ionicons name="server-outline" size={16} color="#E34234" />
-                  <Text style={styles.sectionTitle}>Server Environment</Text>
-                </View>
-                <Text style={styles.sectionDesc}>
-                  Switch between live production WordPress and staging server.
-                </Text>
-
-                <View style={styles.envGrid}>
-                  <TouchableOpacity
-                    style={[
-                      styles.envOption,
-                      currentEnv === 'production' && styles.envOptionActive,
-                    ]}
-                    onPress={() => handleSwitchEnv('production')}
-                    activeOpacity={0.8}
-                    accessibilityRole="button"
-                    accessibilityLabel="Switch to Live Production Environment"
-                  >
-                    <View style={styles.envOptionHeader}>
-                      <Text
-                        style={[
-                          styles.envOptionTitle,
-                          currentEnv === 'production' && styles.envOptionTitleActive,
-                        ]}
-                      >
-                        Live Production
-                      </Text>
-                      {currentEnv === 'production' && (
-                        <Ionicons name="checkmark-circle" size={16} color="#10B981" />
-                      )}
-                    </View>
-                    <Text style={styles.envOptionUrl}>https://thrivingskill.com</Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    style={[
-                      styles.envOption,
-                      currentEnv === 'staging' && styles.envOptionActiveStaging,
-                    ]}
-                    onPress={() => handleSwitchEnv('staging')}
-                    activeOpacity={0.8}
-                    accessibilityRole="button"
-                    accessibilityLabel="Switch to Staging Server Environment"
-                  >
-                    <View style={styles.envOptionHeader}>
-                      <Text
-                        style={[
-                          styles.envOptionTitle,
-                          currentEnv === 'staging' && styles.envOptionTitleActiveStaging,
-                        ]}
-                      >
-                        Staging Testing
-                      </Text>
-                      {currentEnv === 'staging' && (
-                        <Ionicons name="checkmark-circle" size={16} color="#E34234" />
-                      )}
-                    </View>
-                    <Text style={styles.envOptionUrl}>https://staging.thrivingskill.com</Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            )}
-
-            {onDirectBypass && (
-              <View style={styles.sectionCard}>
-                <TouchableOpacity
-                  style={styles.actionBtn}
-                  onPress={() => {
-                    triggerHaptic('medium');
-                    onClose();
-                    onDirectBypass();
-                  }}
-                  activeOpacity={0.8}
-                  accessibilityRole="button"
-                  accessibilityLabel="Bypass Splash to Main App"
-                >
-                  <Ionicons name="flash-outline" size={16} color="#FFFFFF" />
-                  <Text style={styles.actionBtnText}>Bypass Splash to Main App</Text>
-                </TouchableOpacity>
-              </View>
-            )}
-
-            {/* Section 3: Cache & Storage Management */}
-            <View style={styles.sectionCard}>
-              <View style={styles.sectionHeader}>
-                <Ionicons name="trash-outline" size={16} color="#38BDF8" />
-                <Text style={styles.sectionTitle}>Cache & Storage</Text>
-              </View>
-
-              <TouchableOpacity
-                style={[styles.outlineBtn, cacheClearSuccess && styles.outlineBtnSuccess]}
-                onPress={handleClearAppCache}
-                disabled={isClearingCache}
+                style={styles.lockBtn}
+                onPress={handleLockDevOptions}
                 activeOpacity={0.8}
                 accessibilityRole="button"
-                accessibilityLabel="Clear All Cached Data"
+                accessibilityLabel="Lock and Hide Developer Options"
               >
-                {isClearingCache ? (
-                  <ActivityIndicator size="small" color="#38BDF8" />
-                ) : (
-                  <>
-                    <Ionicons
-                      name={cacheClearSuccess ? 'checkmark-circle' : 'refresh-outline'}
-                      size={16}
-                      color={cacheClearSuccess ? '#10B981' : '#38BDF8'}
-                    />
-                    <Text
-                      style={[styles.outlineBtnText, cacheClearSuccess && { color: '#10B981' }]}
-                    >
-                      {cacheClearSuccess ? 'Cache Cleared' : 'Clear All Cached Data'}
-                    </Text>
-                  </>
-                )}
+                <Ionicons name="lock-closed-outline" size={14} color="#94A3B8" />
+                <Text style={styles.lockBtnText}>Lock & Hide Developer Options</Text>
               </TouchableOpacity>
-            </View>
-
-            {/* Section 4: Device & Build Diagnostics */}
-            <View style={styles.sectionCard}>
-              <View style={styles.sectionHeader}>
-                <Ionicons name="information-circle-outline" size={16} color="#CBD5E1" />
-                <Text style={styles.sectionTitle}>Build & Device Info</Text>
-              </View>
-
-              <View style={styles.infoRow}>
-                <Text style={styles.infoKey}>App Version</Text>
-                <Text style={styles.infoVal}>
-                  v{APP_VERSION} (Build {APP_VERSION_CODE})
-                </Text>
-              </View>
-              <View style={styles.infoRow}>
-                <Text style={styles.infoKey}>Platform / OS</Text>
-                <Text style={styles.infoVal}>
-                  {Platform.OS} {Platform.Version ? `(${Platform.Version})` : ''}
-                </Text>
-              </View>
-              <View style={styles.infoRow}>
-                <Text style={styles.infoKey}>Screen Viewport</Text>
-                <Text style={styles.infoVal}>
-                  {Math.round(width)} × {Math.round(height)} dp
-                </Text>
-              </View>
-              <View style={styles.infoRow}>
-                <Text style={styles.infoKey}>Active API Host</Text>
-                <Text
-                  selectable
-                  numberOfLines={1}
-                  ellipsizeMode="middle"
-                  style={[
-                    styles.infoVal,
-                    {
-                      flexShrink: 1,
-                      textAlign: 'right',
-                      color: currentEnv === 'production' ? '#10B981' : '#E34234',
-                    },
-                  ]}
-                >
-                  {Env.API_URL.replace(/^https?:\/\//, '')}
-                </Text>
-              </View>
-            </View>
-
-            {/* Lock Dev Options Button */}
-            <TouchableOpacity
-              style={styles.lockBtn}
-              onPress={handleLockDevOptions}
-              activeOpacity={0.8}
-              accessibilityRole="button"
-              accessibilityLabel="Lock and Hide Developer Options"
-            >
-              <Ionicons name="lock-closed-outline" size={14} color="#94A3B8" />
-              <Text style={styles.lockBtnText}>Lock & Hide Developer Options</Text>
-            </TouchableOpacity>
-          </ScrollView>
-        </Animated.View>
-      </View>
+            </ScrollView>
+          </Reanimated.View>
+        </View>
+      </GestureHandlerRootView>
     </Modal>
   );
 };

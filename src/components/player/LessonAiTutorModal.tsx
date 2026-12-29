@@ -35,6 +35,8 @@ import {
   BottomDrawerLeftAction,
 } from '../common/BottomDrawerControls';
 
+import Reanimated from 'react-native-reanimated';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 interface LessonAiTutorModalProps {
   visible: boolean;
   context: AiTutorContext;
@@ -356,7 +358,7 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
         },
       ];
 
-  const { panTranslateY, panHandlers, handleBackOrDismiss } = useBottomSheetDismiss({
+  const { sheetAnimatedStyle, panGesture, handleBackOrDismiss } = useBottomSheetDismiss({
     visible,
     onDismiss: onClose,
     canGoBack: showByokPanel,
@@ -372,620 +374,632 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
         handleBackOrDismiss();
       }}
     >
-      <KeyboardAvoidingView
-        style={styles.modalOverlay}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
-      >
-        <BottomDrawerBackdrop onPress={onClose} accessibilityLabel="Minimize study assistant" />
-        <Animated.View
-          style={[
-            styles.modalCard,
-            {
-              backgroundColor: colors.surfaceCard,
-              borderColor: colors.border,
-              transform: [{ translateY: panTranslateY }],
-            },
-          ]}
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <KeyboardAvoidingView
+          style={styles.modalOverlay}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
         >
-          <BottomDrawerGrabHandle
-            panHandlers={panHandlers}
-            onPress={onClose}
-            accessibilityLabel="Swipe down or tap to minimize study assistant"
-          />
+          <BottomDrawerBackdrop onPress={onClose} accessibilityLabel="Minimize study assistant" />
+          <Reanimated.View
+            style={[
+              styles.modalCard,
+              {
+                backgroundColor: colors.surfaceCard,
+                borderColor: colors.border,
+              },
+              ,
+              sheetAnimatedStyle,
+            ]}
+          >
+            <BottomDrawerGrabHandle
+              panGesture={panGesture}
+              onPress={onClose}
+              accessibilityLabel="Swipe down or tap to minimize study assistant"
+            />
 
-          {/* Header */}
-          <View style={styles.modalHeader}>
-            <View style={styles.headerLeft}>
-              {showByokPanel ? (
-                <BottomDrawerLeftAction
-                  canGoBack={true}
-                  onBack={() => setShowByokPanel(false)}
-                  backLabel={isBangla ? 'চ্যাটে ফিরুন' : 'Back to chat'}
-                />
-              ) : null}
-              <View
-                style={[
-                  styles.botIconCircle,
-                  { backgroundColor: isDark ? '#1E293B' : 'rgba(227, 66, 52, 0.12)' },
-                ]}
-              >
-                <Ionicons name="sparkles" size={18} color="#E34234" />
-              </View>
-              <View style={styles.headerTitleWrap}>
-                <View style={styles.headerBadgeRow}>
-                  <Text style={[styles.botName, { color: colors.text }]}>
-                    {isBangla ? 'স্কিল অ্যাসিস্ট্যান্ট' : 'Skill Assistant'}
-                  </Text>
-                  <View
-                    testID="ai-tutor-status-badge"
-                    style={[
-                      styles.aiBadge,
-                      {
-                        backgroundColor: isNanoOfflineReady
-                          ? 'rgba(16, 185, 129, 0.16)'
-                          : 'rgba(100, 116, 139, 0.16)',
-                      },
-                    ]}
-                  >
-                    <Ionicons
-                      name={isNanoOfflineReady ? 'flash' : 'information-circle-outline'}
-                      size={10}
-                      color={isNanoOfflineReady ? '#059669' : colors.textMuted}
-                      style={{ marginRight: 3 }}
-                    />
-                    <Text
-                      style={[
-                        styles.aiBadgeText,
-                        { color: isNanoOfflineReady ? '#059669' : colors.textMuted },
-                      ]}
-                      numberOfLines={1}
-                      ellipsizeMode="tail"
-                    >
-                      {nanoStatus}
-                    </Text>
-                  </View>
-                </View>
-                <Text style={[styles.lessonSub, { color: colors.textMuted }]} numberOfLines={1}>
-                  {context.lessonTitle}
-                </Text>
-              </View>
-            </View>
-
-            <View style={styles.headerRight}>
-              <TouchableOpacity
-                onPress={() => {
-                  triggerHaptic('light');
-                  setByokError(null);
-                  setShowByokPanel((prev) => !prev);
-                }}
-                style={[
-                  styles.headerActionBtn,
-                  byokConfig && {
-                    backgroundColor: 'rgba(16, 185, 129, 0.14)',
-                    borderRadius: 22,
-                  },
-                ]}
-                accessibilityRole="button"
-                accessibilityLabel={isBangla ? 'নিজস্ব API কী সেটিংস' : 'Configure own API key'}
-                hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-              >
-                <Ionicons
-                  name={byokConfig ? 'key' : 'key-outline'}
-                  size={18}
-                  color={byokConfig ? '#059669' : colors.textMuted}
-                />
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={handleClearHistory}
-                style={styles.headerActionBtn}
-                accessibilityRole="button"
-                accessibilityLabel="Clear chat"
-                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-              >
-                <Ionicons name="trash-outline" size={18} color={colors.textMuted} />
-              </TouchableOpacity>
-              <BottomDrawerLeftAction
-                onMinimize={onClose}
-                minimizeLabel={isBangla ? 'মিনিমাইজ করুন' : 'Minimize tutor'}
-              />
-              <TouchableOpacity
-                onPress={onClose}
-                style={styles.headerActionBtn}
-                accessibilityRole="button"
-                accessibilityLabel="Close tutor"
-                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-              >
-                <Ionicons name="close" size={22} color={colors.text} />
-              </TouchableOpacity>
-            </View>
-          </View>
-
-          {showByokPanel && (
-            <View
-              style={[
-                styles.byokPanel,
-                { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
-              ]}
-            >
-              <View style={styles.byokHeaderRow}>
-                <Text style={[styles.byokTitle, { color: colors.text }]}>
-                  {isBangla ? 'নিজস্ব AI API কী (BYOK)' : 'Bring Your Own API Key (BYOK)'}
-                </Text>
-                {byokKeyInput.trim().length >= 3 && (
-                  <Text style={styles.byokDetectedText}>
-                    {(() => {
-                      const guessed =
-                        selectedProvider !== 'auto'
-                          ? selectedProvider
-                          : detectProviderFromKey(byokKeyInput);
-                      return guessed
-                        ? `${isBangla ? 'সনাক্ত:' : 'Detected:'} ${ByokAiService.getProviderLabel(guessed)}`
-                        : isBangla
-                          ? 'অটো-ডিটেক্ট'
-                          : 'Auto-detect';
-                    })()}
-                  </Text>
-                )}
-              </View>
-
-              {byokConfig && (
+            {/* Header */}
+            <View style={styles.modalHeader}>
+              <View style={styles.headerLeft}>
+                {showByokPanel ? (
+                  <BottomDrawerLeftAction
+                    canGoBack={true}
+                    onBack={() => setShowByokPanel(false)}
+                    backLabel={isBangla ? 'চ্যাটে ফিরুন' : 'Back to chat'}
+                  />
+                ) : null}
                 <View
                   style={[
-                    styles.byokActiveCard,
+                    styles.botIconCircle,
+                    { backgroundColor: isDark ? '#1E293B' : 'rgba(227, 66, 52, 0.12)' },
+                  ]}
+                >
+                  <Ionicons name="sparkles" size={18} color="#E34234" />
+                </View>
+                <View style={styles.headerTitleWrap}>
+                  <View style={styles.headerBadgeRow}>
+                    <Text style={[styles.botName, { color: colors.text }]}>
+                      {isBangla ? 'স্কিল অ্যাসিস্ট্যান্ট' : 'Skill Assistant'}
+                    </Text>
+                    <View
+                      testID="ai-tutor-status-badge"
+                      style={[
+                        styles.aiBadge,
+                        {
+                          backgroundColor: isNanoOfflineReady
+                            ? 'rgba(16, 185, 129, 0.16)'
+                            : 'rgba(100, 116, 139, 0.16)',
+                        },
+                      ]}
+                    >
+                      <Ionicons
+                        name={isNanoOfflineReady ? 'flash' : 'information-circle-outline'}
+                        size={10}
+                        color={isNanoOfflineReady ? '#059669' : colors.textMuted}
+                        style={{ marginRight: 3 }}
+                      />
+                      <Text
+                        style={[
+                          styles.aiBadgeText,
+                          { color: isNanoOfflineReady ? '#059669' : colors.textMuted },
+                        ]}
+                        numberOfLines={1}
+                        ellipsizeMode="tail"
+                      >
+                        {nanoStatus}
+                      </Text>
+                    </View>
+                  </View>
+                  <Text style={[styles.lessonSub, { color: colors.textMuted }]} numberOfLines={1}>
+                    {context.lessonTitle}
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.headerRight}>
+                <TouchableOpacity
+                  onPress={() => {
+                    triggerHaptic('light');
+                    setByokError(null);
+                    setShowByokPanel((prev) => !prev);
+                  }}
+                  style={[
+                    styles.headerActionBtn,
+                    byokConfig && {
+                      backgroundColor: 'rgba(16, 185, 129, 0.14)',
+                      borderRadius: 22,
+                    },
+                  ]}
+                  accessibilityRole="button"
+                  accessibilityLabel={isBangla ? 'নিজস্ব API কী সেটিংস' : 'Configure own API key'}
+                  hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                >
+                  <Ionicons
+                    name={byokConfig ? 'key' : 'key-outline'}
+                    size={18}
+                    color={byokConfig ? '#059669' : colors.textMuted}
+                  />
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={handleClearHistory}
+                  style={styles.headerActionBtn}
+                  accessibilityRole="button"
+                  accessibilityLabel="Clear chat"
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                >
+                  <Ionicons name="trash-outline" size={18} color={colors.textMuted} />
+                </TouchableOpacity>
+                <BottomDrawerLeftAction
+                  onMinimize={onClose}
+                  minimizeLabel={isBangla ? 'মিনিমাইজ করুন' : 'Minimize tutor'}
+                />
+                <TouchableOpacity
+                  onPress={onClose}
+                  style={styles.headerActionBtn}
+                  accessibilityRole="button"
+                  accessibilityLabel="Close tutor"
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                >
+                  <Ionicons name="close" size={22} color={colors.text} />
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            {showByokPanel && (
+              <View
+                style={[
+                  styles.byokPanel,
+                  { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
+                ]}
+              >
+                <View style={styles.byokHeaderRow}>
+                  <Text style={[styles.byokTitle, { color: colors.text }]}>
+                    {isBangla ? 'নিজস্ব AI API কী (BYOK)' : 'Bring Your Own API Key (BYOK)'}
+                  </Text>
+                  {byokKeyInput.trim().length >= 3 && (
+                    <Text style={styles.byokDetectedText}>
+                      {(() => {
+                        const guessed =
+                          selectedProvider !== 'auto'
+                            ? selectedProvider
+                            : detectProviderFromKey(byokKeyInput);
+                        return guessed
+                          ? `${isBangla ? 'সনাক্ত:' : 'Detected:'} ${ByokAiService.getProviderLabel(guessed)}`
+                          : isBangla
+                            ? 'অটো-ডিটেক্ট'
+                            : 'Auto-detect';
+                      })()}
+                    </Text>
+                  )}
+                </View>
+
+                {byokConfig && (
+                  <View
+                    style={[
+                      styles.byokActiveCard,
+                      { backgroundColor: colors.surfaceCard, borderColor: colors.border },
+                    ]}
+                  >
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.byokActiveLabel, { color: colors.text }]}>
+                        {byokConfig.providerLabel} • {byokConfig.model}
+                      </Text>
+                      <Text style={[styles.byokMaskedText, { color: colors.textMuted }]}>
+                        {byokConfig.maskedKey}
+                      </Text>
+                    </View>
+                    <TouchableOpacity
+                      style={styles.byokRemoveBtn}
+                      onPress={async () => {
+                        triggerHaptic('light');
+                        await ByokAiService.clearKey();
+                        setByokConfig(null);
+                        const status = await AiTutorService.getExecutionStatus();
+                        const ready = Boolean(status.isAvailable);
+                        setIsNanoOfflineReady(ready);
+                        setNanoStatus(
+                          ready
+                            ? 'Gemini Nano (On-Device)'
+                            : isBangla
+                              ? 'স্টাডি সহায়ক (AI অনুপলব্ধ)'
+                              : 'Study Assistant (AI Unavailable)'
+                        );
+                      }}
+                      accessibilityRole="button"
+                      accessibilityLabel="Remove saved API key"
+                    >
+                      <Text style={styles.byokRemoveText}>{isBangla ? 'মুছুন' : 'Remove'}</Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
+
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.byokProviderRow}
+                >
+                  {(
+                    [
+                      { id: 'auto', label: isBangla ? 'অটো' : 'Auto' },
+                      { id: 'gemini', label: 'Gemini' },
+                      { id: 'claude', label: 'Claude' },
+                      { id: 'openai', label: 'GPT' },
+                      { id: 'deepseek', label: 'DeepSeek' },
+                      { id: 'groq', label: 'Groq' },
+                      { id: 'openrouter', label: 'OpenRouter' },
+                    ] as const
+                  ).map((item) => {
+                    const active = selectedProvider === item.id;
+                    return (
+                      <TouchableOpacity
+                        key={item.id}
+                        style={[
+                          styles.byokProviderChip,
+                          {
+                            backgroundColor: active ? '#102F53' : colors.surfaceCard,
+                            borderColor: active ? '#102F53' : colors.border,
+                          },
+                        ]}
+                        onPress={() => {
+                          triggerHaptic('selection');
+                          setSelectedProvider(item.id);
+                        }}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: active }}
+                        accessibilityLabel={`Select ${item.label} AI provider`}
+                      >
+                        <Text
+                          style={[
+                            styles.byokProviderChipText,
+                            { color: active ? '#FFFFFF' : colors.text },
+                          ]}
+                        >
+                          {item.label}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </ScrollView>
+
+                <View
+                  style={[
+                    styles.byokInputWrap,
                     { backgroundColor: colors.surfaceCard, borderColor: colors.border },
                   ]}
                 >
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.byokActiveLabel, { color: colors.text }]}>
-                      {byokConfig.providerLabel} • {byokConfig.model}
-                    </Text>
-                    <Text style={[styles.byokMaskedText, { color: colors.textMuted }]}>
-                      {byokConfig.maskedKey}
-                    </Text>
-                  </View>
-                  <TouchableOpacity
-                    style={styles.byokRemoveBtn}
-                    onPress={async () => {
-                      triggerHaptic('light');
-                      await ByokAiService.clearKey();
-                      setByokConfig(null);
-                      const status = await AiTutorService.getExecutionStatus();
-                      const ready = Boolean(status.isAvailable);
-                      setIsNanoOfflineReady(ready);
-                      setNanoStatus(
-                        ready
-                          ? 'Gemini Nano (On-Device)'
-                          : isBangla
-                            ? 'স্টাডি সহায়ক (AI অনুপলব্ধ)'
-                            : 'Study Assistant (AI Unavailable)'
-                      );
+                  <TextInput
+                    accessibilityLabel="AI provider API key"
+                    style={[styles.byokInput, { color: colors.text }]}
+                    placeholder="AIza..., sk-ant-..., sk-..., gsk_..."
+                    placeholderTextColor={colors.textLight}
+                    value={byokKeyInput}
+                    onChangeText={(t) => {
+                      setByokKeyInput(t);
+                      if (byokError) setByokError(null);
                     }}
+                    secureTextEntry={!showByokKey}
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                  />
+                  <TouchableOpacity
+                    onPress={() => setShowByokKey((v) => !v)}
+                    style={styles.byokEyeBtn}
                     accessibilityRole="button"
-                    accessibilityLabel="Remove saved API key"
+                    accessibilityLabel={showByokKey ? 'Hide API key' : 'Show API key'}
                   >
-                    <Text style={styles.byokRemoveText}>{isBangla ? 'মুছুন' : 'Remove'}</Text>
+                    <Ionicons
+                      name={showByokKey ? 'eye-off-outline' : 'eye-outline'}
+                      size={18}
+                      color={colors.textMuted}
+                    />
                   </TouchableOpacity>
                 </View>
-              )}
 
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.byokProviderRow}
-              >
-                {(
-                  [
-                    { id: 'auto', label: isBangla ? 'অটো' : 'Auto' },
-                    { id: 'gemini', label: 'Gemini' },
-                    { id: 'claude', label: 'Claude' },
-                    { id: 'openai', label: 'GPT' },
-                    { id: 'deepseek', label: 'DeepSeek' },
-                    { id: 'groq', label: 'Groq' },
-                    { id: 'openrouter', label: 'OpenRouter' },
-                  ] as const
-                ).map((item) => {
-                  const active = selectedProvider === item.id;
-                  return (
-                    <TouchableOpacity
-                      key={item.id}
-                      style={[
-                        styles.byokProviderChip,
-                        {
-                          backgroundColor: active ? '#102F53' : colors.surfaceCard,
-                          borderColor: active ? '#102F53' : colors.border,
-                        },
-                      ]}
-                      onPress={() => {
-                        triggerHaptic('selection');
-                        setSelectedProvider(item.id);
-                      }}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: active }}
-                      accessibilityLabel={`Select ${item.label} AI provider`}
-                    >
-                      <Text
-                        style={[
-                          styles.byokProviderChipText,
-                          { color: active ? '#FFFFFF' : colors.text },
-                        ]}
-                      >
-                        {item.label}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </ScrollView>
+                {byokError ? <Text style={styles.byokErrorText}>{byokError}</Text> : null}
 
-              <View
-                style={[
-                  styles.byokInputWrap,
-                  { backgroundColor: colors.surfaceCard, borderColor: colors.border },
-                ]}
-              >
-                <TextInput
-                  accessibilityLabel="AI provider API key"
-                  style={[styles.byokInput, { color: colors.text }]}
-                  placeholder="AIza..., sk-ant-..., sk-..., gsk_..."
-                  placeholderTextColor={colors.textLight}
-                  value={byokKeyInput}
-                  onChangeText={(t) => {
-                    setByokKeyInput(t);
-                    if (byokError) setByokError(null);
+                <TouchableOpacity
+                  style={[styles.byokSaveBtn, isSavingByok && { opacity: 0.7 }]}
+                  disabled={isSavingByok || !byokKeyInput.trim()}
+                  onPress={async () => {
+                    setIsSavingByok(true);
+                    setByokError(null);
+                    try {
+                      const saved = await ByokAiService.detectAndSaveKey(
+                        byokKeyInput,
+                        selectedProvider
+                      );
+                      triggerHaptic('success');
+                      setByokConfig(saved);
+                      setIsNanoOfflineReady(true);
+                      setNanoStatus(`${saved.providerLabel} • ${saved.model}`);
+                      setByokKeyInput('');
+                      setShowByokPanel(false);
+                    } catch (err: any) {
+                      triggerHaptic('error');
+                      setByokError(err?.message || 'Failed to verify API key.');
+                    } finally {
+                      setIsSavingByok(false);
+                    }
                   }}
-                  secureTextEntry={!showByokKey}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                />
-                <TouchableOpacity
-                  onPress={() => setShowByokKey((v) => !v)}
-                  style={styles.byokEyeBtn}
                   accessibilityRole="button"
-                  accessibilityLabel={showByokKey ? 'Hide API key' : 'Show API key'}
+                  accessibilityLabel={isBangla ? 'যাচাই ও সংরক্ষণ করুন' : 'Verify and save API key'}
                 >
-                  <Ionicons
-                    name={showByokKey ? 'eye-off-outline' : 'eye-outline'}
-                    size={18}
-                    color={colors.textMuted}
-                  />
-                </TouchableOpacity>
-              </View>
-
-              {byokError ? <Text style={styles.byokErrorText}>{byokError}</Text> : null}
-
-              <TouchableOpacity
-                style={[styles.byokSaveBtn, isSavingByok && { opacity: 0.7 }]}
-                disabled={isSavingByok || !byokKeyInput.trim()}
-                onPress={async () => {
-                  setIsSavingByok(true);
-                  setByokError(null);
-                  try {
-                    const saved = await ByokAiService.detectAndSaveKey(
-                      byokKeyInput,
-                      selectedProvider
-                    );
-                    triggerHaptic('success');
-                    setByokConfig(saved);
-                    setIsNanoOfflineReady(true);
-                    setNanoStatus(`${saved.providerLabel} • ${saved.model}`);
-                    setByokKeyInput('');
-                    setShowByokPanel(false);
-                  } catch (err: any) {
-                    triggerHaptic('error');
-                    setByokError(err?.message || 'Failed to verify API key.');
-                  } finally {
-                    setIsSavingByok(false);
-                  }
-                }}
-                accessibilityRole="button"
-                accessibilityLabel={isBangla ? 'যাচাই ও সংরক্ষণ করুন' : 'Verify and save API key'}
-              >
-                {isSavingByok ? (
-                  <ActivityIndicator size="small" color="#FFFFFF" />
-                ) : (
-                  <Text style={styles.byokSaveBtnText}>
-                    {isBangla ? 'মডেল সনাক্ত ও সংরক্ষণ করুন' : 'Auto-Detect Model & Save Key'}
-                  </Text>
-                )}
-              </TouchableOpacity>
-            </View>
-          )}
-
-          {/* Quick Prompt Suggestions */}
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.quickPromptScroll}
-          >
-            {/* On-Device Gemini Nano Quick Summarize Button */}
-            <TouchableOpacity
-              style={[
-                styles.quickPromptPill,
-                {
-                  backgroundColor: isDark ? colors.surfaceSubtle : '#ECFDF5',
-                  borderColor: isDark ? colors.border : '#A7F3D0',
-                },
-              ]}
-              onPress={handleSummarizeLecture}
-              activeOpacity={0.75}
-              accessibilityRole="button"
-              accessibilityLabel={
-                isBangla ? 'অন-ডিভাইস লেকচার সামারি' : 'On-Device Lecture Summary'
-              }
-            >
-              <Ionicons name="sparkles" size={12} color={isDark ? '#34D399' : '#059669'} />
-              <Text
-                style={[
-                  styles.quickPromptText,
-                  { color: isDark ? '#34D399' : '#059669', fontWeight: '700' },
-                ]}
-              >
-                {isBangla ? 'লেকচার সামারি' : 'Summarize'}
-              </Text>
-            </TouchableOpacity>
-
-            {/* AI Executive Cheat-Sheet Button */}
-            <TouchableOpacity
-              style={[
-                styles.quickPromptPill,
-                {
-                  backgroundColor: isDark ? colors.surfaceSubtle : '#EEF2FF',
-                  borderColor: isDark ? colors.border : '#C7D2FE',
-                },
-              ]}
-              onPress={handleGenerateCheatSheet}
-              activeOpacity={0.75}
-              accessibilityRole="button"
-              accessibilityLabel={isBangla ? 'লেকচার চিটশিট' : 'Lecture Cheat-Sheet'}
-            >
-              <Ionicons name="document-text" size={12} color={isDark ? '#93C5FD' : '#4F46E5'} />
-              <Text
-                style={[
-                  styles.quickPromptText,
-                  { color: isDark ? '#93C5FD' : '#4F46E5', fontWeight: '700' },
-                ]}
-              >
-                {isBangla ? 'চিটশিট' : 'Cheat-Sheet'}
-              </Text>
-            </TouchableOpacity>
-
-            {/* AI Diagnostic Comprehension Quiz Button */}
-            <TouchableOpacity
-              style={[
-                styles.quickPromptPill,
-                {
-                  backgroundColor: isDark ? colors.surfaceSubtle : '#F5F3FF',
-                  borderColor: isDark ? colors.border : '#DDD6FE',
-                },
-              ]}
-              onPress={handleDiagnosticQuiz}
-              activeOpacity={0.75}
-              accessibilityRole="button"
-              accessibilityLabel={isBangla ? 'ডায়াগনস্টিক কুইজ' : 'Diagnostic Quiz'}
-            >
-              <Ionicons name="help-circle" size={12} color={isDark ? '#C4B5FD' : '#7C3AED'} />
-              <Text
-                style={[
-                  styles.quickPromptText,
-                  { color: isDark ? '#C4B5FD' : '#7C3AED', fontWeight: '700' },
-                ]}
-              >
-                {isBangla ? 'টেস্ট কুইজ' : 'Quick Quiz'}
-              </Text>
-            </TouchableOpacity>
-
-            {/* Practice Coach / Roleplay Button */}
-            <TouchableOpacity
-              style={[
-                styles.quickPromptPill,
-                {
-                  backgroundColor: isDark ? colors.surfaceSubtle : '#FFF7ED',
-                  borderColor: isDark ? colors.border : '#FED7AA',
-                },
-              ]}
-              onPress={() =>
-                handleSendMessage(
-                  isBangla
-                    ? `"${context.lessonTitle}" লেকচারের ওপর ভিত্তি করে আমাকে ১টি বাস্তবভিত্তিক বা ইন্টারভিউ প্রশ্ন করুন। আমার উত্তর দেওয়ার পর ফিডব্যাক দিন।`
-                    : `Act as a practical coach for "${context.lessonTitle}". Ask me 1 realistic scenario or interview question based on this lesson, wait for my answer, and then give concise feedback.`
-                )
-              }
-              activeOpacity={0.75}
-              accessibilityRole="button"
-              accessibilityLabel={isBangla ? 'প্র্যাকটিস কোচ' : 'Practice Coach'}
-            >
-              <Ionicons name="chatbubbles" size={12} color={isDark ? '#FDBA74' : '#EA580C'} />
-              <Text
-                style={[
-                  styles.quickPromptText,
-                  { color: isDark ? '#FDBA74' : '#EA580C', fontWeight: '700' },
-                ]}
-              >
-                {isBangla ? 'প্র্যাকটিস কোচ' : 'Practice Coach'}
-              </Text>
-            </TouchableOpacity>
-
-            {isNanoOfflineReady &&
-              QUICK_PROMPTS.map((p, idx) => (
-                <TouchableOpacity
-                  key={idx}
-                  style={[
-                    styles.quickPromptPill,
-                    {
-                      backgroundColor: isDark ? '#1E293B' : '#EFF6FF',
-                      borderColor: isDark ? '#334155' : '#BFDBFE',
-                    },
-                  ]}
-                  onPress={() => handleSendMessage(p.query)}
-                  activeOpacity={0.75}
-                  accessibilityRole="button"
-                  accessibilityLabel={p.label}
-                >
-                  <Ionicons name="flash-outline" size={12} color={colors.primary} />
-                  <Text style={[styles.quickPromptText, { color: colors.primary }]}>{p.label}</Text>
-                </TouchableOpacity>
-              ))}
-          </ScrollView>
-
-          {/* Message Thread */}
-          <ScrollView
-            ref={scrollRef}
-            style={styles.messagesScroll}
-            keyboardShouldPersistTaps="handled"
-            contentContainerStyle={styles.messagesContent}
-            showsVerticalScrollIndicator={false}
-          >
-            {messages.map((m) => {
-              const isUser = m.role === 'user';
-              return (
-                <View
-                  key={m.id}
-                  style={[styles.messageRow, isUser ? styles.messageRowUser : styles.messageRowBot]}
-                >
-                  {!isUser && (
-                    <View style={styles.botAvatarCircle}>
-                      <Ionicons name="sparkles" size={12} color="#E34234" />
-                    </View>
-                  )}
-                  <View
-                    style={[
-                      styles.bubble,
-                      isUser
-                        ? [styles.bubbleUser, { backgroundColor: colors.primary }]
-                        : [
-                            styles.bubbleBot,
-                            {
-                              backgroundColor: isDark ? '#1E293B' : '#F8FAFC',
-                              borderColor: colors.border,
-                            },
-                          ],
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.messageText,
-                        { color: isUser ? colors.onPrimary : colors.text },
-                      ]}
-                      selectable
-                    >
-                      {m.content}
+                  {isSavingByok ? (
+                    <ActivityIndicator size="small" color="#FFFFFF" />
+                  ) : (
+                    <Text style={styles.byokSaveBtnText}>
+                      {isBangla ? 'মডেল সনাক্ত ও সংরক্ষণ করুন' : 'Auto-Detect Model & Save Key'}
                     </Text>
-                  </View>
-                </View>
-              );
-            })}
-
-            {isThinking && (
-              <View style={[styles.messageRow, styles.messageRowBot]}>
-                <View style={styles.botAvatarCircle}>
-                  <Ionicons name="sparkles" size={12} color="#E34234" />
-                </View>
-                <View
-                  style={[
-                    styles.bubble,
-                    styles.bubbleBot,
-                    {
-                      backgroundColor: isDark ? '#1E293B' : '#F8FAFC',
-                      borderColor: colors.border,
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 8,
-                    },
-                  ]}
-                >
-                  <ActivityIndicator size="small" color="#E34234" />
-                  <Text style={[styles.thinkingText, { color: colors.textMuted }]}>
-                    {isBangla ? 'SkillBot বিশ্লেষণ করছে…' : 'SkillBot is thinking…'}
-                  </Text>
-                </View>
+                  )}
+                </TouchableOpacity>
               </View>
             )}
-          </ScrollView>
 
-          {/* Smart Reply Suggestions (Powered by Gemini Nano) */}
-          {smartReplies.length > 0 && !isThinking && (
-            <View style={styles.smartRepliesContainer}>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.smartRepliesScroll}
+            {/* Quick Prompt Suggestions */}
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.quickPromptScroll}
+            >
+              {/* On-Device Gemini Nano Quick Summarize Button */}
+              <TouchableOpacity
+                style={[
+                  styles.quickPromptPill,
+                  {
+                    backgroundColor: isDark ? colors.surfaceSubtle : '#ECFDF5',
+                    borderColor: isDark ? colors.border : '#A7F3D0',
+                  },
+                ]}
+                onPress={handleSummarizeLecture}
+                activeOpacity={0.75}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  isBangla ? 'অন-ডিভাইস লেকচার সামারি' : 'On-Device Lecture Summary'
+                }
               >
-                {smartReplies.map((reply, idx) => (
+                <Ionicons name="sparkles" size={12} color={isDark ? '#34D399' : '#059669'} />
+                <Text
+                  style={[
+                    styles.quickPromptText,
+                    { color: isDark ? '#34D399' : '#059669', fontWeight: '700' },
+                  ]}
+                >
+                  {isBangla ? 'লেকচার সামারি' : 'Summarize'}
+                </Text>
+              </TouchableOpacity>
+
+              {/* AI Executive Cheat-Sheet Button */}
+              <TouchableOpacity
+                style={[
+                  styles.quickPromptPill,
+                  {
+                    backgroundColor: isDark ? colors.surfaceSubtle : '#EEF2FF',
+                    borderColor: isDark ? colors.border : '#C7D2FE',
+                  },
+                ]}
+                onPress={handleGenerateCheatSheet}
+                activeOpacity={0.75}
+                accessibilityRole="button"
+                accessibilityLabel={isBangla ? 'লেকচার চিটশিট' : 'Lecture Cheat-Sheet'}
+              >
+                <Ionicons name="document-text" size={12} color={isDark ? '#93C5FD' : '#4F46E5'} />
+                <Text
+                  style={[
+                    styles.quickPromptText,
+                    { color: isDark ? '#93C5FD' : '#4F46E5', fontWeight: '700' },
+                  ]}
+                >
+                  {isBangla ? 'চিটশিট' : 'Cheat-Sheet'}
+                </Text>
+              </TouchableOpacity>
+
+              {/* AI Diagnostic Comprehension Quiz Button */}
+              <TouchableOpacity
+                style={[
+                  styles.quickPromptPill,
+                  {
+                    backgroundColor: isDark ? colors.surfaceSubtle : '#F5F3FF',
+                    borderColor: isDark ? colors.border : '#DDD6FE',
+                  },
+                ]}
+                onPress={handleDiagnosticQuiz}
+                activeOpacity={0.75}
+                accessibilityRole="button"
+                accessibilityLabel={isBangla ? 'ডায়াগনস্টিক কুইজ' : 'Diagnostic Quiz'}
+              >
+                <Ionicons name="help-circle" size={12} color={isDark ? '#C4B5FD' : '#7C3AED'} />
+                <Text
+                  style={[
+                    styles.quickPromptText,
+                    { color: isDark ? '#C4B5FD' : '#7C3AED', fontWeight: '700' },
+                  ]}
+                >
+                  {isBangla ? 'টেস্ট কুইজ' : 'Quick Quiz'}
+                </Text>
+              </TouchableOpacity>
+
+              {/* Practice Coach / Roleplay Button */}
+              <TouchableOpacity
+                style={[
+                  styles.quickPromptPill,
+                  {
+                    backgroundColor: isDark ? colors.surfaceSubtle : '#FFF7ED',
+                    borderColor: isDark ? colors.border : '#FED7AA',
+                  },
+                ]}
+                onPress={() =>
+                  handleSendMessage(
+                    isBangla
+                      ? `"${context.lessonTitle}" লেকচারের ওপর ভিত্তি করে আমাকে ১টি বাস্তবভিত্তিক বা ইন্টারভিউ প্রশ্ন করুন। আমার উত্তর দেওয়ার পর ফিডব্যাক দিন।`
+                      : `Act as a practical coach for "${context.lessonTitle}". Ask me 1 realistic scenario or interview question based on this lesson, wait for my answer, and then give concise feedback.`
+                  )
+                }
+                activeOpacity={0.75}
+                accessibilityRole="button"
+                accessibilityLabel={isBangla ? 'প্র্যাকটিস কোচ' : 'Practice Coach'}
+              >
+                <Ionicons name="chatbubbles" size={12} color={isDark ? '#FDBA74' : '#EA580C'} />
+                <Text
+                  style={[
+                    styles.quickPromptText,
+                    { color: isDark ? '#FDBA74' : '#EA580C', fontWeight: '700' },
+                  ]}
+                >
+                  {isBangla ? 'প্র্যাকটিস কোচ' : 'Practice Coach'}
+                </Text>
+              </TouchableOpacity>
+
+              {isNanoOfflineReady &&
+                QUICK_PROMPTS.map((p, idx) => (
                   <TouchableOpacity
                     key={idx}
                     style={[
-                      styles.smartReplyChip,
+                      styles.quickPromptPill,
                       {
-                        backgroundColor: isDark ? '#1E293B' : '#F1F5F9',
-                        borderColor: isDark ? '#334155' : '#CBD5E1',
+                        backgroundColor: isDark ? '#1E293B' : '#EFF6FF',
+                        borderColor: isDark ? '#334155' : '#BFDBFE',
                       },
                     ]}
-                    onPress={() => handleSendMessage(reply)}
+                    onPress={() => handleSendMessage(p.query)}
                     activeOpacity={0.75}
                     accessibilityRole="button"
-                    accessibilityLabel={reply}
+                    accessibilityLabel={p.label}
                   >
-                    <Ionicons name="chatbubble-ellipses-outline" size={11} color={colors.primary} />
-                    <Text style={[styles.smartReplyText, { color: colors.text }]}>{reply}</Text>
+                    <Ionicons name="flash-outline" size={12} color={colors.primary} />
+                    <Text style={[styles.quickPromptText, { color: colors.primary }]}>
+                      {p.label}
+                    </Text>
                   </TouchableOpacity>
                 ))}
-              </ScrollView>
-            </View>
-          )}
+            </ScrollView>
 
-          {/* Input Bar */}
-          <View
-            style={[
-              styles.inputBar,
-              { borderTopColor: colors.border, paddingBottom: Math.max(12, insets.bottom) },
-            ]}
-          >
-            <TextInput
-              accessibilityLabel="Ask Skill Assistant a question"
-              style={[
-                styles.textInput,
-                {
-                  backgroundColor: colors.surfaceSubtle,
-                  borderColor: colors.border,
-                  color: colors.text,
-                },
-              ]}
-              placeholder={
-                isBangla
-                  ? 'এই লেকচার নিয়ে যেকোনো প্রশ্ন লিখুন…'
-                  : 'Ask any question about this lecture…'
-              }
-              placeholderTextColor={colors.textMuted}
-              value={inputText}
-              onChangeText={setInputText}
-              onSubmitEditing={() => handleSendMessage()}
-              returnKeyType="send"
-              multiline
-              maxLength={400}
-            />
-            <TouchableOpacity
-              style={[
-                styles.sendBtn,
-                {
-                  backgroundColor: inputText.trim() ? colors.primary : colors.surfaceSubtle,
-                  opacity: inputText.trim() ? 1 : 0.6,
-                },
-              ]}
-              onPress={() => handleSendMessage()}
-              disabled={!inputText.trim() || isThinking}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-              accessibilityRole="button"
-              accessibilityLabel="Send question"
+            {/* Message Thread */}
+            <ScrollView
+              ref={scrollRef}
+              style={styles.messagesScroll}
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={styles.messagesContent}
+              showsVerticalScrollIndicator={false}
             >
-              <Ionicons
-                name="send"
-                size={16}
-                color={inputText.trim() ? colors.onPrimary : colors.textMuted}
+              {messages.map((m) => {
+                const isUser = m.role === 'user';
+                return (
+                  <View
+                    key={m.id}
+                    style={[
+                      styles.messageRow,
+                      isUser ? styles.messageRowUser : styles.messageRowBot,
+                    ]}
+                  >
+                    {!isUser && (
+                      <View style={styles.botAvatarCircle}>
+                        <Ionicons name="sparkles" size={12} color="#E34234" />
+                      </View>
+                    )}
+                    <View
+                      style={[
+                        styles.bubble,
+                        isUser
+                          ? [styles.bubbleUser, { backgroundColor: colors.primary }]
+                          : [
+                              styles.bubbleBot,
+                              {
+                                backgroundColor: isDark ? '#1E293B' : '#F8FAFC',
+                                borderColor: colors.border,
+                              },
+                            ],
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.messageText,
+                          { color: isUser ? colors.onPrimary : colors.text },
+                        ]}
+                        selectable
+                      >
+                        {m.content}
+                      </Text>
+                    </View>
+                  </View>
+                );
+              })}
+
+              {isThinking && (
+                <View style={[styles.messageRow, styles.messageRowBot]}>
+                  <View style={styles.botAvatarCircle}>
+                    <Ionicons name="sparkles" size={12} color="#E34234" />
+                  </View>
+                  <View
+                    style={[
+                      styles.bubble,
+                      styles.bubbleBot,
+                      {
+                        backgroundColor: isDark ? '#1E293B' : '#F8FAFC',
+                        borderColor: colors.border,
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 8,
+                      },
+                    ]}
+                  >
+                    <ActivityIndicator size="small" color="#E34234" />
+                    <Text style={[styles.thinkingText, { color: colors.textMuted }]}>
+                      {isBangla ? 'SkillBot বিশ্লেষণ করছে…' : 'SkillBot is thinking…'}
+                    </Text>
+                  </View>
+                </View>
+              )}
+            </ScrollView>
+
+            {/* Smart Reply Suggestions (Powered by Gemini Nano) */}
+            {smartReplies.length > 0 && !isThinking && (
+              <View style={styles.smartRepliesContainer}>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.smartRepliesScroll}
+                >
+                  {smartReplies.map((reply, idx) => (
+                    <TouchableOpacity
+                      key={idx}
+                      style={[
+                        styles.smartReplyChip,
+                        {
+                          backgroundColor: isDark ? '#1E293B' : '#F1F5F9',
+                          borderColor: isDark ? '#334155' : '#CBD5E1',
+                        },
+                      ]}
+                      onPress={() => handleSendMessage(reply)}
+                      activeOpacity={0.75}
+                      accessibilityRole="button"
+                      accessibilityLabel={reply}
+                    >
+                      <Ionicons
+                        name="chatbubble-ellipses-outline"
+                        size={11}
+                        color={colors.primary}
+                      />
+                      <Text style={[styles.smartReplyText, { color: colors.text }]}>{reply}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </ScrollView>
+              </View>
+            )}
+
+            {/* Input Bar */}
+            <View
+              style={[
+                styles.inputBar,
+                { borderTopColor: colors.border, paddingBottom: Math.max(12, insets.bottom) },
+              ]}
+            >
+              <TextInput
+                accessibilityLabel="Ask Skill Assistant a question"
+                style={[
+                  styles.textInput,
+                  {
+                    backgroundColor: colors.surfaceSubtle,
+                    borderColor: colors.border,
+                    color: colors.text,
+                  },
+                ]}
+                placeholder={
+                  isBangla
+                    ? 'এই লেকচার নিয়ে যেকোনো প্রশ্ন লিখুন…'
+                    : 'Ask any question about this lecture…'
+                }
+                placeholderTextColor={colors.textMuted}
+                value={inputText}
+                onChangeText={setInputText}
+                onSubmitEditing={() => handleSendMessage()}
+                returnKeyType="send"
+                multiline
+                maxLength={400}
               />
-            </TouchableOpacity>
-          </View>
-        </Animated.View>
-      </KeyboardAvoidingView>
+              <TouchableOpacity
+                style={[
+                  styles.sendBtn,
+                  {
+                    backgroundColor: inputText.trim() ? colors.primary : colors.surfaceSubtle,
+                    opacity: inputText.trim() ? 1 : 0.6,
+                  },
+                ]}
+                onPress={() => handleSendMessage()}
+                disabled={!inputText.trim() || isThinking}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                accessibilityRole="button"
+                accessibilityLabel="Send question"
+              >
+                <Ionicons
+                  name="send"
+                  size={16}
+                  color={inputText.trim() ? colors.onPrimary : colors.textMuted}
+                />
+              </TouchableOpacity>
+            </View>
+          </Reanimated.View>
+        </KeyboardAvoidingView>
+      </GestureHandlerRootView>
     </Modal>
   );
 };

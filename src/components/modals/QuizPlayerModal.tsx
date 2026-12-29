@@ -31,6 +31,8 @@ import {
 
 import { SpringPressable } from '../common/SpringPressable';
 
+import Reanimated from 'react-native-reanimated';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 export interface QuizItem {
   id: string;
   question: string;
@@ -319,7 +321,7 @@ export const QuizPlayerModal: React.FC<QuizPlayerModalProps> = ({
   const passed = score >= 70;
 
   const canStepBackQuiz = !isSubmitted && !isLoadingQuiz && currentIndex > 0;
-  const { panTranslateY, panHandlers, handleBackOrDismiss } = useBottomSheetDismiss({
+  const { sheetAnimatedStyle, panGesture, handleBackOrDismiss } = useBottomSheetDismiss({
     visible,
     onDismiss: onClose,
     canGoBack: canStepBackQuiz,
@@ -335,371 +337,381 @@ export const QuizPlayerModal: React.FC<QuizPlayerModalProps> = ({
         handleBackOrDismiss();
       }}
     >
-      <View style={styles.backdrop}>
-        <BottomDrawerBackdrop onPress={onClose} accessibilityLabel="Close quiz" />
-        <Animated.View
-          style={[
-            styles.card,
-            {
-              backgroundColor: colors.surfaceCard,
-              borderColor: colors.border,
-              paddingBottom: Math.max(insets.bottom, Platform.OS === 'ios' ? 24 : 16),
-              transform: [{ translateY: panTranslateY }],
-            },
-          ]}
-        >
-          <BottomDrawerGrabHandle
-            panHandlers={panHandlers}
-            onPress={onClose}
-            accessibilityLabel="Swipe down or tap to close quiz"
-          />
-
-          {/* Header */}
-          <View style={[styles.topRow, { borderBottomColor: colors.border }]}>
-            <BottomDrawerLeftAction
-              canGoBack={canStepBackQuiz}
-              onBack={() => setCurrentIndex((prev) => Math.max(0, prev - 1))}
-              onMinimize={onClose}
-              backLabel={isBangla ? 'পূর্ববর্তী প্রশ্ন' : 'Previous question'}
-              minimizeLabel={isBangla ? 'কুইজ মিনিমাইজ করুন' : 'Minimize quiz'}
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <View style={styles.backdrop}>
+          <BottomDrawerBackdrop onPress={onClose} accessibilityLabel="Close quiz" />
+          <Reanimated.View
+            style={[
+              styles.card,
+              {
+                backgroundColor: colors.surfaceCard,
+                borderColor: colors.border,
+                paddingBottom: Math.max(insets.bottom, Platform.OS === 'ios' ? 24 : 16),
+              },
+              ,
+              sheetAnimatedStyle,
+            ]}
+          >
+            <BottomDrawerGrabHandle
+              panGesture={panGesture}
+              onPress={onClose}
+              accessibilityLabel="Swipe down or tap to close quiz"
             />
-            <View style={{ flex: 1, paddingRight: 8 }}>
-              <View style={styles.titleBadgeRow}>
-                <Text style={[styles.quizTitle, { color: colors.text }]}>{t('quizTitle')}</Text>
-                {isLiveLearnPressQuiz ? (
-                  <View style={styles.liveSyncBadge}>
-                    <View style={styles.liveSyncDot} />
-                    <Text style={styles.liveSyncText}>
-                      {isBangla ? 'লাইভ লার্নপ্রেস' : 'LearnPress Sync'}
-                    </Text>
-                  </View>
-                ) : (
-                  <View
-                    style={[
-                      styles.domainBadge,
-                      { backgroundColor: isDark ? 'rgba(59, 130, 246, 0.16)' : '#EFF6FF' },
-                    ]}
-                  >
-                    <Text
-                      style={[styles.domainBadgeText, { color: isDark ? '#93C5FD' : '#2563EB' }]}
-                    >
-                      {isBangla ? 'কোর্স মূল্যায়ন' : 'Curriculum Assessment'}
-                    </Text>
-                  </View>
-                )}
-              </View>
-              <Text style={[styles.courseSubtitle, { color: colors.textMuted }]} numberOfLines={1}>
-                {courseTitle}
-              </Text>
-            </View>
 
-            {!isSubmitted && !isLoadingQuiz && activeQuestions.length > 0 && (
-              <View
-                style={[
-                  styles.timerBadge,
-                  { backgroundColor: isDark ? colors.surfaceSubtle : '#F1F5F9' },
-                ]}
-              >
-                <Ionicons name="time-outline" size={16} color={colors.primary} />
-                <Text style={[styles.timerText, { color: colors.primary }]}>
-                  {formatTime(timeLeft)}
-                </Text>
-              </View>
-            )}
-
-            <TouchableOpacity
-              style={[styles.closeBtn, { backgroundColor: colors.surfaceSubtle }]}
-              onPress={() => {
-                triggerHaptic('light');
-                onClose();
-              }}
-              accessibilityRole="button"
-              accessibilityLabel="Close Quiz"
-            >
-              <Ionicons name="close" size={20} color={colors.textMuted} />
-            </TouchableOpacity>
-          </View>
-
-          {isLoadingQuiz ? (
-            <View style={styles.loadingContainer}>
-              <ActivityIndicator size="large" color={colors.primary} />
-              <Text style={[styles.loadingText, { color: colors.textMuted }]}>
-                {isBangla ? 'কুইজ প্রশ্ন লোড হচ্ছে...' : 'Loading quiz questions...'}
-              </Text>
-            </View>
-          ) : activeQuestions.length === 0 ? (
-            <View style={styles.loadingContainer}>
-              <Ionicons name="alert-circle-outline" size={36} color={colors.textMuted} />
-              <Text style={[styles.loadingText, { color: colors.textMuted }]}>
-                {isBangla ? 'কোনো কুইজ প্রশ্ন পাওয়া যায়নি।' : 'No quiz questions available.'}
-              </Text>
-            </View>
-          ) : (
-            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
-              {!isSubmitted ? (
-                <>
-                  {/* Question progress */}
-                  <View style={styles.progressRow}>
-                    <Text style={[styles.progressText, { color: colors.textMuted }]}>
-                      {isBangla ? 'প্রশ্ন' : 'Question'} {currentIndex + 1} {isBangla ? 'এর' : 'of'}{' '}
-                      {activeQuestions.length}
-                    </Text>
+            {/* Header */}
+            <View style={[styles.topRow, { borderBottomColor: colors.border }]}>
+              <BottomDrawerLeftAction
+                canGoBack={canStepBackQuiz}
+                onBack={() => setCurrentIndex((prev) => Math.max(0, prev - 1))}
+                onMinimize={onClose}
+                backLabel={isBangla ? 'পূর্ববর্তী প্রশ্ন' : 'Previous question'}
+                minimizeLabel={isBangla ? 'কুইজ মিনিমাইজ করুন' : 'Minimize quiz'}
+              />
+              <View style={{ flex: 1, paddingRight: 8 }}>
+                <View style={styles.titleBadgeRow}>
+                  <Text style={[styles.quizTitle, { color: colors.text }]}>{t('quizTitle')}</Text>
+                  {isLiveLearnPressQuiz ? (
+                    <View style={styles.liveSyncBadge}>
+                      <View style={styles.liveSyncDot} />
+                      <Text style={styles.liveSyncText}>
+                        {isBangla ? 'লাইভ লার্নপ্রেস' : 'LearnPress Sync'}
+                      </Text>
+                    </View>
+                  ) : (
                     <View
                       style={[
-                        styles.progressBar,
-                        { backgroundColor: isDark ? colors.surfaceSubtle : '#E2E8F0' },
+                        styles.domainBadge,
+                        { backgroundColor: isDark ? 'rgba(59, 130, 246, 0.16)' : '#EFF6FF' },
                       ]}
                     >
-                      <View
-                        style={[
-                          styles.progressFill,
-                          {
-                            backgroundColor: colors.primary,
-                            width: `${((currentIndex + 1) / activeQuestions.length) * 100}%`,
-                          },
-                        ]}
-                      />
-                    </View>
-                  </View>
-
-                  {/* Question text */}
-                  {currentQ && (
-                    <Text style={[styles.questionText, { color: colors.text }]}>
-                      {currentQ.question}
-                    </Text>
-                  )}
-
-                  {/* Options */}
-                  {currentQ && (
-                    <View style={styles.optionsList}>
-                      {currentQ.options.map((opt, optIdx) => {
-                        const isSelected = selectedAnswers[currentIndex] === optIdx;
-                        return (
-                          <TouchableOpacity
-                            key={optIdx}
-                            style={[
-                              styles.optionCard,
-                              {
-                                backgroundColor: isSelected
-                                  ? isDark
-                                    ? 'rgba(16, 47, 83, 0.5)'
-                                    : '#EEF2FF'
-                                  : isDark
-                                    ? colors.surfaceSubtle
-                                    : '#F8FAFC',
-                                borderColor: isSelected ? colors.primary : colors.border,
-                              },
-                            ]}
-                            onPress={() => handleSelectOption(optIdx)}
-                            activeOpacity={0.8}
-                            accessibilityRole="button"
-                            accessibilityLabel={`Option ${String.fromCharCode(65 + optIdx)}: ${opt}`}
-                          >
-                            <View
-                              style={[
-                                styles.optionRadio,
-                                {
-                                  borderColor: isSelected ? colors.primary : colors.border,
-                                  backgroundColor: isSelected ? colors.primary : 'transparent',
-                                },
-                              ]}
-                            >
-                              {isSelected && (
-                                <View
-                                  style={[styles.radioDot, { backgroundColor: colors.onPrimary }]}
-                                />
-                              )}
-                            </View>
-                            <Text
-                              style={[
-                                styles.optionText,
-                                { color: colors.text, fontWeight: isSelected ? '700' : '500' },
-                              ]}
-                            >
-                              {opt}
-                            </Text>
-                          </TouchableOpacity>
-                        );
-                      })}
+                      <Text
+                        style={[styles.domainBadgeText, { color: isDark ? '#93C5FD' : '#2563EB' }]}
+                      >
+                        {isBangla ? 'কোর্স মূল্যায়ন' : 'Curriculum Assessment'}
+                      </Text>
                     </View>
                   )}
+                </View>
+                <Text
+                  style={[styles.courseSubtitle, { color: colors.textMuted }]}
+                  numberOfLines={1}
+                >
+                  {courseTitle}
+                </Text>
+              </View>
 
-                  {/* Navigation Buttons */}
-                  <View style={styles.navButtonsRow}>
-                    {currentIndex > 0 && (
-                      <TouchableOpacity
-                        style={[
-                          styles.prevBtn,
-                          { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
-                        ]}
-                        onPress={() => setCurrentIndex((prev) => prev - 1)}
-                        accessibilityRole="button"
-                        accessibilityLabel="Previous question"
-                      >
-                        <Ionicons name="arrow-back" size={16} color={colors.text} />
-                        <Text style={[styles.prevBtnText, { color: colors.text }]}>
-                          {isBangla ? 'পূর্ববর্তী' : 'Previous'}
-                        </Text>
-                      </TouchableOpacity>
-                    )}
-
-                    {currentIndex < activeQuestions.length - 1 ? (
-                      <SpringPressable
-                        style={[styles.nextBtn, { backgroundColor: colors.primary }]}
-                        onPress={() => setCurrentIndex((prev) => prev + 1)}
-                        accessibilityRole="button"
-                        accessibilityLabel="Next question"
-                      >
-                        <Text style={[styles.nextBtnText, { color: colors.onPrimary }]}>
-                          {isBangla ? 'পরবর্তী প্রশ্ন' : 'Next Question'}
-                        </Text>
-                        <Ionicons name="arrow-forward" size={16} color={colors.onPrimary} />
-                      </SpringPressable>
-                    ) : (
-                      <TouchableOpacity
-                        style={[styles.nextBtn, { backgroundColor: '#047857' }]}
-                        onPress={handleSubmit}
-                        accessibilityRole="button"
-                        accessibilityLabel="Submit quiz"
-                      >
-                        <Ionicons
-                          name="checkmark-done"
-                          size={18}
-                          color="#FFFFFF"
-                          style={{ marginRight: 6 }}
-                        />
-                        <Text style={styles.nextBtnText}>
-                          {isBangla ? 'কুইজ জমা দিন' : t('submitAnswer')}
-                        </Text>
-                      </TouchableOpacity>
-                    )}
-                  </View>
-                </>
-              ) : (
-                /* Quiz Results View */
-                <View style={styles.resultsContainer}>
-                  <View
-                    style={[
-                      styles.scoreRing,
-                      {
-                        backgroundColor: passed
-                          ? isDark
-                            ? 'rgba(16, 185, 129, 0.15)'
-                            : '#ECFDF5'
-                          : isDark
-                            ? 'rgba(239, 68, 68, 0.15)'
-                            : '#FEF2F2',
-                        borderColor: passed ? '#10B981' : '#EF4444',
-                      },
-                    ]}
-                  >
-                    <Ionicons
-                      name={passed ? 'trophy' : 'alert-circle'}
-                      size={40}
-                      color={passed ? '#10B981' : '#EF4444'}
-                    />
-                    <Text style={[styles.scoreValue, { color: passed ? '#059669' : '#DC2626' }]}>
-                      {score}%
-                    </Text>
-                  </View>
-
-                  <Text style={[styles.resultTitle, { color: colors.text }]}>
-                    {passed
-                      ? isBangla
-                        ? 'অভিনন্দন! আপনি কুইজে উত্তীর্ণ হয়েছেন'
-                        : t('passed')
-                      : isBangla
-                        ? 'আবার চেষ্টা করুন (পাস মার্ক ৭০%)'
-                        : t('failed')}
+              {!isSubmitted && !isLoadingQuiz && activeQuestions.length > 0 && (
+                <View
+                  style={[
+                    styles.timerBadge,
+                    { backgroundColor: isDark ? colors.surfaceSubtle : '#F1F5F9' },
+                  ]}
+                >
+                  <Ionicons name="time-outline" size={16} color={colors.primary} />
+                  <Text style={[styles.timerText, { color: colors.primary }]}>
+                    {formatTime(timeLeft)}
                   </Text>
-
-                  {/* Explanations List */}
-                  <Text style={[styles.explanationsHeading, { color: colors.text }]}>
-                    {isBangla ? 'উত্তর ও বিশদ পর্যালোচনা' : `${t('reviewExplanations')}:`}
-                  </Text>
-
-                  {activeQuestions.map((q, qIdx) => {
-                    const userAns = selectedAnswers[qIdx];
-                    const isCorrect = userAns === q.correctIndex;
-                    return (
-                      <View
-                        key={q.id}
-                        style={[
-                          styles.explanationCard,
-                          {
-                            backgroundColor: colors.surfaceSubtle,
-                            borderColor: isCorrect ? '#10B981' : '#EF4444',
-                          },
-                        ]}
-                      >
-                        <View style={styles.explHeader}>
-                          <Ionicons
-                            name={isCorrect ? 'checkmark-circle' : 'close-circle'}
-                            size={18}
-                            color={isCorrect ? '#10B981' : '#EF4444'}
-                          />
-                          <Text style={[styles.explQuestion, { color: colors.text }]}>
-                            {isBangla ? 'প্রশ্ন' : 'Q'}
-                            {qIdx + 1}: {q.question}
-                          </Text>
-                        </View>
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                          <Ionicons name="checkmark-circle" size={14} color="#059669" />
-                          <Text style={[styles.correctAnswerText, { color: '#059669' }]}>
-                            {isBangla ? 'সঠিক উত্তর' : 'Correct Answer'}: {q.options[q.correctIndex]}
-                          </Text>
-                        </View>
-                        <Text style={[styles.explanationNote, { color: colors.textMuted }]}>
-                          {q.explanation}
-                        </Text>
-                      </View>
-                    );
-                  })}
-
-                  {/* Actions */}
-                  <View style={styles.resultActions}>
-                    {!passed ? (
-                      <SpringPressable
-                        style={[styles.retryBtn, { backgroundColor: colors.primary }]}
-                        onPress={resetQuiz}
-                        accessibilityRole="button"
-                        accessibilityLabel="Retake quiz"
-                      >
-                        <Ionicons
-                          name="refresh"
-                          size={18}
-                          color={colors.onPrimary}
-                          style={{ marginRight: 6 }}
-                        />
-                        <Text style={[styles.retryBtnText, { color: colors.onPrimary }]}>
-                          {isBangla ? 'পুনরায় পরীক্ষা দিন' : 'Retake Quiz'}
-                        </Text>
-                      </SpringPressable>
-                    ) : (
-                      <TouchableOpacity
-                        style={[styles.retryBtn, { backgroundColor: '#047857' }]}
-                        onPress={onClose}
-                        accessibilityRole="button"
-                        accessibilityLabel="Complete and continue"
-                      >
-                        <Ionicons
-                          name="checkmark-circle"
-                          size={18}
-                          color="#FFFFFF"
-                          style={{ marginRight: 6 }}
-                        />
-                        <Text style={styles.retryBtnText}>
-                          {isBangla ? 'সম্পন্ন ও পরবর্তী পাঠ' : 'Complete & Continue'}
-                        </Text>
-                      </TouchableOpacity>
-                    )}
-                  </View>
                 </View>
               )}
-            </ScrollView>
-          )}
-        </Animated.View>
-      </View>
+
+              <TouchableOpacity
+                style={[styles.closeBtn, { backgroundColor: colors.surfaceSubtle }]}
+                onPress={() => {
+                  triggerHaptic('light');
+                  onClose();
+                }}
+                accessibilityRole="button"
+                accessibilityLabel="Close Quiz"
+              >
+                <Ionicons name="close" size={20} color={colors.textMuted} />
+              </TouchableOpacity>
+            </View>
+
+            {isLoadingQuiz ? (
+              <View style={styles.loadingContainer}>
+                <ActivityIndicator size="large" color={colors.primary} />
+                <Text style={[styles.loadingText, { color: colors.textMuted }]}>
+                  {isBangla ? 'কুইজ প্রশ্ন লোড হচ্ছে...' : 'Loading quiz questions...'}
+                </Text>
+              </View>
+            ) : activeQuestions.length === 0 ? (
+              <View style={styles.loadingContainer}>
+                <Ionicons name="alert-circle-outline" size={36} color={colors.textMuted} />
+                <Text style={[styles.loadingText, { color: colors.textMuted }]}>
+                  {isBangla ? 'কোনো কুইজ প্রশ্ন পাওয়া যায়নি।' : 'No quiz questions available.'}
+                </Text>
+              </View>
+            ) : (
+              <ScrollView
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={styles.scroll}
+              >
+                {!isSubmitted ? (
+                  <>
+                    {/* Question progress */}
+                    <View style={styles.progressRow}>
+                      <Text style={[styles.progressText, { color: colors.textMuted }]}>
+                        {isBangla ? 'প্রশ্ন' : 'Question'} {currentIndex + 1} {isBangla ? 'এর' : 'of'}{' '}
+                        {activeQuestions.length}
+                      </Text>
+                      <View
+                        style={[
+                          styles.progressBar,
+                          { backgroundColor: isDark ? colors.surfaceSubtle : '#E2E8F0' },
+                        ]}
+                      >
+                        <View
+                          style={[
+                            styles.progressFill,
+                            {
+                              backgroundColor: colors.primary,
+                              width: `${((currentIndex + 1) / activeQuestions.length) * 100}%`,
+                            },
+                          ]}
+                        />
+                      </View>
+                    </View>
+
+                    {/* Question text */}
+                    {currentQ && (
+                      <Text style={[styles.questionText, { color: colors.text }]}>
+                        {currentQ.question}
+                      </Text>
+                    )}
+
+                    {/* Options */}
+                    {currentQ && (
+                      <View style={styles.optionsList}>
+                        {currentQ.options.map((opt, optIdx) => {
+                          const isSelected = selectedAnswers[currentIndex] === optIdx;
+                          return (
+                            <TouchableOpacity
+                              key={optIdx}
+                              style={[
+                                styles.optionCard,
+                                {
+                                  backgroundColor: isSelected
+                                    ? isDark
+                                      ? 'rgba(16, 47, 83, 0.5)'
+                                      : '#EEF2FF'
+                                    : isDark
+                                      ? colors.surfaceSubtle
+                                      : '#F8FAFC',
+                                  borderColor: isSelected ? colors.primary : colors.border,
+                                },
+                              ]}
+                              onPress={() => handleSelectOption(optIdx)}
+                              activeOpacity={0.8}
+                              accessibilityRole="button"
+                              accessibilityLabel={`Option ${String.fromCharCode(65 + optIdx)}: ${opt}`}
+                            >
+                              <View
+                                style={[
+                                  styles.optionRadio,
+                                  {
+                                    borderColor: isSelected ? colors.primary : colors.border,
+                                    backgroundColor: isSelected ? colors.primary : 'transparent',
+                                  },
+                                ]}
+                              >
+                                {isSelected && (
+                                  <View
+                                    style={[styles.radioDot, { backgroundColor: colors.onPrimary }]}
+                                  />
+                                )}
+                              </View>
+                              <Text
+                                style={[
+                                  styles.optionText,
+                                  { color: colors.text, fontWeight: isSelected ? '700' : '500' },
+                                ]}
+                              >
+                                {opt}
+                              </Text>
+                            </TouchableOpacity>
+                          );
+                        })}
+                      </View>
+                    )}
+
+                    {/* Navigation Buttons */}
+                    <View style={styles.navButtonsRow}>
+                      {currentIndex > 0 && (
+                        <TouchableOpacity
+                          style={[
+                            styles.prevBtn,
+                            { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
+                          ]}
+                          onPress={() => setCurrentIndex((prev) => prev - 1)}
+                          accessibilityRole="button"
+                          accessibilityLabel="Previous question"
+                        >
+                          <Ionicons name="arrow-back" size={16} color={colors.text} />
+                          <Text style={[styles.prevBtnText, { color: colors.text }]}>
+                            {isBangla ? 'পূর্ববর্তী' : 'Previous'}
+                          </Text>
+                        </TouchableOpacity>
+                      )}
+
+                      {currentIndex < activeQuestions.length - 1 ? (
+                        <SpringPressable
+                          style={[styles.nextBtn, { backgroundColor: colors.primary }]}
+                          onPress={() => setCurrentIndex((prev) => prev + 1)}
+                          accessibilityRole="button"
+                          accessibilityLabel="Next question"
+                        >
+                          <Text style={[styles.nextBtnText, { color: colors.onPrimary }]}>
+                            {isBangla ? 'পরবর্তী প্রশ্ন' : 'Next Question'}
+                          </Text>
+                          <Ionicons name="arrow-forward" size={16} color={colors.onPrimary} />
+                        </SpringPressable>
+                      ) : (
+                        <TouchableOpacity
+                          style={[styles.nextBtn, { backgroundColor: '#047857' }]}
+                          onPress={handleSubmit}
+                          accessibilityRole="button"
+                          accessibilityLabel="Submit quiz"
+                        >
+                          <Ionicons
+                            name="checkmark-done"
+                            size={18}
+                            color="#FFFFFF"
+                            style={{ marginRight: 6 }}
+                          />
+                          <Text style={styles.nextBtnText}>
+                            {isBangla ? 'কুইজ জমা দিন' : t('submitAnswer')}
+                          </Text>
+                        </TouchableOpacity>
+                      )}
+                    </View>
+                  </>
+                ) : (
+                  /* Quiz Results View */
+                  <View style={styles.resultsContainer}>
+                    <View
+                      style={[
+                        styles.scoreRing,
+                        {
+                          backgroundColor: passed
+                            ? isDark
+                              ? 'rgba(16, 185, 129, 0.15)'
+                              : '#ECFDF5'
+                            : isDark
+                              ? 'rgba(239, 68, 68, 0.15)'
+                              : '#FEF2F2',
+                          borderColor: passed ? '#10B981' : '#EF4444',
+                        },
+                      ]}
+                    >
+                      <Ionicons
+                        name={passed ? 'trophy' : 'alert-circle'}
+                        size={40}
+                        color={passed ? '#10B981' : '#EF4444'}
+                      />
+                      <Text style={[styles.scoreValue, { color: passed ? '#059669' : '#DC2626' }]}>
+                        {score}%
+                      </Text>
+                    </View>
+
+                    <Text style={[styles.resultTitle, { color: colors.text }]}>
+                      {passed
+                        ? isBangla
+                          ? 'অভিনন্দন! আপনি কুইজে উত্তীর্ণ হয়েছেন'
+                          : t('passed')
+                        : isBangla
+                          ? 'আবার চেষ্টা করুন (পাস মার্ক ৭০%)'
+                          : t('failed')}
+                    </Text>
+
+                    {/* Explanations List */}
+                    <Text style={[styles.explanationsHeading, { color: colors.text }]}>
+                      {isBangla ? 'উত্তর ও বিশদ পর্যালোচনা' : `${t('reviewExplanations')}:`}
+                    </Text>
+
+                    {activeQuestions.map((q, qIdx) => {
+                      const userAns = selectedAnswers[qIdx];
+                      const isCorrect = userAns === q.correctIndex;
+                      return (
+                        <View
+                          key={q.id}
+                          style={[
+                            styles.explanationCard,
+                            {
+                              backgroundColor: colors.surfaceSubtle,
+                              borderColor: isCorrect ? '#10B981' : '#EF4444',
+                            },
+                          ]}
+                        >
+                          <View style={styles.explHeader}>
+                            <Ionicons
+                              name={isCorrect ? 'checkmark-circle' : 'close-circle'}
+                              size={18}
+                              color={isCorrect ? '#10B981' : '#EF4444'}
+                            />
+                            <Text style={[styles.explQuestion, { color: colors.text }]}>
+                              {isBangla ? 'প্রশ্ন' : 'Q'}
+                              {qIdx + 1}: {q.question}
+                            </Text>
+                          </View>
+                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                            <Ionicons name="checkmark-circle" size={14} color="#059669" />
+                            <Text style={[styles.correctAnswerText, { color: '#059669' }]}>
+                              {isBangla ? 'সঠিক উত্তর' : 'Correct Answer'}:{' '}
+                              {q.options[q.correctIndex]}
+                            </Text>
+                          </View>
+                          <Text style={[styles.explanationNote, { color: colors.textMuted }]}>
+                            {q.explanation}
+                          </Text>
+                        </View>
+                      );
+                    })}
+
+                    {/* Actions */}
+                    <View style={styles.resultActions}>
+                      {!passed ? (
+                        <SpringPressable
+                          style={[styles.retryBtn, { backgroundColor: colors.primary }]}
+                          onPress={resetQuiz}
+                          accessibilityRole="button"
+                          accessibilityLabel="Retake quiz"
+                        >
+                          <Ionicons
+                            name="refresh"
+                            size={18}
+                            color={colors.onPrimary}
+                            style={{ marginRight: 6 }}
+                          />
+                          <Text style={[styles.retryBtnText, { color: colors.onPrimary }]}>
+                            {isBangla ? 'পুনরায় পরীক্ষা দিন' : 'Retake Quiz'}
+                          </Text>
+                        </SpringPressable>
+                      ) : (
+                        <TouchableOpacity
+                          style={[styles.retryBtn, { backgroundColor: '#047857' }]}
+                          onPress={onClose}
+                          accessibilityRole="button"
+                          accessibilityLabel="Complete and continue"
+                        >
+                          <Ionicons
+                            name="checkmark-circle"
+                            size={18}
+                            color="#FFFFFF"
+                            style={{ marginRight: 6 }}
+                          />
+                          <Text style={styles.retryBtnText}>
+                            {isBangla ? 'সম্পন্ন ও পরবর্তী পাঠ' : 'Complete & Continue'}
+                          </Text>
+                        </TouchableOpacity>
+                      )}
+                    </View>
+                  </View>
+                )}
+              </ScrollView>
+            )}
+          </Reanimated.View>
+        </View>
+      </GestureHandlerRootView>
     </Modal>
   );
 };

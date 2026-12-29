@@ -1,4 +1,5 @@
 import React from 'react';
+import { GestureDetector, GestureType } from 'react-native-gesture-handler';
 import {
   View,
   TouchableOpacity,
@@ -47,6 +48,7 @@ export const BottomDrawerBackdrop: React.FC<BottomDrawerBackdropProps> = ({
 
 interface BottomDrawerGrabHandleProps {
   panHandlers?: GestureResponderHandlers;
+  panGesture?: GestureType;
   onPress?: () => void;
   disabled?: boolean;
   accessibilityLabel?: string;
@@ -58,6 +60,7 @@ interface BottomDrawerGrabHandleProps {
  */
 export const BottomDrawerGrabHandle: React.FC<BottomDrawerGrabHandleProps> = ({
   panHandlers,
+  panGesture,
   onPress,
   disabled = false,
   accessibilityLabel,
@@ -65,7 +68,7 @@ export const BottomDrawerGrabHandle: React.FC<BottomDrawerGrabHandleProps> = ({
   const { colors, isDark } = useTheme();
   const { isBangla } = useLanguage();
 
-  return (
+  const handleContent = (
     <View style={styles.handleZone} {...(panHandlers || {})}>
       <TouchableOpacity
         onPress={onPress}
@@ -90,6 +93,12 @@ export const BottomDrawerGrabHandle: React.FC<BottomDrawerGrabHandleProps> = ({
       </TouchableOpacity>
     </View>
   );
+
+  if (panGesture) {
+    return <GestureDetector gesture={panGesture}>{handleContent}</GestureDetector>;
+  }
+
+  return handleContent;
 };
 
 interface BottomDrawerLeftActionProps {

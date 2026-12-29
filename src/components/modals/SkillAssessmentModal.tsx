@@ -32,6 +32,8 @@ import {
 
 import { SpringPressable } from '../common/SpringPressable';
 
+import Reanimated from 'react-native-reanimated';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 interface SkillAssessmentModalProps {
   visible: boolean;
   onClose: () => void;
@@ -374,7 +376,7 @@ export const SkillAssessmentModal: React.FC<SkillAssessmentModalProps> = ({
   }, [visible, recommendedCoursesList]);
 
   const canStepBack = !result && currentIndex > 0;
-  const { panTranslateY, panHandlers, handleBackOrDismiss } = useBottomSheetDismiss({
+  const { sheetAnimatedStyle, panGesture, handleBackOrDismiss } = useBottomSheetDismiss({
     visible,
     onDismiss: onClose,
     canGoBack: canStepBack,
@@ -390,321 +392,332 @@ export const SkillAssessmentModal: React.FC<SkillAssessmentModalProps> = ({
         handleBackOrDismiss();
       }}
     >
-      <View style={styles.overlay}>
-        <BottomDrawerBackdrop onPress={onClose} accessibilityLabel="Close diagnostic" />
-        <Animated.View
-          style={[
-            styles.modalContainer,
-            {
-              backgroundColor: colors.surfaceCard,
-              borderColor: colors.border,
-              paddingBottom: Math.max(insets.bottom, 20),
-              transform: [{ translateY: panTranslateY }],
-            },
-          ]}
-        >
-          <BottomDrawerGrabHandle
-            panHandlers={panHandlers}
-            onPress={onClose}
-            accessibilityLabel="Swipe down or tap to close diagnostic"
-          />
-
-          {/* Header */}
-          <View style={[styles.header, { borderBottomColor: colors.border }]}>
-            <View style={styles.headerLeft}>
-              <BottomDrawerLeftAction
-                canGoBack={canStepBack}
-                onBack={() => setCurrentIndex((prev) => Math.max(0, prev - 1))}
-                onMinimize={onClose}
-                backLabel={isBangla ? 'পূর্ববর্তী প্রশ্ন' : 'Previous question'}
-                minimizeLabel={isBangla ? 'মিনিমাইজ করুন' : 'Minimize diagnostic'}
-              />
-              <Ionicons
-                name="analytics"
-                size={20}
-                color={colors.primary}
-                style={{ flexShrink: 0 }}
-              />
-              <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
-                {isBangla ? 'এক্সিকিউটিভ স্কিল ডায়াগনস্টিক' : 'Executive Skill Diagnostic'}
-              </Text>
-            </View>
-            <TouchableOpacity
-              onPress={onClose}
-              style={styles.closeBtn}
-              accessibilityRole="button"
-              accessibilityLabel="Close diagnostic"
-            >
-              <Ionicons name="close" size={22} color={colors.textMuted} />
-            </TouchableOpacity>
-          </View>
-
-          <ScrollView
-            contentContainerStyle={styles.scrollContent}
-            showsVerticalScrollIndicator={false}
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <View style={styles.overlay}>
+          <BottomDrawerBackdrop onPress={onClose} accessibilityLabel="Close diagnostic" />
+          <Reanimated.View
+            style={[
+              styles.modalContainer,
+              {
+                backgroundColor: colors.surfaceCard,
+                borderColor: colors.border,
+                paddingBottom: Math.max(insets.bottom, 20),
+              },
+              ,
+              sheetAnimatedStyle,
+            ]}
           >
-            {!result ? (
-              <>
-                {/* Progress bar */}
-                <View style={styles.progressContainer}>
-                  <View style={styles.progressMeta}>
-                    <Text style={[styles.progressStepText, { color: colors.primary }]}>
-                      {isBangla ? 'প্রশ্ন' : 'Question'} {currentIndex + 1} {isBangla ? 'এর' : 'of'}{' '}
-                      {totalQuestions}
-                    </Text>
-                    <Text
-                      style={[
-                        styles.domainBadge,
-                        { color: colors.primary, backgroundColor: colors.primaryLight },
-                      ]}
-                    >
-                      {isBangla && currentQ.domainBn ? currentQ.domainBn : currentQ.domain}
-                    </Text>
-                  </View>
-                  <View style={[styles.progressTrack, { backgroundColor: colors.surfaceSubtle }]}>
-                    <View
-                      style={[
-                        styles.progressFill,
-                        {
-                          backgroundColor: colors.primary,
-                          width: `${totalQuestions > 0 ? Math.min(100, Math.round(((currentIndex + 1) / totalQuestions) * 100)) : 0}%`,
-                        },
-                      ]}
-                    />
-                  </View>
-                </View>
+            <BottomDrawerGrabHandle
+              panGesture={panGesture}
+              onPress={onClose}
+              accessibilityLabel="Swipe down or tap to close diagnostic"
+            />
 
-                {/* Question */}
-                <Text style={[styles.questionText, { color: colors.text }]}>
-                  {isBangla && currentQ.questionBn ? currentQ.questionBn : currentQ.question}
+            {/* Header */}
+            <View style={[styles.header, { borderBottomColor: colors.border }]}>
+              <View style={styles.headerLeft}>
+                <BottomDrawerLeftAction
+                  canGoBack={canStepBack}
+                  onBack={() => setCurrentIndex((prev) => Math.max(0, prev - 1))}
+                  onMinimize={onClose}
+                  backLabel={isBangla ? 'পূর্ববর্তী প্রশ্ন' : 'Previous question'}
+                  minimizeLabel={isBangla ? 'মিনিমাইজ করুন' : 'Minimize diagnostic'}
+                />
+                <Ionicons
+                  name="analytics"
+                  size={20}
+                  color={colors.primary}
+                  style={{ flexShrink: 0 }}
+                />
+                <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
+                  {isBangla ? 'এক্সিকিউটিভ স্কিল ডায়াগনস্টিক' : 'Executive Skill Diagnostic'}
                 </Text>
+              </View>
+              <TouchableOpacity
+                onPress={onClose}
+                style={styles.closeBtn}
+                accessibilityRole="button"
+                accessibilityLabel="Close diagnostic"
+              >
+                <Ionicons name="close" size={22} color={colors.textMuted} />
+              </TouchableOpacity>
+            </View>
 
-                {/* Options */}
-                <View style={styles.optionsList}>
-                  {currentQ.options.map((opt, idx) => {
-                    const isSelected = selectedAnswers[currentQ.id] === opt.points;
-                    return (
-                      <TouchableOpacity
-                        key={idx}
+            <ScrollView
+              contentContainerStyle={styles.scrollContent}
+              showsVerticalScrollIndicator={false}
+            >
+              {!result ? (
+                <>
+                  {/* Progress bar */}
+                  <View style={styles.progressContainer}>
+                    <View style={styles.progressMeta}>
+                      <Text style={[styles.progressStepText, { color: colors.primary }]}>
+                        {isBangla ? 'প্রশ্ন' : 'Question'} {currentIndex + 1} {isBangla ? 'এর' : 'of'}{' '}
+                        {totalQuestions}
+                      </Text>
+                      <Text
                         style={[
-                          styles.optionCard,
+                          styles.domainBadge,
+                          { color: colors.primary, backgroundColor: colors.primaryLight },
+                        ]}
+                      >
+                        {isBangla && currentQ.domainBn ? currentQ.domainBn : currentQ.domain}
+                      </Text>
+                    </View>
+                    <View style={[styles.progressTrack, { backgroundColor: colors.surfaceSubtle }]}>
+                      <View
+                        style={[
+                          styles.progressFill,
                           {
-                            backgroundColor: isSelected
-                              ? isDark
-                                ? 'rgba(16, 47, 83, 0.5)'
-                                : '#EEF2FF'
-                              : isDark
-                                ? colors.surfaceSubtle
-                                : '#F8FAFC',
-                            borderColor: isSelected ? colors.primary : colors.border,
+                            backgroundColor: colors.primary,
+                            width: `${totalQuestions > 0 ? Math.min(100, Math.round(((currentIndex + 1) / totalQuestions) * 100)) : 0}%`,
                           },
                         ]}
-                        onPress={() => handleSelectOption(opt.points)}
-                        activeOpacity={0.8}
-                        accessibilityRole="button"
-                        accessibilityLabel={`Option ${String.fromCharCode(65 + idx)}`}
-                      >
-                        <View
+                      />
+                    </View>
+                  </View>
+
+                  {/* Question */}
+                  <Text style={[styles.questionText, { color: colors.text }]}>
+                    {isBangla && currentQ.questionBn ? currentQ.questionBn : currentQ.question}
+                  </Text>
+
+                  {/* Options */}
+                  <View style={styles.optionsList}>
+                    {currentQ.options.map((opt, idx) => {
+                      const isSelected = selectedAnswers[currentQ.id] === opt.points;
+                      return (
+                        <TouchableOpacity
+                          key={idx}
                           style={[
-                            styles.optionLetter,
+                            styles.optionCard,
                             {
-                              backgroundColor: isSelected ? colors.primary : colors.surfaceCard,
+                              backgroundColor: isSelected
+                                ? isDark
+                                  ? 'rgba(16, 47, 83, 0.5)'
+                                  : '#EEF2FF'
+                                : isDark
+                                  ? colors.surfaceSubtle
+                                  : '#F8FAFC',
                               borderColor: isSelected ? colors.primary : colors.border,
                             },
                           ]}
-                        >
-                          <Text
-                            style={[
-                              styles.optionLetterText,
-                              { color: isSelected ? colors.onPrimary : colors.text },
-                            ]}
-                          >
-                            {String.fromCharCode(65 + idx)}
-                          </Text>
-                        </View>
-                        <Text style={[styles.optionText, { color: colors.text }]}>
-                          {isBangla && opt.textBn ? opt.textBn : opt.text}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-
-                {currentIndex > 0 && (
-                  <TouchableOpacity
-                    style={styles.backBtn}
-                    onPress={() => setCurrentIndex(currentIndex - 1)}
-                    accessibilityRole="button"
-                    accessibilityLabel="Previous question"
-                  >
-                    <Ionicons name="arrow-back" size={16} color={colors.textMuted} />
-                    <Text style={[styles.backBtnText, { color: colors.textMuted }]}>
-                      {isBangla ? 'পূর্ববর্তী প্রশ্ন' : 'Previous Question'}
-                    </Text>
-                  </TouchableOpacity>
-                )}
-              </>
-            ) : (
-              /* Diagnostic Results View */
-              <View style={styles.resultView}>
-                <View style={[styles.scoreBadgeCircle, { backgroundColor: colors.primaryLight }]}>
-                  <Text style={[styles.scoreCircleValue, { color: colors.primary }]}>
-                    {result.overallScore}%
-                  </Text>
-                  <Text style={[styles.scoreCircleLabel, { color: colors.primary }]}>
-                    {isBangla ? 'স্কোর' : 'Readiness'}
-                  </Text>
-                </View>
-
-                <Text style={[styles.resultLevelTitle, { color: colors.text }]}>
-                  {result.levelName}
-                </Text>
-                <Text style={[styles.resultInsightText, { color: colors.textMuted }]}>
-                  {result.keyInsight}
-                </Text>
-
-                {/* 5-Axis Spider / Radar Competency Breakdown */}
-                <SkillRadarChart data={result.domainScores} colors={colors} size={270} />
-
-                {/* Domain Breakdown Bars */}
-                <View
-                  style={[
-                    styles.domainsBreakdownCard,
-                    { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
-                  ]}
-                >
-                  <Text style={[styles.domainSectionHeading, { color: colors.text }]}>
-                    {isBangla ? 'দক্ষতা ও সক্ষমতার বিশ্লেষণ' : 'Competency Breakdown'}
-                  </Text>
-                  {result.domainScores.map((ds, index) => (
-                    <View key={index} style={styles.domainRow}>
-                      <View style={styles.domainLabelRow}>
-                        <Text style={[styles.domainName, { color: colors.text }]}>{ds.domain}</Text>
-                        <Text style={[styles.domainScoreVal, { color: colors.primary }]}>
-                          {ds.score}%
-                        </Text>
-                      </View>
-                      <View style={[styles.domainTrack, { backgroundColor: colors.surfaceCard }]}>
-                        <View
-                          style={[
-                            styles.domainFill,
-                            {
-                              backgroundColor:
-                                ds.score >= 80
-                                  ? colors.primary
-                                  : ds.score >= 60
-                                    ? colors.secondary
-                                    : colors.accent,
-                              width: `${ds.score}%`,
-                            },
-                          ]}
-                        />
-                      </View>
-                    </View>
-                  ))}
-                </View>
-
-                {/* Targeted Recommended Courses (From live catalog) */}
-                {recommendedCoursesList.length > 0 && (
-                  <View style={styles.recommendSection}>
-                    <Text style={[styles.recommendHeading, { color: colors.text }]}>
-                      {isBangla ? 'আপনার জন্য সুপারিশকৃত কোর্সসমূহ' : 'Targeted Course Recommendations'}
-                    </Text>
-                    <Text style={[styles.recommendSub, { color: colors.textMuted }]}>
-                      {isBangla
-                        ? 'আপনার মূল্যায়নে চিহ্নিত ঘাটতি পূরণে সরাসরি এই কোর্সগুলো থেকে শুরু করুন'
-                        : 'Curated courses to bridge competency gaps identified in your assessment'}
-                    </Text>
-                    <View style={styles.recommendCardsCol}>
-                      {recommendedCoursesList.map((c, idx) => (
-                        <TouchableOpacity
-                          key={c.id}
-                          style={[
-                            styles.recommendCourseCard,
-                            {
-                              backgroundColor: isDark ? colors.surfaceSubtle : '#FFFFFF',
-                              borderColor: colors.border,
-                            },
-                          ]}
-                          onPress={() => {
-                            AnalyticsService.trackRecommendationClick(c.id, {
-                              recommendationId: assessmentRecIdRef.current || undefined,
-                              source: 'skill_assessment_gap_v1',
-                              surface: 'skill_assessment',
-                              category: c.category,
-                              position: idx,
-                            });
-                            onClose();
-                            onNavigateToCourse?.(c.id);
-                          }}
+                          onPress={() => handleSelectOption(opt.points)}
                           activeOpacity={0.8}
                           accessibilityRole="button"
-                          accessibilityLabel={`View recommended course: ${c.title}`}
+                          accessibilityLabel={`Option ${String.fromCharCode(65 + idx)}`}
                         >
-                          <Image
-                            accessible={false}
-                            source={getSafeImageSource(c.thumbnail)}
-                            style={styles.recommendCourseThumb}
-                            {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}
-                          />
-                          <View style={styles.recommendCourseInfo}>
+                          <View
+                            style={[
+                              styles.optionLetter,
+                              {
+                                backgroundColor: isSelected ? colors.primary : colors.surfaceCard,
+                                borderColor: isSelected ? colors.primary : colors.border,
+                              },
+                            ]}
+                          >
                             <Text
-                              style={[styles.recommendCourseTitle, { color: colors.text }]}
-                              numberOfLines={2}
+                              style={[
+                                styles.optionLetterText,
+                                { color: isSelected ? colors.onPrimary : colors.text },
+                              ]}
                             >
-                              {c.title}
+                              {String.fromCharCode(65 + idx)}
                             </Text>
-                            <View style={styles.recommendCourseMetaRow}>
-                              <View
-                                style={[
-                                  styles.recommendCatBadge,
-                                  { backgroundColor: colors.primaryLight },
-                                ]}
+                          </View>
+                          <Text style={[styles.optionText, { color: colors.text }]}>
+                            {isBangla && opt.textBn ? opt.textBn : opt.text}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+
+                  {currentIndex > 0 && (
+                    <TouchableOpacity
+                      style={styles.backBtn}
+                      onPress={() => setCurrentIndex(currentIndex - 1)}
+                      accessibilityRole="button"
+                      accessibilityLabel="Previous question"
+                    >
+                      <Ionicons name="arrow-back" size={16} color={colors.textMuted} />
+                      <Text style={[styles.backBtnText, { color: colors.textMuted }]}>
+                        {isBangla ? 'পূর্ববর্তী প্রশ্ন' : 'Previous Question'}
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                </>
+              ) : (
+                /* Diagnostic Results View */
+                <View style={styles.resultView}>
+                  <View style={[styles.scoreBadgeCircle, { backgroundColor: colors.primaryLight }]}>
+                    <Text style={[styles.scoreCircleValue, { color: colors.primary }]}>
+                      {result.overallScore}%
+                    </Text>
+                    <Text style={[styles.scoreCircleLabel, { color: colors.primary }]}>
+                      {isBangla ? 'স্কোর' : 'Readiness'}
+                    </Text>
+                  </View>
+
+                  <Text style={[styles.resultLevelTitle, { color: colors.text }]}>
+                    {result.levelName}
+                  </Text>
+                  <Text style={[styles.resultInsightText, { color: colors.textMuted }]}>
+                    {result.keyInsight}
+                  </Text>
+
+                  {/* 5-Axis Spider / Radar Competency Breakdown */}
+                  <SkillRadarChart data={result.domainScores} colors={colors} size={270} />
+
+                  {/* Domain Breakdown Bars */}
+                  <View
+                    style={[
+                      styles.domainsBreakdownCard,
+                      { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
+                    ]}
+                  >
+                    <Text style={[styles.domainSectionHeading, { color: colors.text }]}>
+                      {isBangla ? 'দক্ষতা ও সক্ষমতার বিশ্লেষণ' : 'Competency Breakdown'}
+                    </Text>
+                    {result.domainScores.map((ds, index) => (
+                      <View key={index} style={styles.domainRow}>
+                        <View style={styles.domainLabelRow}>
+                          <Text style={[styles.domainName, { color: colors.text }]}>
+                            {ds.domain}
+                          </Text>
+                          <Text style={[styles.domainScoreVal, { color: colors.primary }]}>
+                            {ds.score}%
+                          </Text>
+                        </View>
+                        <View style={[styles.domainTrack, { backgroundColor: colors.surfaceCard }]}>
+                          <View
+                            style={[
+                              styles.domainFill,
+                              {
+                                backgroundColor:
+                                  ds.score >= 80
+                                    ? colors.primary
+                                    : ds.score >= 60
+                                      ? colors.secondary
+                                      : colors.accent,
+                                width: `${ds.score}%`,
+                              },
+                            ]}
+                          />
+                        </View>
+                      </View>
+                    ))}
+                  </View>
+
+                  {/* Targeted Recommended Courses (From live catalog) */}
+                  {recommendedCoursesList.length > 0 && (
+                    <View style={styles.recommendSection}>
+                      <Text style={[styles.recommendHeading, { color: colors.text }]}>
+                        {isBangla
+                          ? 'আপনার জন্য সুপারিশকৃত কোর্সসমূহ'
+                          : 'Targeted Course Recommendations'}
+                      </Text>
+                      <Text style={[styles.recommendSub, { color: colors.textMuted }]}>
+                        {isBangla
+                          ? 'আপনার মূল্যায়নে চিহ্নিত ঘাটতি পূরণে সরাসরি এই কোর্সগুলো থেকে শুরু করুন'
+                          : 'Curated courses to bridge competency gaps identified in your assessment'}
+                      </Text>
+                      <View style={styles.recommendCardsCol}>
+                        {recommendedCoursesList.map((c, idx) => (
+                          <TouchableOpacity
+                            key={c.id}
+                            style={[
+                              styles.recommendCourseCard,
+                              {
+                                backgroundColor: isDark ? colors.surfaceSubtle : '#FFFFFF',
+                                borderColor: colors.border,
+                              },
+                            ]}
+                            onPress={() => {
+                              AnalyticsService.trackRecommendationClick(c.id, {
+                                recommendationId: assessmentRecIdRef.current || undefined,
+                                source: 'skill_assessment_gap_v1',
+                                surface: 'skill_assessment',
+                                category: c.category,
+                                position: idx,
+                              });
+                              onClose();
+                              onNavigateToCourse?.(c.id);
+                            }}
+                            activeOpacity={0.8}
+                            accessibilityRole="button"
+                            accessibilityLabel={`View recommended course: ${c.title}`}
+                          >
+                            <Image
+                              accessible={false}
+                              source={getSafeImageSource(c.thumbnail)}
+                              style={styles.recommendCourseThumb}
+                              {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}
+                            />
+                            <View style={styles.recommendCourseInfo}>
+                              <Text
+                                style={[styles.recommendCourseTitle, { color: colors.text }]}
+                                numberOfLines={2}
                               >
-                                <Text style={[styles.recommendCatText, { color: colors.primary }]}>
-                                  {c.category}
+                                {c.title}
+                              </Text>
+                              <View style={styles.recommendCourseMetaRow}>
+                                <View
+                                  style={[
+                                    styles.recommendCatBadge,
+                                    { backgroundColor: colors.primaryLight },
+                                  ]}
+                                >
+                                  <Text
+                                    style={[styles.recommendCatText, { color: colors.primary }]}
+                                  >
+                                    {c.category}
+                                  </Text>
+                                </View>
+                                <Text
+                                  style={[styles.recommendPriceText, { color: colors.primary }]}
+                                >
+                                  {c.priceBdt ? `৳${c.priceBdt}` : 'Free'}
                                 </Text>
                               </View>
-                              <Text style={[styles.recommendPriceText, { color: colors.primary }]}>
-                                {c.priceBdt ? `৳${c.priceBdt}` : 'Free'}
-                              </Text>
                             </View>
-                          </View>
-                          <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
-                        </TouchableOpacity>
-                      ))}
+                            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+                          </TouchableOpacity>
+                        ))}
+                      </View>
                     </View>
-                  </View>
-                )}
+                  )}
 
-                {/* Action CTAs */}
-                <SpringPressable
-                  style={[styles.enrollTrackBtn, { backgroundColor: colors.primary }]}
-                  onPress={handleEnrollTrack}
-                  accessibilityRole="button"
-                  accessibilityLabel="Enroll in Recommended Pathway"
-                >
-                  <Ionicons name="rocket" size={18} color={colors.onPrimary} />
-                  <Text style={[styles.enrollTrackBtnText, { color: colors.onPrimary }]}>
-                    {isBangla ? 'প্রস্তাবিত পাথওয়ে শুরু করুন' : 'Enroll in Recommended Pathway'}
-                  </Text>
-                </SpringPressable>
+                  {/* Action CTAs */}
+                  <SpringPressable
+                    style={[styles.enrollTrackBtn, { backgroundColor: colors.primary }]}
+                    onPress={handleEnrollTrack}
+                    accessibilityRole="button"
+                    accessibilityLabel="Enroll in Recommended Pathway"
+                  >
+                    <Ionicons name="rocket" size={18} color={colors.onPrimary} />
+                    <Text style={[styles.enrollTrackBtnText, { color: colors.onPrimary }]}>
+                      {isBangla ? 'প্রস্তাবিত পাথওয়ে শুরু করুন' : 'Enroll in Recommended Pathway'}
+                    </Text>
+                  </SpringPressable>
 
-                <TouchableOpacity
-                  style={styles.retakeBtn}
-                  onPress={handleReset}
-                  accessibilityRole="button"
-                  accessibilityLabel="Retake assessment"
-                >
-                  <Text style={[styles.retakeBtnText, { color: colors.textMuted }]}>
-                    {isBangla ? 'পুনরায় মূল্যায়ন টেস্ট দিন' : 'Retake Assessment'}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            )}
-          </ScrollView>
-        </Animated.View>
-      </View>
+                  <TouchableOpacity
+                    style={styles.retakeBtn}
+                    onPress={handleReset}
+                    accessibilityRole="button"
+                    accessibilityLabel="Retake assessment"
+                  >
+                    <Text style={[styles.retakeBtnText, { color: colors.textMuted }]}>
+                      {isBangla ? 'পুনরায় মূল্যায়ন টেস্ট দিন' : 'Retake Assessment'}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+            </ScrollView>
+          </Reanimated.View>
+        </View>
+      </GestureHandlerRootView>
     </Modal>
   );
 };

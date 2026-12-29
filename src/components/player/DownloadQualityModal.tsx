@@ -9,6 +9,8 @@ import { shape } from '../../theme/shapes';
 import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
 import { BottomDrawerGrabHandle, BottomDrawerLeftAction } from '../common/BottomDrawerControls';
 
+import Reanimated from 'react-native-reanimated';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 interface DownloadQualityModalProps {
   visible: boolean;
   onClose: () => void;
@@ -26,7 +28,7 @@ export const DownloadQualityModal: React.FC<DownloadQualityModalProps> = ({
 }) => {
   const { colors, isDark } = useTheme();
   const insets = useSafeAreaInsets();
-  const { panTranslateY, panHandlers } = useBottomSheetDismiss({
+  const { sheetAnimatedStyle, panGesture } = useBottomSheetDismiss({
     visible,
     onDismiss: onClose,
   });
@@ -45,117 +47,120 @@ export const DownloadQualityModal: React.FC<DownloadQualityModalProps> = ({
 
   return (
     <Modal visible={visible} animationType="fade" transparent onRequestClose={onClose}>
-      <View style={styles.backdrop}>
-        <TouchableOpacity
-          style={styles.backdropTouch}
-          activeOpacity={1}
-          onPress={onClose}
-          accessibilityRole="button"
-          accessibilityLabel="Dismiss quality modal"
-        />
-        <Animated.View
-          style={[
-            styles.sheetContainer,
-            {
-              backgroundColor: colors.surfaceCard,
-              borderColor: colors.border,
-              paddingBottom: Math.max(insets.bottom, 20),
-              transform: [{ translateY: panTranslateY }],
-            },
-          ]}
-        >
-          <BottomDrawerGrabHandle
-            panHandlers={panHandlers}
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <View style={styles.backdrop}>
+          <TouchableOpacity
+            style={styles.backdropTouch}
+            activeOpacity={1}
             onPress={onClose}
-            accessibilityLabel="Swipe down or tap to close quality picker"
+            accessibilityRole="button"
+            accessibilityLabel="Dismiss quality modal"
           />
+          <Reanimated.View
+            style={[
+              styles.sheetContainer,
+              {
+                backgroundColor: colors.surfaceCard,
+                borderColor: colors.border,
+                paddingBottom: Math.max(insets.bottom, 20),
+              },
+              ,
+              sheetAnimatedStyle,
+            ]}
+          >
+            <BottomDrawerGrabHandle
+              panGesture={panGesture}
+              onPress={onClose}
+              accessibilityLabel="Swipe down or tap to close quality picker"
+            />
 
-          {/* Header */}
-          <View style={[styles.headerRow, { borderBottomColor: colors.border }]}>
-            <View style={styles.headerLeft}>
-              <BottomDrawerLeftAction
-                onMinimize={onClose}
-                minimizeLabel="Minimize quality picker"
-              />
-              <View style={[styles.headerIconBg, { backgroundColor: colors.primaryLight }]}>
-                <Ionicons name="options" size={20} color={colors.primary} />
+            {/* Header */}
+            <View style={[styles.headerRow, { borderBottomColor: colors.border }]}>
+              <View style={styles.headerLeft}>
+                <BottomDrawerLeftAction
+                  onMinimize={onClose}
+                  minimizeLabel="Minimize quality picker"
+                />
+                <View style={[styles.headerIconBg, { backgroundColor: colors.primaryLight }]}>
+                  <Ionicons name="options" size={20} color={colors.primary} />
+                </View>
+                <View style={styles.headerTitleCol}>
+                  <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
+                    Online Streaming Quality
+                  </Text>
+                  <Text style={[styles.headerSub, { color: colors.textMuted }]} numberOfLines={1}>
+                    {lessonTitle}
+                  </Text>
+                </View>
               </View>
-              <View style={styles.headerTitleCol}>
-                <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
-                  Online Streaming Quality
-                </Text>
-                <Text style={[styles.headerSub, { color: colors.textMuted }]} numberOfLines={1}>
-                  {lessonTitle}
-                </Text>
-              </View>
+
+              <TouchableOpacity
+                style={styles.closeBtn}
+                onPress={onClose}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                accessibilityRole="button"
+                accessibilityLabel="Close quality picker"
+              >
+                <Ionicons name="close" size={22} color={colors.textMuted} />
+              </TouchableOpacity>
             </View>
 
-            <TouchableOpacity
-              style={styles.closeBtn}
-              onPress={onClose}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-              accessibilityRole="button"
-              accessibilityLabel="Close quality picker"
-            >
-              <Ionicons name="close" size={22} color={colors.textMuted} />
-            </TouchableOpacity>
-          </View>
-
-          {/* Options List */}
-          <View style={styles.optionsList}>
-            {streamOptions.map((opt) => {
-              const isSelected = currentQuality === opt.id;
-              return (
-                <TouchableOpacity
-                  key={opt.id}
-                  style={[
-                    styles.optionCard,
-                    {
-                      backgroundColor: isSelected
-                        ? isDark
-                          ? 'rgba(227, 66, 52, 0.12)'
-                          : 'rgba(227, 66, 52, 0.06)'
-                        : colors.surfaceSubtle,
-                      borderColor: isSelected ? '#E34234' : colors.border,
-                    },
-                  ]}
-                  onPress={() => {
-                    triggerHaptic('light');
-                    if (onSelectStreamQuality) onSelectStreamQuality(opt.id);
-                    onClose();
-                  }}
-                  activeOpacity={0.7}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Select ${opt.label}`}
-                >
-                  <View style={styles.optionLeft}>
-                    <Ionicons
-                      name={isSelected ? 'radio-button-on' : 'radio-button-off'}
-                      size={20}
-                      color={isSelected ? '#E34234' : colors.textMuted}
-                    />
-                    <View style={styles.optionTextCol}>
-                      <Text
-                        style={[
-                          styles.optionLabel,
-                          { color: colors.text, fontWeight: isSelected ? '700' : '600' },
-                        ]}
-                      >
-                        {opt.label}
-                      </Text>
-                      <Text style={[styles.optionSublabel, { color: colors.textMuted }]}>
-                        {opt.sublabel}
-                      </Text>
+            {/* Options List */}
+            <View style={styles.optionsList}>
+              {streamOptions.map((opt) => {
+                const isSelected = currentQuality === opt.id;
+                return (
+                  <TouchableOpacity
+                    key={opt.id}
+                    style={[
+                      styles.optionCard,
+                      {
+                        backgroundColor: isSelected
+                          ? isDark
+                            ? 'rgba(227, 66, 52, 0.12)'
+                            : 'rgba(227, 66, 52, 0.06)'
+                          : colors.surfaceSubtle,
+                        borderColor: isSelected ? '#E34234' : colors.border,
+                      },
+                    ]}
+                    onPress={() => {
+                      triggerHaptic('light');
+                      if (onSelectStreamQuality) onSelectStreamQuality(opt.id);
+                      onClose();
+                    }}
+                    activeOpacity={0.7}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Select ${opt.label}`}
+                  >
+                    <View style={styles.optionLeft}>
+                      <Ionicons
+                        name={isSelected ? 'radio-button-on' : 'radio-button-off'}
+                        size={20}
+                        color={isSelected ? '#E34234' : colors.textMuted}
+                      />
+                      <View style={styles.optionTextCol}>
+                        <Text
+                          style={[
+                            styles.optionLabel,
+                            { color: colors.text, fontWeight: isSelected ? '700' : '600' },
+                          ]}
+                        >
+                          {opt.label}
+                        </Text>
+                        <Text style={[styles.optionSublabel, { color: colors.textMuted }]}>
+                          {opt.sublabel}
+                        </Text>
+                      </View>
                     </View>
-                  </View>
 
-                  {isSelected && <Ionicons name="checkmark" size={20} color="#10B981" />}
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-        </Animated.View>
-      </View>
+                    {isSelected && <Ionicons name="checkmark" size={20} color="#10B981" />}
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </Reanimated.View>
+        </View>
+      </GestureHandlerRootView>
     </Modal>
   );
 };

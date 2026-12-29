@@ -1,6 +1,19 @@
-import { useRef, useEffect, useCallback } from 'react';
-import { Animated, PanResponder, BackHandler } from 'react-native';
+import { useRef, useEffect, useCallback, useMemo } from 'react';
+import { BackHandler } from 'react-native';
+import {
+  Easing,
+  cancelAnimation,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
+import { Gesture } from 'react-native-gesture-handler';
+import { scheduleOnRN } from 'react-native-worklets';
 import { triggerHaptic } from '../utils/haptics';
+import { REANIMATED_SPRING } from '../theme/motion';
+
+const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
 
 interface UseBottomSheetDismissOptions {
   visible: boolean;
@@ -18,8 +31,8 @@ interface UseBottomSheetDismissOptions {
 }
 
 /**
- * Shared gesture, hardware-back, and animated dismissal hook for bottom drawers.
- * Enables intuitive drag-down to minimize/close, safe step-back undo handling,
+ * Shared UI-thread gesture, hardware-back, and animated dismissal hook for bottom drawers.
+ * Enables smooth 60/120fps drag-down to minimize/close, safe step-back undo handling,
  * and consistent tactile haptic feedback across all sheets.
  */
 export function useBottomSheetDismiss({
@@ -31,7 +44,7 @@ export function useBottomSheetDismiss({
   registerBackHandler = false,
   threshold = 76,
 }: UseBottomSheetDismissOptions) {
-  const panTranslateY = useRef(new Animated.Value(0)).current;
+  const panTranslateY = useSharedValue(0);
   const isAnimatingOutRef = useRef(false);
 
   const onDismissRef = useRef(onDismiss);
@@ -46,8 +59,12 @@ export function useBottomSheetDismiss({
   useEffect(() => {
     if (visible) {
       isAnimatingOutRef.current = false;
-      panTranslateY.setValue(0);
+      cancelAnimation(panTranslateY);
+      panTranslateY.value = 0;
     }
+    return () => {
+      cancelAnimation(panTranslateY);
+    };
   }, [visible, panTranslateY]);
 
   const handleBackOrDismiss = useCallback(() => {
@@ -64,6 +81,12 @@ export function useBottomSheetDismiss({
     return true;
   }, []);
 
+  const finishSwipeDismiss = useCallback(() => {
+    isAnimatingOutRef.current = false;
+    panTranslateY.value = 0;
+    onDismissRef.current();
+  }, [panTranslateY]);
+
   const animateSwipeDismiss = useCallback(() => {
     if (isAnimatingOutRef.current) return;
 
@@ -71,15 +94,10 @@ export function useBottomSheetDismiss({
     if (!dismissibleRef.current) {
       if (canGoBackRef.current && onBackRef.current) {
         triggerHaptic('selection');
-        panTranslateY.setValue(0);
+        panTranslateY.value = 0;
         onBackRef.current();
       } else {
-        Animated.spring(panTranslateY, {
-          toValue: 0,
-          damping: 22,
-          stiffness: 260,
-          useNativeDriver: true,
-        }).start();
+        panTranslateY.value = withSpring(0, REANIMATED_SPRING.sheet);
       }
       return;
     }
@@ -88,22 +106,16 @@ export function useBottomSheetDismiss({
     triggerHaptic('selection');
 
     if (typeof process !== 'undefined' && process.env?.NODE_ENV === 'test') {
-      isAnimatingOutRef.current = false;
-      panTranslateY.setValue(0);
-      onDismissRef.current();
+      finishSwipeDismiss();
       return;
     }
 
-    Animated.timing(panTranslateY, {
-      toValue: 420,
-      duration: 160,
-      useNativeDriver: true,
-    }).start(() => {
-      isAnimatingOutRef.current = false;
-      panTranslateY.setValue(0);
-      onDismissRef.current();
+    panTranslateY.value = withTiming(420, { duration: 160, easing: EASE_OUT }, (finished) => {
+      if (finished) {
+        scheduleOnRN(finishSwipeDismiss);
+      }
     });
-  }, [panTranslateY]);
+  }, [panTranslateY, finishSwipeDismiss]);
 
   useEffect(() => {
     if (!visible || !registerBackHandler) return;
@@ -114,43 +126,40 @@ export function useBottomSheetDismiss({
     return () => sub.remove();
   }, [visible, registerBackHandler, handleBackOrDismiss]);
 
-  const panResponder = useRef(
-    PanResponder.create({
-      onStartShouldSetPanResponder: () => false,
-      onMoveShouldSetPanResponder: (_, gestureState) => {
-        if (!dismissibleRef.current && !canGoBackRef.current) return false;
-        return gestureState.dy > 6 && Math.abs(gestureState.dy) > Math.abs(gestureState.dx) * 1.15;
-      },
-      onPanResponderMove: (_, gestureState) => {
-        const dampedY = gestureState.dy < 0 ? gestureState.dy * 0.12 : gestureState.dy;
-        panTranslateY.setValue(dampedY);
-      },
-      onPanResponderRelease: (_, gestureState) => {
-        if (gestureState.dy > threshold || gestureState.vy > 0.65) {
-          animateSwipeDismiss();
-        } else {
-          Animated.spring(panTranslateY, {
-            toValue: 0,
-            damping: 22,
-            stiffness: 280,
-            useNativeDriver: true,
-          }).start();
-        }
-      },
-      onPanResponderTerminate: () => {
-        Animated.spring(panTranslateY, {
-          toValue: 0,
-          damping: 22,
-          stiffness: 280,
-          useNativeDriver: true,
-        }).start();
-      },
-    })
-  ).current;
+  const canGestureActivate = dismissible || canGoBack;
+
+  const panGesture = useMemo(
+    () =>
+      Gesture.Pan()
+        .enabled(canGestureActivate)
+        .activeOffsetY(6)
+        .onUpdate((event) => {
+          const dampedY = event.translationY < 0 ? event.translationY * 0.12 : event.translationY;
+          panTranslateY.value = dampedY;
+        })
+        .onEnd((event) => {
+          if (event.translationY > threshold || event.velocityY > 650) {
+            scheduleOnRN(animateSwipeDismiss);
+          } else {
+            panTranslateY.value = withSpring(0, REANIMATED_SPRING.sheet);
+          }
+        })
+        .onFinalize(() => {
+          if (!isAnimatingOutRef.current && panTranslateY.value !== 0) {
+            panTranslateY.value = withSpring(0, REANIMATED_SPRING.sheet);
+          }
+        }),
+    [canGestureActivate, threshold, panTranslateY, animateSwipeDismiss]
+  );
+
+  const sheetAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: panTranslateY.value }],
+  }));
 
   return {
     panTranslateY,
-    panHandlers: panResponder.panHandlers,
+    sheetAnimatedStyle,
+    panGesture,
     handleBackOrDismiss,
     animateSwipeDismiss,
   };

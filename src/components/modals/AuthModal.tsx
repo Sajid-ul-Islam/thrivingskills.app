@@ -34,6 +34,7 @@ import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { MOTION_DURATION, MOTION_EASING, MOTION_SPRING } from '../../theme/motion';
 import { BottomDrawerGrabHandle, BottomDrawerLeftAction } from '../common/BottomDrawerControls';
 
+import Reanimated from 'react-native-reanimated';
 export type { AuthMode };
 
 /**
@@ -208,7 +209,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     }
   }, [state]);
 
-  const { panTranslateY, panHandlers, handleBackOrDismiss } = useBottomSheetDismiss({
+  const { sheetAnimatedStyle, panGesture, handleBackOrDismiss } = useBottomSheetDismiss({
     visible,
     onDismiss: handleAnimatedClose,
     onBack: handleStepBackAuth,
@@ -361,7 +362,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             />
           </View>
         ) : (
-          <Animated.View
+          <Reanimated.View
             style={[
               styles.modalCard,
               isTablet && styles.modalCardTablet,
@@ -370,13 +371,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 borderColor: colors.border,
                 paddingBottom: state.isKeyboardVisible ? 12 : Math.max(insets.bottom, 20) + 12,
                 maxHeight: state.isKeyboardVisible ? '98%' : '92%',
-                transform: [{ translateY: Animated.add(sheetTranslateY, panTranslateY) }],
+                transform: [{ translateY: sheetTranslateY }],
               },
+              sheetAnimatedStyle,
             ]}
             accessibilityViewIsModal={true}
           >
             <BottomDrawerGrabHandle
-              panHandlers={panHandlers}
+              panGesture={panGesture}
               disabled={!isDismissible && !canGoBackAuth}
               onPress={
                 canGoBackAuth || isDismissible
@@ -1153,7 +1155,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 </TouchableOpacity>
               </View>
             </ScrollView>
-          </Animated.View>
+          </Reanimated.View>
         )}
       </KeyboardAvoidingView>
 

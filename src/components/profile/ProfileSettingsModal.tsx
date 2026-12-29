@@ -29,6 +29,8 @@ import {
   BottomDrawerLeftAction,
 } from '../common/BottomDrawerControls';
 
+import Reanimated from 'react-native-reanimated';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 export type SettingsTabId = 'general' | 'avatar' | 'cover' | 'password' | 'privacy';
 
 interface ProfileSettingsModalProps {
@@ -198,7 +200,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
     { id: 'privacy', label: 'Privacy' },
   ];
 
-  const { panTranslateY, panHandlers, handleBackOrDismiss } = useBottomSheetDismiss({
+  const { sheetAnimatedStyle, panGesture, handleBackOrDismiss } = useBottomSheetDismiss({
     visible,
     onDismiss: onClose,
     canGoBack: activeTab !== 'general',
@@ -215,907 +217,935 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
         handleBackOrDismiss();
       }}
     >
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
-        style={[
-          styles.modalBackdrop,
-          isTablet && styles.modalBackdropTablet,
-          {
-            paddingTop: Math.max(16, insets.top),
-            paddingBottom: Math.max(16, insets.bottom),
-          },
-        ]}
-      >
-        <BottomDrawerBackdrop
-          onPress={onClose}
-          accessibilityLabel={isBangla ? 'সেটিংস বন্ধ করুন' : 'Close settings'}
-        />
-        <Animated.View
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
           style={[
-            styles.modalCard,
-            isTablet && styles.modalCardTablet,
+            styles.modalBackdrop,
+            isTablet && styles.modalBackdropTablet,
             {
-              backgroundColor: colors.surfaceCard,
-              borderColor: colors.border,
-              maxHeight: '92%',
-              transform: [{ translateY: panTranslateY }],
+              paddingTop: Math.max(16, insets.top),
+              paddingBottom: Math.max(16, insets.bottom),
             },
           ]}
         >
-          <BottomDrawerGrabHandle
-            panHandlers={panHandlers}
+          <BottomDrawerBackdrop
             onPress={onClose}
-            accessibilityLabel={
-              isBangla ? 'নিচে টানুন বা মিনিমাইজ করুন' : 'Swipe down or tap to close settings'
-            }
+            accessibilityLabel={isBangla ? 'সেটিংস বন্ধ করুন' : 'Close settings'}
           />
-          <View style={styles.modalHeader}>
-            <BottomDrawerLeftAction
-              canGoBack={activeTab !== 'general'}
-              onBack={() => setActiveTab('general')}
-              onMinimize={onClose}
-              backLabel={isBangla ? 'সাধারণ সেটিংসে ফিরুন' : 'Back to General'}
-              minimizeLabel={isBangla ? 'সেটিংস মিনিমাইজ করুন' : 'Minimize settings'}
-            />
-            <View style={{ flex: 1, minWidth: 0, marginHorizontal: 8 }}>
-              <Text style={[styles.modalTitle, { color: colors.text }]}>
-                {isBangla ? 'প্রোফাইল সেটিংস' : 'Profile Settings'}
-              </Text>
-              <Text style={[styles.modalSubtitle, { color: colors.textMuted }]}>
-                thrivingskill.com •{' '}
-                {isBangla ? 'অফিসিয়াল অ্যাকাউন্ট কন্ট্রোল' : 'Official Account Settings'}
-              </Text>
-            </View>
-            <TouchableOpacity
-              onPress={onClose}
-              style={styles.modalCloseBtn}
-              accessibilityRole="button"
-              accessibilityLabel="Close settings"
-            >
-              <Ionicons name="close" size={20} color={colors.text} />
-            </TouchableOpacity>
-          </View>
-
-          {/* Subtabs Bar: General | Avatar | Cover Image | Password | Privacy */}
-          <View style={[styles.settingsTabBar, { borderBottomColor: colors.border }]}>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.settingsTabScroll}
-            >
-              {tabs.map((tab) => {
-                const isActive = activeTab === tab.id;
-                return (
-                  <TouchableOpacity
-                    key={tab.id}
-                    style={[
-                      styles.settingsTabItem,
-                      isActive && [
-                        styles.settingsTabItemActive,
-                        { borderBottomColor: colors.primary },
-                      ],
-                    ]}
-                    onPress={() => {
-                      triggerHaptic('selection');
-                      setActiveTab(tab.id);
-                    }}
-                    accessibilityRole="tab"
-                    accessibilityState={{ selected: isActive }}
-                    accessibilityLabel={tab.label}
-                  >
-                    <Text
-                      style={[
-                        styles.settingsTabText,
-                        { color: isActive ? colors.primary : colors.textMuted },
-                        isActive && { fontWeight: '700' },
-                      ]}
-                    >
-                      {tab.label}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </ScrollView>
-          </View>
-
-          <ScrollView
-            style={{ flexShrink: 1 }}
-            showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-            keyboardDismissMode="on-drag"
-            contentContainerStyle={{ paddingBottom: 24 }}
+          <Reanimated.View
+            style={[
+              styles.modalCard,
+              isTablet && styles.modalCardTablet,
+              {
+                backgroundColor: colors.surfaceCard,
+                borderColor: colors.border,
+                maxHeight: '92%',
+              },
+              ,
+              sheetAnimatedStyle,
+            ]}
           >
-            {activeTab === 'general' && (
-              <View style={{ paddingVertical: 10 }}>
-                {/* First Name & Last Name */}
-                <View style={styles.twoColRow}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.inputLabel, { color: colors.text }]}>First name</Text>
-                    <TextInput
-                      style={[
-                        styles.modalInput,
-                        {
-                          backgroundColor: colors.surfaceSubtle,
-                          color: colors.text,
-                          borderColor: colors.border,
-                        },
-                      ]}
-                      value={firstName}
-                      onChangeText={setFirstName}
-                      placeholder="First name"
-                      placeholderTextColor={colors.textMuted}
-                      autoCapitalize="words"
-                      accessibilityLabel="First name"
-                    />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.inputLabel, { color: colors.text }]}>Last name</Text>
-                    <TextInput
-                      style={[
-                        styles.modalInput,
-                        {
-                          backgroundColor: colors.surfaceSubtle,
-                          color: colors.text,
-                          borderColor: colors.border,
-                        },
-                      ]}
-                      value={lastName}
-                      onChangeText={setLastName}
-                      placeholder="Last name"
-                      placeholderTextColor={colors.textMuted}
-                      autoCapitalize="words"
-                      accessibilityLabel="Last name"
-                    />
-                  </View>
-                </View>
-
-                {/* Display Name* & Email Address* */}
-                <View style={[styles.twoColRow, { marginTop: 12 }]}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.inputLabel, { color: colors.text }]}>
-                      Display name<Text style={{ color: colors.danger }}>*</Text>
-                    </Text>
-                    <TextInput
-                      style={[
-                        styles.modalInput,
-                        {
-                          backgroundColor: colors.surfaceSubtle,
-                          color: colors.text,
-                          borderColor: colors.border,
-                        },
-                      ]}
-                      value={displayName}
-                      onChangeText={setDisplayName}
-                      placeholder="Display name"
-                      placeholderTextColor={colors.textMuted}
-                      accessibilityLabel="Display name"
-                    />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.inputLabel, { color: colors.text }]}>
-                      Email address<Text style={{ color: colors.danger }}>*</Text>
-                    </Text>
-                    <TextInput
-                      style={[
-                        styles.modalInput,
-                        {
-                          backgroundColor: colors.surfaceSubtle,
-                          color: colors.text,
-                          borderColor: colors.border,
-                        },
-                      ]}
-                      value={userEmail}
-                      editable={false}
-                      placeholder="Email address"
-                      placeholderTextColor={colors.textMuted}
-                      keyboardType="email-address"
-                      accessibilityLabel="Email address"
-                    />
-                  </View>
-                </View>
-
-                {/* Biographical Info */}
-                <View style={{ marginTop: 12 }}>
-                  <Text style={[styles.inputLabel, { color: colors.text }]}>Biographical Info</Text>
-                  <TextInput
-                    style={[
-                      styles.modalInput,
-                      {
-                        backgroundColor: colors.surfaceSubtle,
-                        color: colors.text,
-                        borderColor: colors.border,
-                        minHeight: 74,
-                        textAlignVertical: 'top',
-                      },
-                    ]}
-                    value={bioInfo}
-                    onChangeText={setBioInfo}
-                    placeholder="Share a little biographical information..."
-                    placeholderTextColor={colors.textMuted}
-                    multiline
-                    accessibilityLabel="Biographical Info"
-                  />
-                  <Text style={[styles.helperText, { color: colors.textMuted }]}>
-                    Share a little biographical information to fill out your profile. This may be
-                    shown publicly.
-                  </Text>
-                </View>
-
-                {/* Phone Number & City */}
-                <View style={[styles.twoColRow, { marginTop: 12 }]}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.inputLabel, { color: colors.text }]}>Phone Number</Text>
-                    <TextInput
-                      style={[
-                        styles.modalInput,
-                        {
-                          backgroundColor: colors.surfaceSubtle,
-                          color: colors.text,
-                          borderColor: colors.border,
-                        },
-                      ]}
-                      value={phoneNumber}
-                      onChangeText={setPhoneNumber}
-                      placeholder="Phone Number"
-                      placeholderTextColor={colors.textMuted}
-                      keyboardType="phone-pad"
-                      accessibilityLabel="Phone Number"
-                    />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.inputLabel, { color: colors.text }]}>City / Region</Text>
-                    <TextInput
-                      style={[
-                        styles.modalInput,
-                        {
-                          backgroundColor: colors.surfaceSubtle,
-                          color: colors.text,
-                          borderColor: colors.border,
-                        },
-                      ]}
-                      value={city}
-                      onChangeText={setCity}
-                      placeholder="e.g. Dhaka"
-                      placeholderTextColor={colors.textMuted}
-                      autoCapitalize="words"
-                      accessibilityLabel="City / Region"
-                    />
-                  </View>
-                </View>
-
-                {/* Social Links: Facebook & X Profile */}
-                <View style={[styles.twoColRow, { marginTop: 12 }]}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.inputLabel, { color: colors.text }]}>
-                      Facebook Profile
-                    </Text>
-                    <TextInput
-                      style={[
-                        styles.modalInput,
-                        {
-                          backgroundColor: colors.surfaceSubtle,
-                          color: colors.text,
-                          borderColor: colors.border,
-                        },
-                      ]}
-                      value={socialFacebook}
-                      onChangeText={setSocialFacebook}
-                      placeholder="https://"
-                      placeholderTextColor={colors.textMuted}
-                      autoCapitalize="none"
-                      accessibilityLabel="Facebook Profile URL"
-                    />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.inputLabel, { color: colors.text }]}>X Profile</Text>
-                    <TextInput
-                      style={[
-                        styles.modalInput,
-                        {
-                          backgroundColor: colors.surfaceSubtle,
-                          color: colors.text,
-                          borderColor: colors.border,
-                        },
-                      ]}
-                      value={socialTwitter}
-                      onChangeText={setSocialTwitter}
-                      placeholder="https://"
-                      placeholderTextColor={colors.textMuted}
-                      autoCapitalize="none"
-                      accessibilityLabel="X Profile URL"
-                    />
-                  </View>
-                </View>
-
-                {/* Social Links: Youtube Channel & Linkedin Profile */}
-                <View style={[styles.twoColRow, { marginTop: 12 }]}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.inputLabel, { color: colors.text }]}>Youtube Channel</Text>
-                    <TextInput
-                      style={[
-                        styles.modalInput,
-                        {
-                          backgroundColor: colors.surfaceSubtle,
-                          color: colors.text,
-                          borderColor: colors.border,
-                        },
-                      ]}
-                      value={socialYoutube}
-                      onChangeText={setSocialYoutube}
-                      placeholder="https://"
-                      placeholderTextColor={colors.textMuted}
-                      autoCapitalize="none"
-                      accessibilityLabel="Youtube Channel URL"
-                    />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.inputLabel, { color: colors.text }]}>
-                      Linkedin Profile
-                    </Text>
-                    <TextInput
-                      style={[
-                        styles.modalInput,
-                        {
-                          backgroundColor: colors.surfaceSubtle,
-                          color: colors.text,
-                          borderColor: colors.border,
-                        },
-                      ]}
-                      value={socialLinkedin}
-                      onChangeText={setSocialLinkedin}
-                      placeholder="https://"
-                      placeholderTextColor={colors.textMuted}
-                      autoCapitalize="none"
-                      accessibilityLabel="Linkedin Profile URL"
-                    />
-                  </View>
-                </View>
-
-                {/* Save Changes CTA */}
-                <TouchableOpacity
-                  style={[
-                    styles.saveChangesBtn,
-                    { backgroundColor: isDark ? colors.primary : '#102F53' },
-                  ]}
-                  onPress={handleSaveProfile}
-                  disabled={isSavingProfile}
-                  activeOpacity={0.88}
-                  accessibilityRole="button"
-                  accessibilityLabel="Save profile changes"
-                >
-                  {isSavingProfile ? (
-                    <ActivityIndicator size="small" color={isDark ? '#0F172A' : '#FFFFFF'} />
-                  ) : (
-                    <Text
-                      style={[styles.saveChangesBtnText, { color: isDark ? '#0F172A' : '#FFFFFF' }]}
-                    >
-                      SAVE CHANGES
-                    </Text>
-                  )}
-                </TouchableOpacity>
+            <BottomDrawerGrabHandle
+              panGesture={panGesture}
+              onPress={onClose}
+              accessibilityLabel={
+                isBangla ? 'নিচে টানুন বা মিনিমাইজ করুন' : 'Swipe down or tap to close settings'
+              }
+            />
+            <View style={styles.modalHeader}>
+              <BottomDrawerLeftAction
+                canGoBack={activeTab !== 'general'}
+                onBack={() => setActiveTab('general')}
+                onMinimize={onClose}
+                backLabel={isBangla ? 'সাধারণ সেটিংসে ফিরুন' : 'Back to General'}
+                minimizeLabel={isBangla ? 'সেটিংস মিনিমাইজ করুন' : 'Minimize settings'}
+              />
+              <View style={{ flex: 1, minWidth: 0, marginHorizontal: 8 }}>
+                <Text style={[styles.modalTitle, { color: colors.text }]}>
+                  {isBangla ? 'প্রোফাইল সেটিংস' : 'Profile Settings'}
+                </Text>
+                <Text style={[styles.modalSubtitle, { color: colors.textMuted }]}>
+                  thrivingskill.com •{' '}
+                  {isBangla ? 'অফিসিয়াল অ্যাকাউন্ট কন্ট্রোল' : 'Official Account Settings'}
+                </Text>
               </View>
-            )}
+              <TouchableOpacity
+                onPress={onClose}
+                style={styles.modalCloseBtn}
+                accessibilityRole="button"
+                accessibilityLabel="Close settings"
+              >
+                <Ionicons name="close" size={20} color={colors.text} />
+              </TouchableOpacity>
+            </View>
 
-            {activeTab === 'avatar' && (
-              <View style={{ paddingVertical: 18, alignItems: 'center' }}>
-                <View style={[styles.avatarWrapBig, { borderColor: colors.primary }]}>
-                  {avatarUrl || user?.avatar ? (
-                    <Image
-                      accessibilityLabel="Current profile avatar"
-                      source={getSafeImageSource(avatarUrl || user?.avatar)}
-                      style={styles.avatarImgBig}
-                      {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}
+            {/* Subtabs Bar: General | Avatar | Cover Image | Password | Privacy */}
+            <View style={[styles.settingsTabBar, { borderBottomColor: colors.border }]}>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.settingsTabScroll}
+              >
+                {tabs.map((tab) => {
+                  const isActive = activeTab === tab.id;
+                  return (
+                    <TouchableOpacity
+                      key={tab.id}
+                      style={[
+                        styles.settingsTabItem,
+                        isActive && [
+                          styles.settingsTabItemActive,
+                          { borderBottomColor: colors.primary },
+                        ],
+                      ]}
+                      onPress={() => {
+                        triggerHaptic('selection');
+                        setActiveTab(tab.id);
+                      }}
+                      accessibilityRole="tab"
+                      accessibilityState={{ selected: isActive }}
+                      accessibilityLabel={tab.label}
+                    >
+                      <Text
+                        style={[
+                          styles.settingsTabText,
+                          { color: isActive ? colors.primary : colors.textMuted },
+                          isActive && { fontWeight: '700' },
+                        ]}
+                      >
+                        {tab.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </ScrollView>
+            </View>
+
+            <ScrollView
+              style={{ flexShrink: 1 }}
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              keyboardDismissMode="on-drag"
+              contentContainerStyle={{ paddingBottom: 24 }}
+            >
+              {activeTab === 'general' && (
+                <View style={{ paddingVertical: 10 }}>
+                  {/* First Name & Last Name */}
+                  <View style={styles.twoColRow}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.inputLabel, { color: colors.text }]}>First name</Text>
+                      <TextInput
+                        style={[
+                          styles.modalInput,
+                          {
+                            backgroundColor: colors.surfaceSubtle,
+                            color: colors.text,
+                            borderColor: colors.border,
+                          },
+                        ]}
+                        value={firstName}
+                        onChangeText={setFirstName}
+                        placeholder="First name"
+                        placeholderTextColor={colors.textMuted}
+                        autoCapitalize="words"
+                        accessibilityLabel="First name"
+                      />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.inputLabel, { color: colors.text }]}>Last name</Text>
+                      <TextInput
+                        style={[
+                          styles.modalInput,
+                          {
+                            backgroundColor: colors.surfaceSubtle,
+                            color: colors.text,
+                            borderColor: colors.border,
+                          },
+                        ]}
+                        value={lastName}
+                        onChangeText={setLastName}
+                        placeholder="Last name"
+                        placeholderTextColor={colors.textMuted}
+                        autoCapitalize="words"
+                        accessibilityLabel="Last name"
+                      />
+                    </View>
+                  </View>
+
+                  {/* Display Name* & Email Address* */}
+                  <View style={[styles.twoColRow, { marginTop: 12 }]}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.inputLabel, { color: colors.text }]}>
+                        Display name<Text style={{ color: colors.danger }}>*</Text>
+                      </Text>
+                      <TextInput
+                        style={[
+                          styles.modalInput,
+                          {
+                            backgroundColor: colors.surfaceSubtle,
+                            color: colors.text,
+                            borderColor: colors.border,
+                          },
+                        ]}
+                        value={displayName}
+                        onChangeText={setDisplayName}
+                        placeholder="Display name"
+                        placeholderTextColor={colors.textMuted}
+                        accessibilityLabel="Display name"
+                      />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.inputLabel, { color: colors.text }]}>
+                        Email address<Text style={{ color: colors.danger }}>*</Text>
+                      </Text>
+                      <TextInput
+                        style={[
+                          styles.modalInput,
+                          {
+                            backgroundColor: colors.surfaceSubtle,
+                            color: colors.text,
+                            borderColor: colors.border,
+                          },
+                        ]}
+                        value={userEmail}
+                        editable={false}
+                        placeholder="Email address"
+                        placeholderTextColor={colors.textMuted}
+                        keyboardType="email-address"
+                        accessibilityLabel="Email address"
+                      />
+                    </View>
+                  </View>
+
+                  {/* Biographical Info */}
+                  <View style={{ marginTop: 12 }}>
+                    <Text style={[styles.inputLabel, { color: colors.text }]}>
+                      Biographical Info
+                    </Text>
+                    <TextInput
+                      style={[
+                        styles.modalInput,
+                        {
+                          backgroundColor: colors.surfaceSubtle,
+                          color: colors.text,
+                          borderColor: colors.border,
+                          minHeight: 74,
+                          textAlignVertical: 'top',
+                        },
+                      ]}
+                      value={bioInfo}
+                      onChangeText={setBioInfo}
+                      placeholder="Share a little biographical information..."
+                      placeholderTextColor={colors.textMuted}
+                      multiline
+                      accessibilityLabel="Biographical Info"
                     />
-                  ) : (
-                    <Ionicons name="person" size={54} color={colors.primary} />
-                  )}
-                </View>
-                <Text style={[styles.avatarNameBig, { color: colors.text }]}>
-                  {displayName || 'Student Profile'}
-                </Text>
-                <Text style={[styles.avatarSubBig, { color: colors.textMuted }]}>
-                  Select a professional avatar preset or paste your custom image URL. Changes sync
-                  directly to your official LMS profile.
-                </Text>
+                    <Text style={[styles.helperText, { color: colors.textMuted }]}>
+                      Share a little biographical information to fill out your profile. This may be
+                      shown publicly.
+                    </Text>
+                  </View>
 
-                {/* Preset Avatars Grid */}
-                <View style={{ width: '100%', marginTop: 16 }}>
-                  <Text style={[styles.inputLabel, { color: colors.text, marginBottom: 8 }]}>
-                    Choose Avatar Preset
-                  </Text>
-                  <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={{ gap: 10, paddingVertical: 4 }}
+                  {/* Phone Number & City */}
+                  <View style={[styles.twoColRow, { marginTop: 12 }]}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.inputLabel, { color: colors.text }]}>Phone Number</Text>
+                      <TextInput
+                        style={[
+                          styles.modalInput,
+                          {
+                            backgroundColor: colors.surfaceSubtle,
+                            color: colors.text,
+                            borderColor: colors.border,
+                          },
+                        ]}
+                        value={phoneNumber}
+                        onChangeText={setPhoneNumber}
+                        placeholder="Phone Number"
+                        placeholderTextColor={colors.textMuted}
+                        keyboardType="phone-pad"
+                        accessibilityLabel="Phone Number"
+                      />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.inputLabel, { color: colors.text }]}>City / Region</Text>
+                      <TextInput
+                        style={[
+                          styles.modalInput,
+                          {
+                            backgroundColor: colors.surfaceSubtle,
+                            color: colors.text,
+                            borderColor: colors.border,
+                          },
+                        ]}
+                        value={city}
+                        onChangeText={setCity}
+                        placeholder="e.g. Dhaka"
+                        placeholderTextColor={colors.textMuted}
+                        autoCapitalize="words"
+                        accessibilityLabel="City / Region"
+                      />
+                    </View>
+                  </View>
+
+                  {/* Social Links: Facebook & X Profile */}
+                  <View style={[styles.twoColRow, { marginTop: 12 }]}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.inputLabel, { color: colors.text }]}>
+                        Facebook Profile
+                      </Text>
+                      <TextInput
+                        style={[
+                          styles.modalInput,
+                          {
+                            backgroundColor: colors.surfaceSubtle,
+                            color: colors.text,
+                            borderColor: colors.border,
+                          },
+                        ]}
+                        value={socialFacebook}
+                        onChangeText={setSocialFacebook}
+                        placeholder="https://"
+                        placeholderTextColor={colors.textMuted}
+                        autoCapitalize="none"
+                        accessibilityLabel="Facebook Profile URL"
+                      />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.inputLabel, { color: colors.text }]}>X Profile</Text>
+                      <TextInput
+                        style={[
+                          styles.modalInput,
+                          {
+                            backgroundColor: colors.surfaceSubtle,
+                            color: colors.text,
+                            borderColor: colors.border,
+                          },
+                        ]}
+                        value={socialTwitter}
+                        onChangeText={setSocialTwitter}
+                        placeholder="https://"
+                        placeholderTextColor={colors.textMuted}
+                        autoCapitalize="none"
+                        accessibilityLabel="X Profile URL"
+                      />
+                    </View>
+                  </View>
+
+                  {/* Social Links: Youtube Channel & Linkedin Profile */}
+                  <View style={[styles.twoColRow, { marginTop: 12 }]}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.inputLabel, { color: colors.text }]}>
+                        Youtube Channel
+                      </Text>
+                      <TextInput
+                        style={[
+                          styles.modalInput,
+                          {
+                            backgroundColor: colors.surfaceSubtle,
+                            color: colors.text,
+                            borderColor: colors.border,
+                          },
+                        ]}
+                        value={socialYoutube}
+                        onChangeText={setSocialYoutube}
+                        placeholder="https://"
+                        placeholderTextColor={colors.textMuted}
+                        autoCapitalize="none"
+                        accessibilityLabel="Youtube Channel URL"
+                      />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.inputLabel, { color: colors.text }]}>
+                        Linkedin Profile
+                      </Text>
+                      <TextInput
+                        style={[
+                          styles.modalInput,
+                          {
+                            backgroundColor: colors.surfaceSubtle,
+                            color: colors.text,
+                            borderColor: colors.border,
+                          },
+                        ]}
+                        value={socialLinkedin}
+                        onChangeText={setSocialLinkedin}
+                        placeholder="https://"
+                        placeholderTextColor={colors.textMuted}
+                        autoCapitalize="none"
+                        accessibilityLabel="Linkedin Profile URL"
+                      />
+                    </View>
+                  </View>
+
+                  {/* Save Changes CTA */}
+                  <TouchableOpacity
+                    style={[
+                      styles.saveChangesBtn,
+                      { backgroundColor: isDark ? colors.primary : '#102F53' },
+                    ]}
+                    onPress={handleSaveProfile}
+                    disabled={isSavingProfile}
+                    activeOpacity={0.88}
+                    accessibilityRole="button"
+                    accessibilityLabel="Save profile changes"
                   >
-                    {AVATAR_PRESETS.map((p) => {
-                      const isSelected = avatarUrl === p.uri;
-                      return (
-                        <TouchableOpacity
-                          key={p.id}
-                          style={[
-                            styles.presetAvatarItem,
-                            { borderColor: isSelected ? colors.primary : colors.border },
-                            isSelected && { borderWidth: 2.5 },
-                          ]}
-                          onPress={() => {
-                            triggerHaptic('selection');
-                            setAvatarUrl(p.uri);
-                          }}
-                          accessibilityRole="button"
-                          accessibilityLabel={p.label}
-                        >
-                          <Image
-                            accessible={false}
-                            source={getSafeImageSource(p.uri)}
-                            style={styles.presetAvatarImg}
-                            {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}
-                          />
-                          {isSelected && (
-                            <View
-                              style={[styles.presetCheckmark, { backgroundColor: colors.primary }]}
-                            >
-                              <Ionicons name="checkmark" size={12} color={colors.onPrimary} />
-                            </View>
-                          )}
-                        </TouchableOpacity>
-                      );
-                    })}
-                  </ScrollView>
+                    {isSavingProfile ? (
+                      <ActivityIndicator size="small" color={isDark ? '#0F172A' : '#FFFFFF'} />
+                    ) : (
+                      <Text
+                        style={[
+                          styles.saveChangesBtnText,
+                          { color: isDark ? '#0F172A' : '#FFFFFF' },
+                        ]}
+                      >
+                        SAVE CHANGES
+                      </Text>
+                    )}
+                  </TouchableOpacity>
                 </View>
+              )}
 
-                {/* Custom Avatar URL Input */}
-                <View style={{ width: '100%', marginTop: 14 }}>
-                  <Text style={[styles.inputLabel, { color: colors.text }]}>
-                    Custom Avatar Image URL
+              {activeTab === 'avatar' && (
+                <View style={{ paddingVertical: 18, alignItems: 'center' }}>
+                  <View style={[styles.avatarWrapBig, { borderColor: colors.primary }]}>
+                    {avatarUrl || user?.avatar ? (
+                      <Image
+                        accessibilityLabel="Current profile avatar"
+                        source={getSafeImageSource(avatarUrl || user?.avatar)}
+                        style={styles.avatarImgBig}
+                        {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}
+                      />
+                    ) : (
+                      <Ionicons name="person" size={54} color={colors.primary} />
+                    )}
+                  </View>
+                  <Text style={[styles.avatarNameBig, { color: colors.text }]}>
+                    {displayName || 'Student Profile'}
                   </Text>
-                  <TextInput
+                  <Text style={[styles.avatarSubBig, { color: colors.textMuted }]}>
+                    Select a professional avatar preset or paste your custom image URL. Changes sync
+                    directly to your official LMS profile.
+                  </Text>
+
+                  {/* Preset Avatars Grid */}
+                  <View style={{ width: '100%', marginTop: 16 }}>
+                    <Text style={[styles.inputLabel, { color: colors.text, marginBottom: 8 }]}>
+                      Choose Avatar Preset
+                    </Text>
+                    <ScrollView
+                      horizontal
+                      showsHorizontalScrollIndicator={false}
+                      contentContainerStyle={{ gap: 10, paddingVertical: 4 }}
+                    >
+                      {AVATAR_PRESETS.map((p) => {
+                        const isSelected = avatarUrl === p.uri;
+                        return (
+                          <TouchableOpacity
+                            key={p.id}
+                            style={[
+                              styles.presetAvatarItem,
+                              { borderColor: isSelected ? colors.primary : colors.border },
+                              isSelected && { borderWidth: 2.5 },
+                            ]}
+                            onPress={() => {
+                              triggerHaptic('selection');
+                              setAvatarUrl(p.uri);
+                            }}
+                            accessibilityRole="button"
+                            accessibilityLabel={p.label}
+                          >
+                            <Image
+                              accessible={false}
+                              source={getSafeImageSource(p.uri)}
+                              style={styles.presetAvatarImg}
+                              {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}
+                            />
+                            {isSelected && (
+                              <View
+                                style={[
+                                  styles.presetCheckmark,
+                                  { backgroundColor: colors.primary },
+                                ]}
+                              >
+                                <Ionicons name="checkmark" size={12} color={colors.onPrimary} />
+                              </View>
+                            )}
+                          </TouchableOpacity>
+                        );
+                      })}
+                    </ScrollView>
+                  </View>
+
+                  {/* Custom Avatar URL Input */}
+                  <View style={{ width: '100%', marginTop: 14 }}>
+                    <Text style={[styles.inputLabel, { color: colors.text }]}>
+                      Custom Avatar Image URL
+                    </Text>
+                    <TextInput
+                      style={[
+                        styles.modalInput,
+                        {
+                          backgroundColor: colors.surfaceSubtle,
+                          color: colors.text,
+                          borderColor: colors.border,
+                        },
+                      ]}
+                      value={avatarUrl}
+                      onChangeText={setAvatarUrl}
+                      placeholder="https://..."
+                      placeholderTextColor={colors.textMuted}
+                      autoCapitalize="none"
+                      accessibilityLabel="Custom Avatar Image URL"
+                    />
+                  </View>
+
+                  {/* Save Avatar Button */}
+                  <TouchableOpacity
                     style={[
-                      styles.modalInput,
+                      styles.saveChangesBtn,
                       {
-                        backgroundColor: colors.surfaceSubtle,
-                        color: colors.text,
-                        borderColor: colors.border,
+                        backgroundColor: isDark ? colors.primary : '#102F53',
+                        width: '100%',
+                        marginTop: 16,
                       },
                     ]}
-                    value={avatarUrl}
-                    onChangeText={setAvatarUrl}
-                    placeholder="https://..."
-                    placeholderTextColor={colors.textMuted}
-                    autoCapitalize="none"
-                    accessibilityLabel="Custom Avatar Image URL"
-                  />
-                </View>
+                    onPress={handleSaveProfile}
+                    disabled={isSavingProfile}
+                    activeOpacity={0.88}
+                    accessibilityRole="button"
+                    accessibilityLabel="Save avatar"
+                  >
+                    {isSavingProfile ? (
+                      <ActivityIndicator size="small" color={isDark ? '#0F172A' : '#FFFFFF'} />
+                    ) : (
+                      <Text
+                        style={[
+                          styles.saveChangesBtnText,
+                          { color: isDark ? '#0F172A' : '#FFFFFF' },
+                        ]}
+                      >
+                        APPLY & SYNC AVATAR
+                      </Text>
+                    )}
+                  </TouchableOpacity>
 
-                {/* Save Avatar Button */}
-                <TouchableOpacity
-                  style={[
-                    styles.saveChangesBtn,
-                    {
-                      backgroundColor: isDark ? colors.primary : '#102F53',
-                      width: '100%',
-                      marginTop: 16,
-                    },
-                  ]}
-                  onPress={handleSaveProfile}
-                  disabled={isSavingProfile}
-                  activeOpacity={0.88}
-                  accessibilityRole="button"
-                  accessibilityLabel="Save avatar"
-                >
-                  {isSavingProfile ? (
-                    <ActivityIndicator size="small" color={isDark ? '#0F172A' : '#FFFFFF'} />
-                  ) : (
-                    <Text
-                      style={[styles.saveChangesBtnText, { color: isDark ? '#0F172A' : '#FFFFFF' }]}
-                    >
-                      APPLY & SYNC AVATAR
+                  {/* Gravatar Option */}
+                  <TouchableOpacity
+                    style={[
+                      styles.secondaryActionBtn,
+                      {
+                        borderColor: colors.border,
+                        backgroundColor: colors.surfaceSubtle,
+                        marginTop: 12,
+                      },
+                    ]}
+                    onPress={() => Linking.openURL('https://gravatar.com').catch(() => {})}
+                    accessibilityRole="button"
+                    accessibilityLabel="Update avatar on Gravatar"
+                  >
+                    <Ionicons name="image-outline" size={16} color={colors.primary} />
+                    <Text style={[styles.secondaryActionText, { color: colors.primary }]}>
+                      Or Sync via Gravatar.com
                     </Text>
-                  )}
-                </TouchableOpacity>
+                  </TouchableOpacity>
+                </View>
+              )}
 
-                {/* Gravatar Option */}
-                <TouchableOpacity
-                  style={[
-                    styles.secondaryActionBtn,
-                    {
-                      borderColor: colors.border,
-                      backgroundColor: colors.surfaceSubtle,
-                      marginTop: 12,
-                    },
-                  ]}
-                  onPress={() => Linking.openURL('https://gravatar.com').catch(() => {})}
-                  accessibilityRole="button"
-                  accessibilityLabel="Update avatar on Gravatar"
-                >
-                  <Ionicons name="image-outline" size={16} color={colors.primary} />
-                  <Text style={[styles.secondaryActionText, { color: colors.primary }]}>
-                    Or Sync via Gravatar.com
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            )}
-
-            {activeTab === 'cover' && (
-              <View style={{ paddingVertical: 18, alignItems: 'center' }}>
-                <View
-                  style={[
-                    styles.coverPreviewCard,
-                    { backgroundColor: '#102F53', overflow: 'hidden' },
-                  ]}
-                >
-                  {coverPhotoUrl || user?.cover_photo ? (
-                    <Image
-                      accessibilityLabel="Current cover photo"
-                      source={getSafeImageSource(coverPhotoUrl || user?.cover_photo)}
-                      style={StyleSheet.absoluteFill}
-                      contentFit="cover"
-                      {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}
-                    />
-                  ) : null}
+              {activeTab === 'cover' && (
+                <View style={{ paddingVertical: 18, alignItems: 'center' }}>
                   <View
-                    style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(16, 47, 83, 0.4)' }]}
-                  />
-                  <Ionicons name="school" size={36} color="#E34234" />
-                  <Text style={styles.coverCardTitle}>
-                    THRIVING <Text style={{ color: '#E34234' }}>SKILLS</Text>
-                  </Text>
-                  <Text style={styles.coverCardSub}>Executive Learning & Career Advancement</Text>
-                </View>
-                <Text style={[styles.avatarSubBig, { color: colors.textMuted, marginTop: 14 }]}>
-                  Cover banners appear across your student profile header, verified certificates,
-                  and LMS portfolios.
-                </Text>
-
-                {/* Cover Presets */}
-                <View style={{ width: '100%', marginTop: 16 }}>
-                  <Text style={[styles.inputLabel, { color: colors.text, marginBottom: 8 }]}>
-                    Choose Cover Preset Theme
-                  </Text>
-                  <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={{ gap: 10, paddingVertical: 4 }}
-                  >
-                    {COVER_PRESETS.map((p) => {
-                      const isSelected = coverPhotoUrl === p.uri;
-                      return (
-                        <TouchableOpacity
-                          key={p.id}
-                          style={[
-                            styles.presetCoverItem,
-                            { borderColor: isSelected ? colors.primary : colors.border },
-                            isSelected && { borderWidth: 2.5 },
-                          ]}
-                          onPress={() => {
-                            triggerHaptic('selection');
-                            setCoverPhotoUrl(p.uri);
-                          }}
-                          accessibilityRole="button"
-                          accessibilityLabel={p.label}
-                        >
-                          <Image
-                            accessible={false}
-                            source={getSafeImageSource(p.uri)}
-                            style={styles.presetCoverImg}
-                            {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}
-                          />
-                          <View style={styles.presetCoverOverlay}>
-                            <Text style={styles.presetCoverText} numberOfLines={1}>
-                              {p.label}
-                            </Text>
-                          </View>
-                          {isSelected && (
-                            <View
-                              style={[styles.presetCheckmark, { backgroundColor: colors.primary }]}
-                            >
-                              <Ionicons name="checkmark" size={12} color={colors.onPrimary} />
-                            </View>
-                          )}
-                        </TouchableOpacity>
-                      );
-                    })}
-                  </ScrollView>
-                </View>
-
-                {/* Custom Cover Photo URL */}
-                <View style={{ width: '100%', marginTop: 14 }}>
-                  <Text style={[styles.inputLabel, { color: colors.text }]}>
-                    Custom Cover Image URL
-                  </Text>
-                  <TextInput
                     style={[
-                      styles.modalInput,
+                      styles.coverPreviewCard,
+                      { backgroundColor: '#102F53', overflow: 'hidden' },
+                    ]}
+                  >
+                    {coverPhotoUrl || user?.cover_photo ? (
+                      <Image
+                        accessibilityLabel="Current cover photo"
+                        source={getSafeImageSource(coverPhotoUrl || user?.cover_photo)}
+                        style={StyleSheet.absoluteFill}
+                        contentFit="cover"
+                        {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}
+                      />
+                    ) : null}
+                    <View
+                      style={[
+                        StyleSheet.absoluteFill,
+                        { backgroundColor: 'rgba(16, 47, 83, 0.4)' },
+                      ]}
+                    />
+                    <Ionicons name="school" size={36} color="#E34234" />
+                    <Text style={styles.coverCardTitle}>
+                      THRIVING <Text style={{ color: '#E34234' }}>SKILLS</Text>
+                    </Text>
+                    <Text style={styles.coverCardSub}>Executive Learning & Career Advancement</Text>
+                  </View>
+                  <Text style={[styles.avatarSubBig, { color: colors.textMuted, marginTop: 14 }]}>
+                    Cover banners appear across your student profile header, verified certificates,
+                    and LMS portfolios.
+                  </Text>
+
+                  {/* Cover Presets */}
+                  <View style={{ width: '100%', marginTop: 16 }}>
+                    <Text style={[styles.inputLabel, { color: colors.text, marginBottom: 8 }]}>
+                      Choose Cover Preset Theme
+                    </Text>
+                    <ScrollView
+                      horizontal
+                      showsHorizontalScrollIndicator={false}
+                      contentContainerStyle={{ gap: 10, paddingVertical: 4 }}
+                    >
+                      {COVER_PRESETS.map((p) => {
+                        const isSelected = coverPhotoUrl === p.uri;
+                        return (
+                          <TouchableOpacity
+                            key={p.id}
+                            style={[
+                              styles.presetCoverItem,
+                              { borderColor: isSelected ? colors.primary : colors.border },
+                              isSelected && { borderWidth: 2.5 },
+                            ]}
+                            onPress={() => {
+                              triggerHaptic('selection');
+                              setCoverPhotoUrl(p.uri);
+                            }}
+                            accessibilityRole="button"
+                            accessibilityLabel={p.label}
+                          >
+                            <Image
+                              accessible={false}
+                              source={getSafeImageSource(p.uri)}
+                              style={styles.presetCoverImg}
+                              {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}
+                            />
+                            <View style={styles.presetCoverOverlay}>
+                              <Text style={styles.presetCoverText} numberOfLines={1}>
+                                {p.label}
+                              </Text>
+                            </View>
+                            {isSelected && (
+                              <View
+                                style={[
+                                  styles.presetCheckmark,
+                                  { backgroundColor: colors.primary },
+                                ]}
+                              >
+                                <Ionicons name="checkmark" size={12} color={colors.onPrimary} />
+                              </View>
+                            )}
+                          </TouchableOpacity>
+                        );
+                      })}
+                    </ScrollView>
+                  </View>
+
+                  {/* Custom Cover Photo URL */}
+                  <View style={{ width: '100%', marginTop: 14 }}>
+                    <Text style={[styles.inputLabel, { color: colors.text }]}>
+                      Custom Cover Image URL
+                    </Text>
+                    <TextInput
+                      style={[
+                        styles.modalInput,
+                        {
+                          backgroundColor: colors.surfaceSubtle,
+                          color: colors.text,
+                          borderColor: colors.border,
+                        },
+                      ]}
+                      value={coverPhotoUrl}
+                      onChangeText={setCoverPhotoUrl}
+                      placeholder="https://..."
+                      placeholderTextColor={colors.textMuted}
+                      autoCapitalize="none"
+                      accessibilityLabel="Custom Cover Image URL"
+                    />
+                  </View>
+
+                  {/* Save Cover Button */}
+                  <TouchableOpacity
+                    style={[
+                      styles.saveChangesBtn,
                       {
-                        backgroundColor: colors.surfaceSubtle,
-                        color: colors.text,
-                        borderColor: colors.border,
+                        backgroundColor: isDark ? colors.primary : '#102F53',
+                        width: '100%',
+                        marginTop: 16,
                       },
                     ]}
-                    value={coverPhotoUrl}
-                    onChangeText={setCoverPhotoUrl}
-                    placeholder="https://..."
-                    placeholderTextColor={colors.textMuted}
-                    autoCapitalize="none"
-                    accessibilityLabel="Custom Cover Image URL"
-                  />
+                    onPress={handleSaveProfile}
+                    disabled={isSavingProfile}
+                    activeOpacity={0.88}
+                    accessibilityRole="button"
+                    accessibilityLabel="Save cover photo"
+                  >
+                    {isSavingProfile ? (
+                      <ActivityIndicator size="small" color={isDark ? '#0F172A' : '#FFFFFF'} />
+                    ) : (
+                      <Text
+                        style={[
+                          styles.saveChangesBtnText,
+                          { color: isDark ? '#0F172A' : '#FFFFFF' },
+                        ]}
+                      >
+                        APPLY & SYNC COVER PHOTO
+                      </Text>
+                    )}
+                  </TouchableOpacity>
                 </View>
+              )}
 
-                {/* Save Cover Button */}
-                <TouchableOpacity
-                  style={[
-                    styles.saveChangesBtn,
-                    {
-                      backgroundColor: isDark ? colors.primary : '#102F53',
-                      width: '100%',
-                      marginTop: 16,
-                    },
-                  ]}
-                  onPress={handleSaveProfile}
-                  disabled={isSavingProfile}
-                  activeOpacity={0.88}
-                  accessibilityRole="button"
-                  accessibilityLabel="Save cover photo"
-                >
-                  {isSavingProfile ? (
-                    <ActivityIndicator size="small" color={isDark ? '#0F172A' : '#FFFFFF'} />
-                  ) : (
-                    <Text
-                      style={[styles.saveChangesBtnText, { color: isDark ? '#0F172A' : '#FFFFFF' }]}
+              {activeTab === 'password' && (
+                <View style={{ paddingVertical: 10 }}>
+                  <Text style={[styles.inputLabel, { color: colors.text }]}>Old Password</Text>
+                  <View
+                    style={[
+                      styles.passwordInputRow,
+                      { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
+                    ]}
+                  >
+                    <TextInput
+                      style={[styles.passwordInputFlex, { color: colors.text }]}
+                      value={currentPass}
+                      onChangeText={setCurrentPass}
+                      secureTextEntry={!showCurrentPass}
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      returnKeyType="next"
+                      onSubmitEditing={() => tabNewPassRef.current?.focus()}
+                      blurOnSubmit={false}
+                      placeholder="Enter current password"
+                      placeholderTextColor={colors.textMuted}
+                      accessibilityLabel="Current password"
+                    />
+                    <TouchableOpacity
+                      style={styles.eyeToggleBtn}
+                      onPress={() => {
+                        triggerHaptic('light');
+                        setShowCurrentPass(!showCurrentPass);
+                      }}
+                      accessibilityRole="button"
+                      accessibilityLabel={
+                        showCurrentPass ? 'Hide current password' : 'Show current password'
+                      }
+                      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                     >
-                      APPLY & SYNC COVER PHOTO
-                    </Text>
-                  )}
-                </TouchableOpacity>
-              </View>
-            )}
+                      <Ionicons
+                        name={showCurrentPass ? 'eye-off-outline' : 'eye-outline'}
+                        size={18}
+                        color={colors.textMuted}
+                      />
+                    </TouchableOpacity>
+                  </View>
 
-            {activeTab === 'password' && (
-              <View style={{ paddingVertical: 10 }}>
-                <Text style={[styles.inputLabel, { color: colors.text }]}>Old Password</Text>
-                <View
-                  style={[
-                    styles.passwordInputRow,
-                    { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
-                  ]}
-                >
-                  <TextInput
-                    style={[styles.passwordInputFlex, { color: colors.text }]}
-                    value={currentPass}
-                    onChangeText={setCurrentPass}
-                    secureTextEntry={!showCurrentPass}
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    returnKeyType="next"
-                    onSubmitEditing={() => tabNewPassRef.current?.focus()}
-                    blurOnSubmit={false}
-                    placeholder="Enter current password"
-                    placeholderTextColor={colors.textMuted}
-                    accessibilityLabel="Current password"
-                  />
-                  <TouchableOpacity
-                    style={styles.eyeToggleBtn}
-                    onPress={() => {
-                      triggerHaptic('light');
-                      setShowCurrentPass(!showCurrentPass);
-                    }}
-                    accessibilityRole="button"
-                    accessibilityLabel={
-                      showCurrentPass ? 'Hide current password' : 'Show current password'
-                    }
-                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                  >
-                    <Ionicons
-                      name={showCurrentPass ? 'eye-off-outline' : 'eye-outline'}
-                      size={18}
-                      color={colors.textMuted}
-                    />
-                  </TouchableOpacity>
-                </View>
-
-                <Text style={[styles.inputLabel, { color: colors.text, marginTop: 12 }]}>
-                  New Password * (Min 12 Chars)
-                </Text>
-                <View
-                  style={[
-                    styles.passwordInputRow,
-                    {
-                      backgroundColor: colors.surfaceSubtle,
-                      borderColor:
-                        newPass.length > 0 && newPass.length < 12 ? colors.danger : colors.border,
-                    },
-                  ]}
-                >
-                  <TextInput
-                    ref={tabNewPassRef}
-                    style={[styles.passwordInputFlex, { color: colors.text }]}
-                    value={newPass}
-                    onChangeText={setNewPass}
-                    secureTextEntry={!showNewPass}
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    autoComplete="new-password"
-                    textContentType="newPassword"
-                    returnKeyType="next"
-                    onSubmitEditing={() => tabConfirmPassRef.current?.focus()}
-                    blurOnSubmit={false}
-                    placeholder="Enter new password (min 12 chars)"
-                    placeholderTextColor={colors.textMuted}
-                    accessibilityLabel="New password"
-                  />
-                  <TouchableOpacity
-                    style={styles.eyeToggleBtn}
-                    onPress={() => {
-                      triggerHaptic('light');
-                      setShowNewPass(!showNewPass);
-                    }}
-                    accessibilityRole="button"
-                    accessibilityLabel={showNewPass ? 'Hide new password' : 'Show new password'}
-                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                  >
-                    <Ionicons
-                      name={showNewPass ? 'eye-off-outline' : 'eye-outline'}
-                      size={18}
-                      color={colors.textMuted}
-                    />
-                  </TouchableOpacity>
-                </View>
-                {/* Official Password Hint from thrivingskill.com / WordPress */}
-                <View
-                  style={[
-                    styles.siteHintBox,
-                    { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
-                  ]}
-                >
-                  <Ionicons
-                    name="information-circle"
-                    size={16}
-                    color={colors.primary}
-                    style={{ marginTop: 1 }}
-                  />
-                  <Text style={[styles.siteHintText, { color: colors.textMuted }]}>
-                    <Text style={{ fontWeight: '700', color: colors.text }}>Hint: </Text>
-                    The password should be at least twelve characters long. To make it stronger, use
-                    upper and lower case letters, numbers, and symbols like ! " ? $ % ^ & ).
+                  <Text style={[styles.inputLabel, { color: colors.text, marginTop: 12 }]}>
+                    New Password * (Min 12 Chars)
                   </Text>
-                </View>
-
-                <Text style={[styles.inputLabel, { color: colors.text, marginTop: 12 }]}>
-                  Confirm New Password
-                </Text>
-                <View
-                  style={[
-                    styles.passwordInputRow,
-                    {
-                      backgroundColor: colors.surfaceSubtle,
-                      borderColor:
-                        confirmPass.length > 0 && confirmPass !== newPass
-                          ? colors.danger
-                          : colors.border,
-                    },
-                  ]}
-                >
-                  <TextInput
-                    ref={tabConfirmPassRef}
-                    style={[styles.passwordInputFlex, { color: colors.text }]}
-                    value={confirmPass}
-                    onChangeText={setConfirmPass}
-                    secureTextEntry={!showConfirmPass}
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    returnKeyType="done"
-                    placeholder="Confirm new password"
-                    placeholderTextColor={colors.textMuted}
-                    accessibilityLabel="Confirm new password"
-                  />
-                  <TouchableOpacity
-                    style={styles.eyeToggleBtn}
-                    onPress={() => {
-                      triggerHaptic('light');
-                      setShowConfirmPass(!showConfirmPass);
-                    }}
-                    accessibilityRole="button"
-                    accessibilityLabel={
-                      showConfirmPass ? 'Hide confirm password' : 'Show confirm password'
-                    }
-                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  <View
+                    style={[
+                      styles.passwordInputRow,
+                      {
+                        backgroundColor: colors.surfaceSubtle,
+                        borderColor:
+                          newPass.length > 0 && newPass.length < 12 ? colors.danger : colors.border,
+                      },
+                    ]}
+                  >
+                    <TextInput
+                      ref={tabNewPassRef}
+                      style={[styles.passwordInputFlex, { color: colors.text }]}
+                      value={newPass}
+                      onChangeText={setNewPass}
+                      secureTextEntry={!showNewPass}
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      autoComplete="new-password"
+                      textContentType="newPassword"
+                      returnKeyType="next"
+                      onSubmitEditing={() => tabConfirmPassRef.current?.focus()}
+                      blurOnSubmit={false}
+                      placeholder="Enter new password (min 12 chars)"
+                      placeholderTextColor={colors.textMuted}
+                      accessibilityLabel="New password"
+                    />
+                    <TouchableOpacity
+                      style={styles.eyeToggleBtn}
+                      onPress={() => {
+                        triggerHaptic('light');
+                        setShowNewPass(!showNewPass);
+                      }}
+                      accessibilityRole="button"
+                      accessibilityLabel={showNewPass ? 'Hide new password' : 'Show new password'}
+                      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                    >
+                      <Ionicons
+                        name={showNewPass ? 'eye-off-outline' : 'eye-outline'}
+                        size={18}
+                        color={colors.textMuted}
+                      />
+                    </TouchableOpacity>
+                  </View>
+                  {/* Official Password Hint from thrivingskill.com / WordPress */}
+                  <View
+                    style={[
+                      styles.siteHintBox,
+                      { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
+                    ]}
                   >
                     <Ionicons
-                      name={showConfirmPass ? 'eye-off-outline' : 'eye-outline'}
-                      size={18}
-                      color={colors.textMuted}
+                      name="information-circle"
+                      size={16}
+                      color={colors.primary}
+                      style={{ marginTop: 1 }}
                     />
+                    <Text style={[styles.siteHintText, { color: colors.textMuted }]}>
+                      <Text style={{ fontWeight: '700', color: colors.text }}>Hint: </Text>
+                      The password should be at least twelve characters long. To make it stronger,
+                      use upper and lower case letters, numbers, and symbols like ! " ? $ % ^ & ).
+                    </Text>
+                  </View>
+
+                  <Text style={[styles.inputLabel, { color: colors.text, marginTop: 12 }]}>
+                    Confirm New Password
+                  </Text>
+                  <View
+                    style={[
+                      styles.passwordInputRow,
+                      {
+                        backgroundColor: colors.surfaceSubtle,
+                        borderColor:
+                          confirmPass.length > 0 && confirmPass !== newPass
+                            ? colors.danger
+                            : colors.border,
+                      },
+                    ]}
+                  >
+                    <TextInput
+                      ref={tabConfirmPassRef}
+                      style={[styles.passwordInputFlex, { color: colors.text }]}
+                      value={confirmPass}
+                      onChangeText={setConfirmPass}
+                      secureTextEntry={!showConfirmPass}
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      returnKeyType="done"
+                      placeholder="Confirm new password"
+                      placeholderTextColor={colors.textMuted}
+                      accessibilityLabel="Confirm new password"
+                    />
+                    <TouchableOpacity
+                      style={styles.eyeToggleBtn}
+                      onPress={() => {
+                        triggerHaptic('light');
+                        setShowConfirmPass(!showConfirmPass);
+                      }}
+                      accessibilityRole="button"
+                      accessibilityLabel={
+                        showConfirmPass ? 'Hide confirm password' : 'Show confirm password'
+                      }
+                      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                    >
+                      <Ionicons
+                        name={showConfirmPass ? 'eye-off-outline' : 'eye-outline'}
+                        size={18}
+                        color={colors.textMuted}
+                      />
+                    </TouchableOpacity>
+                  </View>
+
+                  <TouchableOpacity
+                    style={[
+                      styles.saveChangesBtn,
+                      {
+                        backgroundColor: isDark ? colors.primary : '#102F53',
+                        marginTop: 18,
+                      },
+                    ]}
+                    onPress={handleChangePassword}
+                    disabled={isChangingPass}
+                    activeOpacity={0.88}
+                    accessibilityRole="button"
+                    accessibilityLabel="Save password changes"
+                  >
+                    {isChangingPass ? (
+                      <ActivityIndicator size="small" color={isDark ? '#0F172A' : '#FFFFFF'} />
+                    ) : (
+                      <Text
+                        style={[
+                          styles.saveChangesBtnText,
+                          { color: isDark ? '#0F172A' : '#FFFFFF' },
+                        ]}
+                      >
+                        SAVE CHANGES
+                      </Text>
+                    )}
                   </TouchableOpacity>
                 </View>
+              )}
 
-                <TouchableOpacity
-                  style={[
-                    styles.saveChangesBtn,
-                    {
-                      backgroundColor: isDark ? colors.primary : '#102F53',
-                      marginTop: 18,
-                    },
-                  ]}
-                  onPress={handleChangePassword}
-                  disabled={isChangingPass}
-                  activeOpacity={0.88}
-                  accessibilityRole="button"
-                  accessibilityLabel="Save password changes"
-                >
-                  {isChangingPass ? (
-                    <ActivityIndicator size="small" color={isDark ? '#0F172A' : '#FFFFFF'} />
-                  ) : (
-                    <Text
-                      style={[styles.saveChangesBtnText, { color: isDark ? '#0F172A' : '#FFFFFF' }]}
-                    >
-                      SAVE CHANGES
-                    </Text>
-                  )}
-                </TouchableOpacity>
-              </View>
-            )}
-
-            {activeTab === 'privacy' && (
-              <View style={{ paddingVertical: 12 }}>
-                <View style={[styles.privacyRow, { borderBottomColor: colors.borderSubtle }]}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.privacyLabel, { color: colors.text }]}>
-                      Public Profile
-                    </Text>
-                    <Text style={[styles.privacySub, { color: colors.textMuted }]}>
-                      Allow fellow professionals and instructors to view your achievements.
-                    </Text>
+              {activeTab === 'privacy' && (
+                <View style={{ paddingVertical: 12 }}>
+                  <View style={[styles.privacyRow, { borderBottomColor: colors.borderSubtle }]}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.privacyLabel, { color: colors.text }]}>
+                        Public Profile
+                      </Text>
+                      <Text style={[styles.privacySub, { color: colors.textMuted }]}>
+                        Allow fellow professionals and instructors to view your achievements.
+                      </Text>
+                    </View>
+                    <Switch
+                      value={privacyPublic}
+                      onValueChange={setPrivacyPublic}
+                      trackColor={{ false: '#CBD5E1', true: '#E34234' }}
+                      thumbColor="#FFFFFF"
+                      {...(Platform.OS === 'web' ? { activeThumbColor: '#FFFFFF' } : {})}
+                    />
                   </View>
-                  <Switch
-                    value={privacyPublic}
-                    onValueChange={setPrivacyPublic}
-                    trackColor={{ false: '#CBD5E1', true: '#E34234' }}
-                    thumbColor="#FFFFFF"
-                    {...(Platform.OS === 'web' ? { activeThumbColor: '#FFFFFF' } : {})}
-                  />
-                </View>
 
-                <View style={[styles.privacyRow, { borderBottomColor: colors.borderSubtle }]}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.privacyLabel, { color: colors.text }]}>
-                      Show Enrolled Courses
-                    </Text>
-                    <Text style={[styles.privacySub, { color: colors.textMuted }]}>
-                      Display course progress on your profile.
-                    </Text>
+                  <View style={[styles.privacyRow, { borderBottomColor: colors.borderSubtle }]}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.privacyLabel, { color: colors.text }]}>
+                        Show Enrolled Courses
+                      </Text>
+                      <Text style={[styles.privacySub, { color: colors.textMuted }]}>
+                        Display course progress on your profile.
+                      </Text>
+                    </View>
+                    <Switch
+                      value={privacyCourses}
+                      onValueChange={setPrivacyCourses}
+                      trackColor={{ false: '#CBD5E1', true: '#E34234' }}
+                      thumbColor="#FFFFFF"
+                      {...(Platform.OS === 'web' ? { activeThumbColor: '#FFFFFF' } : {})}
+                    />
                   </View>
-                  <Switch
-                    value={privacyCourses}
-                    onValueChange={setPrivacyCourses}
-                    trackColor={{ false: '#CBD5E1', true: '#E34234' }}
-                    thumbColor="#FFFFFF"
-                    {...(Platform.OS === 'web' ? { activeThumbColor: '#FFFFFF' } : {})}
-                  />
-                </View>
 
-                <View style={styles.privacyRow}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.privacyLabel, { color: colors.text }]}>
-                      Show Certificates
-                    </Text>
-                    <Text style={[styles.privacySub, { color: colors.textMuted }]}>
-                      Display verified digital certificates on your public portfolio.
-                    </Text>
+                  <View style={styles.privacyRow}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.privacyLabel, { color: colors.text }]}>
+                        Show Certificates
+                      </Text>
+                      <Text style={[styles.privacySub, { color: colors.textMuted }]}>
+                        Display verified digital certificates on your public portfolio.
+                      </Text>
+                    </View>
+                    <Switch
+                      value={privacyCertificates}
+                      onValueChange={setPrivacyCertificates}
+                      trackColor={{ false: '#CBD5E1', true: '#E34234' }}
+                      thumbColor="#FFFFFF"
+                      {...(Platform.OS === 'web' ? { activeThumbColor: '#FFFFFF' } : {})}
+                    />
                   </View>
-                  <Switch
-                    value={privacyCertificates}
-                    onValueChange={setPrivacyCertificates}
-                    trackColor={{ false: '#CBD5E1', true: '#E34234' }}
-                    thumbColor="#FFFFFF"
-                    {...(Platform.OS === 'web' ? { activeThumbColor: '#FFFFFF' } : {})}
-                  />
                 </View>
-              </View>
-            )}
-          </ScrollView>
-        </Animated.View>
-      </KeyboardAvoidingView>
+              )}
+            </ScrollView>
+          </Reanimated.View>
+        </KeyboardAvoidingView>
+      </GestureHandlerRootView>
     </Modal>
   );
 };

@@ -31,6 +31,8 @@ import {
 
 import { SpringPressable } from '../common/SpringPressable';
 
+import Reanimated from 'react-native-reanimated';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 interface SpacedRepetitionModalProps {
   visible: boolean;
   onClose: () => void;
@@ -147,7 +149,7 @@ export const SpacedRepetitionModal: React.FC<SpacedRepetitionModalProps> = ({
     setIsFlipped(false);
     setCurrentIndex((prev) => Math.max(0, prev - 1));
   };
-  const { panTranslateY, panHandlers, handleBackOrDismiss } = useBottomSheetDismiss({
+  const { sheetAnimatedStyle, panGesture, handleBackOrDismiss } = useBottomSheetDismiss({
     visible,
     onDismiss: onClose,
     canGoBack: canStepBackCard,
@@ -163,251 +165,256 @@ export const SpacedRepetitionModal: React.FC<SpacedRepetitionModalProps> = ({
         handleBackOrDismiss();
       }}
     >
-      <View style={styles.overlay}>
-        <BottomDrawerBackdrop onPress={onClose} accessibilityLabel="Close Flashcards" />
-        <Animated.View
-          style={[
-            styles.container,
-            {
-              backgroundColor: colors.surface,
-              borderColor: colors.border,
-              paddingBottom: Math.max(insets.bottom, 20),
-              transform: [{ translateY: panTranslateY }],
-            },
-          ]}
-        >
-          <BottomDrawerGrabHandle
-            panHandlers={panHandlers}
-            onPress={onClose}
-            accessibilityLabel="Swipe down or tap to close Flashcards"
-          />
-
-          {/* Header */}
-          <View style={[styles.header, { borderBottomColor: colors.border }]}>
-            <BottomDrawerLeftAction
-              canGoBack={canStepBackCard}
-              onBack={handleBackCard}
-              onMinimize={onClose}
-              backLabel="Previous flashcard"
-              minimizeLabel="Minimize flashcards"
-            />
-            <View style={{ flex: 1, minWidth: 0, marginHorizontal: 8 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <Ionicons
-                  name="layers-outline"
-                  size={18}
-                  color={colors.primary}
-                  style={{ marginRight: 6 }}
-                />
-                <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
-                  Spaced Repetition Recall
-                </Text>
-              </View>
-              <Text
-                style={[styles.headerSubtitle, { color: colors.textMuted }]}
-                numberOfLines={1}
-                ellipsizeMode="tail"
-              >
-                {course ? course.title : 'Active Recall & Memory Retention'}
-              </Text>
-            </View>
-            <TouchableOpacity
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <View style={styles.overlay}>
+          <BottomDrawerBackdrop onPress={onClose} accessibilityLabel="Close Flashcards" />
+          <Reanimated.View
+            style={[
+              styles.container,
+              {
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+                paddingBottom: Math.max(insets.bottom, 20),
+              },
+              ,
+              sheetAnimatedStyle,
+            ]}
+          >
+            <BottomDrawerGrabHandle
+              panGesture={panGesture}
               onPress={onClose}
-              style={[
-                styles.closeButton,
-                { backgroundColor: isDark ? colors.surfaceSubtle : '#F1F5F9' },
-              ]}
-              accessibilityRole="button"
-              accessibilityLabel="Close Flashcards"
-            >
-              <Ionicons name="close" size={20} color={colors.text} />
-            </TouchableOpacity>
-          </View>
+              accessibilityLabel="Swipe down or tap to close Flashcards"
+            />
 
-          {/* Body */}
-          {isLoading ? (
-            <View style={styles.centerContainer}>
-              <ActivityIndicator size="large" color={colors.primary} />
-              <Text style={[styles.loadingText, { color: colors.textMuted }]}>
-                Preparing personalized study deck...
-              </Text>
-            </View>
-          ) : isSessionComplete ? (
-            <View style={styles.centerContainer}>
-              <View
-                style={[
-                  styles.trophyCircle,
-                  { backgroundColor: isDark ? colors.surfaceSubtle : colors.accentLight },
-                ]}
-              >
-                <Ionicons name="trophy" size={48} color={colors.accent} />
+            {/* Header */}
+            <View style={[styles.header, { borderBottomColor: colors.border }]}>
+              <BottomDrawerLeftAction
+                canGoBack={canStepBackCard}
+                onBack={handleBackCard}
+                onMinimize={onClose}
+                backLabel="Previous flashcard"
+                minimizeLabel="Minimize flashcards"
+              />
+              <View style={{ flex: 1, minWidth: 0, marginHorizontal: 8 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                  <Ionicons
+                    name="layers-outline"
+                    size={18}
+                    color={colors.primary}
+                    style={{ marginRight: 6 }}
+                  />
+                  <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
+                    Spaced Repetition Recall
+                  </Text>
+                </View>
+                <Text
+                  style={[styles.headerSubtitle, { color: colors.textMuted }]}
+                  numberOfLines={1}
+                  ellipsizeMode="tail"
+                >
+                  {course ? course.title : 'Active Recall & Memory Retention'}
+                </Text>
               </View>
-              <Text style={[styles.completeTitle, { color: colors.text }]}>Session Complete!</Text>
-              <Text style={[styles.completeDesc, { color: colors.textMuted }]}>
-                You reviewed {reviewedCount} flashcards. SM-2 has dynamically scheduled their next
-                review intervals for optimal memory retention.
-              </Text>
-              <SpringPressable
-                style={[styles.finishBtn, { backgroundColor: colors.primary }]}
+              <TouchableOpacity
                 onPress={onClose}
+                style={[
+                  styles.closeButton,
+                  { backgroundColor: isDark ? colors.surfaceSubtle : '#F1F5F9' },
+                ]}
                 accessibilityRole="button"
-                accessibilityLabel="Finish Flashcard Session"
+                accessibilityLabel="Close Flashcards"
               >
-                <Text style={[styles.finishBtnText, { color: colors.onPrimary }]}>
-                  Done & Save Progress
-                </Text>
-              </SpringPressable>
+                <Ionicons name="close" size={20} color={colors.text} />
+              </TouchableOpacity>
             </View>
-          ) : cards.length === 0 ? (
-            <View style={styles.centerContainer}>
-              <Ionicons name="file-tray-outline" size={48} color={colors.textMuted} />
-              <Text style={[styles.completeTitle, { color: colors.text, marginTop: 12 }]}>
-                No Cards Due Right Now
-              </Text>
-              <Text style={[styles.completeDesc, { color: colors.textMuted }]}>
-                Great job! You are caught up with all your spaced repetition reviews.
-              </Text>
-            </View>
-          ) : (
-            <View style={styles.cardArea}>
-              {/* Progress Bar */}
-              <View style={styles.progressRow}>
-                <Text style={[styles.progressText, { color: colors.textMuted }]}>
-                  Card {currentIndex + 1} of {cards.length}
-                </Text>
-                <Text style={[styles.intervalText, { color: colors.textMuted }]}>
-                  Interval: {currentCard.interval} {currentCard.interval === 1 ? 'day' : 'days'}
+
+            {/* Body */}
+            {isLoading ? (
+              <View style={styles.centerContainer}>
+                <ActivityIndicator size="large" color={colors.primary} />
+                <Text style={[styles.loadingText, { color: colors.textMuted }]}>
+                  Preparing personalized study deck...
                 </Text>
               </View>
-              <View style={[styles.progressBarTrack, { backgroundColor: colors.surfaceSubtle }]}>
+            ) : isSessionComplete ? (
+              <View style={styles.centerContainer}>
                 <View
                   style={[
-                    styles.progressBarFill,
-                    { width: `${progressPct}%`, backgroundColor: colors.primary },
+                    styles.trophyCircle,
+                    { backgroundColor: isDark ? colors.surfaceSubtle : colors.accentLight },
                   ]}
-                />
-              </View>
-
-              {/* Flashcard Box */}
-              <TouchableOpacity
-                activeOpacity={0.92}
-                onPress={handleFlip}
-                style={[
-                  styles.flashcard,
-                  {
-                    backgroundColor: colors.surfaceCard,
-                    borderColor: isFlipped ? colors.primary : colors.border,
-                  },
-                ]}
-                accessibilityRole="button"
-                accessibilityLabel="Flip flashcard"
-              >
-                <View style={styles.cardHeaderRow}>
-                  <View
-                    style={[
-                      styles.sideBadge,
-                      { backgroundColor: isFlipped ? colors.primary : colors.surfaceSubtle },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.sideBadgeText,
-                        { color: isFlipped ? colors.onPrimary : colors.textMuted },
-                      ]}
-                    >
-                      {isFlipped ? 'ANSWER' : 'QUESTION'}
-                    </Text>
-                  </View>
-                  <Ionicons name="swap-horizontal-outline" size={18} color={colors.textMuted} />
-                </View>
-
-                <View style={styles.cardContent}>
-                  <Text style={[styles.cardText, { color: colors.text }]}>
-                    {isFlipped ? currentCard.answer : currentCard.question}
-                  </Text>
-                </View>
-
-                <Text style={[styles.flipPrompt, { color: colors.textMuted }]}>
-                  {isFlipped ? 'Tap to see question again' : 'Tap card to reveal answer'}
-                </Text>
-              </TouchableOpacity>
-
-              {/* Rating Buttons (Shown only when flipped) */}
-              {isFlipped ? (
-                <View style={styles.ratingContainer}>
-                  <Text style={[styles.ratingPrompt, { color: colors.textMuted }]}>
-                    How easily did you remember?
-                  </Text>
-                  <View style={styles.ratingRow}>
-                    <TouchableOpacity
-                      style={[
-                        styles.rateBtn,
-                        { backgroundColor: '#FEE2E2', borderColor: '#EF4444' },
-                      ]}
-                      onPress={() => handleRate('again')}
-                      accessibilityRole="button"
-                      accessibilityLabel="Rate Again, review in 1 day"
-                    >
-                      <Text style={[styles.rateBtnLabel, { color: '#B91C1C' }]}>Again</Text>
-                      <Text style={[styles.rateBtnInterval, { color: '#B91C1C' }]}>1d</Text>
-                    </TouchableOpacity>
-
-                    <TouchableOpacity
-                      style={[
-                        styles.rateBtn,
-                        { backgroundColor: '#FEF3C7', borderColor: '#F59E0B' },
-                      ]}
-                      onPress={() => handleRate('hard')}
-                      accessibilityRole="button"
-                      accessibilityLabel="Rate Hard, review in 3 days"
-                    >
-                      <Text style={[styles.rateBtnLabel, { color: '#B45309' }]}>Hard</Text>
-                      <Text style={[styles.rateBtnInterval, { color: '#B45309' }]}>3d</Text>
-                    </TouchableOpacity>
-
-                    <TouchableOpacity
-                      style={[
-                        styles.rateBtn,
-                        { backgroundColor: '#D1FAE5', borderColor: '#10B981' },
-                      ]}
-                      onPress={() => handleRate('good')}
-                      accessibilityRole="button"
-                      accessibilityLabel="Rate Good, normal interval"
-                    >
-                      <Text style={[styles.rateBtnLabel, { color: '#047857' }]}>Good</Text>
-                      <Text style={[styles.rateBtnInterval, { color: '#047857' }]}>6d</Text>
-                    </TouchableOpacity>
-
-                    <TouchableOpacity
-                      style={[
-                        styles.rateBtn,
-                        { backgroundColor: '#DBEAFE', borderColor: '#3B82F6' },
-                      ]}
-                      onPress={() => handleRate('easy')}
-                      accessibilityRole="button"
-                      accessibilityLabel="Rate Easy, longer interval"
-                    >
-                      <Text style={[styles.rateBtnLabel, { color: '#1D4ED8' }]}>Easy</Text>
-                      <Text style={[styles.rateBtnInterval, { color: '#1D4ED8' }]}>14d</Text>
-                    </TouchableOpacity>
-                  </View>
-                </View>
-              ) : (
-                <SpringPressable
-                  style={[styles.revealBtn, { backgroundColor: colors.primary }]}
-                  onPress={handleFlip}
-                  accessibilityRole="button"
-                  accessibilityLabel="Reveal answer"
                 >
-                  <Text style={[styles.revealBtnText, { color: colors.onPrimary }]}>
-                    Show Answer
+                  <Ionicons name="trophy" size={48} color={colors.accent} />
+                </View>
+                <Text style={[styles.completeTitle, { color: colors.text }]}>
+                  Session Complete!
+                </Text>
+                <Text style={[styles.completeDesc, { color: colors.textMuted }]}>
+                  You reviewed {reviewedCount} flashcards. SM-2 has dynamically scheduled their next
+                  review intervals for optimal memory retention.
+                </Text>
+                <SpringPressable
+                  style={[styles.finishBtn, { backgroundColor: colors.primary }]}
+                  onPress={onClose}
+                  accessibilityRole="button"
+                  accessibilityLabel="Finish Flashcard Session"
+                >
+                  <Text style={[styles.finishBtnText, { color: colors.onPrimary }]}>
+                    Done & Save Progress
                   </Text>
                 </SpringPressable>
-              )}
-            </View>
-          )}
-        </Animated.View>
-      </View>
+              </View>
+            ) : cards.length === 0 ? (
+              <View style={styles.centerContainer}>
+                <Ionicons name="file-tray-outline" size={48} color={colors.textMuted} />
+                <Text style={[styles.completeTitle, { color: colors.text, marginTop: 12 }]}>
+                  No Cards Due Right Now
+                </Text>
+                <Text style={[styles.completeDesc, { color: colors.textMuted }]}>
+                  Great job! You are caught up with all your spaced repetition reviews.
+                </Text>
+              </View>
+            ) : (
+              <View style={styles.cardArea}>
+                {/* Progress Bar */}
+                <View style={styles.progressRow}>
+                  <Text style={[styles.progressText, { color: colors.textMuted }]}>
+                    Card {currentIndex + 1} of {cards.length}
+                  </Text>
+                  <Text style={[styles.intervalText, { color: colors.textMuted }]}>
+                    Interval: {currentCard.interval} {currentCard.interval === 1 ? 'day' : 'days'}
+                  </Text>
+                </View>
+                <View style={[styles.progressBarTrack, { backgroundColor: colors.surfaceSubtle }]}>
+                  <View
+                    style={[
+                      styles.progressBarFill,
+                      { width: `${progressPct}%`, backgroundColor: colors.primary },
+                    ]}
+                  />
+                </View>
+
+                {/* Flashcard Box */}
+                <TouchableOpacity
+                  activeOpacity={0.92}
+                  onPress={handleFlip}
+                  style={[
+                    styles.flashcard,
+                    {
+                      backgroundColor: colors.surfaceCard,
+                      borderColor: isFlipped ? colors.primary : colors.border,
+                    },
+                  ]}
+                  accessibilityRole="button"
+                  accessibilityLabel="Flip flashcard"
+                >
+                  <View style={styles.cardHeaderRow}>
+                    <View
+                      style={[
+                        styles.sideBadge,
+                        { backgroundColor: isFlipped ? colors.primary : colors.surfaceSubtle },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.sideBadgeText,
+                          { color: isFlipped ? colors.onPrimary : colors.textMuted },
+                        ]}
+                      >
+                        {isFlipped ? 'ANSWER' : 'QUESTION'}
+                      </Text>
+                    </View>
+                    <Ionicons name="swap-horizontal-outline" size={18} color={colors.textMuted} />
+                  </View>
+
+                  <View style={styles.cardContent}>
+                    <Text style={[styles.cardText, { color: colors.text }]}>
+                      {isFlipped ? currentCard.answer : currentCard.question}
+                    </Text>
+                  </View>
+
+                  <Text style={[styles.flipPrompt, { color: colors.textMuted }]}>
+                    {isFlipped ? 'Tap to see question again' : 'Tap card to reveal answer'}
+                  </Text>
+                </TouchableOpacity>
+
+                {/* Rating Buttons (Shown only when flipped) */}
+                {isFlipped ? (
+                  <View style={styles.ratingContainer}>
+                    <Text style={[styles.ratingPrompt, { color: colors.textMuted }]}>
+                      How easily did you remember?
+                    </Text>
+                    <View style={styles.ratingRow}>
+                      <TouchableOpacity
+                        style={[
+                          styles.rateBtn,
+                          { backgroundColor: '#FEE2E2', borderColor: '#EF4444' },
+                        ]}
+                        onPress={() => handleRate('again')}
+                        accessibilityRole="button"
+                        accessibilityLabel="Rate Again, review in 1 day"
+                      >
+                        <Text style={[styles.rateBtnLabel, { color: '#B91C1C' }]}>Again</Text>
+                        <Text style={[styles.rateBtnInterval, { color: '#B91C1C' }]}>1d</Text>
+                      </TouchableOpacity>
+
+                      <TouchableOpacity
+                        style={[
+                          styles.rateBtn,
+                          { backgroundColor: '#FEF3C7', borderColor: '#F59E0B' },
+                        ]}
+                        onPress={() => handleRate('hard')}
+                        accessibilityRole="button"
+                        accessibilityLabel="Rate Hard, review in 3 days"
+                      >
+                        <Text style={[styles.rateBtnLabel, { color: '#B45309' }]}>Hard</Text>
+                        <Text style={[styles.rateBtnInterval, { color: '#B45309' }]}>3d</Text>
+                      </TouchableOpacity>
+
+                      <TouchableOpacity
+                        style={[
+                          styles.rateBtn,
+                          { backgroundColor: '#D1FAE5', borderColor: '#10B981' },
+                        ]}
+                        onPress={() => handleRate('good')}
+                        accessibilityRole="button"
+                        accessibilityLabel="Rate Good, normal interval"
+                      >
+                        <Text style={[styles.rateBtnLabel, { color: '#047857' }]}>Good</Text>
+                        <Text style={[styles.rateBtnInterval, { color: '#047857' }]}>6d</Text>
+                      </TouchableOpacity>
+
+                      <TouchableOpacity
+                        style={[
+                          styles.rateBtn,
+                          { backgroundColor: '#DBEAFE', borderColor: '#3B82F6' },
+                        ]}
+                        onPress={() => handleRate('easy')}
+                        accessibilityRole="button"
+                        accessibilityLabel="Rate Easy, longer interval"
+                      >
+                        <Text style={[styles.rateBtnLabel, { color: '#1D4ED8' }]}>Easy</Text>
+                        <Text style={[styles.rateBtnInterval, { color: '#1D4ED8' }]}>14d</Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                ) : (
+                  <SpringPressable
+                    style={[styles.revealBtn, { backgroundColor: colors.primary }]}
+                    onPress={handleFlip}
+                    accessibilityRole="button"
+                    accessibilityLabel="Reveal answer"
+                  >
+                    <Text style={[styles.revealBtnText, { color: colors.onPrimary }]}>
+                      Show Answer
+                    </Text>
+                  </SpringPressable>
+                )}
+              </View>
+            )}
+          </Reanimated.View>
+        </View>
+      </GestureHandlerRootView>
     </Modal>
   );
 };

@@ -27,6 +27,8 @@ import {
 
 import { SpringPressable } from '../common/SpringPressable';
 
+import Reanimated from 'react-native-reanimated';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 interface OfflineStudyDeckModalProps {
   visible: boolean;
   onClose: () => void;
@@ -86,7 +88,7 @@ export const OfflineStudyDeckModal: React.FC<OfflineStudyDeckModalProps> = ({
     } catch {}
   };
 
-  const { panTranslateY, panHandlers, handleBackOrDismiss } = useBottomSheetDismiss({
+  const { sheetAnimatedStyle, panGesture, handleBackOrDismiss } = useBottomSheetDismiss({
     visible,
     onDismiss: onClose,
     canGoBack: Boolean(selectedLesson),
@@ -102,263 +104,271 @@ export const OfflineStudyDeckModal: React.FC<OfflineStudyDeckModalProps> = ({
         handleBackOrDismiss();
       }}
     >
-      <View style={styles.overlay}>
-        <BottomDrawerBackdrop onPress={onClose} accessibilityLabel="Close Offline Study Deck" />
-        <Animated.View
-          style={[
-            styles.container,
-            {
-              backgroundColor: colors.surface,
-              borderColor: colors.border,
-              paddingBottom: Math.max(insets.bottom, 20),
-              transform: [{ translateY: panTranslateY }],
-            },
-          ]}
-        >
-          <BottomDrawerGrabHandle
-            panHandlers={panHandlers}
-            onPress={onClose}
-            accessibilityLabel="Swipe down or tap to close Offline Study Deck"
-          />
-
-          {/* Header */}
-          <View style={[styles.header, { borderBottomColor: colors.border }]}>
-            <BottomDrawerLeftAction
-              canGoBack={Boolean(selectedLesson)}
-              onBack={() => setSelectedLesson(null)}
-              onMinimize={onClose}
-              backLabel="Back to offline courses list"
-              minimizeLabel="Minimize Offline Study Deck"
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <View style={styles.overlay}>
+          <BottomDrawerBackdrop onPress={onClose} accessibilityLabel="Close Offline Study Deck" />
+          <Reanimated.View
+            style={[
+              styles.container,
+              {
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+                paddingBottom: Math.max(insets.bottom, 20),
+              },
+              ,
+              sheetAnimatedStyle,
+            ]}
+          >
+            <BottomDrawerGrabHandle
+              panGesture={panGesture}
+              onPress={onClose}
+              accessibilityLabel="Swipe down or tap to close Offline Study Deck"
             />
 
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
-                {selectedLesson ? selectedLesson.title : 'Offline Study Deck'}
-              </Text>
-              <Text style={[styles.headerSubtitle, { color: colors.textMuted }]} numberOfLines={1}>
-                {selectedLesson
-                  ? selectedLesson.duration
-                    ? `${selectedLesson.courseTitle || 'Course Lesson'} • ${selectedLesson.duration}`
-                    : selectedLesson.courseTitle || 'Course Lesson'
-                  : 'Offline lecture notes & study guides (videos stream online)'}
-              </Text>
-            </View>
+            {/* Header */}
+            <View style={[styles.header, { borderBottomColor: colors.border }]}>
+              <BottomDrawerLeftAction
+                canGoBack={Boolean(selectedLesson)}
+                onBack={() => setSelectedLesson(null)}
+                onMinimize={onClose}
+                backLabel="Back to offline courses list"
+                minimizeLabel="Minimize Offline Study Deck"
+              />
 
-            <TouchableOpacity
-              onPress={onClose}
-              style={[
-                styles.closeButton,
-                { backgroundColor: isDark ? colors.surfaceSubtle : '#F1F5F9' },
-              ]}
-              accessibilityRole="button"
-              accessibilityLabel="Close Offline Study Deck"
-            >
-              <Ionicons name="close" size={20} color={colors.text} />
-            </TouchableOpacity>
-          </View>
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
+                  {selectedLesson ? selectedLesson.title : 'Offline Study Deck'}
+                </Text>
+                <Text
+                  style={[styles.headerSubtitle, { color: colors.textMuted }]}
+                  numberOfLines={1}
+                >
+                  {selectedLesson
+                    ? selectedLesson.duration
+                      ? `${selectedLesson.courseTitle || 'Course Lesson'} • ${selectedLesson.duration}`
+                      : selectedLesson.courseTitle || 'Course Lesson'
+                    : 'Offline lecture notes & study guides (videos stream online)'}
+                </Text>
+              </View>
 
-          {/* Content */}
-          {isLoading ? (
-            <View style={styles.centerContainer}>
-              <ActivityIndicator size="large" color={colors.primary} />
-              <Text style={[styles.emptySubtext, { color: colors.textMuted, marginTop: 12 }]}>
-                Loading offline study deck...
-              </Text>
-            </View>
-          ) : selectedLesson ? (
-            /* Selected Lesson Detail Reader View */
-            <ScrollView
-              showsVerticalScrollIndicator={false}
-              contentContainerStyle={styles.readerContent}
-            >
-              <View
+              <TouchableOpacity
+                onPress={onClose}
                 style={[
-                  styles.readerCard,
-                  { backgroundColor: colors.surfaceCard, borderColor: colors.border },
+                  styles.closeButton,
+                  { backgroundColor: isDark ? colors.surfaceSubtle : '#F1F5F9' },
                 ]}
+                accessibilityRole="button"
+                accessibilityLabel="Close Offline Study Deck"
               >
-                <View style={styles.badgeRow}>
-                  <View
-                    style={[
-                      styles.downloadBadge,
-                      { backgroundColor: isDark ? '#064E3B' : '#D1FAE5' },
-                    ]}
-                  >
-                    <Ionicons name="checkmark-circle" size={14} color="#10B981" />
-                    <Text style={[styles.downloadBadgeText, { color: '#047857' }]}>
-                      Saved on Device
+                <Ionicons name="close" size={20} color={colors.text} />
+              </TouchableOpacity>
+            </View>
+
+            {/* Content */}
+            {isLoading ? (
+              <View style={styles.centerContainer}>
+                <ActivityIndicator size="large" color={colors.primary} />
+                <Text style={[styles.emptySubtext, { color: colors.textMuted, marginTop: 12 }]}>
+                  Loading offline study deck...
+                </Text>
+              </View>
+            ) : selectedLesson ? (
+              /* Selected Lesson Detail Reader View */
+              <ScrollView
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={styles.readerContent}
+              >
+                <View
+                  style={[
+                    styles.readerCard,
+                    { backgroundColor: colors.surfaceCard, borderColor: colors.border },
+                  ]}
+                >
+                  <View style={styles.badgeRow}>
+                    <View
+                      style={[
+                        styles.downloadBadge,
+                        { backgroundColor: isDark ? '#064E3B' : '#D1FAE5' },
+                      ]}
+                    >
+                      <Ionicons name="checkmark-circle" size={14} color="#10B981" />
+                      <Text style={[styles.downloadBadgeText, { color: '#047857' }]}>
+                        Saved on Device
+                      </Text>
+                    </View>
+                    <Text style={[styles.durationText, { color: colors.textMuted }]}>
+                      {selectedLesson.duration}
                     </Text>
                   </View>
-                  <Text style={[styles.durationText, { color: colors.textMuted }]}>
-                    {selectedLesson.duration}
+
+                  <Text style={[styles.readerTitle, { color: colors.text }]}>
+                    {selectedLesson.title}
+                  </Text>
+                  <Text style={[styles.readerSummary, { color: colors.textMuted }]}>
+                    {selectedLesson.summary}
+                  </Text>
+
+                  {/* Key Takeaways */}
+                  {selectedLesson.takeaways && selectedLesson.takeaways.length > 0 && (
+                    <View
+                      style={[styles.takeawaySection, { backgroundColor: colors.surfaceSubtle }]}
+                    >
+                      <Text style={[styles.takeawayHeader, { color: colors.primary }]}>
+                        Key Concepts & Takeaways
+                      </Text>
+                      {selectedLesson.takeaways.map((point, idx) => (
+                        <View key={idx} style={styles.takeawayRow}>
+                          <Ionicons
+                            name="checkmark-circle-outline"
+                            size={16}
+                            color={colors.primary}
+                            style={{ marginTop: 2 }}
+                          />
+                          <Text style={[styles.takeawayText, { color: colors.text }]}>{point}</Text>
+                        </View>
+                      ))}
+                    </View>
+                  )}
+
+                  {/* Main Content Body */}
+                  <Text style={[styles.bodyHeader, { color: colors.text }]}>Study Guide</Text>
+                  <Text style={[styles.bodyText, { color: colors.text }]}>
+                    {selectedLesson.content}
                   </Text>
                 </View>
 
-                <Text style={[styles.readerTitle, { color: colors.text }]}>
-                  {selectedLesson.title}
-                </Text>
-                <Text style={[styles.readerSummary, { color: colors.textMuted }]}>
-                  {selectedLesson.summary}
-                </Text>
-
-                {/* Key Takeaways */}
-                {selectedLesson.takeaways && selectedLesson.takeaways.length > 0 && (
-                  <View style={[styles.takeawaySection, { backgroundColor: colors.surfaceSubtle }]}>
-                    <Text style={[styles.takeawayHeader, { color: colors.primary }]}>
-                      Key Concepts & Takeaways
-                    </Text>
-                    {selectedLesson.takeaways.map((point, idx) => (
-                      <View key={idx} style={styles.takeawayRow}>
-                        <Ionicons
-                          name="checkmark-circle-outline"
-                          size={16}
-                          color={colors.primary}
-                          style={{ marginTop: 2 }}
-                        />
-                        <Text style={[styles.takeawayText, { color: colors.text }]}>{point}</Text>
-                      </View>
-                    ))}
-                  </View>
-                )}
-
-                {/* Main Content Body */}
-                <Text style={[styles.bodyHeader, { color: colors.text }]}>Study Guide</Text>
-                <Text style={[styles.bodyText, { color: colors.text }]}>
-                  {selectedLesson.content}
-                </Text>
-              </View>
-
-              {/* Action Buttons */}
-              <View style={styles.actionRow}>
-                {onOpenLessonInPlayer && (
-                  <SpringPressable
-                    style={[styles.playerBtn, { backgroundColor: colors.primary }]}
-                    onPress={() => {
-                      onOpenLessonInPlayer(selectedLesson.courseId, selectedLesson.lessonId);
-                      onClose();
-                    }}
-                    accessibilityRole="button"
-                    accessibilityLabel="Open in Lesson Player"
-                  >
-                    <Ionicons name="play" size={18} color={colors.onPrimary} />
-                    <Text style={[styles.btnText, { color: colors.onPrimary }]}>
-                      Open in Player
-                    </Text>
-                  </SpringPressable>
-                )}
-
-                <TouchableOpacity
-                  style={[
-                    styles.outlineBtn,
-                    { borderColor: colors.border, backgroundColor: colors.surfaceCard },
-                  ]}
-                  onPress={() => handleShareSummary(selectedLesson)}
-                  accessibilityRole="button"
-                  accessibilityLabel="Share Lesson Summary"
-                >
-                  <Ionicons name="share-outline" size={18} color={colors.text} />
-                  <Text style={[styles.btnText, { color: colors.text }]}>Share Notes</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={[styles.deleteBtn, { backgroundColor: isDark ? '#7F1D1D' : '#FEE2E2' }]}
-                  onPress={() => handleDeleteLesson(selectedLesson.lessonId)}
-                  accessibilityRole="button"
-                  accessibilityLabel="Remove Saved Study Guide"
-                >
-                  <Ionicons name="trash-outline" size={18} color="#DC2626" />
-                </TouchableOpacity>
-              </View>
-            </ScrollView>
-          ) : groupedCourses.length === 0 ? (
-            /* Empty State */
-            <View style={styles.centerContainer}>
-              <View style={[styles.emptyIconCircle, { backgroundColor: colors.surfaceSubtle }]}>
-                <Ionicons name="book-outline" size={44} color={colors.primary} />
-              </View>
-              <Text style={[styles.emptyTitle, { color: colors.text }]}>
-                No Saved Study Notes Yet
-              </Text>
-              <Text style={[styles.emptySubtext, { color: colors.textMuted }]}>
-                Open any lecture's Notes tab and tap "Save Study Guide" to read summaries and notes
-                offline. Course videos stream online only.
-              </Text>
-            </View>
-          ) : (
-            /* Grouped Course Lessons List */
-            <ScrollView
-              showsVerticalScrollIndicator={false}
-              contentContainerStyle={styles.listContent}
-            >
-              {groupedCourses.map((group) => (
-                <View key={group.courseId} style={styles.courseGroup}>
-                  <View style={styles.courseGroupHeader}>
-                    <Ionicons name="book-outline" size={18} color={colors.primary} />
-                    <Text
-                      style={[styles.courseGroupTitle, { color: colors.text }]}
-                      numberOfLines={1}
+                {/* Action Buttons */}
+                <View style={styles.actionRow}>
+                  {onOpenLessonInPlayer && (
+                    <SpringPressable
+                      style={[styles.playerBtn, { backgroundColor: colors.primary }]}
+                      onPress={() => {
+                        onOpenLessonInPlayer(selectedLesson.courseId, selectedLesson.lessonId);
+                        onClose();
+                      }}
+                      accessibilityRole="button"
+                      accessibilityLabel="Open in Lesson Player"
                     >
-                      {group.courseTitle}
-                    </Text>
-                    <Text style={[styles.courseLessonCount, { color: colors.textMuted }]}>
-                      {group.lessons.length} {group.lessons.length === 1 ? 'lesson' : 'lessons'}
-                    </Text>
-                  </View>
+                      <Ionicons name="play" size={18} color={colors.onPrimary} />
+                      <Text style={[styles.btnText, { color: colors.onPrimary }]}>
+                        Open in Player
+                      </Text>
+                    </SpringPressable>
+                  )}
 
-                  <View
+                  <TouchableOpacity
                     style={[
-                      styles.lessonListCard,
-                      { backgroundColor: colors.surfaceCard, borderColor: colors.border },
+                      styles.outlineBtn,
+                      { borderColor: colors.border, backgroundColor: colors.surfaceCard },
                     ]}
+                    onPress={() => handleShareSummary(selectedLesson)}
+                    accessibilityRole="button"
+                    accessibilityLabel="Share Lesson Summary"
                   >
-                    {group.lessons.map((item, index) => (
-                      <TouchableOpacity
-                        key={item.lessonId}
-                        style={[
-                          styles.lessonRow,
-                          index < group.lessons.length - 1 && {
-                            borderBottomColor: colors.borderSubtle,
-                            borderBottomWidth: 1,
-                          },
-                        ]}
-                        onPress={() => {
-                          triggerHaptic('light');
-                          setSelectedLesson(item);
-                        }}
-                        accessibilityRole="button"
-                        accessibilityLabel={`Read offline lesson ${item.title}`}
-                      >
-                        <View
-                          style={[
-                            styles.lessonNumberCircle,
-                            { backgroundColor: colors.surfaceSubtle },
-                          ]}
-                        >
-                          <Text style={[styles.lessonNumber, { color: colors.text }]}>
-                            {index + 1}
-                          </Text>
-                        </View>
-                        <View style={{ flex: 1, marginHorizontal: 10 }}>
-                          <Text
-                            style={[styles.lessonRowTitle, { color: colors.text }]}
-                            numberOfLines={1}
-                          >
-                            {item.title}
-                          </Text>
-                          <Text style={[styles.lessonRowDuration, { color: colors.textMuted }]}>
-                            {item.duration}
-                          </Text>
-                        </View>
-                        <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
-                      </TouchableOpacity>
-                    ))}
-                  </View>
+                    <Ionicons name="share-outline" size={18} color={colors.text} />
+                    <Text style={[styles.btnText, { color: colors.text }]}>Share Notes</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={[styles.deleteBtn, { backgroundColor: isDark ? '#7F1D1D' : '#FEE2E2' }]}
+                    onPress={() => handleDeleteLesson(selectedLesson.lessonId)}
+                    accessibilityRole="button"
+                    accessibilityLabel="Remove Saved Study Guide"
+                  >
+                    <Ionicons name="trash-outline" size={18} color="#DC2626" />
+                  </TouchableOpacity>
                 </View>
-              ))}
-            </ScrollView>
-          )}
-        </Animated.View>
-      </View>
+              </ScrollView>
+            ) : groupedCourses.length === 0 ? (
+              /* Empty State */
+              <View style={styles.centerContainer}>
+                <View style={[styles.emptyIconCircle, { backgroundColor: colors.surfaceSubtle }]}>
+                  <Ionicons name="book-outline" size={44} color={colors.primary} />
+                </View>
+                <Text style={[styles.emptyTitle, { color: colors.text }]}>
+                  No Saved Study Notes Yet
+                </Text>
+                <Text style={[styles.emptySubtext, { color: colors.textMuted }]}>
+                  Open any lecture's Notes tab and tap "Save Study Guide" to read summaries and
+                  notes offline. Course videos stream online only.
+                </Text>
+              </View>
+            ) : (
+              /* Grouped Course Lessons List */
+              <ScrollView
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={styles.listContent}
+              >
+                {groupedCourses.map((group) => (
+                  <View key={group.courseId} style={styles.courseGroup}>
+                    <View style={styles.courseGroupHeader}>
+                      <Ionicons name="book-outline" size={18} color={colors.primary} />
+                      <Text
+                        style={[styles.courseGroupTitle, { color: colors.text }]}
+                        numberOfLines={1}
+                      >
+                        {group.courseTitle}
+                      </Text>
+                      <Text style={[styles.courseLessonCount, { color: colors.textMuted }]}>
+                        {group.lessons.length} {group.lessons.length === 1 ? 'lesson' : 'lessons'}
+                      </Text>
+                    </View>
+
+                    <View
+                      style={[
+                        styles.lessonListCard,
+                        { backgroundColor: colors.surfaceCard, borderColor: colors.border },
+                      ]}
+                    >
+                      {group.lessons.map((item, index) => (
+                        <TouchableOpacity
+                          key={item.lessonId}
+                          style={[
+                            styles.lessonRow,
+                            index < group.lessons.length - 1 && {
+                              borderBottomColor: colors.borderSubtle,
+                              borderBottomWidth: 1,
+                            },
+                          ]}
+                          onPress={() => {
+                            triggerHaptic('light');
+                            setSelectedLesson(item);
+                          }}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Read offline lesson ${item.title}`}
+                        >
+                          <View
+                            style={[
+                              styles.lessonNumberCircle,
+                              { backgroundColor: colors.surfaceSubtle },
+                            ]}
+                          >
+                            <Text style={[styles.lessonNumber, { color: colors.text }]}>
+                              {index + 1}
+                            </Text>
+                          </View>
+                          <View style={{ flex: 1, marginHorizontal: 10 }}>
+                            <Text
+                              style={[styles.lessonRowTitle, { color: colors.text }]}
+                              numberOfLines={1}
+                            >
+                              {item.title}
+                            </Text>
+                            <Text style={[styles.lessonRowDuration, { color: colors.textMuted }]}>
+                              {item.duration}
+                            </Text>
+                          </View>
+                          <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
+                        </TouchableOpacity>
+                      ))}
+                    </View>
+                  </View>
+                ))}
+              </ScrollView>
+            )}
+          </Reanimated.View>
+        </View>
+      </GestureHandlerRootView>
     </Modal>
   );
 };

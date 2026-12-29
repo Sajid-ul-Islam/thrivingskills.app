@@ -43,6 +43,8 @@ import { BottomDrawerGrabHandle } from '../common/BottomDrawerControls';
 
 import { SpringPressable } from '../common/SpringPressable';
 
+import Reanimated from 'react-native-reanimated';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 export { CHECKOUT_AUTOFILL_KEY, MAX_SYNC_ATTEMPTS, RETRY_DELAYS_MS };
 
 export interface PaymentModalProps {
@@ -69,7 +71,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   const { isTablet } = useResponsive();
 
   const p = usePaymentCheckout({ visible, course, onClose, onSuccess });
-  const { panTranslateY, panHandlers } = useBottomSheetDismiss({
+  const { sheetAnimatedStyle, panGesture } = useBottomSheetDismiss({
     visible,
     onDismiss: p.checkoutWebUrl ? p.handleBackOrExitCheckout : onClose,
   });
@@ -137,160 +139,173 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
         statusBarTranslucent
         onRequestClose={p.handleBackOrExitCheckout}
       >
-        <StatusBar style="light" />
-        <View style={styles.drawerBackdrop}>
-          <TouchableOpacity
-            style={styles.drawerBackdropDismiss}
-            activeOpacity={1}
-            onPress={p.handleBackOrExitCheckout}
-            accessibilityRole="button"
-            accessibilityLabel="Dismiss checkout sheet"
-          />
-          <Animated.View
-            style={[
-              styles.drawerSheet,
-              {
-                backgroundColor: isDark ? '#0F172A' : '#FFFFFF',
-                height: isTablet ? '88%' : '92%',
-                borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.08)',
-                transform: [{ translateY: panTranslateY }],
-              },
-            ]}
-          >
-            <BottomDrawerGrabHandle
-              panHandlers={panHandlers}
+        <GestureHandlerRootView style={{ flex: 1 }}>
+          <StatusBar style="light" />
+          <View style={styles.drawerBackdrop}>
+            <TouchableOpacity
+              style={styles.drawerBackdropDismiss}
+              activeOpacity={1}
               onPress={p.handleBackOrExitCheckout}
-              accessibilityLabel="Swipe down or tap to go back or minimize checkout"
+              accessibilityRole="button"
+              accessibilityLabel="Dismiss checkout sheet"
             />
-            <View
+            <Reanimated.View
               style={[
-                styles.drawerHeader,
-                { borderBottomColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#F1F5F9' },
+                styles.drawerSheet,
+                {
+                  backgroundColor: isDark ? '#0F172A' : '#FFFFFF',
+                  height: isTablet ? '88%' : '92%',
+                  borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.08)',
+                },
+                ,
+                sheetAnimatedStyle,
               ]}
             >
-              <TouchableOpacity
-                style={[styles.drawerCloseBtn, { backgroundColor: isDark ? '#1E293B' : '#F1F5F9' }]}
-                onPress={() => {
-                  if (p.canGoBack) {
-                    p.handleBackOrExitCheckout();
-                  } else {
-                    triggerHaptic('light');
-                    onClose();
-                  }
-                }}
-                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                accessibilityRole="button"
-                accessibilityLabel={p.canGoBack ? 'Go back' : 'Cancel checkout'}
+              <BottomDrawerGrabHandle
+                panGesture={panGesture}
+                onPress={p.handleBackOrExitCheckout}
+                accessibilityLabel="Swipe down or tap to go back or minimize checkout"
+              />
+              <View
+                style={[
+                  styles.drawerHeader,
+                  { borderBottomColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#F1F5F9' },
+                ]}
               >
-                <Ionicons
-                  name={p.canGoBack ? 'arrow-back' : 'close'}
-                  size={18}
-                  color={colors.text}
-                />
-              </TouchableOpacity>
-              <View style={styles.drawerTitleCenter}>
-                <Text style={[styles.drawerTitleText, { color: colors.text }]} numberOfLines={1}>
-                  {p.isBangla ? 'নিরাপদ চেকআউট' : 'Complete Payment'}
-                </Text>
-                <View style={styles.drawerSecurityTag}>
-                  <Ionicons name="shield-checkmark" size={11} color="#10B981" />
-                  <Text style={styles.drawerSecurityTagText}>
-                    {p.isBangla ? 'SSL সুরক্ষিত গেটওয়ে' : 'Secure SSL Gateway'}
-                  </Text>
-                </View>
-              </View>
-              <TouchableOpacity
-                style={[styles.drawerCloseBtn, { backgroundColor: isDark ? '#1E293B' : '#F1F5F9' }]}
-                onPress={() => p.webViewRef.current?.reload()}
-                accessibilityRole="button"
-                accessibilityLabel="Reload checkout"
-              >
-                <Ionicons name="reload" size={16} color={colors.textMuted} />
-              </TouchableOpacity>
-            </View>
-
-            {p.loadProgress < 1 && (
-              <View style={styles.progressBarTrack}>
-                <View
+                <TouchableOpacity
                   style={[
-                    styles.progressBarFill,
-                    { width: `${Math.max(8, Math.round(p.loadProgress * 100))}%` },
+                    styles.drawerCloseBtn,
+                    { backgroundColor: isDark ? '#1E293B' : '#F1F5F9' },
                   ]}
-                />
+                  onPress={() => {
+                    if (p.canGoBack) {
+                      p.handleBackOrExitCheckout();
+                    } else {
+                      triggerHaptic('light');
+                      onClose();
+                    }
+                  }}
+                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                  accessibilityRole="button"
+                  accessibilityLabel={p.canGoBack ? 'Go back' : 'Cancel checkout'}
+                >
+                  <Ionicons
+                    name={p.canGoBack ? 'arrow-back' : 'close'}
+                    size={18}
+                    color={colors.text}
+                  />
+                </TouchableOpacity>
+                <View style={styles.drawerTitleCenter}>
+                  <Text style={[styles.drawerTitleText, { color: colors.text }]} numberOfLines={1}>
+                    {p.isBangla ? 'নিরাপদ চেকআউট' : 'Complete Payment'}
+                  </Text>
+                  <View style={styles.drawerSecurityTag}>
+                    <Ionicons name="shield-checkmark" size={11} color="#10B981" />
+                    <Text style={styles.drawerSecurityTagText}>
+                      {p.isBangla ? 'SSL সুরক্ষিত গেটওয়ে' : 'Secure SSL Gateway'}
+                    </Text>
+                  </View>
+                </View>
+                <TouchableOpacity
+                  style={[
+                    styles.drawerCloseBtn,
+                    { backgroundColor: isDark ? '#1E293B' : '#F1F5F9' },
+                  ]}
+                  onPress={() => p.webViewRef.current?.reload()}
+                  accessibilityRole="button"
+                  accessibilityLabel="Reload checkout"
+                >
+                  <Ionicons name="reload" size={16} color={colors.textMuted} />
+                </TouchableOpacity>
               </View>
-            )}
 
-            <WebView
-              key={`checkout-wv-${user?.id || 'guest'}`}
-              ref={p.webViewRef}
-              source={{ uri: p.checkoutWebUrl }}
-              allowFileAccess={false}
-              allowUniversalAccessFromFileURLs={false}
-              onNavigationStateChange={handleWebViewNavChange}
-              onShouldStartLoadWithRequest={handleShouldStartLoadWithRequest}
-              onLoadProgress={(e) => p.setLoadProgress(e.nativeEvent.progress)}
-              injectedJavaScript={injectedCheckoutJs}
-              onMessage={p.handleWebViewMessage}
-              startInLoadingState
-              renderLoading={() => (
+              {p.loadProgress < 1 && (
+                <View style={styles.progressBarTrack}>
+                  <View
+                    style={[
+                      styles.progressBarFill,
+                      { width: `${Math.max(8, Math.round(p.loadProgress * 100))}%` },
+                    ]}
+                  />
+                </View>
+              )}
+
+              <WebView
+                key={`checkout-wv-${user?.id || 'guest'}`}
+                ref={p.webViewRef}
+                source={{ uri: p.checkoutWebUrl }}
+                allowFileAccess={false}
+                allowUniversalAccessFromFileURLs={false}
+                onNavigationStateChange={handleWebViewNavChange}
+                onShouldStartLoadWithRequest={handleShouldStartLoadWithRequest}
+                onLoadProgress={(e) => p.setLoadProgress(e.nativeEvent.progress)}
+                injectedJavaScript={injectedCheckoutJs}
+                onMessage={p.handleWebViewMessage}
+                startInLoadingState
+                renderLoading={() => (
+                  <View
+                    style={[
+                      styles.drawerLoadingState,
+                      { backgroundColor: isDark ? '#0F172A' : '#FFFFFF' },
+                    ]}
+                  >
+                    <View style={styles.drawerLoadingIconWrap}>
+                      <ActivityIndicator size="large" color="#E34234" />
+                    </View>
+                    <Text style={[styles.drawerLoadingTitle, { color: colors.text }]}>
+                      {p.isBangla
+                        ? 'নিরাপদ চেকআউট লোড হচ্ছে...'
+                        : 'Connecting to Secure Checkout...'}
+                    </Text>
+                    <Text style={[styles.drawerLoadingSubtitle, { color: colors.textMuted }]}>
+                      {p.isBangla
+                        ? 'নিরাপদ পেমেন্ট গেটওয়ে প্রস্তুত হচ্ছে...'
+                        : 'Preparing Secure Payment Gateway, please wait...'}
+                    </Text>
+                  </View>
+                )}
+                style={styles.drawerWebView}
+                domStorageEnabled
+                javaScriptEnabled
+                incognito={true}
+                sharedCookiesEnabled={false}
+                cacheEnabled={false}
+                thirdPartyCookiesEnabled
+                allowsBackForwardNavigationGestures
+                mixedContentMode="never"
+                setSupportMultipleWindows={false}
+                originWhitelist={getCheckoutOriginWhitelist(Env.SITE_URL)}
+              />
+
+              {p.isVerifyingPayment && (
                 <View
                   style={[
                     styles.drawerLoadingState,
                     { backgroundColor: isDark ? '#0F172A' : '#FFFFFF' },
                   ]}
                 >
-                  <View style={styles.drawerLoadingIconWrap}>
-                    <ActivityIndicator size="large" color="#E34234" />
-                  </View>
+                  <ActivityIndicator size="large" color={colors.primary} />
                   <Text style={[styles.drawerLoadingTitle, { color: colors.text }]}>
-                    {p.isBangla ? 'নিরাপদ চেকআউট লোড হচ্ছে...' : 'Connecting to Secure Checkout...'}
+                    {p.isBangla
+                      ? 'এনরোলমেন্ট যাচাই করা হচ্ছে...'
+                      : 'Verifying Payment & Enrollment...'}
                   </Text>
                   <Text style={[styles.drawerLoadingSubtitle, { color: colors.textMuted }]}>
                     {p.isBangla
-                      ? 'নিরাপদ পেমেন্ট গেটওয়ে প্রস্তুত হচ্ছে...'
-                      : 'Preparing Secure Payment Gateway, please wait...'}
+                      ? 'সার্ভার থেকে নিশ্চিতকরণ পাওয়া মাত্রই কোর্স আনলক হবে।'
+                      : 'Waiting for server confirmation before unlocking access.'}
                   </Text>
                 </View>
               )}
-              style={styles.drawerWebView}
-              domStorageEnabled
-              javaScriptEnabled
-              incognito={true}
-              sharedCookiesEnabled={false}
-              cacheEnabled={false}
-              thirdPartyCookiesEnabled
-              allowsBackForwardNavigationGestures
-              mixedContentMode="never"
-              setSupportMultipleWindows={false}
-              originWhitelist={getCheckoutOriginWhitelist(Env.SITE_URL)}
-            />
-
-            {p.isVerifyingPayment && (
               <View
-                style={[
-                  styles.drawerLoadingState,
-                  { backgroundColor: isDark ? '#0F172A' : '#FFFFFF' },
-                ]}
-              >
-                <ActivityIndicator size="large" color={colors.primary} />
-                <Text style={[styles.drawerLoadingTitle, { color: colors.text }]}>
-                  {p.isBangla ? 'এনরোলমেন্ট যাচাই করা হচ্ছে...' : 'Verifying Payment & Enrollment...'}
-                </Text>
-                <Text style={[styles.drawerLoadingSubtitle, { color: colors.textMuted }]}>
-                  {p.isBangla
-                    ? 'সার্ভার থেকে নিশ্চিতকরণ পাওয়া মাত্রই কোর্স আনলক হবে।'
-                    : 'Waiting for server confirmation before unlocking access.'}
-                </Text>
-              </View>
-            )}
-            <View
-              style={{
-                height: Math.max(insets.bottom, 16),
-                backgroundColor: isDark ? '#0F172A' : '#FFFFFF',
-              }}
-            />
-          </Animated.View>
-        </View>
+                style={{
+                  height: Math.max(insets.bottom, 16),
+                  backgroundColor: isDark ? '#0F172A' : '#FFFFFF',
+                }}
+              />
+            </Reanimated.View>
+          </View>
+        </GestureHandlerRootView>
       </Modal>
     );
   }
@@ -303,313 +318,320 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
       statusBarTranslucent
       onRequestClose={onClose}
     >
-      <KeyboardAvoidingView
-        style={[styles.backdrop, isTablet && styles.backdropTablet]}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
-      >
-        <TouchableOpacity
-          style={styles.overlayClose}
-          activeOpacity={1}
-          onPress={onClose}
-          accessibilityRole="button"
-          accessibilityLabel="Dismiss checkout dialog"
-        />
-        <Animated.View
-          style={[
-            styles.modalCard,
-            isTablet && styles.modalCardTablet,
-            {
-              backgroundColor: colors.surface,
-              borderColor: colors.border,
-              paddingBottom: Math.max(insets.bottom, 20) + 12,
-              transform: [{ translateY: panTranslateY }],
-            },
-          ]}
-          accessibilityViewIsModal
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <KeyboardAvoidingView
+          style={[styles.backdrop, isTablet && styles.backdropTablet]}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
         >
-          <BottomDrawerGrabHandle
-            panHandlers={panHandlers}
-            onPress={onClose}
-            accessibilityLabel="Swipe down or tap to close checkout modal"
-          />
           <TouchableOpacity
-            style={[styles.closeBtn, { backgroundColor: isDark ? '#27272A' : '#F4F4F5' }]}
+            style={styles.overlayClose}
+            activeOpacity={1}
             onPress={onClose}
             accessibilityRole="button"
-            accessibilityLabel="Close checkout modal"
+            accessibilityLabel="Dismiss checkout dialog"
+          />
+          <Reanimated.View
+            style={[
+              styles.modalCard,
+              isTablet && styles.modalCardTablet,
+              {
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+                paddingBottom: Math.max(insets.bottom, 20) + 12,
+              },
+              ,
+              sheetAnimatedStyle,
+            ]}
+            accessibilityViewIsModal
           >
-            <Ionicons name="close" size={20} color={colors.textMuted} />
-          </TouchableOpacity>
-
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-            keyboardDismissMode="on-drag"
-            contentContainerStyle={[styles.scroll, p.isKeyboardVisible && { paddingBottom: 160 }]}
-          >
-            <View style={styles.headerRow}>
-              <View style={[styles.shieldBadge, { backgroundColor: colors.primaryLight }]}>
-                <Ionicons name="bag-check-outline" size={24} color={colors.primary} />
-              </View>
-              <View style={{ flex: 1, paddingRight: 28 }}>
-                <Text style={[styles.title, { color: colors.text }]}>
-                  {p.isBangla ? 'কোর্স ভর্তি ও চেকআউট' : 'Checkout & Enrollment'}
-                </Text>
-                <Text style={[styles.subtitle, { color: colors.textMuted }]}>
-                  {p.isBangla
-                    ? 'বিকাশ, নগদ, কার্ড ও ব্যাংকিং এর মাধ্যমে নিরাপদ পেমেন্ট'
-                    : 'Secure payment via Mobile Banking, Cards & Net Banking'}
-                </Text>
-              </View>
-            </View>
-
-            <View style={[styles.stepperContainer, { backgroundColor: colors.surfaceSubtle }]}>
-              <View style={styles.stepperInfoRow}>
-                <Text style={[styles.stepperLabel, { color: colors.textMuted }]}>
-                  {p.isBangla
-                    ? `ধাপ ${syncStep}/২: সদস্য অ্যাক্সেস যাচাই`
-                    : `Step ${syncStep} of 2: Member Access Sync`}
-                </Text>
-                <Text style={[styles.stepperPercent, { color: colors.primary }]}>
-                  {syncStep === 2 ? '100%' : '50%'}
-                </Text>
-              </View>
-              <View style={[styles.stepperTrack, { backgroundColor: colors.border }]}>
-                <View
-                  style={[
-                    styles.stepperFill,
-                    { width: syncStep === 2 ? '100%' : '50%', backgroundColor: colors.primary },
-                  ]}
-                />
-              </View>
-            </View>
-
-            <View
-              style={[
-                styles.tabSelector,
-                { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
-              ]}
+            <BottomDrawerGrabHandle
+              panGesture={panGesture}
+              onPress={onClose}
+              accessibilityLabel="Swipe down or tap to close checkout modal"
+            />
+            <TouchableOpacity
+              style={[styles.closeBtn, { backgroundColor: isDark ? '#27272A' : '#F4F4F5' }]}
+              onPress={onClose}
+              accessibilityRole="button"
+              accessibilityLabel="Close checkout modal"
             >
-              {(['checkout', 'sync'] as const).map((tabKey) => {
-                const isActive = p.activeTab === tabKey;
-                return (
-                  <TouchableOpacity
-                    key={tabKey}
+              <Ionicons name="close" size={20} color={colors.textMuted} />
+            </TouchableOpacity>
+
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              keyboardDismissMode="on-drag"
+              contentContainerStyle={[styles.scroll, p.isKeyboardVisible && { paddingBottom: 160 }]}
+            >
+              <View style={styles.headerRow}>
+                <View style={[styles.shieldBadge, { backgroundColor: colors.primaryLight }]}>
+                  <Ionicons name="bag-check-outline" size={24} color={colors.primary} />
+                </View>
+                <View style={{ flex: 1, paddingRight: 28 }}>
+                  <Text style={[styles.title, { color: colors.text }]}>
+                    {p.isBangla ? 'কোর্স ভর্তি ও চেকআউট' : 'Checkout & Enrollment'}
+                  </Text>
+                  <Text style={[styles.subtitle, { color: colors.textMuted }]}>
+                    {p.isBangla
+                      ? 'বিকাশ, নগদ, কার্ড ও ব্যাংকিং এর মাধ্যমে নিরাপদ পেমেন্ট'
+                      : 'Secure payment via Mobile Banking, Cards & Net Banking'}
+                  </Text>
+                </View>
+              </View>
+
+              <View style={[styles.stepperContainer, { backgroundColor: colors.surfaceSubtle }]}>
+                <View style={styles.stepperInfoRow}>
+                  <Text style={[styles.stepperLabel, { color: colors.textMuted }]}>
+                    {p.isBangla
+                      ? `ধাপ ${syncStep}/২: সদস্য অ্যাক্সেস যাচাই`
+                      : `Step ${syncStep} of 2: Member Access Sync`}
+                  </Text>
+                  <Text style={[styles.stepperPercent, { color: colors.primary }]}>
+                    {syncStep === 2 ? '100%' : '50%'}
+                  </Text>
+                </View>
+                <View style={[styles.stepperTrack, { backgroundColor: colors.border }]}>
+                  <View
                     style={[
-                      styles.tabBtn,
-                      isActive && [styles.activeTabBtn, { backgroundColor: colors.surface }],
+                      styles.stepperFill,
+                      { width: syncStep === 2 ? '100%' : '50%', backgroundColor: colors.primary },
                     ]}
+                  />
+                </View>
+              </View>
+
+              <View
+                style={[
+                  styles.tabSelector,
+                  { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
+                ]}
+              >
+                {(['checkout', 'sync'] as const).map((tabKey) => {
+                  const isActive = p.activeTab === tabKey;
+                  return (
+                    <TouchableOpacity
+                      key={tabKey}
+                      style={[
+                        styles.tabBtn,
+                        isActive && [styles.activeTabBtn, { backgroundColor: colors.surface }],
+                      ]}
+                      onPress={() => {
+                        triggerHaptic('selection');
+                        p.setActiveTab(tabKey);
+                      }}
+                      accessibilityRole="tab"
+                      accessibilityState={{ selected: isActive }}
+                      accessibilityLabel={
+                        tabKey === 'checkout' ? 'Checkout tab' : 'Sync enrollment tab'
+                      }
+                    >
+                      <Ionicons
+                        name={tabKey === 'checkout' ? 'card-outline' : 'sync-outline'}
+                        size={16}
+                        color={isActive ? colors.primary : colors.textMuted}
+                        style={{ marginRight: 6 }}
+                      />
+                      <Text
+                        style={[
+                          styles.tabBtnText,
+                          { color: isActive ? colors.primary : colors.textMuted },
+                        ]}
+                      >
+                        {tabKey === 'checkout'
+                          ? p.isBangla
+                            ? 'অর্ডার ও চেকআউট'
+                            : 'Order & Checkout'
+                          : p.isBangla
+                            ? 'পূর্ববর্তী এনরোলমেন্ট সিঙ্ক'
+                            : 'Sync Enrolled Access'}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+
+              {p.activeTab === 'checkout' ? (
+                <>
+                  <OrderSummaryCard
+                    course={course}
+                    colors={colors}
+                    isBangla={p.isBangla}
+                    isBundle={isBundle}
+                    subCourses={subCourses}
+                    discountPercent={discountPercent}
+                    formattedPrice={formattedPrice}
+                    formattedSubtotal={formattedSubtotal}
+                    formattedDiscount={formattedDiscount}
+                  />
+
+                  <BillingDetailsForm
+                    colors={colors}
+                    isBangla={p.isBangla}
+                    isAuthenticated={p.isAuthenticated}
+                    user={p.user}
+                    firstName={p.firstName}
+                    lastName={p.lastName}
+                    phone={p.phone}
+                    city={p.city}
+                    address={p.address}
+                    email={p.email}
+                    orderNotes={p.orderNotes}
+                    formErrors={p.formErrors}
+                    isEditingDetails={p.isEditingDetails}
+                    lastNameRef={p.lastNameRef}
+                    phoneRef={p.phoneRef}
+                    cityRef={p.cityRef}
+                    addressRef={p.addressRef}
+                    emailRef={p.emailRef}
+                    orderNotesRef={p.orderNotesRef}
+                    setFirstName={p.setFirstName}
+                    setLastName={p.setLastName}
+                    setPhone={p.setPhone}
+                    setCity={p.setCity}
+                    setAddress={p.setAddress}
+                    setEmail={p.setEmail}
+                    setOrderNotes={p.setOrderNotes}
+                    setIsEditingDetails={p.setIsEditingDetails}
+                    clearError={(field) =>
+                      p.formErrors[field] && p.setFormErrors((prev) => ({ ...prev, [field]: '' }))
+                    }
+                  />
+
+                  <View
+                    style={[
+                      styles.sslCard,
+                      { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
+                    ]}
+                  >
+                    <View style={styles.sslHeader}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                        <Ionicons name="shield-checkmark" size={16} color="#059669" />
+                        <Text style={[styles.sslTitle, { color: colors.text }]}>
+                          {p.isBangla ? 'নিরাপদ পেমেন্ট গেটওয়ে' : 'Secure Payment Gateway'}
+                        </Text>
+                      </View>
+                      <View style={styles.sslBadge}>
+                        <Text style={styles.sslBadgeText}>22+ Payment Methods</Text>
+                      </View>
+                    </View>
+                    <Text style={[styles.sslDesc, { color: colors.textMuted }]}>
+                      {p.isBangla
+                        ? 'বিকাশ, নগদ, রকেট, ভিসা, মাস্টারকার্ড ও সকল ইন্টারনেট ব্যাংকিংয়ের মাধ্যমে তাত্ক্ষণিক স্বয়ংক্রিয় পেমেন্ট।'
+                        : 'Pay securely via bKash, Nagad, Rocket, VISA, Mastercard, or Internet Banking.'}
+                    </Text>
+                    <View style={styles.badgeChipsRow}>
+                      {['bKash', 'Nagad', 'Rocket', 'VISA', 'Mastercard', 'Internet Banking'].map(
+                        (b) => (
+                          <View
+                            key={b}
+                            style={[
+                              styles.chip,
+                              { backgroundColor: colors.surface, borderColor: colors.border },
+                            ]}
+                          >
+                            <Text style={[styles.chipText, { color: colors.text }]}>{b}</Text>
+                          </View>
+                        )
+                      )}
+                    </View>
+                  </View>
+
+                  <TouchableOpacity
+                    style={styles.termsRow}
+                    activeOpacity={0.8}
                     onPress={() => {
                       triggerHaptic('selection');
-                      p.setActiveTab(tabKey);
+                      p.setAgreedToTerms(!p.agreedToTerms);
+                      if (p.formErrors.terms) p.setFormErrors((prev) => ({ ...prev, terms: '' }));
                     }}
-                    accessibilityRole="tab"
-                    accessibilityState={{ selected: isActive }}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: p.agreedToTerms }}
                     accessibilityLabel={
-                      tabKey === 'checkout' ? 'Checkout tab' : 'Sync enrollment tab'
+                      p.isBangla
+                        ? 'ওয়েবসাইট শর্তাবলী মেনে নিচ্ছি'
+                        : 'I agree to the terms and conditions'
                     }
                   >
-                    <Ionicons
-                      name={tabKey === 'checkout' ? 'card-outline' : 'sync-outline'}
-                      size={16}
-                      color={isActive ? colors.primary : colors.textMuted}
-                      style={{ marginRight: 6 }}
-                    />
-                    <Text
+                    <View
                       style={[
-                        styles.tabBtnText,
-                        { color: isActive ? colors.primary : colors.textMuted },
+                        styles.checkbox,
+                        {
+                          borderColor: p.formErrors.terms
+                            ? '#DC2626'
+                            : p.agreedToTerms
+                              ? '#102F53'
+                              : colors.border,
+                          backgroundColor: p.agreedToTerms ? '#102F53' : colors.surface,
+                        },
                       ]}
                     >
-                      {tabKey === 'checkout'
-                        ? p.isBangla
-                          ? 'অর্ডার ও চেকআউট'
-                          : 'Order & Checkout'
-                        : p.isBangla
-                          ? 'পূর্ববর্তী এনরোলমেন্ট সিঙ্ক'
-                          : 'Sync Enrolled Access'}
+                      {p.agreedToTerms && <Ionicons name="checkmark" size={14} color="#FFFFFF" />}
+                    </View>
+                    <Text style={[styles.termsText, { color: colors.text }]}>
+                      {p.isBangla
+                        ? 'আমি ওয়েবসাইটটির সাধারণ শর্তাবলী ও নীতিমালা মেনে নিচ্ছি'
+                        : 'I have read and agree to the website terms and conditions'}{' '}
+                      <Text style={styles.requiredAsterisk}>*</Text>
                     </Text>
                   </TouchableOpacity>
-                );
-              })}
-            </View>
 
-            {p.activeTab === 'checkout' ? (
-              <>
-                <OrderSummaryCard
+                  <SpringPressable
+                    style={[styles.placeOrderBtn, { backgroundColor: '#102F53' }]}
+                    onPress={p.handleProceedToCheckout}
+                    disabled={p.isPlacingOrder}
+                    activeOpacity={0.88}
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                      p.isBangla ? 'নিরাপদ চেকআউট শুরু করুন' : 'Proceed to Secure Checkout'
+                    }
+                  >
+                    {p.isPlacingOrder ? (
+                      <>
+                        <ActivityIndicator
+                          color="#FFFFFF"
+                          size="small"
+                          style={{ marginRight: 8 }}
+                        />
+                        <Text style={styles.placeOrderBtnText}>
+                          {p.isBangla ? 'অর্ডার প্রস্তুত হচ্ছে...' : 'Preparing Checkout...'}
+                        </Text>
+                      </>
+                    ) : (
+                      <>
+                        <Ionicons
+                          name="shield-checkmark"
+                          size={18}
+                          color="#FFFFFF"
+                          style={{ marginRight: 8 }}
+                        />
+                        <Text style={styles.placeOrderBtnText}>
+                          {p.isBangla
+                            ? 'নিরাপদ চেকআউট শুরু করুন (PROCEED)'
+                            : 'PROCEED TO SECURE CHECKOUT'}
+                        </Text>
+                      </>
+                    )}
+                  </SpringPressable>
+                </>
+              ) : (
+                <MemberSyncView
                   course={course}
                   colors={colors}
-                  isBangla={p.isBangla}
-                  isBundle={isBundle}
-                  subCourses={subCourses}
-                  discountPercent={discountPercent}
-                  formattedPrice={formattedPrice}
-                  formattedSubtotal={formattedSubtotal}
-                  formattedDiscount={formattedDiscount}
-                />
-
-                <BillingDetailsForm
-                  colors={colors}
+                  isDark={isDark}
                   isBangla={p.isBangla}
                   isAuthenticated={p.isAuthenticated}
                   user={p.user}
-                  firstName={p.firstName}
-                  lastName={p.lastName}
-                  phone={p.phone}
-                  city={p.city}
-                  address={p.address}
-                  email={p.email}
-                  orderNotes={p.orderNotes}
-                  formErrors={p.formErrors}
-                  isEditingDetails={p.isEditingDetails}
-                  lastNameRef={p.lastNameRef}
-                  phoneRef={p.phoneRef}
-                  cityRef={p.cityRef}
-                  addressRef={p.addressRef}
-                  emailRef={p.emailRef}
-                  orderNotesRef={p.orderNotesRef}
-                  setFirstName={p.setFirstName}
-                  setLastName={p.setLastName}
-                  setPhone={p.setPhone}
-                  setCity={p.setCity}
-                  setAddress={p.setAddress}
-                  setEmail={p.setEmail}
-                  setOrderNotes={p.setOrderNotes}
-                  setIsEditingDetails={p.setIsEditingDetails}
-                  clearError={(field) =>
-                    p.formErrors[field] && p.setFormErrors((prev) => ({ ...prev, [field]: '' }))
-                  }
+                  isSyncing={p.isSyncing}
+                  syncingLabel={p.t('syncingEnrollment')}
+                  onSync={p.performEnrollmentSync}
                 />
-
-                <View
-                  style={[
-                    styles.sslCard,
-                    { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
-                  ]}
-                >
-                  <View style={styles.sslHeader}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                      <Ionicons name="shield-checkmark" size={16} color="#059669" />
-                      <Text style={[styles.sslTitle, { color: colors.text }]}>
-                        {p.isBangla ? 'নিরাপদ পেমেন্ট গেটওয়ে' : 'Secure Payment Gateway'}
-                      </Text>
-                    </View>
-                    <View style={styles.sslBadge}>
-                      <Text style={styles.sslBadgeText}>22+ Payment Methods</Text>
-                    </View>
-                  </View>
-                  <Text style={[styles.sslDesc, { color: colors.textMuted }]}>
-                    {p.isBangla
-                      ? 'বিকাশ, নগদ, রকেট, ভিসা, মাস্টারকার্ড ও সকল ইন্টারনেট ব্যাংকিংয়ের মাধ্যমে তাত্ক্ষণিক স্বয়ংক্রিয় পেমেন্ট।'
-                      : 'Pay securely via bKash, Nagad, Rocket, VISA, Mastercard, or Internet Banking.'}
-                  </Text>
-                  <View style={styles.badgeChipsRow}>
-                    {['bKash', 'Nagad', 'Rocket', 'VISA', 'Mastercard', 'Internet Banking'].map(
-                      (b) => (
-                        <View
-                          key={b}
-                          style={[
-                            styles.chip,
-                            { backgroundColor: colors.surface, borderColor: colors.border },
-                          ]}
-                        >
-                          <Text style={[styles.chipText, { color: colors.text }]}>{b}</Text>
-                        </View>
-                      )
-                    )}
-                  </View>
-                </View>
-
-                <TouchableOpacity
-                  style={styles.termsRow}
-                  activeOpacity={0.8}
-                  onPress={() => {
-                    triggerHaptic('selection');
-                    p.setAgreedToTerms(!p.agreedToTerms);
-                    if (p.formErrors.terms) p.setFormErrors((prev) => ({ ...prev, terms: '' }));
-                  }}
-                  accessibilityRole="checkbox"
-                  accessibilityState={{ checked: p.agreedToTerms }}
-                  accessibilityLabel={
-                    p.isBangla
-                      ? 'ওয়েবসাইট শর্তাবলী মেনে নিচ্ছি'
-                      : 'I agree to the terms and conditions'
-                  }
-                >
-                  <View
-                    style={[
-                      styles.checkbox,
-                      {
-                        borderColor: p.formErrors.terms
-                          ? '#DC2626'
-                          : p.agreedToTerms
-                            ? '#102F53'
-                            : colors.border,
-                        backgroundColor: p.agreedToTerms ? '#102F53' : colors.surface,
-                      },
-                    ]}
-                  >
-                    {p.agreedToTerms && <Ionicons name="checkmark" size={14} color="#FFFFFF" />}
-                  </View>
-                  <Text style={[styles.termsText, { color: colors.text }]}>
-                    {p.isBangla
-                      ? 'আমি ওয়েবসাইটটির সাধারণ শর্তাবলী ও নীতিমালা মেনে নিচ্ছি'
-                      : 'I have read and agree to the website terms and conditions'}{' '}
-                    <Text style={styles.requiredAsterisk}>*</Text>
-                  </Text>
-                </TouchableOpacity>
-
-                <SpringPressable
-                  style={[styles.placeOrderBtn, { backgroundColor: '#102F53' }]}
-                  onPress={p.handleProceedToCheckout}
-                  disabled={p.isPlacingOrder}
-                  activeOpacity={0.88}
-                  accessibilityRole="button"
-                  accessibilityLabel={
-                    p.isBangla ? 'নিরাপদ চেকআউট শুরু করুন' : 'Proceed to Secure Checkout'
-                  }
-                >
-                  {p.isPlacingOrder ? (
-                    <>
-                      <ActivityIndicator color="#FFFFFF" size="small" style={{ marginRight: 8 }} />
-                      <Text style={styles.placeOrderBtnText}>
-                        {p.isBangla ? 'অর্ডার প্রস্তুত হচ্ছে...' : 'Preparing Checkout...'}
-                      </Text>
-                    </>
-                  ) : (
-                    <>
-                      <Ionicons
-                        name="shield-checkmark"
-                        size={18}
-                        color="#FFFFFF"
-                        style={{ marginRight: 8 }}
-                      />
-                      <Text style={styles.placeOrderBtnText}>
-                        {p.isBangla
-                          ? 'নিরাপদ চেকআউট শুরু করুন (PROCEED)'
-                          : 'PROCEED TO SECURE CHECKOUT'}
-                      </Text>
-                    </>
-                  )}
-                </SpringPressable>
-              </>
-            ) : (
-              <MemberSyncView
-                course={course}
-                colors={colors}
-                isDark={isDark}
-                isBangla={p.isBangla}
-                isAuthenticated={p.isAuthenticated}
-                user={p.user}
-                isSyncing={p.isSyncing}
-                syncingLabel={p.t('syncingEnrollment')}
-                onSync={p.performEnrollmentSync}
-              />
-            )}
-          </ScrollView>
-        </Animated.View>
-      </KeyboardAvoidingView>
+              )}
+            </ScrollView>
+          </Reanimated.View>
+        </KeyboardAvoidingView>
+      </GestureHandlerRootView>
     </Modal>
   );
 };

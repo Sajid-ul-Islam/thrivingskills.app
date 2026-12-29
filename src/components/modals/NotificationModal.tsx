@@ -36,6 +36,8 @@ import {
 
 import { SpringPressable } from '../common/SpringPressable';
 
+import Reanimated from 'react-native-reanimated';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 interface NotificationModalProps {
   visible: boolean;
   onClose: () => void;
@@ -207,305 +209,314 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
     }
   };
 
-  const { panTranslateY, panHandlers } = useBottomSheetDismiss({
+  const { sheetAnimatedStyle, panGesture } = useBottomSheetDismiss({
     visible,
     onDismiss: onClose,
   });
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <View style={styles.overlay}>
-        <BottomDrawerBackdrop onPress={onClose} accessibilityLabel="Close notifications" />
-        <Animated.View
-          style={[
-            styles.modalContainer,
-            {
-              backgroundColor: colors.surfaceCard,
-              borderColor: colors.border,
-              paddingBottom: Math.max(insets.bottom, 20) + 12,
-              transform: [{ translateY: panTranslateY }],
-            },
-          ]}
-        >
-          <BottomDrawerGrabHandle
-            panHandlers={panHandlers}
-            onPress={onClose}
-            accessibilityLabel="Swipe down or tap to close notifications"
-          />
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <View style={styles.overlay}>
+          <BottomDrawerBackdrop onPress={onClose} accessibilityLabel="Close notifications" />
+          <Reanimated.View
+            style={[
+              styles.modalContainer,
+              {
+                backgroundColor: colors.surfaceCard,
+                borderColor: colors.border,
+                paddingBottom: Math.max(insets.bottom, 20) + 12,
+              },
+              ,
+              sheetAnimatedStyle,
+            ]}
+          >
+            <BottomDrawerGrabHandle
+              panGesture={panGesture}
+              onPress={onClose}
+              accessibilityLabel="Swipe down or tap to close notifications"
+            />
 
-          {/* Header */}
-          <View style={[styles.header, { borderBottomColor: colors.border }]}>
-            <View style={styles.headerTitleRow}>
-              <BottomDrawerLeftAction onMinimize={onClose} minimizeLabel="Minimize notifications" />
-              <Ionicons
-                name="notifications"
-                size={20}
-                color={colors.primary}
-                style={{ flexShrink: 0 }}
-              />
-              <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
-                Notifications & Offers
-              </Text>
-            </View>
+            {/* Header */}
+            <View style={[styles.header, { borderBottomColor: colors.border }]}>
+              <View style={styles.headerTitleRow}>
+                <BottomDrawerLeftAction
+                  onMinimize={onClose}
+                  minimizeLabel="Minimize notifications"
+                />
+                <Ionicons
+                  name="notifications"
+                  size={20}
+                  color={colors.primary}
+                  style={{ flexShrink: 0 }}
+                />
+                <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
+                  Notifications & Offers
+                </Text>
+              </View>
 
-            <View style={styles.headerRight}>
-              <TouchableOpacity
-                onPress={handleSyncWithSite}
-                disabled={isSyncingSite}
-                style={[styles.syncBtn, { backgroundColor: colors.surfaceSubtle }]}
-                accessibilityRole="button"
-                accessibilityLabel="Sync notifications from live website"
-              >
-                {isSyncingSite ? (
-                  <ActivityIndicator size="small" color={colors.primary} />
-                ) : (
-                  <Ionicons name="sync" size={16} color={colors.primary} />
-                )}
-              </TouchableOpacity>
+              <View style={styles.headerRight}>
+                <TouchableOpacity
+                  onPress={handleSyncWithSite}
+                  disabled={isSyncingSite}
+                  style={[styles.syncBtn, { backgroundColor: colors.surfaceSubtle }]}
+                  accessibilityRole="button"
+                  accessibilityLabel="Sync notifications from live website"
+                >
+                  {isSyncingSite ? (
+                    <ActivityIndicator size="small" color={colors.primary} />
+                  ) : (
+                    <Ionicons name="sync" size={16} color={colors.primary} />
+                  )}
+                </TouchableOpacity>
 
-              <TouchableOpacity
-                onPress={() => {
-                  triggerHaptic('selection');
-                  markAllNotificationsRead();
-                  showToast({ message: 'All notifications marked as read', type: 'info' });
-                }}
-                style={styles.markAllBtn}
-                accessibilityRole="button"
-                accessibilityLabel="Mark all notifications as read"
-              >
-                <Text style={[styles.markAllText, { color: colors.primary }]}>Mark read</Text>
-              </TouchableOpacity>
-
-              {notifications.length > 0 && (
                 <TouchableOpacity
                   onPress={() => {
-                    triggerHaptic('warning');
-                    Alert.alert(
-                      'Clear All Notifications?',
-                      'This will remove all notifications from your inbox.',
-                      [
-                        { text: 'Cancel', style: 'cancel' },
-                        {
-                          text: 'Clear All',
-                          style: 'destructive',
-                          onPress: () => {
-                            configureLayoutAnimationIfAllowed();
-                            clearAllNotifications();
-                            showToast({ message: 'All notifications cleared', type: 'info' });
-                          },
-                        },
-                      ]
-                    );
+                    triggerHaptic('selection');
+                    markAllNotificationsRead();
+                    showToast({ message: 'All notifications marked as read', type: 'info' });
                   }}
-                  style={styles.clearAllBtn}
+                  style={styles.markAllBtn}
                   accessibilityRole="button"
-                  accessibilityLabel="Clear all notifications"
+                  accessibilityLabel="Mark all notifications as read"
                 >
-                  <Ionicons name="trash-outline" size={15} color={colors.textMuted} />
-                  <Text style={[styles.clearAllText, { color: colors.textMuted }]}>Clear</Text>
+                  <Text style={[styles.markAllText, { color: colors.primary }]}>Mark read</Text>
                 </TouchableOpacity>
-              )}
 
-              <TouchableOpacity
-                onPress={() => {
-                  triggerHaptic('light');
-                  onClose();
-                }}
-                style={[styles.closeBtn, { backgroundColor: colors.surfaceSubtle }]}
-                accessibilityRole="button"
-                accessibilityLabel="Close notifications"
-              >
-                <Ionicons name="close" size={20} color={colors.textMuted} />
-              </TouchableOpacity>
-            </View>
-          </View>
-
-          {/* Filter Pills Horizontal Scroll */}
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.filterRow}
-            accessibilityRole="tablist"
-          >
-            {[
-              { id: 'all', label: 'All', icon: null },
-              { id: 'offers', label: 'Offers', icon: 'flame-outline' as const },
-              { id: 'courses', label: 'Courses', icon: 'school-outline' as const },
-              { id: 'recommendations', label: 'For You', icon: 'sparkles-outline' as const },
-              { id: 'updates', label: 'Insights', icon: 'megaphone-outline' as const },
-              { id: 'campus', label: 'Sessions', icon: 'calendar-outline' as const },
-            ].map((f) => (
-              <TouchableOpacity
-                key={f.id}
-                style={[
-                  styles.filterPill,
-                  {
-                    backgroundColor: filterType === f.id ? colors.primary : colors.surfaceSubtle,
-                    borderColor: filterType === f.id ? colors.primary : colors.border,
-                  },
-                ]}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: filterType === f.id }}
-                accessibilityLabel={`Filter by ${f.label}`}
-                onPress={() => {
-                  triggerHaptic('selection');
-                  setFilterType(f.id);
-                }}
-              >
-                {f.icon && (
-                  <Ionicons
-                    name={f.icon}
-                    size={13}
-                    color={filterType === f.id ? colors.onPrimary : colors.textMuted}
-                  />
-                )}
-                <Text
-                  style={[
-                    styles.filterText,
-                    { color: filterType === f.id ? colors.onPrimary : colors.textMuted },
-                  ]}
-                >
-                  {f.label}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
-
-          {/* User-Initiated Push Opt-in Banner (never prompts automatically at app launch) */}
-          {pushPermStatus !== 'granted' && (
-            <View
-              style={[
-                styles.pushOptInBanner,
-                { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
-              ]}
-            >
-              <Ionicons name="notifications-outline" size={18} color={colors.primary} />
-              <Text style={[styles.pushOptInText, { color: colors.text }]} numberOfLines={2}>
-                Enable push notifications for live class reminders, new courses, and offers.
-              </Text>
-              <SpringPressable
-                onPress={handleEnablePushAlerts}
-                disabled={isRequestingPerm}
-                style={[styles.pushOptInBtn, { backgroundColor: colors.primary }]}
-                accessibilityRole="button"
-                accessibilityLabel="Enable push notifications"
-              >
-                <Text style={[styles.pushOptInBtnText, { color: colors.onPrimary }]}>
-                  {isRequestingPerm ? 'Enabling...' : 'Enable'}
-                </Text>
-              </SpringPressable>
-            </View>
-          )}
-
-          {/* Notifications List */}
-          <ScrollView contentContainerStyle={styles.listContent}>
-            {filtered.length === 0 ? (
-              <StateView
-                mode="empty"
-                icon="notifications-off-outline"
-                title="No updates in this category"
-                message="You're all caught up on courses, promotional offers, and platform insights."
-                compact
-              />
-            ) : (
-              filtered.map((item, itemIndex) => {
-                const icon = getIconForType(item.type);
-                const discount = item.data?.discountPercent;
-                const salePrice = item.data?.salePrice || item.data?.priceBdt;
-                const thumbnail = item.data?.thumbnail;
-
-                return (
+                {notifications.length > 0 && (
                   <TouchableOpacity
-                    key={item.id}
-                    style={[
-                      styles.notifItem,
-                      {
-                        backgroundColor: item.isRead ? colors.surfaceCard : colors.surfaceSubtle,
-                        borderColor: colors.border,
-                      },
-                    ]}
-                    onPress={() => handleNotificationPress(item, itemIndex)}
-                    activeOpacity={0.8}
+                    onPress={() => {
+                      triggerHaptic('warning');
+                      Alert.alert(
+                        'Clear All Notifications?',
+                        'This will remove all notifications from your inbox.',
+                        [
+                          { text: 'Cancel', style: 'cancel' },
+                          {
+                            text: 'Clear All',
+                            style: 'destructive',
+                            onPress: () => {
+                              configureLayoutAnimationIfAllowed();
+                              clearAllNotifications();
+                              showToast({ message: 'All notifications cleared', type: 'info' });
+                            },
+                          },
+                        ]
+                      );
+                    }}
+                    style={styles.clearAllBtn}
                     accessibilityRole="button"
-                    accessibilityLabel={`${item.title}, ${item.isRead ? 'read' : 'unread'}`}
+                    accessibilityLabel="Clear all notifications"
                   >
-                    {thumbnail ? (
-                      <Image
-                        accessible={false}
-                        source={getSafeImageSource(thumbnail)}
-                        style={styles.thumbnail}
-                        contentFit="cover"
-                        cachePolicy="memory-disk"
-                        transition={150}
-                        {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}
-                      />
-                    ) : (
-                      <View style={[styles.iconBg, { backgroundColor: icon.bg }]}>
-                        <Ionicons name={icon.name as any} size={18} color={icon.color} />
-                      </View>
-                    )}
-
-                    <View style={styles.contentCol}>
-                      <View style={styles.notifTopRow}>
-                        <Text
-                          style={[
-                            styles.notifTitle,
-                            { color: colors.text, fontWeight: item.isRead ? '600' : '800' },
-                          ]}
-                          numberOfLines={1}
-                        >
-                          {item.title}
-                        </Text>
-                        <Text style={[styles.timestamp, { color: colors.textLight }]}>
-                          {item.timestamp}
-                        </Text>
-                      </View>
-
-                      <Text style={[styles.message, { color: colors.textMuted }]} numberOfLines={2}>
-                        {item.message}
-                      </Text>
-
-                      {discount ? (
-                        <View style={styles.discountRow}>
-                          <View style={styles.discountBadge}>
-                            <Text style={styles.discountBadgeText}>-{discount}% OFF</Text>
-                          </View>
-                          {salePrice ? (
-                            <Text style={[styles.salePriceText, { color: colors.primary }]}>
-                              ৳{salePrice}
-                            </Text>
-                          ) : null}
-                        </View>
-                      ) : null}
-                    </View>
-
-                    <View style={styles.itemActionsRight}>
-                      {!item.isRead && (
-                        <View style={[styles.unreadDot, { backgroundColor: colors.primary }]} />
-                      )}
-                      <TouchableOpacity
-                        onPress={(e) => {
-                          e.stopPropagation?.();
-                          triggerHaptic('light');
-                          configureLayoutAnimationIfAllowed();
-                          removeNotification(item.id);
-                          showToast({ message: 'Notification removed', type: 'info' });
-                        }}
-                        style={styles.removeItemBtn}
-                        accessibilityRole="button"
-                        accessibilityLabel={`Remove notification: ${item.title}`}
-                        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                      >
-                        <Ionicons name="close" size={16} color={colors.textLight} />
-                      </TouchableOpacity>
-                    </View>
+                    <Ionicons name="trash-outline" size={15} color={colors.textMuted} />
+                    <Text style={[styles.clearAllText, { color: colors.textMuted }]}>Clear</Text>
                   </TouchableOpacity>
-                );
-              })
+                )}
+
+                <TouchableOpacity
+                  onPress={() => {
+                    triggerHaptic('light');
+                    onClose();
+                  }}
+                  style={[styles.closeBtn, { backgroundColor: colors.surfaceSubtle }]}
+                  accessibilityRole="button"
+                  accessibilityLabel="Close notifications"
+                >
+                  <Ionicons name="close" size={20} color={colors.textMuted} />
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            {/* Filter Pills Horizontal Scroll */}
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.filterRow}
+              accessibilityRole="tablist"
+            >
+              {[
+                { id: 'all', label: 'All', icon: null },
+                { id: 'offers', label: 'Offers', icon: 'flame-outline' as const },
+                { id: 'courses', label: 'Courses', icon: 'school-outline' as const },
+                { id: 'recommendations', label: 'For You', icon: 'sparkles-outline' as const },
+                { id: 'updates', label: 'Insights', icon: 'megaphone-outline' as const },
+                { id: 'campus', label: 'Sessions', icon: 'calendar-outline' as const },
+              ].map((f) => (
+                <TouchableOpacity
+                  key={f.id}
+                  style={[
+                    styles.filterPill,
+                    {
+                      backgroundColor: filterType === f.id ? colors.primary : colors.surfaceSubtle,
+                      borderColor: filterType === f.id ? colors.primary : colors.border,
+                    },
+                  ]}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: filterType === f.id }}
+                  accessibilityLabel={`Filter by ${f.label}`}
+                  onPress={() => {
+                    triggerHaptic('selection');
+                    setFilterType(f.id);
+                  }}
+                >
+                  {f.icon && (
+                    <Ionicons
+                      name={f.icon}
+                      size={13}
+                      color={filterType === f.id ? colors.onPrimary : colors.textMuted}
+                    />
+                  )}
+                  <Text
+                    style={[
+                      styles.filterText,
+                      { color: filterType === f.id ? colors.onPrimary : colors.textMuted },
+                    ]}
+                  >
+                    {f.label}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+
+            {/* User-Initiated Push Opt-in Banner (never prompts automatically at app launch) */}
+            {pushPermStatus !== 'granted' && (
+              <View
+                style={[
+                  styles.pushOptInBanner,
+                  { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
+                ]}
+              >
+                <Ionicons name="notifications-outline" size={18} color={colors.primary} />
+                <Text style={[styles.pushOptInText, { color: colors.text }]} numberOfLines={2}>
+                  Enable push notifications for live class reminders, new courses, and offers.
+                </Text>
+                <SpringPressable
+                  onPress={handleEnablePushAlerts}
+                  disabled={isRequestingPerm}
+                  style={[styles.pushOptInBtn, { backgroundColor: colors.primary }]}
+                  accessibilityRole="button"
+                  accessibilityLabel="Enable push notifications"
+                >
+                  <Text style={[styles.pushOptInBtnText, { color: colors.onPrimary }]}>
+                    {isRequestingPerm ? 'Enabling...' : 'Enable'}
+                  </Text>
+                </SpringPressable>
+              </View>
             )}
-          </ScrollView>
-        </Animated.View>
-      </View>
+
+            {/* Notifications List */}
+            <ScrollView contentContainerStyle={styles.listContent}>
+              {filtered.length === 0 ? (
+                <StateView
+                  mode="empty"
+                  icon="notifications-off-outline"
+                  title="No updates in this category"
+                  message="You're all caught up on courses, promotional offers, and platform insights."
+                  compact
+                />
+              ) : (
+                filtered.map((item, itemIndex) => {
+                  const icon = getIconForType(item.type);
+                  const discount = item.data?.discountPercent;
+                  const salePrice = item.data?.salePrice || item.data?.priceBdt;
+                  const thumbnail = item.data?.thumbnail;
+
+                  return (
+                    <TouchableOpacity
+                      key={item.id}
+                      style={[
+                        styles.notifItem,
+                        {
+                          backgroundColor: item.isRead ? colors.surfaceCard : colors.surfaceSubtle,
+                          borderColor: colors.border,
+                        },
+                      ]}
+                      onPress={() => handleNotificationPress(item, itemIndex)}
+                      activeOpacity={0.8}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${item.title}, ${item.isRead ? 'read' : 'unread'}`}
+                    >
+                      {thumbnail ? (
+                        <Image
+                          accessible={false}
+                          source={getSafeImageSource(thumbnail)}
+                          style={styles.thumbnail}
+                          contentFit="cover"
+                          cachePolicy="memory-disk"
+                          transition={150}
+                          {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}
+                        />
+                      ) : (
+                        <View style={[styles.iconBg, { backgroundColor: icon.bg }]}>
+                          <Ionicons name={icon.name as any} size={18} color={icon.color} />
+                        </View>
+                      )}
+
+                      <View style={styles.contentCol}>
+                        <View style={styles.notifTopRow}>
+                          <Text
+                            style={[
+                              styles.notifTitle,
+                              { color: colors.text, fontWeight: item.isRead ? '600' : '800' },
+                            ]}
+                            numberOfLines={1}
+                          >
+                            {item.title}
+                          </Text>
+                          <Text style={[styles.timestamp, { color: colors.textLight }]}>
+                            {item.timestamp}
+                          </Text>
+                        </View>
+
+                        <Text
+                          style={[styles.message, { color: colors.textMuted }]}
+                          numberOfLines={2}
+                        >
+                          {item.message}
+                        </Text>
+
+                        {discount ? (
+                          <View style={styles.discountRow}>
+                            <View style={styles.discountBadge}>
+                              <Text style={styles.discountBadgeText}>-{discount}% OFF</Text>
+                            </View>
+                            {salePrice ? (
+                              <Text style={[styles.salePriceText, { color: colors.primary }]}>
+                                ৳{salePrice}
+                              </Text>
+                            ) : null}
+                          </View>
+                        ) : null}
+                      </View>
+
+                      <View style={styles.itemActionsRight}>
+                        {!item.isRead && (
+                          <View style={[styles.unreadDot, { backgroundColor: colors.primary }]} />
+                        )}
+                        <TouchableOpacity
+                          onPress={(e) => {
+                            e.stopPropagation?.();
+                            triggerHaptic('light');
+                            configureLayoutAnimationIfAllowed();
+                            removeNotification(item.id);
+                            showToast({ message: 'Notification removed', type: 'info' });
+                          }}
+                          style={styles.removeItemBtn}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Remove notification: ${item.title}`}
+                          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                        >
+                          <Ionicons name="close" size={16} color={colors.textLight} />
+                        </TouchableOpacity>
+                      </View>
+                    </TouchableOpacity>
+                  );
+                })
+              )}
+            </ScrollView>
+          </Reanimated.View>
+        </View>
+      </GestureHandlerRootView>
     </Modal>
   );
 };

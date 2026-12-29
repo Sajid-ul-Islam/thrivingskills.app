@@ -24,6 +24,7 @@ import {
   BottomDrawerLeftAction,
 } from '../common/BottomDrawerControls';
 
+import Reanimated from 'react-native-reanimated';
 interface QuickNoteBottomSheetProps {
   visible: boolean;
   timestamp: string;
@@ -57,7 +58,7 @@ export const QuickNoteBottomSheet: React.FC<QuickNoteBottomSheetProps> = ({
     onClose();
   };
 
-  const { panTranslateY, panHandlers } = useBottomSheetDismiss({
+  const { sheetAnimatedStyle, panGesture } = useBottomSheetDismiss({
     visible,
     onDismiss: handleMinimize,
     registerBackHandler: true,
@@ -152,19 +153,20 @@ export const QuickNoteBottomSheet: React.FC<QuickNoteBottomSheetProps> = ({
     >
       <BottomDrawerBackdrop onPress={handleMinimize} accessibilityLabel="Minimize quick note" />
 
-      <Animated.View
-        style={[
-          styles.container,
-          {
-            backgroundColor: isDark ? colors.surfaceCard : '#FFFFFF',
-            borderColor: colors.border,
-            opacity: fadeAnim,
-            transform: [{ translateY: Animated.add(slideAnim, panTranslateY) }],
-          },
-        ]}
-      >
+      <Reanimated.View style={sheetAnimatedStyle}>
+        <Animated.View
+          style={[
+            styles.container,
+            {
+              backgroundColor: isDark ? colors.surfaceCard : '#FFFFFF',
+              borderColor: colors.border,
+              opacity: fadeAnim,
+              transform: [{ translateY: slideAnim }],
+            },
+          ]}
+        >
         <BottomDrawerGrabHandle
-          panHandlers={panHandlers}
+          panGesture={panGesture}
           onPress={handleMinimize}
           accessibilityLabel="Swipe down or tap to minimize note editor"
         />
@@ -287,7 +289,8 @@ export const QuickNoteBottomSheet: React.FC<QuickNoteBottomSheetProps> = ({
             </Text>
           </TouchableOpacity>
         </View>
-      </Animated.View>
+        </Animated.View>
+      </Reanimated.View>
     </KeyboardAvoidingView>
   );
 };

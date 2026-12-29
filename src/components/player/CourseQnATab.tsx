@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import Reanimated from 'react-native-reanimated';
 import {
   View,
   Text,
@@ -29,6 +30,7 @@ import {
   BottomDrawerLeftAction,
 } from '../common/BottomDrawerControls';
 
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 export interface QnAItem {
   id: string;
   courseId: string;
@@ -97,10 +99,11 @@ export const CourseQnATab: React.FC<CourseQnATabProps> = ({ courseId, currentLes
   questionsRef.current = questions;
   const [askModalVisible, setAskModalVisible] = useState<boolean>(false);
   const [newQuestionText, setNewQuestionText] = useState<string>('');
-  const { panTranslateY: askPanTranslateY, panHandlers: askPanHandlers } = useBottomSheetDismiss({
-    visible: askModalVisible,
-    onDismiss: () => setAskModalVisible(false),
-  });
+  const { sheetAnimatedStyle: askPanTranslateY, panGesture: askPanHandlers } =
+    useBottomSheetDismiss({
+      visible: askModalVisible,
+      onDismiss: () => setAskModalVisible(false),
+    });
 
   // Load and sanitize course-specific questions from AsyncStorage
   useEffect(() => {
@@ -404,104 +407,109 @@ export const CourseQnATab: React.FC<CourseQnATabProps> = ({ courseId, currentLes
         statusBarTranslucent={true}
         onRequestClose={() => setAskModalVisible(false)}
       >
-        <KeyboardAvoidingView
-          style={styles.modalOverlay}
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
-        >
-          <BottomDrawerBackdrop
-            onPress={() => setAskModalVisible(false)}
-            accessibilityLabel="Close Ask Instructor dialog"
-          />
-          <Animated.View
-            style={[
-              styles.askModalCard,
-              {
-                backgroundColor: colors.surfaceElevated,
-                borderColor: colors.border,
-                transform: [{ translateY: askPanTranslateY }],
-              },
-            ]}
+        <GestureHandlerRootView style={{ flex: 1 }}>
+          <KeyboardAvoidingView
+            style={styles.modalOverlay}
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
           >
-            <BottomDrawerGrabHandle
-              panHandlers={askPanHandlers}
+            <BottomDrawerBackdrop
               onPress={() => setAskModalVisible(false)}
-              accessibilityLabel="Swipe down or tap to close Ask Instructor dialog"
+              accessibilityLabel="Close Ask Instructor dialog"
             />
-            <ScrollView
-              showsVerticalScrollIndicator={false}
-              keyboardShouldPersistTaps="handled"
-              keyboardDismissMode="on-drag"
-              contentContainerStyle={{ paddingBottom: 16 }}
+            <Reanimated.View
+              style={[
+                styles.askModalCard,
+                {
+                  backgroundColor: colors.surfaceElevated,
+                  borderColor: colors.border,
+                },
+                askPanTranslateY,
+              ]}
             >
-              <View style={styles.modalHeader}>
-                <BottomDrawerLeftAction
-                  onMinimize={() => setAskModalVisible(false)}
-                  minimizeLabel="Minimize Ask Instructor dialog"
-                />
-                <Text
-                  style={[styles.modalTitle, { color: colors.text, flex: 1, marginHorizontal: 8 }]}
-                  numberOfLines={1}
-                >
-                  Ask Course Instructor
-                </Text>
-                <TouchableOpacity
-                  onPress={() => setAskModalVisible(false)}
-                  style={[styles.closeBtn, { backgroundColor: colors.surfaceSubtle }]}
-                  accessibilityRole="button"
-                  accessibilityLabel="Close Ask Instructor dialog"
-                >
-                  <Ionicons name="close" size={20} color={colors.textMuted} />
-                </TouchableOpacity>
-              </View>
-
-              <Text style={[styles.modalHint, { color: colors.textMuted }]}>
-                Be specific about what you are trying to solve. You can reference specific formulas,
-                slides, or timestamps.
-              </Text>
-
-              <TextInput
-                accessibilityLabel="Ask a question about this lesson"
-                style={[
-                  styles.questionInput,
-                  {
-                    backgroundColor: colors.surfaceSubtle,
-                    borderColor: colors.border,
-                    color: colors.text,
-                  },
-                ]}
-                placeholder="e.g. In lesson 2, how do we prevent Excel from auto-formatting date strings into serial numbers?"
-                placeholderTextColor={colors.textMuted + '80'}
-                multiline
-                numberOfLines={4}
-                value={newQuestionText}
-                onChangeText={setNewQuestionText}
+              <BottomDrawerGrabHandle
+                panGesture={askPanHandlers}
+                onPress={() => setAskModalVisible(false)}
+                accessibilityLabel="Swipe down or tap to close Ask Instructor dialog"
               />
-
-              <View style={styles.modalActionsRow}>
-                <TouchableOpacity
-                  style={[styles.cancelBtn, { borderColor: colors.border }]}
-                  onPress={() => setAskModalVisible(false)}
-                  accessibilityRole="button"
-                  accessibilityLabel="Cancel question"
-                >
-                  <Text style={[styles.cancelBtnText, { color: colors.textMuted }]}>Cancel</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={[styles.submitQuestionBtn, { backgroundColor: colors.accent }]}
-                  onPress={handlePostQuestion}
-                  accessibilityRole="button"
-                  accessibilityLabel="Submit question"
-                >
-                  <Text style={[styles.submitQuestionText, { color: colors.onAccent }]}>
-                    Submit Question
+              <ScrollView
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+                keyboardDismissMode="on-drag"
+                contentContainerStyle={{ paddingBottom: 16 }}
+              >
+                <View style={styles.modalHeader}>
+                  <BottomDrawerLeftAction
+                    onMinimize={() => setAskModalVisible(false)}
+                    minimizeLabel="Minimize Ask Instructor dialog"
+                  />
+                  <Text
+                    style={[
+                      styles.modalTitle,
+                      { color: colors.text, flex: 1, marginHorizontal: 8 },
+                    ]}
+                    numberOfLines={1}
+                  >
+                    Ask Course Instructor
                   </Text>
-                </TouchableOpacity>
-              </View>
-            </ScrollView>
-          </Animated.View>
-        </KeyboardAvoidingView>
+                  <TouchableOpacity
+                    onPress={() => setAskModalVisible(false)}
+                    style={[styles.closeBtn, { backgroundColor: colors.surfaceSubtle }]}
+                    accessibilityRole="button"
+                    accessibilityLabel="Close Ask Instructor dialog"
+                  >
+                    <Ionicons name="close" size={20} color={colors.textMuted} />
+                  </TouchableOpacity>
+                </View>
+
+                <Text style={[styles.modalHint, { color: colors.textMuted }]}>
+                  Be specific about what you are trying to solve. You can reference specific
+                  formulas, slides, or timestamps.
+                </Text>
+
+                <TextInput
+                  accessibilityLabel="Ask a question about this lesson"
+                  style={[
+                    styles.questionInput,
+                    {
+                      backgroundColor: colors.surfaceSubtle,
+                      borderColor: colors.border,
+                      color: colors.text,
+                    },
+                  ]}
+                  placeholder="e.g. In lesson 2, how do we prevent Excel from auto-formatting date strings into serial numbers?"
+                  placeholderTextColor={colors.textMuted + '80'}
+                  multiline
+                  numberOfLines={4}
+                  value={newQuestionText}
+                  onChangeText={setNewQuestionText}
+                />
+
+                <View style={styles.modalActionsRow}>
+                  <TouchableOpacity
+                    style={[styles.cancelBtn, { borderColor: colors.border }]}
+                    onPress={() => setAskModalVisible(false)}
+                    accessibilityRole="button"
+                    accessibilityLabel="Cancel question"
+                  >
+                    <Text style={[styles.cancelBtnText, { color: colors.textMuted }]}>Cancel</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={[styles.submitQuestionBtn, { backgroundColor: colors.accent }]}
+                    onPress={handlePostQuestion}
+                    accessibilityRole="button"
+                    accessibilityLabel="Submit question"
+                  >
+                    <Text style={[styles.submitQuestionText, { color: colors.onAccent }]}>
+                      Submit Question
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </ScrollView>
+            </Reanimated.View>
+          </KeyboardAvoidingView>
+        </GestureHandlerRootView>
       </Modal>
     </View>
   );

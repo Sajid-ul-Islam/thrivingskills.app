@@ -22,6 +22,8 @@ import { MIN_TOUCH_TARGET } from '../../theme/typography';
 import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
 import { BottomDrawerGrabHandle } from '../common/BottomDrawerControls';
 
+import Reanimated from 'react-native-reanimated';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 export interface CourseQuickPeekModalProps {
   visible: boolean;
   course: Course | null;
@@ -42,7 +44,7 @@ export const CourseQuickPeekModal: React.FC<CourseQuickPeekModalProps> = ({
   const { colors, isDark } = useTheme();
   const { isBangla } = useLanguage();
   const { height: screenHeight } = useWindowDimensions();
-  const { panTranslateY, panHandlers } = useBottomSheetDismiss({
+  const { sheetAnimatedStyle, panGesture } = useBottomSheetDismiss({
     visible,
     onDismiss: onClose,
   });
@@ -84,340 +86,349 @@ export const CourseQuickPeekModal: React.FC<CourseQuickPeekModalProps> = ({
       onRequestClose={onClose}
       statusBarTranslucent
     >
-      <View style={styles.backdrop}>
-        <TouchableOpacity
-          style={styles.backdropDismiss}
-          activeOpacity={1}
-          onPress={onClose}
-          accessibilityRole="button"
-          accessibilityLabel={isBangla ? 'প্রিভিউ বন্ধ করুন' : 'Close preview'}
-        />
-
-        <Animated.View
-          style={[
-            styles.sheetContainer,
-            {
-              maxHeight: screenHeight * 0.88,
-              backgroundColor: isDark ? colors.surfaceCard : '#FFFFFF',
-              borderColor: isDark ? colors.border : '#E2E8F0',
-              transform: [{ translateY: panTranslateY }],
-            },
-          ]}
-          accessibilityViewIsModal={true}
-          accessibilityLabel={`${course.title} quick preview`}
-        >
-          {/* Top Grab Handle */}
-          <BottomDrawerGrabHandle
-            panHandlers={panHandlers}
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <View style={styles.backdrop}>
+          <TouchableOpacity
+            style={styles.backdropDismiss}
+            activeOpacity={1}
             onPress={onClose}
-            accessibilityLabel={
-              isBangla ? 'প্রিভিউ মিনিমাইজ করুন' : 'Swipe down or tap to close preview'
-            }
+            accessibilityRole="button"
+            accessibilityLabel={isBangla ? 'প্রিভিউ বন্ধ করুন' : 'Close preview'}
           />
 
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={styles.scrollContent}
-            bounces={false}
+          <Reanimated.View
+            style={[
+              styles.sheetContainer,
+              {
+                maxHeight: screenHeight * 0.88,
+                backgroundColor: isDark ? colors.surfaceCard : '#FFFFFF',
+                borderColor: isDark ? colors.border : '#E2E8F0',
+              },
+              ,
+              sheetAnimatedStyle,
+            ]}
+            accessibilityViewIsModal={true}
+            accessibilityLabel={`${course.title} quick preview`}
           >
-            {/* 4:3 Course Media Banner */}
-            <View style={[styles.mediaWrapper, { backgroundColor: colors.surfaceSubtle }]}>
-              <Image
-                accessibilityLabel={course.title || 'Course thumbnail'}
-                source={imageSource}
-                style={styles.mediaImage}
-                contentFit="cover"
-                cachePolicy="memory-disk"
-                transition={150}
-                {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}
-              />
+            {/* Top Grab Handle */}
+            <BottomDrawerGrabHandle
+              panGesture={panGesture}
+              onPress={onClose}
+              accessibilityLabel={
+                isBangla ? 'প্রিভিউ মিনিমাইজ করুন' : 'Swipe down or tap to close preview'
+              }
+            />
 
-              {/* Badges on Banner */}
-              <View style={styles.mediaBadgeRow}>
-                {course.badge && (
-                  <View style={[styles.badgeTag, { backgroundColor: colors.badgeBackground }]}>
-                    <Text style={[styles.badgeText, { color: colors.badgeText }]}>
-                      {course.badge}
-                    </Text>
-                  </View>
-                )}
-                <View style={[styles.levelTag, { backgroundColor: 'rgba(15, 23, 42, 0.82)' }]}>
-                  <Text style={styles.levelText}>{course.level || 'All Levels'}</Text>
-                </View>
-              </View>
-
-              {/* Close Button */}
-              <TouchableOpacity
-                style={styles.closeBtn}
-                onPress={() => {
-                  triggerHaptic('light');
-                  onClose();
-                }}
-                hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-                accessibilityRole="button"
-                accessibilityLabel={isBangla ? 'বন্ধ করুন' : 'Close'}
-              >
-                <Ionicons name="close" size={20} color="#FFFFFF" />
-              </TouchableOpacity>
-            </View>
-
-            {/* Course Information Header */}
-            <View style={styles.infoSection}>
-              {course.category && (
-                <View style={[styles.categoryPill, { backgroundColor: `${colors.primary}15` }]}>
-                  <Text style={[styles.categoryText, { color: colors.primary }]}>
-                    {course.category.toUpperCase()}
-                  </Text>
-                </View>
-              )}
-
-              <Text style={[styles.courseTitle, { color: colors.text }]}>{course.title}</Text>
-
-              {/* Instructor Row */}
-              <View style={styles.instructorRow}>
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={styles.scrollContent}
+              bounces={false}
+            >
+              {/* 4:3 Course Media Banner */}
+              <View style={[styles.mediaWrapper, { backgroundColor: colors.surfaceSubtle }]}>
                 <Image
-                  accessibilityLabel={
-                    course.instructor?.name
-                      ? `${course.instructor.name} avatar`
-                      : 'Instructor avatar'
-                  }
-                  source={getInstructorAvatarSource(
-                    course.instructor?.name,
-                    course.instructor?.avatar
-                  )}
-                  style={[styles.instructorAvatar, { borderWidth: 1, borderColor: colors.border }]}
+                  accessibilityLabel={course.title || 'Course thumbnail'}
+                  source={imageSource}
+                  style={styles.mediaImage}
+                  contentFit="cover"
+                  cachePolicy="memory-disk"
+                  transition={150}
                   {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}
                 />
-                <View style={styles.instructorTextCol}>
-                  <View style={styles.instructorNameRow}>
-                    <Text style={[styles.instructorName, { color: colors.text }]} numberOfLines={1}>
-                      {course.instructor?.name || 'Thriving Skills Bangladesh'}
-                    </Text>
-                    <Ionicons
-                      name="checkmark-circle"
-                      size={14}
-                      color="#059669"
-                      style={{ marginLeft: 4 }}
-                    />
+
+                {/* Badges on Banner */}
+                <View style={styles.mediaBadgeRow}>
+                  {course.badge && (
+                    <View style={[styles.badgeTag, { backgroundColor: colors.badgeBackground }]}>
+                      <Text style={[styles.badgeText, { color: colors.badgeText }]}>
+                        {course.badge}
+                      </Text>
+                    </View>
+                  )}
+                  <View style={[styles.levelTag, { backgroundColor: 'rgba(15, 23, 42, 0.82)' }]}>
+                    <Text style={styles.levelText}>{course.level || 'All Levels'}</Text>
                   </View>
-                  <Text style={[styles.instructorRole, { color: colors.textMuted }]}>
-                    {isBangla ? 'প্রশিক্ষক ও বিশেষজ্ঞ' : 'Lead Instructor & Industry Mentor'}
-                  </Text>
                 </View>
+
+                {/* Close Button */}
+                <TouchableOpacity
+                  style={styles.closeBtn}
+                  onPress={() => {
+                    triggerHaptic('light');
+                    onClose();
+                  }}
+                  hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+                  accessibilityRole="button"
+                  accessibilityLabel={isBangla ? 'বন্ধ করুন' : 'Close'}
+                >
+                  <Ionicons name="close" size={20} color="#FFFFFF" />
+                </TouchableOpacity>
               </View>
 
-              {/* Key Metrics Quick Deck */}
-              <View
-                style={[
-                  styles.metricsGrid,
-                  {
-                    backgroundColor: isDark ? colors.surfaceSubtle : '#F8FAFC',
-                    borderColor: colors.border,
-                  },
-                ]}
-              >
-                {typeof course.rating === 'number' && course.rating > 0 && (
-                  <>
-                    <View style={styles.metricItem}>
-                      <Ionicons name="star" size={16} color={colors.starColor} />
-                      <Text style={[styles.metricVal, { color: colors.text }]}>
-                        {course.rating.toFixed(1)}
-                      </Text>
-                      {typeof course.reviewsCount === 'number' && course.reviewsCount > 0 ? (
-                        <Text style={[styles.metricLbl, { color: colors.textMuted }]}>
-                          {course.reviewsCount} {isBangla ? 'রিভিউ' : 'Ratings'}
-                        </Text>
-                      ) : (
-                        <Text style={[styles.metricLbl, { color: colors.textMuted }]}>
-                          {isBangla ? 'রেটিং' : 'Rating'}
-                        </Text>
-                      )}
-                    </View>
-
-                    <View style={[styles.metricDivider, { backgroundColor: colors.border }]} />
-                  </>
+              {/* Course Information Header */}
+              <View style={styles.infoSection}>
+                {course.category && (
+                  <View style={[styles.categoryPill, { backgroundColor: `${colors.primary}15` }]}>
+                    <Text style={[styles.categoryText, { color: colors.primary }]}>
+                      {course.category.toUpperCase()}
+                    </Text>
+                  </View>
                 )}
 
-                {course.durationHours > 0 && (
-                  <>
-                    <View style={styles.metricItem}>
-                      <Ionicons name="time-outline" size={16} color={colors.primary} />
-                      <Text style={[styles.metricVal, { color: colors.text }]}>
-                        {`${course.durationHours}h`}
+                <Text style={[styles.courseTitle, { color: colors.text }]}>{course.title}</Text>
+
+                {/* Instructor Row */}
+                <View style={styles.instructorRow}>
+                  <Image
+                    accessibilityLabel={
+                      course.instructor?.name
+                        ? `${course.instructor.name} avatar`
+                        : 'Instructor avatar'
+                    }
+                    source={getInstructorAvatarSource(
+                      course.instructor?.name,
+                      course.instructor?.avatar
+                    )}
+                    style={[
+                      styles.instructorAvatar,
+                      { borderWidth: 1, borderColor: colors.border },
+                    ]}
+                    {...(Platform.OS === 'web' ? { referrerPolicy: 'no-referrer' } : {})}
+                  />
+                  <View style={styles.instructorTextCol}>
+                    <View style={styles.instructorNameRow}>
+                      <Text
+                        style={[styles.instructorName, { color: colors.text }]}
+                        numberOfLines={1}
+                      >
+                        {course.instructor?.name || 'Thriving Skills Bangladesh'}
                       </Text>
-                      <Text style={[styles.metricLbl, { color: colors.textMuted }]}>
-                        {isBangla ? 'সময়কাল' : 'Duration'}
-                      </Text>
+                      <Ionicons
+                        name="checkmark-circle"
+                        size={14}
+                        color="#059669"
+                        style={{ marginLeft: 4 }}
+                      />
                     </View>
-
-                    <View style={[styles.metricDivider, { backgroundColor: colors.border }]} />
-                  </>
-                )}
-
-                {course.lecturesCount > 0 && (
-                  <>
-                    <View style={styles.metricItem}>
-                      <Ionicons name="book-outline" size={16} color="#059669" />
-                      <Text style={[styles.metricVal, { color: colors.text }]}>
-                        {course.lecturesCount}
-                      </Text>
-                      <Text style={[styles.metricLbl, { color: colors.textMuted }]}>
-                        {isBangla ? 'পাঠ' : 'Lectures'}
-                      </Text>
-                    </View>
-
-                    <View style={[styles.metricDivider, { backgroundColor: colors.border }]} />
-                  </>
-                )}
-
-                <View style={styles.metricItem}>
-                  <Ionicons name="ribbon-outline" size={16} color="#E34234" />
-                  <Text style={[styles.metricVal, { color: colors.text }]}>
-                    {isBangla ? 'সার্টিফিকেট' : 'Cert.'}
-                  </Text>
-                  <Text style={[styles.metricLbl, { color: colors.textMuted }]}>
-                    {isBangla ? 'যাচাইকৃত' : 'Verified'}
-                  </Text>
+                    <Text style={[styles.instructorRole, { color: colors.textMuted }]}>
+                      {isBangla ? 'প্রশিক্ষক ও বিশেষজ্ঞ' : 'Lead Instructor & Industry Mentor'}
+                    </Text>
+                  </View>
                 </View>
-              </View>
 
-              {/* Price & Offer Summary */}
-              <View style={styles.priceRow}>
-                <View style={styles.priceInfoCol}>
-                  <Text style={[styles.priceLabel, { color: colors.textMuted }]}>
-                    {isBangla ? 'কোর্স ফি:' : 'Course Fee:'}
-                  </Text>
-                  <View style={styles.priceDigitsRow}>
-                    {isFree ? (
-                      <Text style={styles.freeText}>{isBangla ? 'সম্পূর্ণ ফ্রি' : '100% FREE'}</Text>
-                    ) : (
-                      <>
-                        <Text style={[styles.currentPrice, { color: colors.primary }]}>
-                          ৳{bdtPrice.toLocaleString('en-US')}
+                {/* Key Metrics Quick Deck */}
+                <View
+                  style={[
+                    styles.metricsGrid,
+                    {
+                      backgroundColor: isDark ? colors.surfaceSubtle : '#F8FAFC',
+                      borderColor: colors.border,
+                    },
+                  ]}
+                >
+                  {typeof course.rating === 'number' && course.rating > 0 && (
+                    <>
+                      <View style={styles.metricItem}>
+                        <Ionicons name="star" size={16} color={colors.starColor} />
+                        <Text style={[styles.metricVal, { color: colors.text }]}>
+                          {course.rating.toFixed(1)}
                         </Text>
-                        {origBdtPrice > bdtPrice && (
-                          <Text style={[styles.origPrice, { color: colors.textMuted }]}>
-                            ৳{origBdtPrice.toLocaleString('en-US')}
+                        {typeof course.reviewsCount === 'number' && course.reviewsCount > 0 ? (
+                          <Text style={[styles.metricLbl, { color: colors.textMuted }]}>
+                            {course.reviewsCount} {isBangla ? 'রিভিউ' : 'Ratings'}
+                          </Text>
+                        ) : (
+                          <Text style={[styles.metricLbl, { color: colors.textMuted }]}>
+                            {isBangla ? 'রেটিং' : 'Rating'}
                           </Text>
                         )}
-                      </>
-                    )}
-                  </View>
-                </View>
+                      </View>
 
-                {origBdtPrice > bdtPrice && !isFree && (
-                  <View style={styles.saveBadge}>
-                    <Text style={styles.saveBadgeText}>
-                      {Math.round(((origBdtPrice - bdtPrice) / origBdtPrice) * 100)}% OFF
+                      <View style={[styles.metricDivider, { backgroundColor: colors.border }]} />
+                    </>
+                  )}
+
+                  {course.durationHours > 0 && (
+                    <>
+                      <View style={styles.metricItem}>
+                        <Ionicons name="time-outline" size={16} color={colors.primary} />
+                        <Text style={[styles.metricVal, { color: colors.text }]}>
+                          {`${course.durationHours}h`}
+                        </Text>
+                        <Text style={[styles.metricLbl, { color: colors.textMuted }]}>
+                          {isBangla ? 'সময়কাল' : 'Duration'}
+                        </Text>
+                      </View>
+
+                      <View style={[styles.metricDivider, { backgroundColor: colors.border }]} />
+                    </>
+                  )}
+
+                  {course.lecturesCount > 0 && (
+                    <>
+                      <View style={styles.metricItem}>
+                        <Ionicons name="book-outline" size={16} color="#059669" />
+                        <Text style={[styles.metricVal, { color: colors.text }]}>
+                          {course.lecturesCount}
+                        </Text>
+                        <Text style={[styles.metricLbl, { color: colors.textMuted }]}>
+                          {isBangla ? 'পাঠ' : 'Lectures'}
+                        </Text>
+                      </View>
+
+                      <View style={[styles.metricDivider, { backgroundColor: colors.border }]} />
+                    </>
+                  )}
+
+                  <View style={styles.metricItem}>
+                    <Ionicons name="ribbon-outline" size={16} color="#E34234" />
+                    <Text style={[styles.metricVal, { color: colors.text }]}>
+                      {isBangla ? 'সার্টিফিকেট' : 'Cert.'}
+                    </Text>
+                    <Text style={[styles.metricLbl, { color: colors.textMuted }]}>
+                      {isBangla ? 'যাচাইকৃত' : 'Verified'}
                     </Text>
                   </View>
-                )}
-              </View>
+                </View>
 
-              {/* Highlights & Objectives */}
-              <View style={styles.highlightsBox}>
-                <Text style={[styles.highlightsHeading, { color: colors.text }]}>
-                  {isBangla ? 'কোর্সের মূল বিষয়বস্তু:' : 'What You Will Master:'}
-                </Text>
-                <View style={styles.bulletRow}>
-                  <Ionicons
-                    name="checkmark-done-circle"
-                    size={18}
-                    color="#059669"
-                    style={{ marginTop: 1 }}
-                  />
-                  <Text style={[styles.bulletText, { color: colors.textMuted }]}>
-                    {course.subtitle ||
-                      (isBangla
-                        ? 'প্র্যাকটিক্যাল কেস স্টাডি ও বাস্তব প্রজেক্টভিত্তিক অভিজ্ঞতা'
-                        : 'Hands-on practical workflows with real-world industry case studies')}
-                  </Text>
+                {/* Price & Offer Summary */}
+                <View style={styles.priceRow}>
+                  <View style={styles.priceInfoCol}>
+                    <Text style={[styles.priceLabel, { color: colors.textMuted }]}>
+                      {isBangla ? 'কোর্স ফি:' : 'Course Fee:'}
+                    </Text>
+                    <View style={styles.priceDigitsRow}>
+                      {isFree ? (
+                        <Text style={styles.freeText}>{isBangla ? 'সম্পূর্ণ ফ্রি' : '100% FREE'}</Text>
+                      ) : (
+                        <>
+                          <Text style={[styles.currentPrice, { color: colors.primary }]}>
+                            ৳{bdtPrice.toLocaleString('en-US')}
+                          </Text>
+                          {origBdtPrice > bdtPrice && (
+                            <Text style={[styles.origPrice, { color: colors.textMuted }]}>
+                              ৳{origBdtPrice.toLocaleString('en-US')}
+                            </Text>
+                          )}
+                        </>
+                      )}
+                    </View>
+                  </View>
+
+                  {origBdtPrice > bdtPrice && !isFree && (
+                    <View style={styles.saveBadge}>
+                      <Text style={styles.saveBadgeText}>
+                        {Math.round(((origBdtPrice - bdtPrice) / origBdtPrice) * 100)}% OFF
+                      </Text>
+                    </View>
+                  )}
                 </View>
-                <View style={styles.bulletRow}>
-                  <Ionicons
-                    name="checkmark-done-circle"
-                    size={18}
-                    color="#059669"
-                    style={{ marginTop: 1 }}
-                  />
-                  <Text style={[styles.bulletText, { color: colors.textMuted }]}>
-                    {isBangla
-                      ? 'আজীবন অ্যাক্সেস, মোবাইল ফ্রেন্ডলি প্লেয়ার ও অফলাইন রিভিশন'
-                      : 'Lifetime curriculum access with mobile background audio & HD streaming'}
+
+                {/* Highlights & Objectives */}
+                <View style={styles.highlightsBox}>
+                  <Text style={[styles.highlightsHeading, { color: colors.text }]}>
+                    {isBangla ? 'কোর্সের মূল বিষয়বস্তু:' : 'What You Will Master:'}
                   </Text>
-                </View>
-                <View style={styles.bulletRow}>
-                  <Ionicons
-                    name="checkmark-done-circle"
-                    size={18}
-                    color="#059669"
-                    style={{ marginTop: 1 }}
-                  />
-                  <Text style={[styles.bulletText, { color: colors.textMuted }]}>
-                    {isBangla
-                      ? 'কোর্স শেষে ভেরিফায়েড শেয়ারযোগ্য ডিজিটাল সার্টিফিকেট'
-                      : 'Official Thriving Skills verified certificate upon lesson completion'}
-                  </Text>
+                  <View style={styles.bulletRow}>
+                    <Ionicons
+                      name="checkmark-done-circle"
+                      size={18}
+                      color="#059669"
+                      style={{ marginTop: 1 }}
+                    />
+                    <Text style={[styles.bulletText, { color: colors.textMuted }]}>
+                      {course.subtitle ||
+                        (isBangla
+                          ? 'প্র্যাকটিক্যাল কেস স্টাডি ও বাস্তব প্রজেক্টভিত্তিক অভিজ্ঞতা'
+                          : 'Hands-on practical workflows with real-world industry case studies')}
+                    </Text>
+                  </View>
+                  <View style={styles.bulletRow}>
+                    <Ionicons
+                      name="checkmark-done-circle"
+                      size={18}
+                      color="#059669"
+                      style={{ marginTop: 1 }}
+                    />
+                    <Text style={[styles.bulletText, { color: colors.textMuted }]}>
+                      {isBangla
+                        ? 'আজীবন অ্যাক্সেস, মোবাইল ফ্রেন্ডলি প্লেয়ার ও অফলাইন রিভিশন'
+                        : 'Lifetime curriculum access with mobile background audio & HD streaming'}
+                    </Text>
+                  </View>
+                  <View style={styles.bulletRow}>
+                    <Ionicons
+                      name="checkmark-done-circle"
+                      size={18}
+                      color="#059669"
+                      style={{ marginTop: 1 }}
+                    />
+                    <Text style={[styles.bulletText, { color: colors.textMuted }]}>
+                      {isBangla
+                        ? 'কোর্স শেষে ভেরিফায়েড শেয়ারযোগ্য ডিজিটাল সার্টিফিকেট'
+                        : 'Official Thriving Skills verified certificate upon lesson completion'}
+                    </Text>
+                  </View>
                 </View>
               </View>
-            </View>
-          </ScrollView>
+            </ScrollView>
 
-          {/* Action Bottom Dock */}
-          <View
-            style={[
-              styles.footerDock,
-              {
-                backgroundColor: isDark ? colors.surfaceCard : '#FFFFFF',
-                borderTopColor: colors.border,
-              },
-            ]}
-          >
-            {onToggleBookmark && (
+            {/* Action Bottom Dock */}
+            <View
+              style={[
+                styles.footerDock,
+                {
+                  backgroundColor: isDark ? colors.surfaceCard : '#FFFFFF',
+                  borderTopColor: colors.border,
+                },
+              ]}
+            >
+              {onToggleBookmark && (
+                <SpringPressable
+                  onPress={handleBookmarkPress}
+                  style={[
+                    styles.bookmarkActionBtn,
+                    {
+                      backgroundColor: isBookmarked
+                        ? `${colors.primary}18`
+                        : isDark
+                          ? colors.surfaceSubtle
+                          : '#F1F5F9',
+                      borderColor: isBookmarked ? colors.primary : colors.border,
+                    },
+                  ]}
+                  accessibilityRole="button"
+                  accessibilityLabel={isBookmarked ? 'Remove saved course' : 'Save course bookmark'}
+                >
+                  <Ionicons
+                    name={isBookmarked ? 'bookmark' : 'bookmark-outline'}
+                    size={20}
+                    color={isBookmarked ? colors.primary : colors.text}
+                  />
+                </SpringPressable>
+              )}
+
               <SpringPressable
-                onPress={handleBookmarkPress}
-                style={[
-                  styles.bookmarkActionBtn,
-                  {
-                    backgroundColor: isBookmarked
-                      ? `${colors.primary}18`
-                      : isDark
-                        ? colors.surfaceSubtle
-                        : '#F1F5F9',
-                    borderColor: isBookmarked ? colors.primary : colors.border,
-                  },
-                ]}
+                onPress={handleEnrollPress}
+                style={[styles.primaryActionBtn, { backgroundColor: colors.primary }]}
+                activeScale={0.97}
                 accessibilityRole="button"
-                accessibilityLabel={isBookmarked ? 'Remove saved course' : 'Save course bookmark'}
+                accessibilityLabel={isBangla ? 'কোর্সটি দেখুন' : 'View full course'}
               >
+                <Text style={[styles.primaryActionText, { color: colors.onPrimary }]}>
+                  {isBangla ? 'সম্পূর্ণ কোর্স দেখুন ও শুরু করুন' : 'View Course & Enroll'}
+                </Text>
                 <Ionicons
-                  name={isBookmarked ? 'bookmark' : 'bookmark-outline'}
-                  size={20}
-                  color={isBookmarked ? colors.primary : colors.text}
+                  name="arrow-forward"
+                  size={18}
+                  color={colors.onPrimary}
+                  style={{ marginLeft: 8 }}
                 />
               </SpringPressable>
-            )}
-
-            <SpringPressable
-              onPress={handleEnrollPress}
-              style={[styles.primaryActionBtn, { backgroundColor: colors.primary }]}
-              activeScale={0.97}
-              accessibilityRole="button"
-              accessibilityLabel={isBangla ? 'কোর্সটি দেখুন' : 'View full course'}
-            >
-              <Text style={[styles.primaryActionText, { color: colors.onPrimary }]}>
-                {isBangla ? 'সম্পূর্ণ কোর্স দেখুন ও শুরু করুন' : 'View Course & Enroll'}
-              </Text>
-              <Ionicons
-                name="arrow-forward"
-                size={18}
-                color={colors.onPrimary}
-                style={{ marginLeft: 8 }}
-              />
-            </SpringPressable>
-          </View>
-        </Animated.View>
-      </View>
+            </View>
+          </Reanimated.View>
+        </View>
+      </GestureHandlerRootView>
     </Modal>
   );
 };

@@ -26,6 +26,8 @@ import {
   BottomDrawerLeftAction,
 } from '../common/BottomDrawerControls';
 
+import Reanimated from 'react-native-reanimated';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 interface MandatoryReviewModalProps {
   visible: boolean;
   courseTitle: string;
@@ -128,7 +130,7 @@ export const MandatoryReviewModal: React.FC<MandatoryReviewModalProps> = ({
   };
 
   const canDismiss = Boolean(onDismissLater) && !isSubmitting;
-  const { panTranslateY, panHandlers } = useBottomSheetDismiss({
+  const { sheetAnimatedStyle, panGesture } = useBottomSheetDismiss({
     visible,
     onDismiss: handleDismiss,
     dismissible: canDismiss,
@@ -142,213 +144,216 @@ export const MandatoryReviewModal: React.FC<MandatoryReviewModalProps> = ({
       statusBarTranslucent={true}
       onRequestClose={handleDismiss}
     >
-      <KeyboardAvoidingView
-        style={styles.overlay}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
-      >
-        <BottomDrawerBackdrop
-          onPress={handleDismiss}
-          disabled={!canDismiss}
-          accessibilityLabel={isBangla ? 'পরে রিভিউ দিন' : 'Review later'}
-        />
-        <Animated.View
-          style={[
-            styles.modalCard,
-            {
-              backgroundColor: colors.surfaceCard,
-              borderColor: colors.border,
-              paddingBottom: Math.max(insets.bottom, 16) + 16,
-              transform: [{ translateY: panTranslateY }],
-            },
-          ]}
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <KeyboardAvoidingView
+          style={styles.overlay}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
         >
-          {canDismiss && (
-            <BottomDrawerGrabHandle
-              panHandlers={panHandlers}
-              onPress={handleDismiss}
-              accessibilityLabel={
-                isBangla ? 'নিচে টানুন বা মিনিমাইজ করুন' : 'Swipe down or tap to review later'
-              }
-            />
-          )}
-
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-            keyboardDismissMode="on-drag"
-            contentContainerStyle={styles.scrollContent}
+          <BottomDrawerBackdrop
+            onPress={handleDismiss}
+            disabled={!canDismiss}
+            accessibilityLabel={isBangla ? 'পরে রিভিউ দিন' : 'Review later'}
+          />
+          <Reanimated.View
+            style={[
+              styles.modalCard,
+              {
+                backgroundColor: colors.surfaceCard,
+                borderColor: colors.border,
+                paddingBottom: Math.max(insets.bottom, 16) + 16,
+              },
+              ,
+              sheetAnimatedStyle,
+            ]}
           >
-            {/* Header / Lock badge + Top Minimize Control */}
-            <View style={styles.badgeRow}>
-              <View style={{ flex: 1 }} />
-              <View style={[styles.badge, { backgroundColor: 'rgba(227, 66, 52, 0.12)' }]}>
-                <Ionicons name="ribbon" size={16} color="#E34234" />
-                <Text style={[styles.badgeText, { color: '#E34234' }]}>
-                  {isBangla
-                    ? 'সার্টিফিকেট আনলক করতে রিভিউ আবশ্যক'
-                    : 'REVIEW REQUIRED FOR CERTIFICATE'}
-                </Text>
-              </View>
-              <View style={{ flex: 1, alignItems: 'flex-end' }}>
-                {canDismiss && (
-                  <BottomDrawerLeftAction
-                    onMinimize={handleDismiss}
-                    minimizeLabel={isBangla ? 'পরে রিভিউ দিন' : 'Minimize review'}
-                  />
-                )}
-              </View>
-            </View>
-
-            <View style={styles.trophyIconContainer}>
-              <View style={[styles.iconCircle, { backgroundColor: 'rgba(227, 66, 52, 0.12)' }]}>
-                <Ionicons name="trophy" size={36} color="#E34234" />
-              </View>
-              <View style={[styles.lockBadge, { backgroundColor: '#E34234' }]}>
-                <Ionicons name="lock-closed" size={14} color="#FFFFFF" />
-              </View>
-            </View>
-
-            <Text style={[styles.modalTitle, { color: colors.text }]}>
-              {isBangla ? 'অভিনন্দন! কোর্সটি সম্পন্ন করেছেন' : 'Course Completed!'}
-            </Text>
-
-            <Text style={[styles.courseName, { color: colors.primary }]} numberOfLines={2}>
-              "{courseTitle}"
-            </Text>
-
-            <Text style={[styles.instructorText, { color: colors.textMuted }]}>
-              {isBangla ? `প্রশিক্ষক: ${instructorName}` : `Instructor: ${instructorName}`}
-            </Text>
-
-            <Text style={[styles.instructionText, { color: colors.textMuted }]}>
-              {isBangla
-                ? 'আপনার অফিসিয়াল ভেরিফায়েড সার্টিফিকেট আনলক করতে কোর্সটির উপর ১ থেকে ৫ স্টার দিন এবং আপনার মূল্যবান রিভিউ লিখুন।'
-                : 'To unlock and download your verified course certificate, please rate your experience from 1 to 5 stars and leave your authentic feedback.'}
-            </Text>
-
-            {/* Star Rating Section */}
-            <View style={[styles.ratingBox, { backgroundColor: isDark ? '#1F2937' : '#F9FAFB' }]}>
-              <Text style={[styles.ratingPrompt, { color: colors.text }]}>
-                {isBangla ? 'স্টার রেটিং দিন (১ - ৫):' : 'Select Star Rating (1 - 5):'}
-              </Text>
-
-              <View style={styles.starsRow}>
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <TouchableOpacity
-                    key={star}
-                    activeOpacity={0.7}
-                    onPress={() => {
-                      triggerHaptic('selection');
-                      setRating(star);
-                      setErrorMessage('');
-                    }}
-                    style={styles.starTouchArea}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: rating >= star }}
-                    accessibilityLabel={`Rate ${star} ${star === 1 ? 'star' : 'stars'}`}
-                  >
-                    <Ionicons
-                      name={rating >= star ? 'star' : 'star-outline'}
-                      size={36}
-                      color={colors.starColor}
-                    />
-                  </TouchableOpacity>
-                ))}
-              </View>
-
-              <Text style={styles.ratingScoreLabel}>{getRatingLabel(rating)}</Text>
-            </View>
-
-            {/* Feedback Text Input */}
-            <View style={styles.inputContainer}>
-              <Text style={[styles.inputLabel, { color: colors.text }]}>
-                {isBangla ? 'আপনার মতামত / রিভিউ লিখুন:' : 'Your Course Review:'}
-              </Text>
-              <TextInput
-                accessibilityLabel="Course review feedback"
-                style={[
-                  styles.feedbackInput,
-                  {
-                    backgroundColor: isDark ? '#111827' : '#FFFFFF',
-                    color: colors.text,
-                    borderColor: errorMessage ? '#EF4444' : colors.border,
-                  },
-                ]}
-                placeholder={
-                  isBangla
-                    ? 'কোর্সের কোন বিষয়টি আপনার সবচেয়ে ভালো লেগেছে? আপনার ক্যারিয়ারে কীভাবে কাজে লাগবে...'
-                    : 'What did you find most useful? Share your thoughts for the instructor and fellow learners...'
-                }
-                placeholderTextColor={colors.textMuted}
-                multiline
-                numberOfLines={4}
-                textAlignVertical="top"
-                value={feedback}
-                onChangeText={(text) => {
-                  setFeedback(text);
-                  if (errorMessage) setErrorMessage('');
-                }}
-              />
-              <View style={styles.charCountRow}>
-                <Text style={{ fontSize: 12, color: colors.textMuted }}>
-                  {feedback.trim().length} {isBangla ? 'অক্ষর' : 'chars'}
-                </Text>
-              </View>
-            </View>
-
-            {errorMessage ? (
-              <View style={styles.errorBanner}>
-                <Ionicons name="alert-circle" size={16} color="#EF4444" />
-                <Text style={styles.errorText}>{errorMessage}</Text>
-              </View>
-            ) : null}
-
-            {/* Submit Action Button */}
-            <TouchableOpacity
-              style={[
-                styles.submitButton,
-                { backgroundColor: '#E34234', opacity: isSubmitting ? 0.7 : 1 },
-              ]}
-              onPress={handleSubmit}
-              disabled={isSubmitting}
-              accessibilityRole="button"
-              accessibilityLabel="Submit course review"
-              activeOpacity={0.85}
-            >
-              {isSubmitting ? (
-                <ActivityIndicator color="#FFFFFF" size="small" />
-              ) : (
-                <>
-                  <Ionicons name="lock-open" size={18} color="#FFFFFF" />
-                  <Text style={[styles.submitButtonText, { color: '#FFFFFF' }]}>
-                    {isBangla
-                      ? 'রিভিউ জমা দিন ও সার্টিফিকেট আনলক করুন'
-                      : 'Submit Review & Unlock Certificate'}
-                  </Text>
-                </>
-              )}
-            </TouchableOpacity>
-
-            {/* Dismiss for now */}
-            {onDismissLater && (
-              <TouchableOpacity
-                style={styles.laterButton}
+            {canDismiss && (
+              <BottomDrawerGrabHandle
+                panGesture={panGesture}
                 onPress={handleDismiss}
+                accessibilityLabel={
+                  isBangla ? 'নিচে টানুন বা মিনিমাইজ করুন' : 'Swipe down or tap to review later'
+                }
+              />
+            )}
+
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              keyboardDismissMode="on-drag"
+              contentContainerStyle={styles.scrollContent}
+            >
+              {/* Header / Lock badge + Top Minimize Control */}
+              <View style={styles.badgeRow}>
+                <View style={{ flex: 1 }} />
+                <View style={[styles.badge, { backgroundColor: 'rgba(227, 66, 52, 0.12)' }]}>
+                  <Ionicons name="ribbon" size={16} color="#E34234" />
+                  <Text style={[styles.badgeText, { color: '#E34234' }]}>
+                    {isBangla
+                      ? 'সার্টিফিকেট আনলক করতে রিভিউ আবশ্যক'
+                      : 'REVIEW REQUIRED FOR CERTIFICATE'}
+                  </Text>
+                </View>
+                <View style={{ flex: 1, alignItems: 'flex-end' }}>
+                  {canDismiss && (
+                    <BottomDrawerLeftAction
+                      onMinimize={handleDismiss}
+                      minimizeLabel={isBangla ? 'পরে রিভিউ দিন' : 'Minimize review'}
+                    />
+                  )}
+                </View>
+              </View>
+
+              <View style={styles.trophyIconContainer}>
+                <View style={[styles.iconCircle, { backgroundColor: 'rgba(227, 66, 52, 0.12)' }]}>
+                  <Ionicons name="trophy" size={36} color="#E34234" />
+                </View>
+                <View style={[styles.lockBadge, { backgroundColor: '#E34234' }]}>
+                  <Ionicons name="lock-closed" size={14} color="#FFFFFF" />
+                </View>
+              </View>
+
+              <Text style={[styles.modalTitle, { color: colors.text }]}>
+                {isBangla ? 'অভিনন্দন! কোর্সটি সম্পন্ন করেছেন' : 'Course Completed!'}
+              </Text>
+
+              <Text style={[styles.courseName, { color: colors.primary }]} numberOfLines={2}>
+                "{courseTitle}"
+              </Text>
+
+              <Text style={[styles.instructorText, { color: colors.textMuted }]}>
+                {isBangla ? `প্রশিক্ষক: ${instructorName}` : `Instructor: ${instructorName}`}
+              </Text>
+
+              <Text style={[styles.instructionText, { color: colors.textMuted }]}>
+                {isBangla
+                  ? 'আপনার অফিসিয়াল ভেরিফায়েড সার্টিফিকেট আনলক করতে কোর্সটির উপর ১ থেকে ৫ স্টার দিন এবং আপনার মূল্যবান রিভিউ লিখুন।'
+                  : 'To unlock and download your verified course certificate, please rate your experience from 1 to 5 stars and leave your authentic feedback.'}
+              </Text>
+
+              {/* Star Rating Section */}
+              <View style={[styles.ratingBox, { backgroundColor: isDark ? '#1F2937' : '#F9FAFB' }]}>
+                <Text style={[styles.ratingPrompt, { color: colors.text }]}>
+                  {isBangla ? 'স্টার রেটিং দিন (১ - ৫):' : 'Select Star Rating (1 - 5):'}
+                </Text>
+
+                <View style={styles.starsRow}>
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <TouchableOpacity
+                      key={star}
+                      activeOpacity={0.7}
+                      onPress={() => {
+                        triggerHaptic('selection');
+                        setRating(star);
+                        setErrorMessage('');
+                      }}
+                      style={styles.starTouchArea}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: rating >= star }}
+                      accessibilityLabel={`Rate ${star} ${star === 1 ? 'star' : 'stars'}`}
+                    >
+                      <Ionicons
+                        name={rating >= star ? 'star' : 'star-outline'}
+                        size={36}
+                        color={colors.starColor}
+                      />
+                    </TouchableOpacity>
+                  ))}
+                </View>
+
+                <Text style={styles.ratingScoreLabel}>{getRatingLabel(rating)}</Text>
+              </View>
+
+              {/* Feedback Text Input */}
+              <View style={styles.inputContainer}>
+                <Text style={[styles.inputLabel, { color: colors.text }]}>
+                  {isBangla ? 'আপনার মতামত / রিভিউ লিখুন:' : 'Your Course Review:'}
+                </Text>
+                <TextInput
+                  accessibilityLabel="Course review feedback"
+                  style={[
+                    styles.feedbackInput,
+                    {
+                      backgroundColor: isDark ? '#111827' : '#FFFFFF',
+                      color: colors.text,
+                      borderColor: errorMessage ? '#EF4444' : colors.border,
+                    },
+                  ]}
+                  placeholder={
+                    isBangla
+                      ? 'কোর্সের কোন বিষয়টি আপনার সবচেয়ে ভালো লেগেছে? আপনার ক্যারিয়ারে কীভাবে কাজে লাগবে...'
+                      : 'What did you find most useful? Share your thoughts for the instructor and fellow learners...'
+                  }
+                  placeholderTextColor={colors.textMuted}
+                  multiline
+                  numberOfLines={4}
+                  textAlignVertical="top"
+                  value={feedback}
+                  onChangeText={(text) => {
+                    setFeedback(text);
+                    if (errorMessage) setErrorMessage('');
+                  }}
+                />
+                <View style={styles.charCountRow}>
+                  <Text style={{ fontSize: 12, color: colors.textMuted }}>
+                    {feedback.trim().length} {isBangla ? 'অক্ষর' : 'chars'}
+                  </Text>
+                </View>
+              </View>
+
+              {errorMessage ? (
+                <View style={styles.errorBanner}>
+                  <Ionicons name="alert-circle" size={16} color="#EF4444" />
+                  <Text style={styles.errorText}>{errorMessage}</Text>
+                </View>
+              ) : null}
+
+              {/* Submit Action Button */}
+              <TouchableOpacity
+                style={[
+                  styles.submitButton,
+                  { backgroundColor: '#E34234', opacity: isSubmitting ? 0.7 : 1 },
+                ]}
+                onPress={handleSubmit}
                 disabled={isSubmitting}
                 accessibilityRole="button"
-                accessibilityLabel={isBangla ? 'পরে রিভিউ দেব' : 'Review later'}
+                accessibilityLabel="Submit course review"
+                activeOpacity={0.85}
               >
-                <Text style={[styles.laterButtonText, { color: colors.textMuted }]}>
-                  {isBangla
-                    ? 'পরে রিভিউ দেব (সার্টিফিকেট লক থাকবে)'
-                    : 'I will review later (Keep certificate locked)'}
-                </Text>
+                {isSubmitting ? (
+                  <ActivityIndicator color="#FFFFFF" size="small" />
+                ) : (
+                  <>
+                    <Ionicons name="lock-open" size={18} color="#FFFFFF" />
+                    <Text style={[styles.submitButtonText, { color: '#FFFFFF' }]}>
+                      {isBangla
+                        ? 'রিভিউ জমা দিন ও সার্টিফিকেট আনলক করুন'
+                        : 'Submit Review & Unlock Certificate'}
+                    </Text>
+                  </>
+                )}
               </TouchableOpacity>
-            )}
-          </ScrollView>
-        </Animated.View>
-      </KeyboardAvoidingView>
+
+              {/* Dismiss for now */}
+              {onDismissLater && (
+                <TouchableOpacity
+                  style={styles.laterButton}
+                  onPress={handleDismiss}
+                  disabled={isSubmitting}
+                  accessibilityRole="button"
+                  accessibilityLabel={isBangla ? 'পরে রিভিউ দেব' : 'Review later'}
+                >
+                  <Text style={[styles.laterButtonText, { color: colors.textMuted }]}>
+                    {isBangla
+                      ? 'পরে রিভিউ দেব (সার্টিফিকেট লক থাকবে)'
+                      : 'I will review later (Keep certificate locked)'}
+                  </Text>
+                </TouchableOpacity>
+              )}
+            </ScrollView>
+          </Reanimated.View>
+        </KeyboardAvoidingView>
+      </GestureHandlerRootView>
     </Modal>
   );
 };

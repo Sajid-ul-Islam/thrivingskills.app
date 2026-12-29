@@ -28,6 +28,8 @@ import {
 
 import { SpringPressable } from '../common/SpringPressable';
 
+import Reanimated from 'react-native-reanimated';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 interface SubscriptionModalProps {
   visible: boolean;
   onClose: () => void;
@@ -44,447 +46,456 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({ visible, o
   const { isBangla } = useLanguage();
   const { subscriptionTier } = useSaaS();
   const { user, isAuthenticated, setAuthModalVisible } = useAuth();
-  const { panTranslateY, panHandlers } = useBottomSheetDismiss({
+  const { sheetAnimatedStyle, panGesture } = useBottomSheetDismiss({
     visible,
     onDismiss: onClose,
   });
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <View style={[styles.overlay, isTablet && styles.overlayTablet]}>
-        <BottomDrawerBackdrop onPress={onClose} accessibilityLabel="Close membership dialog" />
-        <Animated.View
-          style={[
-            styles.modalContainer,
-            isTablet && styles.modalContainerTablet,
-            {
-              backgroundColor: colors.background,
-              borderColor: colors.border,
-              transform: [{ translateY: panTranslateY }],
-            },
-          ]}
-        >
-          <BottomDrawerGrabHandle
-            panHandlers={panHandlers}
-            onPress={onClose}
-            accessibilityLabel="Swipe down or tap to close membership dialog"
-          />
-
-          {/* Header */}
-          <View
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <View style={[styles.overlay, isTablet && styles.overlayTablet]}>
+          <BottomDrawerBackdrop onPress={onClose} accessibilityLabel="Close membership dialog" />
+          <Reanimated.View
             style={[
-              styles.header,
-              { borderBottomColor: colors.border, backgroundColor: colors.surfaceCard },
+              styles.modalContainer,
+              isTablet && styles.modalContainerTablet,
+              {
+                backgroundColor: colors.background,
+                borderColor: colors.border,
+              },
+              ,
+              sheetAnimatedStyle,
             ]}
           >
-            <BottomDrawerLeftAction
-              onMinimize={onClose}
-              minimizeLabel={isBangla ? 'মিনিমাইজ করুন' : 'Minimize membership dialog'}
+            <BottomDrawerGrabHandle
+              panGesture={panGesture}
+              onPress={onClose}
+              accessibilityLabel="Swipe down or tap to close membership dialog"
             />
-            <View style={[styles.headerTitleCol, { marginHorizontal: 8 }]}>
-              <View style={styles.titleRow}>
-                <Ionicons name="ribbon-outline" size={20} color={colors.accent} />
-                <Text style={[styles.headerTitle, { color: colors.text }]}>
-                  {isBangla ? 'মেম্বারশিপ ও লার্নিং অ্যাক্সেস' : 'Membership & Learning Access'}
-                </Text>
-              </View>
-              <Text style={[styles.headerSub, { color: colors.textMuted }]}>
-                {isBangla
-                  ? 'আপনার অ্যাকাউন্টের সাথে সিঙ্ক করা সুবিধা'
-                  : 'Synced Thriving Skills Account Capabilities'}
-              </Text>
-            </View>
-            <TouchableOpacity
-              onPress={() => {
-                triggerHaptic('light');
-                onClose();
-              }}
-              style={styles.closeBtn}
-              accessibilityRole="button"
-              accessibilityLabel="Close Membership and Learning Access dialog"
-            >
-              <Ionicons name="close" size={22} color={colors.textMuted} />
-            </TouchableOpacity>
-          </View>
 
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={[
-              styles.scrollContent,
-              { paddingBottom: Math.max(insets.bottom, 20) + 40 },
-            ]}
-          >
-            {/* Current Account Sync Status Banner */}
+            {/* Header */}
             <View
               style={[
-                styles.statusBanner,
-                { backgroundColor: colors.surfaceCard, borderColor: colors.border },
+                styles.header,
+                { borderBottomColor: colors.border, backgroundColor: colors.surfaceCard },
               ]}
             >
-              <View style={{ flex: 1, minWidth: 0, marginRight: 8 }}>
-                <Text style={[styles.statusLabel, { color: colors.textMuted }]}>
-                  {isBangla ? 'বর্তমান অ্যাকাউন্ট স্ট্যাটাস' : 'ACTIVE ACCOUNT STATUS'}
-                </Text>
-                <Text style={[styles.statusValue, { color: colors.text }]}>
-                  {subscriptionTier === 'enterprise'
-                    ? 'Enterprise Team Workspace'
-                    : subscriptionTier === 'pro'
-                      ? 'Pro Executive Member'
-                      : 'Starter Member'}
-                </Text>
-                <Text style={[styles.statusMeta, { color: colors.textMuted }]}>
-                  {isAuthenticated
-                    ? `${user?.email || user?.username} • Synced`
-                    : isBangla
-                      ? 'অ্যাকাউন্ট সুবিধা সিঙ্ক করতে সাইন ইন করুন'
-                      : 'Sign in with your Thriving Skills account to sync your library'}
+              <BottomDrawerLeftAction
+                onMinimize={onClose}
+                minimizeLabel={isBangla ? 'মিনিমাইজ করুন' : 'Minimize membership dialog'}
+              />
+              <View style={[styles.headerTitleCol, { marginHorizontal: 8 }]}>
+                <View style={styles.titleRow}>
+                  <Ionicons name="ribbon-outline" size={20} color={colors.accent} />
+                  <Text style={[styles.headerTitle, { color: colors.text }]}>
+                    {isBangla ? 'মেম্বারশিপ ও লার্নিং অ্যাক্সেস' : 'Membership & Learning Access'}
+                  </Text>
+                </View>
+                <Text style={[styles.headerSub, { color: colors.textMuted }]}>
+                  {isBangla
+                    ? 'আপনার অ্যাকাউন্টের সাথে সিঙ্ক করা সুবিধা'
+                    : 'Synced Thriving Skills Account Capabilities'}
                 </Text>
               </View>
-              {!isAuthenticated && (
-                <SpringPressable
-                  style={[styles.syncSignInBtn, { backgroundColor: colors.primary }]}
-                  onPress={() => {
-                    triggerHaptic('light');
-                    onClose();
-                    setAuthModalVisible(true);
-                  }}
-                  accessibilityRole="button"
-                  accessibilityLabel={isBangla ? 'সাইন ইন করুন' : 'Sign In'}
-                >
-                  <Ionicons name="log-in-outline" size={16} color={colors.onPrimary} />
-                  <Text style={[styles.syncSignInText, { color: colors.onPrimary }]}>
-                    {isBangla ? 'সাইন ইন' : 'Sign In'}
-                  </Text>
-                </SpringPressable>
-              )}
+              <TouchableOpacity
+                onPress={() => {
+                  triggerHaptic('light');
+                  onClose();
+                }}
+                style={styles.closeBtn}
+                accessibilityRole="button"
+                accessibilityLabel="Close Membership and Learning Access dialog"
+              >
+                <Ionicons name="close" size={22} color={colors.textMuted} />
+              </TouchableOpacity>
             </View>
 
-            {/* Membership Tiers Overview (Informational Reader-App View — No Pricing / No Direct Purchase) */}
-            <View style={styles.plansContainer}>
-              {/* Starter Tier */}
-              <View
-                style={[
-                  styles.planCard,
-                  {
-                    backgroundColor: colors.surfaceCard,
-                    borderColor: subscriptionTier === 'starter' ? colors.primary : colors.border,
-                  },
-                  subscriptionTier === 'starter' && styles.activePlanCard,
-                ]}
-              >
-                <View style={styles.planHeader}>
-                  <Text style={[styles.planName, { color: colors.text }]}>Starter Member</Text>
-                  <Text style={[styles.planDescription, { color: colors.textMuted }]}>
-                    এক্সক্লুসিভ ফ্রি কোর্স ও ইন্ট্রোডাক্টরি লেকচার অ্যাক্সেস।
-                  </Text>
-                </View>
-
-                <View style={styles.featuresList}>
-                  <Text style={[styles.featuresHeading, { color: colors.textMuted }]}>
-                    অন্তর্ভুক্ত সুবিধাসমূহ:
-                  </Text>
-                  {[
-                    'বিনামূল্যে কোর্স ও প্রিভিউ লেকচার',
-                    'কমিউনিটি ডিসকাশন ও কুইজ প্র্যাকটিস',
-                    'কোর্স সিলেবাস ও প্রোগ্রেস ট্র্যাকিং',
-                  ].map((feat, idx) => (
-                    <View key={idx} style={styles.featureItem}>
-                      <Ionicons
-                        name="checkmark-circle"
-                        size={16}
-                        color={colors.primary}
-                        style={styles.featureIcon}
-                      />
-                      <Text style={[styles.featureText, { color: colors.text }]}>{feat}</Text>
-                    </View>
-                  ))}
-                </View>
-              </View>
-
-              {/* Pro Executive Tier */}
-              <View
-                style={[
-                  styles.planCard,
-                  {
-                    backgroundColor: isDark ? colors.surfaceCard : '#064E3B',
-                    borderColor: '#10B981',
-                    borderWidth: 2,
-                  },
-                ]}
-              >
-                <View style={styles.popularBadge}>
-                  <Ionicons name="flash" size={12} color="#FFFFFF" />
-                  <Text style={styles.popularBadgeText}>FULL LIBRARY • PRO EXECUTIVE</Text>
-                </View>
-
-                <View style={styles.planHeader}>
-                  <Text style={[styles.planName, { color: '#FFFFFF' }]}>Pro Executive</Text>
-                  <Text style={[styles.planDescription, { color: '#D1FAE5' }]}>
-                    এনরোল করা সকল মাস্টারক্লাস, এআই কো-পাইলট এবং ভেরিফাইড সার্টিফিকেট অ্যাক্সেস।
-                  </Text>
-                </View>
-
-                <View style={styles.featuresList}>
-                  <Text style={[styles.featuresHeading, { color: '#A7F3D0' }]}>
-                    প্রো মেম্বারশিপ সুবিধাসমূহ:
-                  </Text>
-                  {[
-                    'সকল এনরোলকৃত মাস্টারক্লাস ও লেসন',
-                    'এক্সিকিউটিভ AI কো-পাইলট',
-                    'ভেরিফাইড সার্টিফিকেট ও LinkedIn ব্যাজ',
-                    'সাপ্তাহিক লাইভ ওয়ার্কশপ ও সামিট অ্যাক্সেস',
-                  ].map((feat, idx) => (
-                    <View key={idx} style={styles.featureItem}>
-                      <Ionicons
-                        name="checkmark-circle"
-                        size={16}
-                        color="#34D399"
-                        style={styles.featureIcon}
-                      />
-                      <Text style={[styles.featureText, { color: '#FFFFFF' }]}>{feat}</Text>
-                    </View>
-                  ))}
-                </View>
-              </View>
-
-              {/* Enterprise Team Tier */}
-              <View
-                style={[
-                  styles.planCard,
-                  {
-                    backgroundColor: colors.surfaceCard,
-                    borderColor:
-                      subscriptionTier === 'enterprise' ? colors.secondary : colors.border,
-                  },
-                ]}
-              >
-                <View style={[styles.enterpriseBadge, { backgroundColor: colors.secondaryLight }]}>
-                  <Ionicons name="business" size={12} color={colors.secondary} />
-                  <Text style={[styles.enterpriseBadgeText, { color: colors.secondary }]}>
-                    ENTERPRISE TEAMS
-                  </Text>
-                </View>
-
-                <View style={styles.planHeader}>
-                  <Text style={[styles.planName, { color: colors.text }]}>Enterprise Scale</Text>
-                  <Text style={[styles.planDescription, { color: colors.textMuted }]}>
-                    অর্গানাইজেশনের টিম আপস্কিলিং, সিট অ্যালোকেশন ও স্কিল গ্যাপ অ্যানালিটিক্স।
-                  </Text>
-                </View>
-
-                <View style={styles.featuresList}>
-                  <Text style={[styles.featuresHeading, { color: colors.textMuted }]}>
-                    এন্টারপ্রাইজ সুবিধা:
-                  </Text>
-                  {[
-                    'টিম সিট ম্যানেজমেন্ট ও প্রোগ্রেস ট্র্যাকিং',
-                    'ডিপার্টমেন্টাল স্কিল গ্যাপ অ্যানালিটিক্স',
-                    'ডেডিকেটেড এলএমএস সাপোর্ট ও রিপোর্টিং',
-                  ].map((feat, idx) => (
-                    <View key={idx} style={styles.featureItem}>
-                      <Ionicons
-                        name="checkmark-circle"
-                        size={16}
-                        color={colors.secondary}
-                        style={styles.featureIcon}
-                      />
-                      <Text style={[styles.featureText, { color: colors.text }]}>{feat}</Text>
-                    </View>
-                  ))}
-                </View>
-              </View>
-            </View>
-
-            {/* Feature Comparison Matrix Table */}
-            <View
-              style={[
-                styles.matrixCard,
-                { backgroundColor: colors.surfaceCard, borderColor: colors.border },
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={[
+                styles.scrollContent,
+                { paddingBottom: Math.max(insets.bottom, 20) + 40 },
               ]}
             >
-              <Text style={[styles.matrixTitle, { color: colors.text }]}>
-                মেম্বারশিপ ফিচার তুলনা (Feature Matrix)
-              </Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-                <View style={{ minWidth: 470 }}>
-                  <View
-                    style={[styles.matrixHeaderRow, { borderBottomColor: colors.borderSubtle }]}
+              {/* Current Account Sync Status Banner */}
+              <View
+                style={[
+                  styles.statusBanner,
+                  { backgroundColor: colors.surfaceCard, borderColor: colors.border },
+                ]}
+              >
+                <View style={{ flex: 1, minWidth: 0, marginRight: 8 }}>
+                  <Text style={[styles.statusLabel, { color: colors.textMuted }]}>
+                    {isBangla ? 'বর্তমান অ্যাকাউন্ট স্ট্যাটাস' : 'ACTIVE ACCOUNT STATUS'}
+                  </Text>
+                  <Text style={[styles.statusValue, { color: colors.text }]}>
+                    {subscriptionTier === 'enterprise'
+                      ? 'Enterprise Team Workspace'
+                      : subscriptionTier === 'pro'
+                        ? 'Pro Executive Member'
+                        : 'Starter Member'}
+                  </Text>
+                  <Text style={[styles.statusMeta, { color: colors.textMuted }]}>
+                    {isAuthenticated
+                      ? `${user?.email || user?.username} • Synced`
+                      : isBangla
+                        ? 'অ্যাকাউন্ট সুবিধা সিঙ্ক করতে সাইন ইন করুন'
+                        : 'Sign in with your Thriving Skills account to sync your library'}
+                  </Text>
+                </View>
+                {!isAuthenticated && (
+                  <SpringPressable
+                    style={[styles.syncSignInBtn, { backgroundColor: colors.primary }]}
+                    onPress={() => {
+                      triggerHaptic('light');
+                      onClose();
+                      setAuthModalVisible(true);
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel={isBangla ? 'সাইন ইন করুন' : 'Sign In'}
                   >
-                    <Text
-                      style={[styles.matrixColHeading, { width: 170, color: colors.textMuted }]}
-                    >
-                      Feature
+                    <Ionicons name="log-in-outline" size={16} color={colors.onPrimary} />
+                    <Text style={[styles.syncSignInText, { color: colors.onPrimary }]}>
+                      {isBangla ? 'সাইন ইন' : 'Sign In'}
                     </Text>
-                    <Text
-                      style={[
-                        styles.matrixColHeading,
-                        { width: 90, textAlign: 'center', color: colors.textMuted },
-                      ]}
-                    >
-                      Starter
-                    </Text>
-                    <Text
-                      style={[
-                        styles.matrixColHeading,
-                        { width: 105, textAlign: 'center', color: colors.primary },
-                      ]}
-                    >
-                      Pro
-                    </Text>
-                    <Text
-                      style={[
-                        styles.matrixColHeading,
-                        { width: 105, textAlign: 'center', color: colors.secondary },
-                      ]}
-                    >
-                      Enterprise
+                  </SpringPressable>
+                )}
+              </View>
+
+              {/* Membership Tiers Overview (Informational Reader-App View — No Pricing / No Direct Purchase) */}
+              <View style={styles.plansContainer}>
+                {/* Starter Tier */}
+                <View
+                  style={[
+                    styles.planCard,
+                    {
+                      backgroundColor: colors.surfaceCard,
+                      borderColor: subscriptionTier === 'starter' ? colors.primary : colors.border,
+                    },
+                    subscriptionTier === 'starter' && styles.activePlanCard,
+                  ]}
+                >
+                  <View style={styles.planHeader}>
+                    <Text style={[styles.planName, { color: colors.text }]}>Starter Member</Text>
+                    <Text style={[styles.planDescription, { color: colors.textMuted }]}>
+                      এক্সক্লুসিভ ফ্রি কোর্স ও ইন্ট্রোডাক্টরি লেকচার অ্যাক্সেস।
                     </Text>
                   </View>
 
-                  {SAAS_PLAN_FEATURES.map((item) => (
+                  <View style={styles.featuresList}>
+                    <Text style={[styles.featuresHeading, { color: colors.textMuted }]}>
+                      অন্তর্ভুক্ত সুবিধাসমূহ:
+                    </Text>
+                    {[
+                      'বিনামূল্যে কোর্স ও প্রিভিউ লেকচার',
+                      'কমিউনিটি ডিসকাশন ও কুইজ প্র্যাকটিস',
+                      'কোর্স সিলেবাস ও প্রোগ্রেস ট্র্যাকিং',
+                    ].map((feat, idx) => (
+                      <View key={idx} style={styles.featureItem}>
+                        <Ionicons
+                          name="checkmark-circle"
+                          size={16}
+                          color={colors.primary}
+                          style={styles.featureIcon}
+                        />
+                        <Text style={[styles.featureText, { color: colors.text }]}>{feat}</Text>
+                      </View>
+                    ))}
+                  </View>
+                </View>
+
+                {/* Pro Executive Tier */}
+                <View
+                  style={[
+                    styles.planCard,
+                    {
+                      backgroundColor: isDark ? colors.surfaceCard : '#064E3B',
+                      borderColor: '#10B981',
+                      borderWidth: 2,
+                    },
+                  ]}
+                >
+                  <View style={styles.popularBadge}>
+                    <Ionicons name="flash" size={12} color="#FFFFFF" />
+                    <Text style={styles.popularBadgeText}>FULL LIBRARY • PRO EXECUTIVE</Text>
+                  </View>
+
+                  <View style={styles.planHeader}>
+                    <Text style={[styles.planName, { color: '#FFFFFF' }]}>Pro Executive</Text>
+                    <Text style={[styles.planDescription, { color: '#D1FAE5' }]}>
+                      এনরোল করা সকল মাস্টারক্লাস, এআই কো-পাইলট এবং ভেরিফাইড সার্টিফিকেট অ্যাক্সেস।
+                    </Text>
+                  </View>
+
+                  <View style={styles.featuresList}>
+                    <Text style={[styles.featuresHeading, { color: '#A7F3D0' }]}>
+                      প্রো মেম্বারশিপ সুবিধাসমূহ:
+                    </Text>
+                    {[
+                      'সকল এনরোলকৃত মাস্টারক্লাস ও লেসন',
+                      'এক্সিকিউটিভ AI কো-পাইলট',
+                      'ভেরিফাইড সার্টিফিকেট ও LinkedIn ব্যাজ',
+                      'সাপ্তাহিক লাইভ ওয়ার্কশপ ও সামিট অ্যাক্সেস',
+                    ].map((feat, idx) => (
+                      <View key={idx} style={styles.featureItem}>
+                        <Ionicons
+                          name="checkmark-circle"
+                          size={16}
+                          color="#34D399"
+                          style={styles.featureIcon}
+                        />
+                        <Text style={[styles.featureText, { color: '#FFFFFF' }]}>{feat}</Text>
+                      </View>
+                    ))}
+                  </View>
+                </View>
+
+                {/* Enterprise Team Tier */}
+                <View
+                  style={[
+                    styles.planCard,
+                    {
+                      backgroundColor: colors.surfaceCard,
+                      borderColor:
+                        subscriptionTier === 'enterprise' ? colors.secondary : colors.border,
+                    },
+                  ]}
+                >
+                  <View
+                    style={[styles.enterpriseBadge, { backgroundColor: colors.secondaryLight }]}
+                  >
+                    <Ionicons name="business" size={12} color={colors.secondary} />
+                    <Text style={[styles.enterpriseBadgeText, { color: colors.secondary }]}>
+                      ENTERPRISE TEAMS
+                    </Text>
+                  </View>
+
+                  <View style={styles.planHeader}>
+                    <Text style={[styles.planName, { color: colors.text }]}>Enterprise Scale</Text>
+                    <Text style={[styles.planDescription, { color: colors.textMuted }]}>
+                      অর্গানাইজেশনের টিম আপস্কিলিং, সিট অ্যালোকেশন ও স্কিল গ্যাপ অ্যানালিটিক্স।
+                    </Text>
+                  </View>
+
+                  <View style={styles.featuresList}>
+                    <Text style={[styles.featuresHeading, { color: colors.textMuted }]}>
+                      এন্টারপ্রাইজ সুবিধা:
+                    </Text>
+                    {[
+                      'টিম সিট ম্যানেজমেন্ট ও প্রোগ্রেস ট্র্যাকিং',
+                      'ডিপার্টমেন্টাল স্কিল গ্যাপ অ্যানালিটিক্স',
+                      'ডেডিকেটেড এলএমএস সাপোর্ট ও রিপোর্টিং',
+                    ].map((feat, idx) => (
+                      <View key={idx} style={styles.featureItem}>
+                        <Ionicons
+                          name="checkmark-circle"
+                          size={16}
+                          color={colors.secondary}
+                          style={styles.featureIcon}
+                        />
+                        <Text style={[styles.featureText, { color: colors.text }]}>{feat}</Text>
+                      </View>
+                    ))}
+                  </View>
+                </View>
+              </View>
+
+              {/* Feature Comparison Matrix Table */}
+              <View
+                style={[
+                  styles.matrixCard,
+                  { backgroundColor: colors.surfaceCard, borderColor: colors.border },
+                ]}
+              >
+                <Text style={[styles.matrixTitle, { color: colors.text }]}>
+                  মেম্বারশিপ ফিচার তুলনা (Feature Matrix)
+                </Text>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                  <View style={{ minWidth: 470 }}>
                     <View
-                      key={item.id}
-                      style={[styles.matrixRow, { borderBottomColor: colors.borderSubtle }]}
+                      style={[styles.matrixHeaderRow, { borderBottomColor: colors.borderSubtle }]}
                     >
                       <Text
-                        style={[styles.matrixItemTitle, { width: 170, color: colors.text }]}
-                        numberOfLines={2}
+                        style={[styles.matrixColHeading, { width: 170, color: colors.textMuted }]}
                       >
-                        {item.title}
+                        Feature
                       </Text>
-
-                      <View style={{ width: 90, alignItems: 'center', justifyContent: 'center' }}>
-                        {typeof item.starter === 'string' ? (
-                          <Text
-                            style={[styles.matrixValText, { color: colors.textMuted }]}
-                            numberOfLines={2}
-                          >
-                            {item.starter}
-                          </Text>
-                        ) : item.starter ? (
-                          <Ionicons name="checkmark" size={16} color={colors.primary} />
-                        ) : (
-                          <Ionicons name="close" size={16} color={colors.textLight} />
-                        )}
-                      </View>
-
-                      <View style={{ width: 105, alignItems: 'center', justifyContent: 'center' }}>
-                        {typeof item.pro === 'string' ? (
-                          <Text
-                            style={[
-                              styles.matrixValText,
-                              { color: colors.primary, fontWeight: '700' },
-                            ]}
-                            numberOfLines={2}
-                          >
-                            {item.pro}
-                          </Text>
-                        ) : item.pro ? (
-                          <Ionicons name="checkmark" size={16} color={colors.primary} />
-                        ) : (
-                          <Ionicons name="close" size={16} color={colors.textLight} />
-                        )}
-                      </View>
-
-                      <View style={{ width: 105, alignItems: 'center', justifyContent: 'center' }}>
-                        {typeof item.enterprise === 'string' ? (
-                          <Text
-                            style={[
-                              styles.matrixValText,
-                              { color: colors.secondary, fontWeight: '700' },
-                            ]}
-                            numberOfLines={2}
-                          >
-                            {item.enterprise}
-                          </Text>
-                        ) : item.enterprise ? (
-                          <Ionicons name="checkmark" size={16} color={colors.secondary} />
-                        ) : (
-                          <Ionicons name="close" size={16} color={colors.textLight} />
-                        )}
-                      </View>
+                      <Text
+                        style={[
+                          styles.matrixColHeading,
+                          { width: 90, textAlign: 'center', color: colors.textMuted },
+                        ]}
+                      >
+                        Starter
+                      </Text>
+                      <Text
+                        style={[
+                          styles.matrixColHeading,
+                          { width: 105, textAlign: 'center', color: colors.primary },
+                        ]}
+                      >
+                        Pro
+                      </Text>
+                      <Text
+                        style={[
+                          styles.matrixColHeading,
+                          { width: 105, textAlign: 'center', color: colors.secondary },
+                        ]}
+                      >
+                        Enterprise
+                      </Text>
                     </View>
-                  ))}
-                </View>
-              </ScrollView>
-            </View>
 
-            {/* Strategic Business Consultancy Subscription Callout */}
-            <View
-              style={[
-                styles.consultancyCard,
-                {
-                  backgroundColor: isDark ? colors.surfaceCard : colors.primaryLight,
-                  borderColor: colors.primary,
-                },
-              ]}
-            >
-              <View style={styles.consultancyHeader}>
-                <View style={styles.consultancyBadge}>
-                  <Ionicons name="trending-up" size={13} color={colors.accent} />
-                  <Text style={[styles.consultancyBadgeText, { color: colors.accent }]}>
-                    EXECUTIVE CONSULTANCY
+                    {SAAS_PLAN_FEATURES.map((item) => (
+                      <View
+                        key={item.id}
+                        style={[styles.matrixRow, { borderBottomColor: colors.borderSubtle }]}
+                      >
+                        <Text
+                          style={[styles.matrixItemTitle, { width: 170, color: colors.text }]}
+                          numberOfLines={2}
+                        >
+                          {item.title}
+                        </Text>
+
+                        <View style={{ width: 90, alignItems: 'center', justifyContent: 'center' }}>
+                          {typeof item.starter === 'string' ? (
+                            <Text
+                              style={[styles.matrixValText, { color: colors.textMuted }]}
+                              numberOfLines={2}
+                            >
+                              {item.starter}
+                            </Text>
+                          ) : item.starter ? (
+                            <Ionicons name="checkmark" size={16} color={colors.primary} />
+                          ) : (
+                            <Ionicons name="close" size={16} color={colors.textLight} />
+                          )}
+                        </View>
+
+                        <View
+                          style={{ width: 105, alignItems: 'center', justifyContent: 'center' }}
+                        >
+                          {typeof item.pro === 'string' ? (
+                            <Text
+                              style={[
+                                styles.matrixValText,
+                                { color: colors.primary, fontWeight: '700' },
+                              ]}
+                              numberOfLines={2}
+                            >
+                              {item.pro}
+                            </Text>
+                          ) : item.pro ? (
+                            <Ionicons name="checkmark" size={16} color={colors.primary} />
+                          ) : (
+                            <Ionicons name="close" size={16} color={colors.textLight} />
+                          )}
+                        </View>
+
+                        <View
+                          style={{ width: 105, alignItems: 'center', justifyContent: 'center' }}
+                        >
+                          {typeof item.enterprise === 'string' ? (
+                            <Text
+                              style={[
+                                styles.matrixValText,
+                                { color: colors.secondary, fontWeight: '700' },
+                              ]}
+                              numberOfLines={2}
+                            >
+                              {item.enterprise}
+                            </Text>
+                          ) : item.enterprise ? (
+                            <Ionicons name="checkmark" size={16} color={colors.secondary} />
+                          ) : (
+                            <Ionicons name="close" size={16} color={colors.textLight} />
+                          )}
+                        </View>
+                      </View>
+                    ))}
+                  </View>
+                </ScrollView>
+              </View>
+
+              {/* Strategic Business Consultancy Subscription Callout */}
+              <View
+                style={[
+                  styles.consultancyCard,
+                  {
+                    backgroundColor: isDark ? colors.surfaceCard : colors.primaryLight,
+                    borderColor: colors.primary,
+                  },
+                ]}
+              >
+                <View style={styles.consultancyHeader}>
+                  <View style={styles.consultancyBadge}>
+                    <Ionicons name="trending-up" size={13} color={colors.accent} />
+                    <Text style={[styles.consultancyBadgeText, { color: colors.accent }]}>
+                      EXECUTIVE CONSULTANCY
+                    </Text>
+                  </View>
+                  <Text style={[styles.consultancyTitle, { color: colors.text }]}>
+                    {isBangla
+                      ? 'বিজনেস কনসালট্যান্সি সার্ভিস সাবস্ক্রিপশন'
+                      : 'Business Consultancy Service'}
+                  </Text>
+                  <Text style={[styles.consultancyDesc, { color: colors.textMuted }]}>
+                    {isBangla
+                      ? 'আপনার ব্যবসার প্রবৃদ্ধিতে কৌশলগত ১-অন-১ কন-কল, আনলিমিটেড ইমেইল অ্যাডভাইজরি এবং কাস্টম এক্সেল ট্র্যাকিং।'
+                      : 'End-to-end strategic advisory for scale-ups: 1-on-1 monthly calls, unlimited email consulting & custom Excel tools.'}
                   </Text>
                 </View>
-                <Text style={[styles.consultancyTitle, { color: colors.text }]}>
-                  {isBangla
-                    ? 'বিজনেস কনসালট্যান্সি সার্ভিস সাবস্ক্রিপশন'
-                    : 'Business Consultancy Service'}
-                </Text>
-                <Text style={[styles.consultancyDesc, { color: colors.textMuted }]}>
-                  {isBangla
-                    ? 'আপনার ব্যবসার প্রবৃদ্ধিতে কৌশলগত ১-অন-১ কন-কল, আনলিমিটেড ইমেইল অ্যাডভাইজরি এবং কাস্টম এক্সেল ট্র্যাকিং।'
-                    : 'End-to-end strategic advisory for scale-ups: 1-on-1 monthly calls, unlimited email consulting & custom Excel tools.'}
-                </Text>
-              </View>
 
-              <View style={styles.consultancyTiersRow}>
-                <View
-                  style={[styles.tierChip, { backgroundColor: isDark ? '#1E293B' : '#FFFFFF' }]}
-                >
-                  <Text style={[styles.tierChipName, { color: colors.text }]}>Priority</Text>
-                  <Text style={styles.tierChipPrice}>৳1,000–9,000</Text>
+                <View style={styles.consultancyTiersRow}>
+                  <View
+                    style={[styles.tierChip, { backgroundColor: isDark ? '#1E293B' : '#FFFFFF' }]}
+                  >
+                    <Text style={[styles.tierChipName, { color: colors.text }]}>Priority</Text>
+                    <Text style={styles.tierChipPrice}>৳1,000–9,000</Text>
+                  </View>
+                  <View
+                    style={[styles.tierChip, { backgroundColor: isDark ? '#1E293B' : '#FFFFFF' }]}
+                  >
+                    <Text style={[styles.tierChipName, { color: colors.text }]}>Premium</Text>
+                    <Text style={styles.tierChipPrice}>৳1,500–14,000</Text>
+                  </View>
+                  <View
+                    style={[styles.tierChip, { backgroundColor: isDark ? '#1E293B' : '#FFFFFF' }]}
+                  >
+                    <Text style={[styles.tierChipName, { color: colors.text }]}>Platinum</Text>
+                    <Text style={styles.tierChipPrice}>৳2,000–18,000</Text>
+                  </View>
                 </View>
-                <View
-                  style={[styles.tierChip, { backgroundColor: isDark ? '#1E293B' : '#FFFFFF' }]}
-                >
-                  <Text style={[styles.tierChipName, { color: colors.text }]}>Premium</Text>
-                  <Text style={styles.tierChipPrice}>৳1,500–14,000</Text>
-                </View>
-                <View
-                  style={[styles.tierChip, { backgroundColor: isDark ? '#1E293B' : '#FFFFFF' }]}
-                >
-                  <Text style={[styles.tierChipName, { color: colors.text }]}>Platinum</Text>
-                  <Text style={styles.tierChipPrice}>৳2,000–18,000</Text>
-                </View>
-              </View>
 
-              <TouchableOpacity
-                style={[styles.consultancyCtaBtn, { backgroundColor: '#E34234' }]}
-                onPress={() => {
-                  triggerHaptic('medium');
-                  Linking.openURL(
-                    'https://thrivingskill.com/subscription/business-consultancy-service/'
-                  ).catch(() => {});
-                }}
-                activeOpacity={0.88}
-                accessibilityRole="link"
-                accessibilityLabel="Explore Business Consultancy Service on official website"
-              >
-                <Text style={styles.consultancyCtaText}>
-                  {isBangla ? 'কনসালট্যান্সি বিস্তারিত দেখুন' : 'Explore Business Consultancy'}
-                </Text>
-                <Ionicons
-                  name="arrow-forward"
-                  size={15}
-                  color="#FFFFFF"
-                  style={{ marginLeft: 6 }}
-                />
-              </TouchableOpacity>
-            </View>
-          </ScrollView>
-        </Animated.View>
-      </View>
+                <TouchableOpacity
+                  style={[styles.consultancyCtaBtn, { backgroundColor: '#E34234' }]}
+                  onPress={() => {
+                    triggerHaptic('medium');
+                    Linking.openURL(
+                      'https://thrivingskill.com/subscription/business-consultancy-service/'
+                    ).catch(() => {});
+                  }}
+                  activeOpacity={0.88}
+                  accessibilityRole="link"
+                  accessibilityLabel="Explore Business Consultancy Service on official website"
+                >
+                  <Text style={styles.consultancyCtaText}>
+                    {isBangla ? 'কনসালট্যান্সি বিস্তারিত দেখুন' : 'Explore Business Consultancy'}
+                  </Text>
+                  <Ionicons
+                    name="arrow-forward"
+                    size={15}
+                    color="#FFFFFF"
+                    style={{ marginLeft: 6 }}
+                  />
+                </TouchableOpacity>
+              </View>
+            </ScrollView>
+          </Reanimated.View>
+        </View>
+      </GestureHandlerRootView>
     </Modal>
   );
 };

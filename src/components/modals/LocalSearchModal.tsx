@@ -30,6 +30,8 @@ import { shape } from '../../theme/shapes';
 import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
 import { BottomDrawerBackdrop, BottomDrawerGrabHandle } from '../common/BottomDrawerControls';
 
+import Reanimated from 'react-native-reanimated';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 const LOCAL_RECENT_SEARCHES_KEY = '@thrivingskill_local_recent_searches';
 
 interface LocalSearchModalProps {
@@ -242,7 +244,7 @@ export const LocalSearchModal: React.FC<LocalSearchModalProps> = ({
     }
   };
 
-  const { panTranslateY, panHandlers } = useBottomSheetDismiss({
+  const { sheetAnimatedStyle, panGesture } = useBottomSheetDismiss({
     visible,
     onDismiss: onClose,
   });
@@ -255,371 +257,378 @@ export const LocalSearchModal: React.FC<LocalSearchModalProps> = ({
       statusBarTranslucent={true}
       onRequestClose={onClose}
     >
-      <KeyboardAvoidingView
-        style={styles.overlay}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
-      >
-        <BottomDrawerBackdrop onPress={onClose} accessibilityLabel="Close search" />
-        <Animated.View
-          style={[
-            styles.container,
-            {
-              backgroundColor: colors.surface,
-              borderColor: colors.border,
-              paddingTop: Math.max(insets.top, 12),
-              paddingBottom: Math.max(insets.bottom, 20),
-              transform: [{ translateY: panTranslateY }],
-            },
-          ]}
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <KeyboardAvoidingView
+          style={styles.overlay}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
         >
-          <BottomDrawerGrabHandle
-            panHandlers={panHandlers}
-            onPress={onClose}
-            accessibilityLabel="Swipe down or tap to close search"
-          />
-          {/* Top Bar with Search Input */}
-          <View style={[styles.searchBarRow, { borderBottomColor: colors.border }]}>
-            <View
-              style={[
-                styles.inputWrapper,
-                {
-                  backgroundColor: colors.surfaceSubtle,
-                  borderColor: colors.border,
-                },
-              ]}
-            >
-              <Ionicons
-                name="search"
-                size={20}
-                color={colors.textMuted}
-                style={{ marginRight: 8 }}
-              />
-              <TextInput
-                accessibilityLabel="Search courses, lessons, or topics"
-                ref={inputRef}
-                style={[styles.searchInput, { color: colors.text }]}
-                placeholder={
-                  isBangla
-                    ? 'কোর্স, লেসন, নোটস ও ফ্ল্যাশকার্ড খুঁজুন...'
-                    : 'Search courses, lessons, notes & flashcards...'
-                }
-                placeholderTextColor={colors.textMuted}
-                value={query}
-                onChangeText={(text) => handleSearch(text, filterType)}
-                autoFocus
-                returnKeyType="search"
-              />
-              {query.length > 0 && (
-                <TouchableOpacity
-                  onPress={() => handleSearch('', filterType)}
-                  style={styles.clearBtn}
-                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                  accessibilityRole="button"
-                  accessibilityLabel={isBangla ? 'সার্চ মুছুন' : 'Clear search input'}
-                >
-                  <Ionicons name="close-circle" size={18} color={colors.textMuted} />
-                </TouchableOpacity>
-              )}
+          <BottomDrawerBackdrop onPress={onClose} accessibilityLabel="Close search" />
+          <Reanimated.View
+            style={[
+              styles.container,
+              {
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+                paddingTop: Math.max(insets.top, 12),
+                paddingBottom: Math.max(insets.bottom, 20),
+              },
+              ,
+              sheetAnimatedStyle,
+            ]}
+          >
+            <BottomDrawerGrabHandle
+              panGesture={panGesture}
+              onPress={onClose}
+              accessibilityLabel="Swipe down or tap to close search"
+            />
+            {/* Top Bar with Search Input */}
+            <View style={[styles.searchBarRow, { borderBottomColor: colors.border }]}>
+              <View
+                style={[
+                  styles.inputWrapper,
+                  {
+                    backgroundColor: colors.surfaceSubtle,
+                    borderColor: colors.border,
+                  },
+                ]}
+              >
+                <Ionicons
+                  name="search"
+                  size={20}
+                  color={colors.textMuted}
+                  style={{ marginRight: 8 }}
+                />
+                <TextInput
+                  accessibilityLabel="Search courses, lessons, or topics"
+                  ref={inputRef}
+                  style={[styles.searchInput, { color: colors.text }]}
+                  placeholder={
+                    isBangla
+                      ? 'কোর্স, লেসন, নোটস ও ফ্ল্যাশকার্ড খুঁজুন...'
+                      : 'Search courses, lessons, notes & flashcards...'
+                  }
+                  placeholderTextColor={colors.textMuted}
+                  value={query}
+                  onChangeText={(text) => handleSearch(text, filterType)}
+                  autoFocus
+                  returnKeyType="search"
+                />
+                {query.length > 0 && (
+                  <TouchableOpacity
+                    onPress={() => handleSearch('', filterType)}
+                    style={styles.clearBtn}
+                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                    accessibilityRole="button"
+                    accessibilityLabel={isBangla ? 'সার্চ মুছুন' : 'Clear search input'}
+                  >
+                    <Ionicons name="close-circle" size={18} color={colors.textMuted} />
+                  </TouchableOpacity>
+                )}
+              </View>
+
+              <TouchableOpacity
+                onPress={onClose}
+                style={[styles.cancelBtn, { minHeight: MIN_TOUCH_TARGET }]}
+                accessibilityRole="button"
+                accessibilityLabel={isBangla ? 'সার্চ বাতিল করুন' : 'Cancel search'}
+              >
+                <Text style={[styles.cancelBtnText, { color: colors.primary }]}>
+                  {isBangla ? 'বাতিল' : 'Cancel'}
+                </Text>
+              </TouchableOpacity>
             </View>
 
-            <TouchableOpacity
-              onPress={onClose}
-              style={[styles.cancelBtn, { minHeight: MIN_TOUCH_TARGET }]}
-              accessibilityRole="button"
-              accessibilityLabel={isBangla ? 'সার্চ বাতিল করুন' : 'Cancel search'}
-            >
-              <Text style={[styles.cancelBtnText, { color: colors.primary }]}>
-                {isBangla ? 'বাতিল' : 'Cancel'}
-              </Text>
-            </TouchableOpacity>
-          </View>
+            {/* Deterministic Query Enhancement / Proofreading */}
+            {suggestedEnhancement && (
+              <TouchableOpacity
+                style={[
+                  styles.nanoEnhanceBanner,
+                  {
+                    backgroundColor: isDark ? '#1E293B' : '#F0FDF4',
+                    borderColor: isDark ? '#059669' : '#BBF7D0',
+                  },
+                ]}
+                onPress={handleApplyEnhancement}
+                activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityLabel={`Suggested query: ${suggestedEnhancement}`}
+              >
+                <Ionicons name="sparkles" size={14} color="#059669" />
+                <Text style={[styles.nanoEnhanceText, { color: colors.text }]}>
+                  {isBangla ? 'সংশোধিত সার্চ:' : 'Search instead for:'}{' '}
+                  <Text style={{ fontWeight: '800', color: '#059669' }}>
+                    {suggestedEnhancement}
+                  </Text>
+                </Text>
+                <View style={styles.nanoBadgeTag}>
+                  <Text style={styles.nanoBadgeText}>
+                    {isBangla ? 'স্মার্ট ম্যাচ' : 'Smart Match'}
+                  </Text>
+                </View>
+              </TouchableOpacity>
+            )}
 
-          {/* Deterministic Query Enhancement / Proofreading */}
-          {suggestedEnhancement && (
-            <TouchableOpacity
-              style={[
-                styles.nanoEnhanceBanner,
-                {
-                  backgroundColor: isDark ? '#1E293B' : '#F0FDF4',
-                  borderColor: isDark ? '#059669' : '#BBF7D0',
-                },
-              ]}
-              onPress={handleApplyEnhancement}
-              activeOpacity={0.8}
-              accessibilityRole="button"
-              accessibilityLabel={`Suggested query: ${suggestedEnhancement}`}
-            >
-              <Ionicons name="sparkles" size={14} color="#059669" />
-              <Text style={[styles.nanoEnhanceText, { color: colors.text }]}>
-                {isBangla ? 'সংশোধিত সার্চ:' : 'Search instead for:'}{' '}
-                <Text style={{ fontWeight: '800', color: '#059669' }}>{suggestedEnhancement}</Text>
-              </Text>
-              <View style={styles.nanoBadgeTag}>
-                <Text style={styles.nanoBadgeText}>{isBangla ? 'স্মার্ট ম্যাচ' : 'Smart Match'}</Text>
+            {/* Prefix Trie Predictive Autocomplete Bar */}
+            {autoSuggestions.length > 0 && (
+              <View style={styles.suggestionsBar}>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  keyboardShouldPersistTaps="handled"
+                  contentContainerStyle={styles.suggestionsScroll}
+                >
+                  <Text style={[styles.suggestionHeader, { color: colors.textMuted }]}>
+                    {isBangla ? 'সাজেশন:' : 'Predictions:'}
+                  </Text>
+                  {autoSuggestions.map((suggestion) => (
+                    <TouchableOpacity
+                      key={suggestion}
+                      style={[
+                        styles.suggestionPill,
+                        {
+                          backgroundColor: isDark
+                            ? 'rgba(255, 255, 255, 0.12)'
+                            : 'rgba(16, 47, 83, 0.08)',
+                          borderColor: isDark
+                            ? 'rgba(255, 255, 255, 0.25)'
+                            : 'rgba(16, 47, 83, 0.15)',
+                        },
+                      ]}
+                      onPress={() => {
+                        triggerHaptic('light');
+                        handleSearch(suggestion, filterType);
+                      }}
+                      hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Auto-complete query: ${suggestion}`}
+                    >
+                      <Ionicons
+                        name="sparkles-outline"
+                        size={11}
+                        color={isDark ? colors.primary : '#102F53'}
+                      />
+                      <Text
+                        style={[
+                          styles.suggestionPillText,
+                          { color: isDark ? colors.primary : '#102F53' },
+                        ]}
+                      >
+                        {suggestion}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </ScrollView>
               </View>
-            </TouchableOpacity>
-          )}
+            )}
 
-          {/* Prefix Trie Predictive Autocomplete Bar */}
-          {autoSuggestions.length > 0 && (
-            <View style={styles.suggestionsBar}>
+            {/* Filter Chips Bar */}
+            <View style={styles.filterBar}>
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled"
-                contentContainerStyle={styles.suggestionsScroll}
+                contentContainerStyle={styles.filterScroll}
               >
-                <Text style={[styles.suggestionHeader, { color: colors.textMuted }]}>
-                  {isBangla ? 'সাজেশন:' : 'Predictions:'}
-                </Text>
-                {autoSuggestions.map((suggestion) => (
-                  <TouchableOpacity
-                    key={suggestion}
+                <TouchableOpacity
+                  onPress={handleToggleMatchAll}
+                  style={[
+                    styles.filterChip,
+                    {
+                      backgroundColor: matchAllTerms ? colors.primaryLight : colors.surfaceSubtle,
+                      borderColor: matchAllTerms ? colors.primary : colors.border,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                    },
+                  ]}
+                  accessibilityRole="button"
+                  accessibilityLabel="Toggle Match All Keywords"
+                >
+                  <Ionicons
+                    name="funnel-outline"
+                    size={13}
+                    color={matchAllTerms ? colors.primary : colors.textMuted}
+                    style={{ marginRight: 4 }}
+                  />
+                  <Text
                     style={[
-                      styles.suggestionPill,
-                      {
-                        backgroundColor: isDark
-                          ? 'rgba(255, 255, 255, 0.12)'
-                          : 'rgba(16, 47, 83, 0.08)',
-                        borderColor: isDark
-                          ? 'rgba(255, 255, 255, 0.25)'
-                          : 'rgba(16, 47, 83, 0.15)',
-                      },
+                      styles.filterChipText,
+                      { color: matchAllTerms ? colors.primary : colors.textMuted },
+                      matchAllTerms && { fontWeight: '700' },
                     ]}
-                    onPress={() => {
-                      triggerHaptic('light');
-                      handleSearch(suggestion, filterType);
-                    }}
-                    hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Auto-complete query: ${suggestion}`}
                   >
-                    <Ionicons
-                      name="sparkles-outline"
-                      size={11}
-                      color={isDark ? colors.primary : '#102F53'}
-                    />
-                    <Text
+                    {matchAllTerms ? 'All Words: ON' : 'BM25 Ranked'}
+                  </Text>
+                </TouchableOpacity>
+
+                {[
+                  { id: 'all', label: 'All Results' },
+                  { id: 'course', label: 'Courses' },
+                  { id: 'lesson', label: 'Lessons' },
+                  { id: 'note', label: 'My Notes' },
+                  { id: 'flashcard', label: 'Flashcards' },
+                ].map((f) => {
+                  const isSelected = filterType === f.id;
+                  return (
+                    <TouchableOpacity
+                      key={f.id}
+                      onPress={() => handleFilterChange(f.id as FilterOption)}
                       style={[
-                        styles.suggestionPillText,
-                        { color: isDark ? colors.primary : '#102F53' },
+                        styles.filterChip,
+                        {
+                          backgroundColor: isSelected ? colors.primary : colors.surfaceSubtle,
+                          borderColor: isSelected ? colors.primary : colors.border,
+                        },
                       ]}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: isSelected }}
+                      accessibilityLabel={`Filter by ${f.label}`}
                     >
-                      {suggestion}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
+                      <Text
+                        style={[
+                          styles.filterChipText,
+                          { color: isSelected ? colors.onPrimary : colors.textMuted },
+                          isSelected && { fontWeight: '700' },
+                        ]}
+                      >
+                        {f.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
               </ScrollView>
             </View>
-          )}
 
-          {/* Filter Chips Bar */}
-          <View style={styles.filterBar}>
+            {/* Results List or Empty State */}
             <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
+              showsVerticalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
-              contentContainerStyle={styles.filterScroll}
+              keyboardDismissMode="on-drag"
+              contentContainerStyle={styles.resultsContent}
             >
-              <TouchableOpacity
-                onPress={handleToggleMatchAll}
-                style={[
-                  styles.filterChip,
-                  {
-                    backgroundColor: matchAllTerms ? colors.primaryLight : colors.surfaceSubtle,
-                    borderColor: matchAllTerms ? colors.primary : colors.border,
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                  },
-                ]}
-                accessibilityRole="button"
-                accessibilityLabel="Toggle Match All Keywords"
-              >
-                <Ionicons
-                  name="funnel-outline"
-                  size={13}
-                  color={matchAllTerms ? colors.primary : colors.textMuted}
-                  style={{ marginRight: 4 }}
-                />
-                <Text
-                  style={[
-                    styles.filterChipText,
-                    { color: matchAllTerms ? colors.primary : colors.textMuted },
-                    matchAllTerms && { fontWeight: '700' },
-                  ]}
-                >
-                  {matchAllTerms ? 'All Words: ON' : 'BM25 Ranked'}
-                </Text>
-              </TouchableOpacity>
-
-              {[
-                { id: 'all', label: 'All Results' },
-                { id: 'course', label: 'Courses' },
-                { id: 'lesson', label: 'Lessons' },
-                { id: 'note', label: 'My Notes' },
-                { id: 'flashcard', label: 'Flashcards' },
-              ].map((f) => {
-                const isSelected = filterType === f.id;
-                return (
-                  <TouchableOpacity
-                    key={f.id}
-                    onPress={() => handleFilterChange(f.id as FilterOption)}
-                    style={[
-                      styles.filterChip,
-                      {
-                        backgroundColor: isSelected ? colors.primary : colors.surfaceSubtle,
-                        borderColor: isSelected ? colors.primary : colors.border,
-                      },
-                    ]}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: isSelected }}
-                    accessibilityLabel={`Filter by ${f.label}`}
-                  >
-                    <Text
-                      style={[
-                        styles.filterChipText,
-                        { color: isSelected ? colors.onPrimary : colors.textMuted },
-                        isSelected && { fontWeight: '700' },
-                      ]}
-                    >
-                      {f.label}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </ScrollView>
-          </View>
-
-          {/* Results List or Empty State */}
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-            keyboardDismissMode="on-drag"
-            contentContainerStyle={styles.resultsContent}
-          >
-            {query.trim().length === 0 ? (
-              <View>
-                {recentSearches.length > 0 && (
-                  <View style={styles.recentSection}>
-                    <View style={styles.recentHeaderRow}>
-                      <Text style={[styles.recentSectionTitle, { color: colors.textMuted }]}>
-                        {isBangla ? 'সাম্প্রতিক সার্চ' : 'RECENT SEARCHES'}
-                      </Text>
-                      <TouchableOpacity
-                        onPress={handleClearRecentSearches}
-                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                        accessibilityRole="button"
-                        accessibilityLabel="Clear recent searches"
-                      >
-                        <Text style={[styles.recentClearText, { color: colors.primary }]}>
-                          {isBangla ? 'মুছুন' : 'Clear'}
+              {query.trim().length === 0 ? (
+                <View>
+                  {recentSearches.length > 0 && (
+                    <View style={styles.recentSection}>
+                      <View style={styles.recentHeaderRow}>
+                        <Text style={[styles.recentSectionTitle, { color: colors.textMuted }]}>
+                          {isBangla ? 'সাম্প্রতিক সার্চ' : 'RECENT SEARCHES'}
                         </Text>
-                      </TouchableOpacity>
-                    </View>
-                    <View style={styles.recentChipsWrap}>
-                      {recentSearches.map((term) => (
                         <TouchableOpacity
-                          key={term}
-                          style={[
-                            styles.recentChip,
-                            { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
-                          ]}
-                          onPress={() => {
-                            triggerHaptic('selection');
-                            handleSearch(term, filterType);
-                          }}
+                          onPress={handleClearRecentSearches}
+                          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                           accessibilityRole="button"
-                          accessibilityLabel={`Search recent term ${term}`}
+                          accessibilityLabel="Clear recent searches"
                         >
-                          <Ionicons name="time-outline" size={14} color={colors.textMuted} />
-                          <Text style={[styles.recentChipText, { color: colors.text }]}>
-                            {term}
+                          <Text style={[styles.recentClearText, { color: colors.primary }]}>
+                            {isBangla ? 'মুছুন' : 'Clear'}
                           </Text>
                         </TouchableOpacity>
-                      ))}
+                      </View>
+                      <View style={styles.recentChipsWrap}>
+                        {recentSearches.map((term) => (
+                          <TouchableOpacity
+                            key={term}
+                            style={[
+                              styles.recentChip,
+                              { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
+                            ]}
+                            onPress={() => {
+                              triggerHaptic('selection');
+                              handleSearch(term, filterType);
+                            }}
+                            accessibilityRole="button"
+                            accessibilityLabel={`Search recent term ${term}`}
+                          >
+                            <Ionicons name="time-outline" size={14} color={colors.textMuted} />
+                            <Text style={[styles.recentChipText, { color: colors.text }]}>
+                              {term}
+                            </Text>
+                          </TouchableOpacity>
+                        ))}
+                      </View>
                     </View>
-                  </View>
-                )}
+                  )}
 
+                  <View style={styles.emptyStateContainer}>
+                    <Ionicons name="search-outline" size={48} color={colors.primary} />
+                    <Text style={[styles.emptyStateTitle, { color: colors.text, marginTop: 12 }]}>
+                      On-Device Keyword Search (BM25)
+                    </Text>
+                    <Text style={[styles.emptyStateDesc, { color: colors.textMuted }]}>
+                      Instant offline BM25 keyword search across all courses, downloaded lessons,
+                      study summaries, and personal notes.
+                    </Text>
+                  </View>
+                </View>
+              ) : results.length === 0 ? (
                 <View style={styles.emptyStateContainer}>
-                  <Ionicons name="search-outline" size={48} color={colors.primary} />
+                  <Ionicons name="search-outline" size={44} color={colors.textMuted} />
                   <Text style={[styles.emptyStateTitle, { color: colors.text, marginTop: 12 }]}>
-                    On-Device Keyword Search (BM25)
+                    No Local Results Found
                   </Text>
                   <Text style={[styles.emptyStateDesc, { color: colors.textMuted }]}>
-                    Instant offline BM25 keyword search across all courses, downloaded lessons,
-                    study summaries, and personal notes.
+                    Try checking your spelling or selecting "All Results" to broaden your local
+                    search.
                   </Text>
                 </View>
-              </View>
-            ) : results.length === 0 ? (
-              <View style={styles.emptyStateContainer}>
-                <Ionicons name="search-outline" size={44} color={colors.textMuted} />
-                <Text style={[styles.emptyStateTitle, { color: colors.text, marginTop: 12 }]}>
-                  No Local Results Found
-                </Text>
-                <Text style={[styles.emptyStateDesc, { color: colors.textMuted }]}>
-                  Try checking your spelling or selecting "All Results" to broaden your local
-                  search.
-                </Text>
-              </View>
-            ) : (
-              results.map((res) => {
-                const color = getTypeColor(res.doc.type);
-                const icon = getTypeIcon(res.doc.type);
-                return (
-                  <TouchableOpacity
-                    key={res.doc.id}
-                    style={[
-                      styles.resultCard,
-                      { backgroundColor: colors.surfaceCard, borderColor: colors.border },
-                    ]}
-                    onPress={() => handleSelectResult(res)}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Open ${res.doc.type}: ${res.doc.title}`}
-                  >
-                    <View style={styles.resultHeader}>
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                        <View style={[styles.typeBadge, { backgroundColor: color + '20' }]}>
-                          <Ionicons
-                            name={icon}
-                            size={14}
-                            color={color}
-                            style={{ marginRight: 4 }}
-                          />
-                          <Text style={[styles.typeBadgeText, { color }]}>
-                            {res.doc.type.toUpperCase()}
-                          </Text>
-                        </View>
-                      </View>
-                      {res.doc.badge ? (
-                        <Text
-                          style={[styles.badgeText, { color: colors.textMuted }]}
-                          numberOfLines={1}
-                        >
-                          {res.doc.badge}
-                        </Text>
-                      ) : null}
-                    </View>
-
-                    <Text style={[styles.resultTitle, { color: colors.text }]} numberOfLines={2}>
-                      {res.doc.title}
-                    </Text>
-
-                    <Text
-                      style={[styles.resultSnippet, { color: colors.textMuted }]}
-                      numberOfLines={2}
+              ) : (
+                results.map((res) => {
+                  const color = getTypeColor(res.doc.type);
+                  const icon = getTypeIcon(res.doc.type);
+                  return (
+                    <TouchableOpacity
+                      key={res.doc.id}
+                      style={[
+                        styles.resultCard,
+                        { backgroundColor: colors.surfaceCard, borderColor: colors.border },
+                      ]}
+                      onPress={() => handleSelectResult(res)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Open ${res.doc.type}: ${res.doc.title}`}
                     >
-                      {res.snippet}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })
-            )}
-          </ScrollView>
-        </Animated.View>
-      </KeyboardAvoidingView>
+                      <View style={styles.resultHeader}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                          <View style={[styles.typeBadge, { backgroundColor: color + '20' }]}>
+                            <Ionicons
+                              name={icon}
+                              size={14}
+                              color={color}
+                              style={{ marginRight: 4 }}
+                            />
+                            <Text style={[styles.typeBadgeText, { color }]}>
+                              {res.doc.type.toUpperCase()}
+                            </Text>
+                          </View>
+                        </View>
+                        {res.doc.badge ? (
+                          <Text
+                            style={[styles.badgeText, { color: colors.textMuted }]}
+                            numberOfLines={1}
+                          >
+                            {res.doc.badge}
+                          </Text>
+                        ) : null}
+                      </View>
+
+                      <Text style={[styles.resultTitle, { color: colors.text }]} numberOfLines={2}>
+                        {res.doc.title}
+                      </Text>
+
+                      <Text
+                        style={[styles.resultSnippet, { color: colors.textMuted }]}
+                        numberOfLines={2}
+                      >
+                        {res.snippet}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })
+              )}
+            </ScrollView>
+          </Reanimated.View>
+        </KeyboardAvoidingView>
+      </GestureHandlerRootView>
     </Modal>
   );
 };
