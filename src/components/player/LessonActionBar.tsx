@@ -41,41 +41,43 @@ export const LessonActionBar: React.FC<LessonActionBarProps> = ({
         </Text>
       </View>
 
-      <View style={styles.actionRowRight}>
+      <View style={[styles.actionRowRight, { width: '100%', alignItems: 'center' }]}>
         {/* Study Assistant Trigger */}
         <TouchableOpacity
-          style={[
-            styles.headerActionBtn,
-            {
-              backgroundColor: isDark ? 'rgba(227, 66, 52, 0.12)' : '#FEE2E2',
-              borderColor: '#E34234',
-            },
-          ]}
+          style={{
+            minWidth: 40,
+            minHeight: 40,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
           onPress={() => {
             triggerHaptic('light');
             onOpenAiTutor();
           }}
-          activeOpacity={0.8}
+          activeOpacity={0.7}
           accessibilityRole="button"
           accessibilityLabel={isBangla ? 'স্কিল অ্যাসিস্ট্যান্ট খুলুন' : 'Open Skill Assistant'}
         >
-          <Ionicons name="sparkles" size={18} color="#E34234" />
+          <Ionicons name="sparkles" size={20} color="#E34234" />
         </TouchableOpacity>
 
         {/* Spaced repetition flashcards */}
         <TouchableOpacity
-          style={[
-            styles.headerActionBtn,
-            { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
-          ]}
+          style={{
+            minWidth: 40,
+            minHeight: 40,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
           onPress={() => {
             triggerHaptic('light');
             onOpenFlashcards();
           }}
+          activeOpacity={0.7}
           accessibilityRole="button"
           accessibilityLabel="Study active recall flashcards"
         >
-          <Ionicons name="layers-outline" size={16} color={colors.primary} />
+          <Ionicons name="layers-outline" size={20} color={colors.primary} />
         </TouchableOpacity>
 
         {/* Mark Complete Button */}
@@ -83,6 +85,7 @@ export const LessonActionBar: React.FC<LessonActionBarProps> = ({
           style={[
             styles.completeBtn,
             {
+              marginLeft: 'auto',
               backgroundColor: isLessonCompleted ? colors.primaryLight : colors.primary,
             },
           ]}

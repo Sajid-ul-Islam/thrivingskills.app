@@ -560,13 +560,7 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
                     setByokError(null);
                     setShowByokPanel((prev) => !prev);
                   }}
-                  style={[
-                    styles.headerActionBtn,
-                    byokConfig && {
-                      backgroundColor: 'rgba(16, 185, 129, 0.14)',
-                      borderRadius: 22,
-                    },
-                  ]}
+                  style={styles.headerActionBtn}
                   accessibilityRole="button"
                   accessibilityLabel={isBangla ? 'নিজস্ব API কী সেটিংস' : 'Configure own API key'}
                   hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
