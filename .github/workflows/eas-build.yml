@@ -1,9 +1,6 @@
 name: EAS Build & Release
 
 on:
-  push:
-    tags:
-      - 'v*.*.*'
   workflow_dispatch:
     inputs:
       profile:
