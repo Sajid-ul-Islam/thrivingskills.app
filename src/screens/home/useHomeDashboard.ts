@@ -318,6 +318,8 @@ export function useHomeDashboard({
     } else if (feature.actionType === 'subscription') {
       onOpenSubscription();
     } else if (feature.actionType === 'courses') {
+      setSearchQuery('');
+      setSelectedCategory('all');
       onNavigateTab('Courses');
     } else if (feature.actionType === 'workshops') {
       onNavigateTab('Workshops');
