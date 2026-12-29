@@ -10,6 +10,7 @@ import { useLearningActions } from '../../context/LearningContext';
 import { useModalActions } from '../../context/ModalContext';
 import { OfflineBanner } from './OfflineBanner';
 import { SpringPressable } from './SpringPressable';
+import { MarqueeText } from './MarqueeText';
 import { typography, MIN_TOUCH_TARGET } from '../../theme/typography';
 import { shape } from '../../theme/shapes';
 import { MOTION_EASING, MOTION_DURATION } from '../../theme/motion';
@@ -121,17 +122,15 @@ export const Header: React.FC<HeaderProps> = ({
               </SpringPressable>
 
               <View style={styles.titleContainer}>
-                <Text
+                <MarqueeText
+                  text={title || 'Thriving Skills'}
                   style={[typography.h4, styles.headerTitle, { color: colors.text }]}
-                  numberOfLines={2}
                   accessibilityRole="header"
-                >
-                  {title || 'Thriving Skills'}
-                </Text>
+                />
                 {subtitle && (
                   <Text
                     style={[typography.caption, styles.headerSubtitle, { color: colors.textMuted }]}
-                    numberOfLines={2}
+                    numberOfLines={1}
                   >
                     {subtitle}
                   </Text>
