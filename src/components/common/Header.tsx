@@ -123,7 +123,7 @@ export const Header: React.FC<HeaderProps> = ({
               <View style={styles.titleContainer}>
                 <Text
                   style={[typography.h4, styles.headerTitle, { color: colors.text }]}
-                  numberOfLines={1}
+                  numberOfLines={2}
                   accessibilityRole="header"
                 >
                   {title || 'Thriving Skills'}
@@ -131,7 +131,7 @@ export const Header: React.FC<HeaderProps> = ({
                 {subtitle && (
                   <Text
                     style={[typography.caption, styles.headerSubtitle, { color: colors.textMuted }]}
-                    numberOfLines={1}
+                    numberOfLines={2}
                   >
                     {subtitle}
                   </Text>
