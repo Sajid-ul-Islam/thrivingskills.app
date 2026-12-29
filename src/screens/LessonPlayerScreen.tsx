@@ -118,7 +118,13 @@ export const LessonPlayerScreen: React.FC<LessonPlayerScreenProps> = ({
           showBack
           onBack={onBack}
           title={course.title || 'Course Player'}
-          subtitle={p.currentItem?.moduleTitle}
+          subtitle={
+            p.currentItem?.moduleTitle &&
+            p.currentItem.moduleTitle.trim().toLowerCase() !==
+              (course.title || '').trim().toLowerCase()
+              ? p.currentItem.moduleTitle
+              : undefined
+          }
         />
       )}
 
