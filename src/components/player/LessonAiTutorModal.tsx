@@ -387,8 +387,14 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
               {
                 backgroundColor: colors.surfaceCard,
                 borderColor: colors.border,
+                flex: 1,
+                height: '100%',
+                maxHeight: '100%',
+                borderTopLeftRadius: 0,
+                borderTopRightRadius: 0,
+                paddingTop: Math.max(insets.top, 12),
+                paddingBottom: Math.max(insets.bottom, 12),
               },
-              ,
               sheetAnimatedStyle,
             ]}
           >
