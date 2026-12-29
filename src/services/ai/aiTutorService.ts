@@ -59,6 +59,7 @@ export class AiTutorService {
 
     // 1. Try user-provided BYOK API key (Gemini, Claude, GPT, DeepSeek, Groq, OpenRouter)
     const byokConfig = await ByokAiService.getConfig();
+    let byokErrorMsg: string | null = null;
     if (byokConfig) {
       try {
         const byokRes = await ByokAiService.askLectureQuestion({
@@ -82,8 +83,8 @@ export class AiTutorService {
             source: 'byok',
           };
         }
-      } catch {
-        // Fall through to on-device / local search if BYOK network call fails
+      } catch (err: any) {
+        byokErrorMsg = err?.message ? String(err.message) : 'API request failed';
       }
     }
 
@@ -122,6 +123,16 @@ export class AiTutorService {
     }
 
     // 3. Honest unavailable response when neither BYOK/on-device LLM nor matching lesson text exists
+    if (byokConfig && byokErrorMsg) {
+      return {
+        available: false,
+        source: 'unavailable',
+        text: isBangla
+          ? `আপনার ${byokConfig.provider} API Key থেকে উত্তর পাওয়া যায়নি:\n${byokErrorMsg}\n\nউপরের 🔑 Key আইকনে ট্যাপ করে Key বা ইন্টারনেট সংযোগ পরীক্ষা করুন।`
+          : `Your ${byokConfig.provider} key returned an error:\n${byokErrorMsg}\n\nTap the 🔑 Key icon above to check your API key or internet connection.`,
+      };
+    }
+
     const topicLabel = context.courseTitle
       ? `"${context.lessonTitle}" (${context.courseTitle})`
       : `"${context.lessonTitle}"`;

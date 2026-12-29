@@ -45,7 +45,7 @@ export const LessonActionBar: React.FC<LessonActionBarProps> = ({
         {/* Study Assistant Trigger */}
         <TouchableOpacity
           style={[
-            styles.aiTutorBtn,
+            styles.headerActionBtn,
             {
               backgroundColor: isDark ? 'rgba(227, 66, 52, 0.12)' : '#FEE2E2',
               borderColor: '#E34234',
@@ -59,13 +59,7 @@ export const LessonActionBar: React.FC<LessonActionBarProps> = ({
           accessibilityRole="button"
           accessibilityLabel={isBangla ? 'স্কিল অ্যাসিস্ট্যান্ট খুলুন' : 'Open Skill Assistant'}
         >
-          <Ionicons name="sparkles" size={14} color="#E34234" />
-          <Text
-            style={[styles.aiTutorBtnText, { color: isDark ? '#FF8A80' : '#E34234' }]}
-            numberOfLines={1}
-          >
-            {isBangla ? 'স্কিল অ্যাসিস্ট্যান্ট' : 'Skill Assistant'}
-          </Text>
+          <Ionicons name="sparkles" size={18} color="#E34234" />
         </TouchableOpacity>
 
         {/* Spaced repetition flashcards */}

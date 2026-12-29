@@ -510,13 +510,8 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
                     backLabel={isBangla ? 'চ্যাটে ফিরুন' : 'Back to chat'}
                   />
                 ) : null}
-                <View
-                  style={[
-                    styles.botIconCircle,
-                    { backgroundColor: isDark ? '#1E293B' : 'rgba(227, 66, 52, 0.12)' },
-                  ]}
-                >
-                  <Ionicons name="sparkles" size={18} color="#E34234" />
+                <View style={{ paddingRight: 4, alignItems: 'center', justifyContent: 'center' }}>
+                  <Ionicons name="sparkles" size={20} color="#E34234" />
                 </View>
                 <View style={styles.headerTitleWrap}>
                   <View style={styles.headerBadgeRow}>
@@ -955,9 +950,12 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
                     ]}
                   >
                     {!isUser && (
-                      <View style={styles.botAvatarCircle}>
-                        <Ionicons name="sparkles" size={12} color="#E34234" />
-                      </View>
+                      <Ionicons
+                        name="sparkles"
+                        size={16}
+                        color="#E34234"
+                        style={{ marginTop: 4, marginRight: 2 }}
+                      />
                     )}
                     <View
                       style={[
@@ -1064,9 +1062,12 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
 
               {isThinking && (
                 <View style={[styles.messageRow, styles.messageRowBot]}>
-                  <View style={styles.botAvatarCircle}>
-                    <Ionicons name="sparkles" size={12} color="#E34234" />
-                  </View>
+                  <Ionicons
+                    name="sparkles"
+                    size={16}
+                    color="#E34234"
+                    style={{ marginTop: 4, marginRight: 2 }}
+                  />
                   <View
                     style={[
                       styles.bubble,
