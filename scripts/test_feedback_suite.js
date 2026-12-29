@@ -40,7 +40,7 @@ assert(ctx.includes('dismissPopup'), 'FeedbackContext defines dismissPopup');
 const toastPath = path.join(root, 'src', 'components', 'common', 'ActionToast.tsx');
 assert(fs.existsSync(toastPath), 'ActionToast.tsx exists');
 const toast = fs.readFileSync(toastPath, 'utf8');
-assert(toast.includes('PanResponder.create'), 'ActionToast implements PanResponder swipe-to-dismiss');
+assert(toast.includes('Gesture.Pan()') || toast.includes('PanResponder.create'), 'ActionToast implements swipe-to-dismiss gesture');
 assert(toast.includes('accessibilityRole="alert"'), 'ActionToast defines accessibilityRole="alert"');
 assert(toast.includes('accessibilityLiveRegion="polite"'), 'ActionToast defines polite live region');
 assert(toast.includes('isTop'), 'ActionToast supports both top and bottom positioning');
@@ -51,7 +51,7 @@ assert(fs.existsSync(snackPath), 'ModernSnackbar.tsx exists');
 const snack = fs.readFileSync(snackPath, 'utf8');
 assert(snack.includes('progressBarFill'), 'ModernSnackbar renders animated countdown progress bar');
 assert(snack.includes('SpringPressable'), 'ModernSnackbar action uses SpringPressable tactile button');
-assert(snack.includes('PanResponder.create'), 'ModernSnackbar implements swipe-down dismiss');
+assert(snack.includes('Gesture.Pan()') || snack.includes('PanResponder.create'), 'ModernSnackbar implements swipe-down dismiss');
 assert(snack.includes('minHeight: 44') || snack.includes('minHeight: 52'), 'ModernSnackbar enforces minimum touch target');
 
 // 4. ModernBanner verification

@@ -33,7 +33,7 @@ const appContent = fs.readFileSync(appPath, 'utf8');
 console.log('Test 1: Verifying Edge Docking & Movable Setup...');
 assert(widgetContent.includes("useState<'left' | 'right'>('right')") || widgetContent.includes("useState<'left' | 'right'>('left')"), 'Must support edge docking');
 assert(widgetContent.includes('const defaultX =') && widgetContent.includes('SNAP_MARGIN'), 'Must position defaultX at edge with SNAP_MARGIN');
-assert(widgetContent.includes('panResponder'), 'Must be movable via panResponder');
+assert(widgetContent.includes('Gesture.Pan()') || widgetContent.includes('panResponder'), 'Must be movable via pan gesture');
 console.log('  ✅ [PASS] Edge docking & movable panResponder verified');
 
 // Test 2: Auto-Changing Icons & Cross-Platform Timer Hygiene (AGENTS.md Rule 3)

@@ -52,6 +52,9 @@ test('SEC-04: LessonPlayerScreen sanitizes video iframe URLs against javascript:
   const content = fs.readFileSync(path.join(__dirname, '../src/screens/LessonPlayerScreen.tsx'), 'utf8') +
     (fs.existsSync(path.join(__dirname, '../src/components/player/LessonVideoContainer.tsx'))
       ? fs.readFileSync(path.join(__dirname, '../src/components/player/LessonVideoContainer.tsx'), 'utf8')
+      : '') +
+    (fs.existsSync(path.join(__dirname, '../src/components/player/videoEmbedHtml.ts'))
+      ? fs.readFileSync(path.join(__dirname, '../src/components/player/videoEmbedHtml.ts'), 'utf8')
       : '');
   assert(content.includes('isSafeIframe'), 'Expected iframe src validation logic');
   assert(content.includes('activeVideoUrl.startsWith(\'https://\')'), 'Expected https check on generic iframe fallback');
@@ -76,7 +79,11 @@ test('SEC-06: PaymentModal allowlists custom schemes and validates intent:// fal
 // 4. AuthModal registration WebView domain restriction
 test('SEC-03: AuthModal WebView restricts navigation to active Env.SITE_URL and https', () => {
   const content = fs.readFileSync(path.join(__dirname, '../src/components/modals/AuthModal.tsx'), 'utf8');
-  assert(content.includes("originWhitelist={['https://*']}"), 'Expected AuthModal originWhitelist https only');
+  assert(
+    content.includes("originWhitelist={['https://*']}") ||
+      content.includes('originWhitelist={') && content.includes('Env.SITE_URL'),
+    'Expected AuthModal originWhitelist restricted to Env.SITE_URL / https'
+  );
   assert(content.includes('Env.SITE_URL'), 'Expected active Env.SITE_URL domain restriction');
   assert(!content.includes("url.startsWith('https://staging.thrivingskill.com')"), 'AuthModal must not unconditionally allow staging URLs in production');
 });

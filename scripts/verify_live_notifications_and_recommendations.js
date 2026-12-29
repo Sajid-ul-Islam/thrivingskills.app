@@ -179,7 +179,7 @@ const panelContent = fs.readFileSync(panelPath, 'utf8');
 
 assert(panelContent.includes('useSafeAreaInsets'), 'Must handle safe area insets');
 assert(panelContent.includes('PushNotificationService.subscribe'), 'Must subscribe to live notifications');
-assert(panelContent.includes('PanResponder'), 'Must support swipe to dismiss');
+assert(panelContent.includes('Gesture.Pan()') || panelContent.includes('PanResponder'), 'Must support swipe to dismiss');
 assert(panelContent.includes('triggerHaptic'), 'Must provide tactile feedback');
 assert(panelContent.includes('onNavigateToCourse'), 'Must support primary action navigation');
 assert(panelContent.includes('onBookmarkCourse'), 'Must support secondary action bookmarking');
