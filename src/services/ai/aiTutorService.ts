@@ -121,13 +121,16 @@ export class AiTutorService {
       };
     }
 
-    // 3. Honest unavailable response when neither on-device LLM nor matching lesson text exists
+    // 3. Honest unavailable response when neither BYOK/on-device LLM nor matching lesson text exists
+    const topicLabel = context.courseTitle
+      ? `"${context.lessonTitle}" (${context.courseTitle})`
+      : `"${context.lessonTitle}"`;
     return {
       available: false,
       source: 'unavailable',
       text: isBangla
-        ? `এই ডিভাইসে লাইভ AI চ্যাট (Gemini Nano) সাপোর্ট নেই এবং "${context.lessonTitle}" পাঠে এই প্রশ্নের সাথে মিলে এমন লিখিত নোট পাওয়া যায়নি।\n\nআপনি নিচের বাস্তব কুইজ, ফ্ল্যাশকার্ড বা নোটস ট্যাব ব্যবহার করে অনুশীলন করতে পারেন।`
-        : `Live AI Tutor chat is unavailable on this device (requires on-device Gemini Nano), and no matching written excerpt was found in "${context.lessonTitle}".\n\nUse the Quiz, Flashcards, or Notes tools to practice with verified course materials.`,
+        ? `${topicLabel} সম্পর্কে উত্তর পেতে উপরের 🔑 Key আইকনে ট্যাপ করে আপনার Gemini, Groq, DeepSeek বা OpenAI API Key যুক্ত করুন (এটি কোর্স ও লেকচারের শিরোনাম কনটেক্সট হিসেবে ব্যবহার করবে)।\n\nঅথবা নিচের কুইজ, ফ্ল্যাশকার্ড বা নোটস ট্যাব ব্যবহার করুন।`
+        : `To get AI answers for ${topicLabel}, tap the 🔑 Key icon above to connect your Gemini, Groq, DeepSeek, or OpenAI API key — Skill Assistant will use the course & lesson title as context.\n\nYou can also use the Quiz, Flashcards, or Notes tools below.`,
     };
   }
 
