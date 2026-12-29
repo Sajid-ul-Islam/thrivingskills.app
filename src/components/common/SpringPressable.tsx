@@ -23,6 +23,7 @@ export interface SpringPressableProps extends Omit<PressableProps, 'style' | 'ch
   tension?: number;
   haptic?: HapticKind;
   flashAccent?: boolean;
+  flashOutline?: boolean;
 }
 
 const OUTER_LAYOUT_KEYS = new Set<keyof ViewStyle>([
@@ -71,6 +72,7 @@ export const SpringPressable: React.FC<SpringPressableProps> = ({
   tension = 120,
   haptic = 'selection',
   flashAccent,
+  flashOutline,
   onPressIn,
   onPressOut,
   onPress,
@@ -138,6 +140,14 @@ export const SpringPressable: React.FC<SpringPressableProps> = ({
       : bgColor === '#102f53' ||
         (typeof colors.primary === 'string' && bgColor === colors.primary.toLowerCase());
 
+  const hasBorder = typeof innerStyle.borderWidth === 'number' && innerStyle.borderWidth > 0;
+  const shouldFlashOutline =
+    flashOutline !== undefined
+      ? flashOutline
+      : !shouldFlash && flashAccent !== false && hasBorder && bgColor !== '';
+
+  const canFlash = shouldFlash || shouldFlashOutline;
+
   const scheduleFlashReset = () => {
     if (flashTimerRef.current) {
       clearTimeout(flashTimerRef.current);
@@ -151,7 +161,7 @@ export const SpringPressable: React.FC<SpringPressableProps> = ({
   const handlePressIn = (event: GestureResponderEvent) => {
     if (!disabled) {
       setIsPressed(true);
-      if (shouldFlash) {
+      if (canFlash) {
         if (flashTimerRef.current) {
           clearTimeout(flashTimerRef.current);
           flashTimerRef.current = null;
@@ -185,7 +195,7 @@ export const SpringPressable: React.FC<SpringPressableProps> = ({
   const handlePressOut = (event: GestureResponderEvent) => {
     if (!disabled) {
       setIsPressed(false);
-      if (shouldFlash) {
+      if (canFlash) {
         scheduleFlashReset();
       }
       if (!reduceMotion) {
@@ -210,7 +220,7 @@ export const SpringPressable: React.FC<SpringPressableProps> = ({
   };
 
   const handlePress = (event: GestureResponderEvent) => {
-    if (!disabled && shouldFlash) {
+    if (!disabled && canFlash) {
       setIsFlashing(true);
       scheduleFlashReset();
     }
@@ -240,9 +250,20 @@ export const SpringPressable: React.FC<SpringPressableProps> = ({
   const renderedChildren =
     typeof children === 'function'
       ? children({ isFlashing, isPressed })
-      : isFlashing && isDark
+      : isFlashing && shouldFlash && isDark
         ? forceOnAccentForeground(children)
         : children;
+
+  const flashStyle = isFlashing
+    ? shouldFlash
+      ? { backgroundColor: colors.accent }
+      : shouldFlashOutline
+        ? {
+            borderColor: colors.accent,
+            backgroundColor: isDark ? 'rgba(227, 66, 52, 0.14)' : colors.accentLight,
+          }
+        : undefined
+    : undefined;
 
   return (
     <Pressable
@@ -257,7 +278,7 @@ export const SpringPressable: React.FC<SpringPressableProps> = ({
       <Animated.View
         style={[
           innerStyle,
-          isFlashing && { backgroundColor: colors.accent },
+          flashStyle,
           {
             transform: [{ scale: scaleAnim }],
             opacity: opacityAnim,

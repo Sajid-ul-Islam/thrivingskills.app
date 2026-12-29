@@ -12,12 +12,14 @@ jest.mock('../context/ThemeContext', () => ({
       ? {
           primary: '#FFFFFF',
           accent: '#E34234',
+          accentLight: '#450A0A',
           onPrimary: '#102F53',
           onAccent: '#FFFFFF',
         }
       : {
           primary: '#102F53',
           accent: '#E34234',
+          accentLight: '#FEE2E2',
           onPrimary: '#FFFFFF',
           onAccent: '#FFFFFF',
         },
@@ -132,5 +134,35 @@ describe('SpringPressable', () => {
       fireEvent(getByTestId('hero-card'), 'pressOut');
     });
     expect(getByText('pressed:false,flashing:false')).toBeTruthy();
+  });
+
+  it('flashes Crimson Red border and subtle red tint on outline/secondary buttons', async () => {
+    const { getByTestId } = await render(
+      <SpringPressable
+        testID="outline-btn"
+        style={{ backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0' }}
+        onPress={jest.fn()}
+      >
+        <Text style={{ color: '#102F53' }}>Bundle Courses</Text>
+      </SpringPressable>
+    );
+
+    const pressable = getByTestId('outline-btn');
+    await act(async () => {
+      fireEvent(pressable, 'pressIn');
+    });
+
+    expect((pressable.children[0] as any).props.style).toEqual(
+      expect.objectContaining({ borderColor: '#E34234', backgroundColor: '#FEE2E2' })
+    );
+
+    await act(async () => {
+      fireEvent(pressable, 'pressOut');
+      jest.advanceTimersByTime(250);
+    });
+
+    expect((pressable.children[0] as any).props.style).toEqual(
+      expect.objectContaining({ borderColor: '#E2E8F0', backgroundColor: '#FFFFFF' })
+    );
   });
 });
