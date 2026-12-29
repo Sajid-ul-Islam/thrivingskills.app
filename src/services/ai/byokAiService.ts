@@ -519,7 +519,14 @@ export class ByokAiService {
         20000
       );
       if (!res.ok) {
-        throw new Error(`Gemini API returned HTTP ${res.status}`);
+        let errDetail = `HTTP ${res.status}`;
+        try {
+          const errJson = await res.json();
+          if (errJson?.error?.message) {
+            errDetail = `${errDetail}: ${String(errJson.error.message)}`;
+          }
+        } catch {}
+        throw new Error(`Gemini API returned ${errDetail}`);
       }
       const data = await res.json();
       const text =
