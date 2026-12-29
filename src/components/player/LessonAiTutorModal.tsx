@@ -12,11 +12,15 @@ import {
   Platform,
   Animated,
   Alert,
+  Share,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { useLearning } from '../../context/LearningContext';
+import { useFeedbackActions } from '../../context/FeedbackContext';
+import { RichMarkdownText } from './RichMarkdownText';
 import { triggerHaptic } from '../../utils/haptics';
 import { AiTutorService, AiTutorContext, TutorMessage } from '../../services/ai/aiTutorService';
 import {
@@ -54,10 +58,98 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
 }) => {
   const { colors, isDark } = useTheme();
   const { isBangla } = useLanguage();
+  const { addNote } = useLearning();
+  const { showToast } = useFeedbackActions();
   const insets = useSafeAreaInsets();
   const [messages, setMessages] = useState<TutorMessage[]>([]);
   const [inputText, setInputText] = useState('');
   const [isThinking, setIsThinking] = useState(false);
+  const [streamingMessageId, setStreamingMessageId] = useState<string | null>(null);
+  const streamTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const generationCancelledRef = useRef(false);
+
+  useEffect(() => {
+    return () => {
+      if (streamTimerRef.current) {
+        clearInterval(streamTimerRef.current);
+        streamTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  const stopStreaming = () => {
+    generationCancelledRef.current = true;
+    if (streamTimerRef.current) {
+      clearInterval(streamTimerRef.current);
+      streamTimerRef.current = null;
+    }
+    setIsThinking(false);
+    setStreamingMessageId(null);
+  };
+
+  const streamAssistantReply = (fullText: string, messageId: string) => {
+    if (streamTimerRef.current) {
+      clearInterval(streamTimerRef.current);
+      streamTimerRef.current = null;
+    }
+    const words = fullText.split(/(\s+)/);
+    if (words.length <= 8) {
+      setMessages((prev) => [
+        ...prev,
+        { id: messageId, role: 'assistant', content: fullText, timestamp: Date.now() },
+      ]);
+      return;
+    }
+    setStreamingMessageId(messageId);
+    setMessages((prev) => [
+      ...prev,
+      { id: messageId, role: 'assistant', content: '', timestamp: Date.now() },
+    ]);
+    let cursor = 0;
+    streamTimerRef.current = setInterval(() => {
+      if (generationCancelledRef.current) {
+        if (streamTimerRef.current) clearInterval(streamTimerRef.current);
+        streamTimerRef.current = null;
+        setStreamingMessageId(null);
+        return;
+      }
+      cursor = Math.min(words.length, cursor + 6);
+      const partial = words.slice(0, cursor).join('');
+      setMessages((prev) => prev.map((m) => (m.id === messageId ? { ...m, content: partial } : m)));
+      if (cursor >= words.length) {
+        if (streamTimerRef.current) clearInterval(streamTimerRef.current);
+        streamTimerRef.current = null;
+        setStreamingMessageId(null);
+      }
+    }, 28);
+  };
+
+  const handleSaveReplyToNotes = (text: string) => {
+    triggerHaptic('success');
+    addNote(context.courseId, context.lessonId, text, context.currentTimestamp);
+    showToast({
+      message: isBangla ? 'নোটসে সংরক্ষণ করা হয়েছে' : 'Saved to Lesson Notes',
+      type: 'success',
+    });
+  };
+
+  const handleCopyOrShareReply = async (text: string) => {
+    triggerHaptic('light');
+    if (
+      Platform.OS === 'web' &&
+      typeof navigator !== 'undefined' &&
+      navigator.clipboard?.writeText
+    ) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast({ message: isBangla ? 'কপি করা হয়েছে' : 'Copied to clipboard', type: 'success' });
+        return;
+      } catch {
+        // Fallback to Share
+      }
+    }
+    Share.share({ message: text }).catch(() => {});
+  };
   const [nanoStatus, setNanoStatus] = useState<string>('Skill Assistant');
   const [isNanoOfflineReady, setIsNanoOfflineReady] = useState(false);
   const [byokConfig, setByokConfig] = useState<ByokPublicConfig | null>(null);
@@ -154,8 +246,9 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
 
   const handleSendMessage = async (textToSend?: string) => {
     const text = (textToSend || inputText).trim();
-    if (!text || isThinking) return;
+    if (!text || isThinking || streamingMessageId !== null) return;
 
+    generationCancelledRef.current = false;
     triggerHaptic('light');
     const userMsg: TutorMessage = {
       id: `user-${Date.now()}`,
@@ -173,14 +266,17 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
 
     try {
       const answer = await AiTutorService.askTutor(text, context, newHistory, isBangla);
+      if (generationCancelledRef.current) return;
+      const msgId = `assistant-${Date.now()}`;
       const assistantMsg: TutorMessage = {
-        id: `assistant-${Date.now()}`,
+        id: msgId,
         role: 'assistant',
         content: answer,
         timestamp: Date.now(),
       };
       const finalHistory = [...newHistory, assistantMsg];
-      setMessages(finalHistory);
+      setIsThinking(false);
+      streamAssistantReply(answer, msgId);
       AiTutorService.saveHistory(context.lessonId, finalHistory);
       AiTutorService.getSmartReplies(answer, isBangla).then(setSmartReplies);
     } catch {
@@ -877,15 +973,90 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
                             ],
                       ]}
                     >
-                      <Text
-                        style={[
-                          styles.messageText,
-                          { color: isUser ? colors.onPrimary : colors.text },
-                        ]}
-                        selectable
-                      >
-                        {m.content}
-                      </Text>
+                      {isUser ? (
+                        <Text style={[styles.messageText, { color: colors.onPrimary }]} selectable>
+                          {m.content}
+                        </Text>
+                      ) : (
+                        <View style={{ gap: 8 }}>
+                          <RichMarkdownText
+                            content={m.content}
+                            textColor={colors.text}
+                            mutedColor={colors.textMuted}
+                            isDark={isDark}
+                            onCopyCode={handleCopyOrShareReply}
+                          />
+                          {m.id !== streamingMessageId &&
+                            !m.id.startsWith('welcome') &&
+                            m.content.length > 0 && (
+                              <View
+                                style={{
+                                  flexDirection: 'row',
+                                  alignItems: 'center',
+                                  gap: 8,
+                                  marginTop: 2,
+                                }}
+                              >
+                                <TouchableOpacity
+                                  onPress={() => handleSaveReplyToNotes(m.content)}
+                                  style={{
+                                    flexDirection: 'row',
+                                    alignItems: 'center',
+                                    gap: 4,
+                                    paddingHorizontal: 8,
+                                    paddingVertical: 4,
+                                    borderRadius: 8,
+                                    backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#F1F5F9',
+                                  }}
+                                  accessibilityRole="button"
+                                  accessibilityLabel={
+                                    isBangla ? 'নোটসে সেভ করুন' : 'Save reply to notes'
+                                  }
+                                >
+                                  <Ionicons
+                                    name="bookmark-outline"
+                                    size={12}
+                                    color={colors.primary}
+                                  />
+                                  <Text
+                                    style={{ fontSize: 11, fontWeight: '600', color: colors.text }}
+                                  >
+                                    {isBangla ? 'নোটস' : 'Save Note'}
+                                  </Text>
+                                </TouchableOpacity>
+                                <TouchableOpacity
+                                  onPress={() => handleCopyOrShareReply(m.content)}
+                                  style={{
+                                    flexDirection: 'row',
+                                    alignItems: 'center',
+                                    gap: 4,
+                                    paddingHorizontal: 8,
+                                    paddingVertical: 4,
+                                    borderRadius: 8,
+                                    backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#F1F5F9',
+                                  }}
+                                  accessibilityRole="button"
+                                  accessibilityLabel={isBangla ? 'উত্তর কপি করুন' : 'Copy reply'}
+                                >
+                                  <Ionicons
+                                    name="copy-outline"
+                                    size={12}
+                                    color={colors.textMuted}
+                                  />
+                                  <Text
+                                    style={{
+                                      fontSize: 11,
+                                      fontWeight: '600',
+                                      color: colors.textMuted,
+                                    }}
+                                  >
+                                    {isBangla ? 'কপি' : 'Copy'}
+                                  </Text>
+                                </TouchableOpacity>
+                              </View>
+                            )}
+                        </View>
+                      )}
                     </View>
                   </View>
                 );
@@ -983,26 +1154,38 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
                 multiline
                 maxLength={400}
               />
-              <TouchableOpacity
-                style={[
-                  styles.sendBtn,
-                  {
-                    backgroundColor: inputText.trim() ? colors.primary : colors.surfaceSubtle,
-                    opacity: inputText.trim() ? 1 : 0.6,
-                  },
-                ]}
-                onPress={() => handleSendMessage()}
-                disabled={!inputText.trim() || isThinking}
-                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                accessibilityRole="button"
-                accessibilityLabel="Send question"
-              >
-                <Ionicons
-                  name="send"
-                  size={16}
-                  color={inputText.trim() ? colors.onPrimary : colors.textMuted}
-                />
-              </TouchableOpacity>
+              {isThinking || streamingMessageId !== null ? (
+                <TouchableOpacity
+                  style={[styles.sendBtn, { backgroundColor: '#E34234' }]}
+                  onPress={stopStreaming}
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  accessibilityRole="button"
+                  accessibilityLabel={isBangla ? 'উত্তর থামান' : 'Stop generating'}
+                >
+                  <Ionicons name="stop" size={16} color="#FFFFFF" />
+                </TouchableOpacity>
+              ) : (
+                <TouchableOpacity
+                  style={[
+                    styles.sendBtn,
+                    {
+                      backgroundColor: inputText.trim() ? colors.primary : colors.surfaceSubtle,
+                      opacity: inputText.trim() ? 1 : 0.6,
+                    },
+                  ]}
+                  onPress={() => handleSendMessage()}
+                  disabled={!inputText.trim()}
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  accessibilityRole="button"
+                  accessibilityLabel="Send question"
+                >
+                  <Ionicons
+                    name="send"
+                    size={16}
+                    color={inputText.trim() ? colors.onPrimary : colors.textMuted}
+                  />
+                </TouchableOpacity>
+              )}
             </View>
           </Reanimated.View>
         </KeyboardAvoidingView>
