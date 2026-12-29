@@ -119,87 +119,6 @@ export const LessonPlayerScreen: React.FC<LessonPlayerScreenProps> = ({
           onBack={onBack}
           title={course.title || 'Course Player'}
           subtitle={p.currentItem?.moduleTitle}
-          rightAction={
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <TouchableOpacity
-                style={[
-                  {
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    width: MIN_TOUCH_TARGET,
-                    height: MIN_TOUCH_TARGET,
-                    borderRadius: 22,
-                    borderWidth: 1,
-                  },
-                  p.isFocusMode
-                    ? { backgroundColor: 'rgba(227, 66, 52, 0.12)', borderColor: '#E34234' }
-                    : { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
-                ]}
-                onPress={() => {
-                  triggerHaptic('light');
-                  p.setIsFocusMode(!p.isFocusMode);
-                  showToast({
-                    message: !p.isFocusMode
-                      ? isBangla
-                        ? 'ফোকাস মোড সক্রিয়: ডিস্ট্রাকশন-মুক্ত ভিউ'
-                        : 'Focus Mode active: distraction-free viewing'
-                      : isBangla
-                        ? 'সাধারণ ভিউ সক্রিয়'
-                        : 'Standard View active',
-                    type: 'info',
-                  });
-                }}
-                accessibilityRole="button"
-                accessibilityState={{ selected: p.isFocusMode }}
-                accessibilityLabel="Toggle focus mode"
-              >
-                <Ionicons
-                  name={p.isFocusMode ? 'scan' : 'scan-outline'}
-                  size={18}
-                  color={p.isFocusMode ? '#E34234' : colors.text}
-                />
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={[
-                  styles.commuteToggleBtn,
-                  {
-                    backgroundColor: p.isCommuteMode ? '#102F53' : colors.surfaceSubtle,
-                    borderColor: p.isCommuteMode ? '#102F53' : colors.border,
-                  },
-                ]}
-                onPress={() => {
-                  triggerHaptic('light');
-                  const nextMode = !p.isCommuteMode;
-                  p.setIsCommuteMode(nextMode);
-                  showToast({
-                    message: nextMode
-                      ? p.isDirectStream
-                        ? isBangla
-                          ? 'ব্যাকগ্রাউন্ড অডিও মোড সক্রিয় (স্ক্রিন বন্ধ করেও চলবে)'
-                          : 'Background Audio Mode active (continues with screen locked)'
-                        : isBangla
-                          ? 'অডিও-ফোকাস শোনার মোড সক্রিয়'
-                          : 'Audio Listening Mode active'
-                      : isBangla
-                        ? 'স্ট্যান্ডার্ড প্লেয়ার সক্রিয়'
-                        : 'Standard Player active',
-                    type: 'info',
-                  });
-                }}
-                accessibilityRole="button"
-                accessibilityState={{ selected: p.isCommuteMode }}
-                accessibilityLabel="Toggle commute background audio mode"
-              >
-                <Ionicons
-                  name={p.isCommuteMode ? 'headset' : 'headset-outline'}
-                  size={16}
-                  color={p.isCommuteMode ? '#FFFFFF' : colors.text}
-                />
-              </TouchableOpacity>
-            </View>
-          }
         />
       )}
 
@@ -377,6 +296,39 @@ export const LessonPlayerScreen: React.FC<LessonPlayerScreenProps> = ({
               isEnrolled={p.isEnrolled}
               isPrivileged={p.isPrivileged}
               isLessonCompleted={p.isLessonCompleted}
+              isFocusMode={p.isFocusMode}
+              isCommuteMode={p.isCommuteMode}
+              onToggleFocusMode={() => {
+                p.setIsFocusMode(!p.isFocusMode);
+                showToast({
+                  message: !p.isFocusMode
+                    ? isBangla
+                      ? 'ফোকাস মোড সক্রিয়: ডিস্ট্রাকশন-মুক্ত ভিউ'
+                      : 'Focus Mode active: distraction-free viewing'
+                    : isBangla
+                      ? 'সাধারণ ভিউ সক্রিয়'
+                      : 'Standard View active',
+                  type: 'info',
+                });
+              }}
+              onToggleCommuteMode={() => {
+                const nextMode = !p.isCommuteMode;
+                p.setIsCommuteMode(nextMode);
+                showToast({
+                  message: nextMode
+                    ? p.isDirectStream
+                      ? isBangla
+                        ? 'ব্যাকগ্রাউন্ড অডিও মোড সক্রিয় (স্ক্রিন বন্ধ করেও চলবে)'
+                        : 'Background Audio Mode active (continues with screen locked)'
+                      : isBangla
+                        ? 'অডিও-ফোকাস শোনার মোড সক্রিয়'
+                        : 'Audio Listening Mode active'
+                    : isBangla
+                      ? 'স্ট্যান্ডার্ড প্লেয়ার সক্রিয়'
+                      : 'Standard Player active',
+                  type: 'info',
+                });
+              }}
               lessonNotes={p.lessonNotes}
               currentPositionSeconds={p.currentPositionSeconds}
               totalLessonSeconds={p.totalLessonSeconds}
