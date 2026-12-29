@@ -543,6 +543,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(function HomeScr
         case 'search':
           return (
             <SearchSpotlightBar
+              hideSearchBox
               onPress={() => onOpenSearch && onOpenSearch()}
               onSelectTag={(query) => {
                 recordSearchKeyword(query);
