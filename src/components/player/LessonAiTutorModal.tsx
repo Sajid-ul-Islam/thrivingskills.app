@@ -698,6 +698,7 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
             {/* Quick Prompt Suggestions */}
             <ScrollView
               horizontal
+              style={styles.quickPromptBar}
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={styles.quickPromptScroll}
             >
@@ -706,8 +707,8 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
                 style={[
                   styles.quickPromptPill,
                   {
-                    backgroundColor: isDark ? colors.surfaceSubtle : '#ECFDF5',
-                    borderColor: isDark ? colors.border : '#A7F3D0',
+                    backgroundColor: isDark ? colors.surfaceSubtle : '#F5F7FA',
+                    borderColor: isDark ? colors.border : '#E2E8F0',
                   },
                 ]}
                 onPress={handleSummarizeLecture}
@@ -717,11 +718,11 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
                   isBangla ? 'অন-ডিভাইস লেকচার সামারি' : 'On-Device Lecture Summary'
                 }
               >
-                <Ionicons name="sparkles" size={12} color={isDark ? '#34D399' : '#059669'} />
+                <Ionicons name="sparkles" size={12} color="#E34234" />
                 <Text
                   style={[
                     styles.quickPromptText,
-                    { color: isDark ? '#34D399' : '#059669', fontWeight: '700' },
+                    { color: isDark ? colors.text : '#102F53', fontWeight: '700' },
                   ]}
                 >
                   {isBangla ? 'লেকচার সামারি' : 'Summarize'}
@@ -733,8 +734,8 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
                 style={[
                   styles.quickPromptPill,
                   {
-                    backgroundColor: isDark ? colors.surfaceSubtle : '#EEF2FF',
-                    borderColor: isDark ? colors.border : '#C7D2FE',
+                    backgroundColor: isDark ? colors.surfaceSubtle : '#F5F7FA',
+                    borderColor: isDark ? colors.border : '#E2E8F0',
                   },
                 ]}
                 onPress={handleGenerateCheatSheet}
@@ -742,11 +743,11 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
                 accessibilityRole="button"
                 accessibilityLabel={isBangla ? 'লেকচার চিটশিট' : 'Lecture Cheat-Sheet'}
               >
-                <Ionicons name="document-text" size={12} color={isDark ? '#93C5FD' : '#4F46E5'} />
+                <Ionicons name="document-text" size={12} color={isDark ? '#93C5FD' : '#102F53'} />
                 <Text
                   style={[
                     styles.quickPromptText,
-                    { color: isDark ? '#93C5FD' : '#4F46E5', fontWeight: '700' },
+                    { color: isDark ? colors.text : '#102F53', fontWeight: '700' },
                   ]}
                 >
                   {isBangla ? 'চিটশিট' : 'Cheat-Sheet'}
@@ -758,8 +759,8 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
                 style={[
                   styles.quickPromptPill,
                   {
-                    backgroundColor: isDark ? colors.surfaceSubtle : '#F5F3FF',
-                    borderColor: isDark ? colors.border : '#DDD6FE',
+                    backgroundColor: isDark ? colors.surfaceSubtle : '#F5F7FA',
+                    borderColor: isDark ? colors.border : '#E2E8F0',
                   },
                 ]}
                 onPress={handleDiagnosticQuiz}
@@ -767,7 +768,7 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
                 accessibilityRole="button"
                 accessibilityLabel={isBangla ? 'ডায়াগনস্টিক কুইজ' : 'Diagnostic Quiz'}
               >
-                <Ionicons name="help-circle" size={12} color={isDark ? '#C4B5FD' : '#7C3AED'} />
+                <Ionicons name="help-circle" size={12} color="#E34234" />
                 <Text
                   style={[
                     styles.quickPromptText,
@@ -1189,22 +1190,28 @@ const styles = StyleSheet.create({
     fontSize: 12.5,
     fontWeight: '800',
   },
+  quickPromptBar: {
+    flexGrow: 0,
+    flexShrink: 0,
+  },
   quickPromptScroll: {
     paddingHorizontal: 16,
     paddingVertical: 8,
     gap: 8,
+    alignItems: 'center',
   },
   quickPromptPill: {
     flexDirection: 'row',
     alignItems: 'center',
+    alignSelf: 'center',
     gap: 5,
-    paddingHorizontal: 11,
-    paddingVertical: 6,
-    borderRadius: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 18,
     borderWidth: 1,
   },
   quickPromptText: {
-    fontSize: 11,
+    fontSize: 11.5,
     fontWeight: '700',
   },
   messagesScroll: {
@@ -1212,7 +1219,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   messagesContent: {
-    paddingVertical: 12,
+    paddingTop: 14,
+    paddingBottom: 14,
     gap: 12,
   },
   messageRow: {
