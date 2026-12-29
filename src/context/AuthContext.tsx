@@ -29,6 +29,7 @@ import {
   verifyWpRegistrationOtp,
   confirmWpPasswordResetWithSession,
 } from '../services/wordpressApi';
+import { CHECKOUT_AUTOFILL_KEY } from '../services/checkout/checkoutHelpers';
 
 export type { UserProfile };
 
@@ -129,6 +130,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       SecureStorageService.removeAuthToken(),
       AsyncStorage.removeItem(AUTH_ADMIN_BYPASS_KEY),
       AsyncStorage.removeItem(ALT_ADMIN_BYPASS_KEY),
+      AsyncStorage.removeItem(CHECKOUT_AUTOFILL_KEY),
     ]);
     try {
       NativeModules.Networking?.clearCookies?.(() => {});

@@ -1,18 +1,31 @@
 import { Alert, Linking } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react-native';
-import { PaymentModal } from '../components/modals/PaymentModal';
+import {
+  PaymentModal,
+  CHECKOUT_AUTOFILL_KEY,
+  getScopedCheckoutAutofillKey,
+} from '../components/modals/PaymentModal';
 import { CoursesService } from '../services/api/coursesService';
 import { CompanionService } from '../services/api/companionService';
 import { Course } from '../types';
 
 let capturedWebViewProps: any = null;
+let webViewRenderCount = 0;
+const mockInjectJavaScript = jest.fn();
 
 jest.mock('react-native-webview', () => {
   const ReactActual = require('react');
   const { View } = require('react-native');
   return {
-    WebView: ReactActual.forwardRef((props: any, _ref: any) => {
+    WebView: ReactActual.forwardRef((props: any, ref: any) => {
       capturedWebViewProps = props;
+      webViewRenderCount += 1;
+      ReactActual.useImperativeHandle(ref, () => ({
+        goBack: jest.fn(),
+        reload: jest.fn(),
+        injectJavaScript: mockInjectJavaScript,
+      }));
       return ReactActual.createElement(View, { testID: 'mock-checkout-webview' });
     }),
   };
@@ -68,11 +81,12 @@ const defaultMockAuthUser = {
   phone: '01711223344',
   city: 'Dhaka',
 };
-let mockAuthUser = { ...defaultMockAuthUser };
+let mockAuthUser: any = { ...defaultMockAuthUser };
+let mockIsAuthenticated = true;
 
 jest.mock('../context/AuthContext', () => ({
   useAuth: () => ({
-    isAuthenticated: true,
+    isAuthenticated: mockIsAuthenticated,
     user: mockAuthUser,
     setAuthModalVisible: mockSetAuthModalVisible,
     updateUserProfile: mockUpdateUserProfile,
@@ -168,10 +182,13 @@ const sampleCourse: Course = {
 };
 
 describe('PaymentModal (Issue 14 checkout hardening)', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     jest.clearAllMocks();
+    await AsyncStorage.clear();
+    mockIsAuthenticated = true;
     mockAuthUser = { ...defaultMockAuthUser };
     capturedWebViewProps = null;
+    webViewRenderCount = 0;
     (CoursesService.getWooCommerceProductPricing as jest.Mock).mockResolvedValue({
       id: '88180',
       priceBdt: 1850,
@@ -429,6 +446,190 @@ describe('PaymentModal (Issue 14 checkout hardening)', () => {
       expect(mockConfirmServerEnrollments).toHaveBeenCalledWith(['88180'], {
         conversionType: 'paid_purchase_confirmed',
       });
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('isolates checkout autofill per user after logout/login and ignores legacy global cache', async () => {
+    const onClose = jest.fn();
+    const onSuccess = jest.fn();
+
+    // Seed legacy global key + Account A's scoped key
+    await AsyncStorage.setItem(
+      CHECKOUT_AUTOFILL_KEY,
+      JSON.stringify({
+        firstName: 'OldAccount',
+        lastName: 'UserA',
+        email: 'accountA@example.com',
+        phone: '01700000001',
+        city: 'Sylhet',
+      })
+    );
+    const keyA = getScopedCheckoutAutofillKey(42)!;
+    await AsyncStorage.setItem(
+      keyA,
+      JSON.stringify({
+        userId: '42',
+        firstName: 'Tariqul',
+        lastName: 'Islam',
+        email: 'learner42@example.com',
+        phone: '01711223344',
+        city: 'Dhaka',
+      })
+    );
+
+    // Mount as Account A first
+    const view = await render(
+      <PaymentModal visible={true} course={sampleCourse} onClose={onClose} onSuccess={onSuccess} />
+    );
+    await waitFor(() => {
+      expect(screen.getByText(/learner42@example\.com/)).toBeTruthy();
+    });
+
+    // Simulate logout while PaymentModal remains mounted
+    mockIsAuthenticated = false;
+    mockAuthUser = null;
+    await view.rerender(
+      <PaymentModal visible={false} course={sampleCourse} onClose={onClose} onSuccess={onSuccess} />
+    );
+
+    // Login as Account B (different ID, email, phone, city) and reopen checkout
+    mockIsAuthenticated = true;
+    mockAuthUser = {
+      id: 99,
+      username: 'nadia99',
+      email: 'nadia99@example.com',
+      displayName: 'Nadia Karim',
+      first_name: 'Nadia',
+      last_name: 'Karim',
+      phone: '01899887766',
+      city: 'Chattogram',
+    };
+    await view.rerender(
+      <PaymentModal visible={true} course={sampleCourse} onClose={onClose} onSuccess={onSuccess} />
+    );
+
+    // Account B MUST see their own email/name and NEVER Account A's or legacy cached email
+    await waitFor(() => {
+      expect(screen.getByText(/nadia99@example\.com/)).toBeTruthy();
+    });
+    expect(screen.queryByText(/learner42@example\.com/)).toBeNull();
+    expect(screen.queryByText(/accountA@example\.com/)).toBeNull();
+    expect(await AsyncStorage.getItem(CHECKOUT_AUTOFILL_KEY)).toBeNull();
+
+    // Proceeding MUST inject Account B's details and write only to Account B's scoped key
+    await fireEvent.press(screen.getByRole('checkbox'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Proceed to Secure Checkout' }));
+
+    await waitFor(() => {
+      expect(capturedWebViewProps).not.toBeNull();
+    });
+    expect(capturedWebViewProps.injectedJavaScript).toContain('nadia99@example.com');
+    expect(capturedWebViewProps.injectedJavaScript).not.toContain('learner42@example.com');
+    expect(capturedWebViewProps.injectedJavaScript).not.toContain('accountA@example.com');
+    expect(mockUpdateUserProfile).toHaveBeenCalledWith(
+      { phone: '01899887766', city: 'Chattogram' },
+      true
+    );
+
+    const keyB = getScopedCheckoutAutofillKey(99)!;
+    const savedB = JSON.parse((await AsyncStorage.getItem(keyB)) || '{}');
+    expect(savedB.userId).toBe('99');
+    expect(savedB.email).toBe('nadia99@example.com');
+  });
+
+  it('keeps CheckoutWebView stable across progress/nav/field updates so single-use handoff URL never reloads', async () => {
+    const onClose = jest.fn();
+    const onSuccess = jest.fn();
+
+    await render(
+      <PaymentModal visible={true} course={sampleCourse} onClose={onClose} onSuccess={onSuccess} />
+    );
+    await waitFor(() => {
+      expect(CoursesService.getWooCommerceProductPricing).toHaveBeenCalled();
+    });
+
+    await fireEvent.press(screen.getByRole('checkbox'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Proceed to Secure Checkout' }));
+
+    await waitFor(() => {
+      expect(capturedWebViewProps).not.toBeNull();
+    });
+    expect(webViewRenderCount).toBe(1);
+
+    // Simulate load progress ticks, navigation to /checkout/, and auto-detected billing field updates
+    await act(async () => {
+      capturedWebViewProps.onLoadProgress({ nativeEvent: { progress: 0.35 } });
+      capturedWebViewProps.onLoadProgress({ nativeEvent: { progress: 0.85 } });
+      capturedWebViewProps.onLoadProgress({ nativeEvent: { progress: 1 } });
+      capturedWebViewProps.onNavigationStateChange({
+        url: 'https://thrivingskill.com/checkout/?add-to-cart=88180',
+        canGoBack: true,
+      });
+      capturedWebViewProps.onMessage({
+        nativeEvent: {
+          url: 'https://thrivingskill.com/checkout/',
+          data: JSON.stringify({
+            type: 'CHECKOUT_FIELD_AUTO_DETECT',
+            field: 'billing_phone',
+            value: '01755667788',
+          }),
+        },
+      });
+    });
+
+    // Memoized CheckoutWebView MUST NOT re-render and re-invoke native setNewSource()
+    expect(webViewRenderCount).toBe(1);
+  });
+
+  it('recovers /cart redirects with ?add-to-cart= at most once instead of looping infinitely', async () => {
+    jest.useFakeTimers();
+    try {
+      const onClose = jest.fn();
+      const onSuccess = jest.fn();
+
+      await render(
+        <PaymentModal
+          visible={true}
+          course={sampleCourse}
+          onClose={onClose}
+          onSuccess={onSuccess}
+        />
+      );
+      await waitFor(() => {
+        expect(CoursesService.getWooCommerceProductPricing).toHaveBeenCalled();
+      });
+
+      await fireEvent.press(screen.getByRole('checkbox'));
+      await fireEvent.press(screen.getByRole('button', { name: 'Proceed to Secure Checkout' }));
+
+      await waitFor(() => {
+        expect(capturedWebViewProps).not.toBeNull();
+      });
+
+      // First /cart redirect restores checkout with ?add-to-cart=88180
+      await act(async () => {
+        capturedWebViewProps.onShouldStartLoadWithRequest({
+          url: 'https://thrivingskill.com/cart/',
+        });
+        jest.advanceTimersByTime(100);
+      });
+
+      expect(mockInjectJavaScript).toHaveBeenCalledTimes(1);
+      expect(mockInjectJavaScript.mock.calls[0][0]).toContain(
+        'https://thrivingskill.com/checkout/?add-to-cart=88180'
+      );
+
+      // Second /cart redirect MUST NOT trigger another redirect loop
+      await act(async () => {
+        capturedWebViewProps.onShouldStartLoadWithRequest({
+          url: 'https://thrivingskill.com/cart/',
+        });
+        jest.advanceTimersByTime(100);
+      });
+
+      expect(mockInjectJavaScript).toHaveBeenCalledTimes(1);
     } finally {
       jest.useRealTimers();
     }

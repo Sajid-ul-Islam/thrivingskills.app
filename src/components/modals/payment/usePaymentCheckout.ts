@@ -10,16 +10,26 @@ import { CoursesService } from '../../../services/api/coursesService';
 import { CompanionService } from '../../../services/api/companionService';
 import { Env } from '../../../config/env';
 import {
+  CHECKOUT_AUTOFILL_KEY,
   ServerProductData,
+  getScopedCheckoutAutofillKey,
   isTrustedCheckoutOrigin,
   parseWooOrderFromUrl,
   resolveServerCheckoutPricingAndBundle,
 } from '../../../services/checkout/checkoutHelpers';
+import { buildCheckoutAutofillScript } from './injectedCheckoutScript';
 import { triggerHaptic } from '../../../utils/haptics';
 
-export const CHECKOUT_AUTOFILL_KEY = '@thrivingskill_checkout_autofill_v1';
+export { CHECKOUT_AUTOFILL_KEY, getScopedCheckoutAutofillKey };
 export const MAX_SYNC_ATTEMPTS = 7;
 export const RETRY_DELAYS_MS = [0, 1500, 2500, 4000, 5000, 6000, 6000];
+
+export interface CheckoutWebSession {
+  key: string;
+  url: string;
+  injectedJs: string;
+  userId: string | null;
+}
 
 export function usePaymentCheckout({
   visible,
@@ -37,6 +47,14 @@ export function usePaymentCheckout({
   const { user, isAuthenticated, setAuthModalVisible, updateUserProfile } = useAuth();
   const { courses, confirmServerEnrollments, refreshCourses } = useLearning();
 
+  const activeUserId =
+    user?.id !== undefined &&
+    user?.id !== null &&
+    String(user.id).trim() !== '' &&
+    String(user.id).trim() !== '0'
+      ? String(user.id).trim()
+      : null;
+
   const [activeTab, setActiveTab] = useState<'checkout' | 'sync'>('checkout');
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -51,11 +69,13 @@ export function usePaymentCheckout({
   const [isEditingDetails, setIsEditingDetails] = useState(false);
   const [serverProductData, setServerProductData] = useState<ServerProductData | null>(null);
   const [isPlacingOrder, setIsPlacingOrder] = useState(false);
-  const [checkoutWebUrl, setCheckoutWebUrl] = useState<string | null>(null);
+  const [checkoutSession, setCheckoutSession] = useState<CheckoutWebSession | null>(null);
   const [canGoBack, setCanGoBack] = useState(false);
   const [loadProgress, setLoadProgress] = useState<number>(0);
   const [isSyncing, setIsSyncing] = useState(false);
   const [isVerifyingPayment, setIsVerifyingPayment] = useState(false);
+
+  const checkoutWebUrl = checkoutSession?.url ?? null;
 
   const webViewRef = useRef<any>(null);
   const hasCompletedPurchaseRef = useRef(false);
@@ -64,6 +84,10 @@ export function usePaymentCheckout({
   const cartForwardTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isMountedRef = useRef(true);
   const isCancelledRef = useRef(false);
+  const activeUserIdRef = useRef<string | null>(activeUserId);
+  const prevUserIdRef = useRef<string | null>(activeUserId);
+  const sessionSeqRef = useRef(0);
+  activeUserIdRef.current = activeUserId;
 
   const lastNameRef = useRef<React.ElementRef<typeof TextInput>>(null);
   const phoneRef = useRef<React.ElementRef<typeof TextInput>>(null);
@@ -72,53 +96,113 @@ export function usePaymentCheckout({
   const emailRef = useRef<React.ElementRef<typeof TextInput>>(null);
   const orderNotesRef = useRef<React.ElementRef<typeof TextInput>>(null);
 
+  const clearCheckoutWebSession = useCallback(() => {
+    setCheckoutSession(null);
+    setCanGoBack(false);
+    setLoadProgress(0);
+  }, []);
+
+  // Immediately wipe in-memory billing fields and any active WebView session when
+  // the signed-in account changes (logout or switching from Account A to Account B).
+  useEffect(() => {
+    if (prevUserIdRef.current === activeUserId) return;
+    prevUserIdRef.current = activeUserId;
+
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+    if (cartForwardTimeoutRef.current) {
+      clearTimeout(cartForwardTimeoutRef.current);
+      cartForwardTimeoutRef.current = null;
+    }
+
+    setFirstName('');
+    setLastName('');
+    setEmail('');
+    setPhone('');
+    setCity('');
+    setAddress('');
+    setOrderNotes('');
+    setFormErrors({});
+    setAgreedToTerms(false);
+    setIsEditingDetails(true);
+    setIsPlacingOrder(false);
+    setIsSyncing(false);
+    setIsVerifyingPayment(false);
+    setCheckoutSession(null);
+    setCanGoBack(false);
+    setLoadProgress(0);
+    hasCompletedPurchaseRef.current = false;
+    isVerifyingCheckoutRef.current = false;
+  }, [activeUserId]);
+
   useEffect(() => {
     if (!visible) return;
     let isMounted = true;
     const hydrateDetails = async () => {
-      try {
-        const stored = await AsyncStorage.getItem(CHECKOUT_AUTOFILL_KEY);
-        const cached = stored ? JSON.parse(stored) : null;
-        if (!isMounted) return;
-        if (user) {
-          const parts = (user.displayName || user.username || '').trim().split(' ');
-          const resolvedEmail = cached?.email || user.email || '';
+      // Remove legacy unscoped global autofill key so previous accounts can never leak
+      AsyncStorage.removeItem(CHECKOUT_AUTOFILL_KEY).catch(() => {});
 
-          setFirstName(cached?.firstName || user.first_name || parts[0] || '');
-          setLastName(
-            cached?.lastName ||
-              user.last_name ||
-              parts.slice(1).join(' ') ||
-              (parts[0] ? '' : 'Learner')
-          );
-          setEmail(resolvedEmail);
-          setPhone(cached?.phone || user.phone || '');
-          setCity(cached?.city || user.city || '');
-          setAddress(cached?.address || '');
-          setIsEditingDetails(
-            !user.displayName || !resolvedEmail || !(cached?.phone || user.phone)
-          );
-        } else if (cached) {
-          setFirstName(cached.firstName || '');
-          setLastName(cached.lastName || '');
-          setEmail(cached.email || '');
-          setPhone(cached.phone || '');
-          setCity(cached.city || '');
-          setAddress(cached.address || '');
-          setIsEditingDetails(!cached.email);
-        } else {
-          setIsEditingDetails(true);
-        }
+      if (!user) {
+        if (!isMounted) return;
+        setFirstName('');
+        setLastName('');
+        setEmail('');
+        setPhone('');
+        setCity('');
+        setAddress('');
+        setOrderNotes('');
+        setIsEditingDetails(true);
+        return;
+      }
+
+      const scopedKey = getScopedCheckoutAutofillKey(user.id);
+      const parts = (user.displayName || user.username || '').trim().split(/\s+/).filter(Boolean);
+      const accountEmail = (user.email || '').trim();
+
+      try {
+        const stored = scopedKey ? await AsyncStorage.getItem(scopedKey) : null;
+        const parsed = stored ? JSON.parse(stored) : null;
+        const cached =
+          parsed &&
+          typeof parsed === 'object' &&
+          (!parsed.userId || String(parsed.userId) === String(user.id))
+            ? parsed
+            : null;
+        if (!isMounted) return;
+
+        const resolvedFirstName = cached?.firstName || user.first_name || parts[0] || '';
+        const resolvedLastName =
+          cached?.lastName ||
+          user.last_name ||
+          parts.slice(1).join(' ') ||
+          (parts[0] ? '' : 'Learner');
+        // Always prioritize the authenticated account's email over any cached value
+        const resolvedEmail = accountEmail || cached?.email || '';
+        const resolvedPhone = cached?.phone || user.phone || '';
+        const resolvedCity = cached?.city || user.city || '';
+        const resolvedAddress = cached?.address || '';
+
+        setFirstName(resolvedFirstName);
+        setLastName(resolvedLastName);
+        setEmail(resolvedEmail);
+        setPhone(resolvedPhone);
+        setCity(resolvedCity);
+        setAddress(resolvedAddress);
+        setIsEditingDetails(!resolvedFirstName || !resolvedEmail || !resolvedPhone);
       } catch {
         if (isMounted && user) {
-          const parts = (user.displayName || user.username || '').trim().split(' ');
-          const userEmail = user.email || '';
-          setFirstName(user.first_name || parts[0] || '');
-          setLastName(user.last_name || parts.slice(1).join(' ') || (parts[0] ? '' : 'Learner'));
-          setEmail(userEmail);
+          const resolvedFirstName = user.first_name || parts[0] || '';
+          const resolvedLastName =
+            user.last_name || parts.slice(1).join(' ') || (parts[0] ? '' : 'Learner');
+          setFirstName(resolvedFirstName);
+          setLastName(resolvedLastName);
+          setEmail(accountEmail);
           setPhone(user.phone || '');
           setCity(user.city || '');
-          setIsEditingDetails(!userEmail || !user.phone);
+          setAddress('');
+          setIsEditingDetails(!resolvedFirstName || !accountEmail || !user.phone);
         }
       }
     };
@@ -179,7 +263,7 @@ export function usePaymentCheckout({
     setIsSyncing(false);
     setIsVerifyingPayment(false);
     setIsPlacingOrder(false);
-    setCheckoutWebUrl(null);
+    setCheckoutSession(null);
     setCanGoBack(false);
     setLoadProgress(0);
     setFormErrors({});
@@ -253,25 +337,38 @@ export function usePaymentCheckout({
       return;
     }
 
+    const submitUserId = activeUserId;
+    const scopedKey = getScopedCheckoutAutofillKey(submitUserId);
+    const cleanFirstName = firstName.trim();
+    const cleanLastName = lastName.trim();
     const cleanEmail = email.trim();
+    const cleanPhone = phone.trim();
+    const cleanCity = city.trim();
+    const cleanAddress = address.trim();
+    const cleanOrderNotes = orderNotes.trim();
 
     triggerHaptic('medium');
     setIsPlacingOrder(true);
     hasCompletedPurchaseRef.current = false;
     try {
-      AsyncStorage.setItem(
-        CHECKOUT_AUTOFILL_KEY,
-        JSON.stringify({
-          firstName: firstName.trim(),
-          lastName: lastName.trim(),
-          email: cleanEmail,
-          phone: phone.trim(),
-          city: city.trim(),
-          address: address.trim(),
-        })
-      ).catch(() => {});
+      // Remove legacy unscoped key and persist strictly under the current user's scope
+      AsyncStorage.removeItem(CHECKOUT_AUTOFILL_KEY).catch(() => {});
+      if (scopedKey && submitUserId) {
+        AsyncStorage.setItem(
+          scopedKey,
+          JSON.stringify({
+            userId: submitUserId,
+            firstName: cleanFirstName,
+            lastName: cleanLastName,
+            email: cleanEmail,
+            phone: cleanPhone,
+            city: cleanCity,
+            address: cleanAddress,
+          })
+        ).catch(() => {});
+      }
 
-      updateUserProfile({ phone: phone.trim(), city: city.trim() }, true).catch(() => {});
+      updateUserProfile({ phone: cleanPhone, city: cleanCity }, true).catch(() => {});
 
       const fallbackCheckoutUrl = `${Env.SITE_URL}/checkout/?add-to-cart=${course.id}`;
       let resolvedCheckoutUrl = fallbackCheckoutUrl;
@@ -293,8 +390,35 @@ export function usePaymentCheckout({
           });
         }
       }
-      if (!isMountedRef.current || isCancelledRef.current) return;
-      setCheckoutWebUrl(resolvedCheckoutUrl);
+      if (
+        !isMountedRef.current ||
+        isCancelledRef.current ||
+        activeUserIdRef.current !== submitUserId
+      ) {
+        return;
+      }
+
+      const frozenInjectedJs = buildCheckoutAutofillScript({
+        siteUrl: Env.SITE_URL,
+        courseId: course.id,
+        firstName: cleanFirstName,
+        lastName: cleanLastName,
+        email: cleanEmail,
+        phone: cleanPhone,
+        city: cleanCity,
+        address: cleanAddress,
+        orderNotes: cleanOrderNotes,
+      });
+
+      sessionSeqRef.current += 1;
+      setCanGoBack(false);
+      setLoadProgress(0);
+      setCheckoutSession({
+        key: `checkout-wv-${submitUserId || 'guest'}-${sessionSeqRef.current}`,
+        url: resolvedCheckoutUrl,
+        injectedJs: frozenInjectedJs,
+        userId: submitUserId,
+      });
     } catch (err: any) {
       showToast({
         type: 'error',
@@ -313,40 +437,52 @@ export function usePaymentCheckout({
     const messageOriginUrl = event?.nativeEvent?.url;
     if (!isTrustedCheckoutOrigin(messageOriginUrl, Env.SITE_URL)) return;
 
+    const currentUserId = activeUserIdRef.current;
+    if (!isAuthenticated || !currentUserId) return;
+    if (checkoutSession && checkoutSession.userId && checkoutSession.userId !== currentUserId) {
+      return;
+    }
+
     try {
       const data = JSON.parse(event.nativeEvent.data);
       if (data?.type !== 'CHECKOUT_FIELD_AUTO_DETECT') return;
       const { field, value } = data;
       if (!value || typeof value !== 'string') return;
+      const cleanVal = value.trim();
+      if (!cleanVal) return;
 
-      if (field === 'billing_phone') setPhone(value);
-      if (field === 'billing_city') setCity(value);
-      if (field === 'billing_first_name') setFirstName(value);
-      if (field === 'billing_last_name') setLastName(value);
-      if (field === 'billing_address_1') setAddress(value);
+      if (field === 'billing_phone') setPhone(cleanVal);
+      if (field === 'billing_city') setCity(cleanVal);
+      if (field === 'billing_first_name') setFirstName(cleanVal);
+      if (field === 'billing_last_name') setLastName(cleanVal);
+      if (field === 'billing_address_1') setAddress(cleanVal);
 
-      AsyncStorage.getItem(CHECKOUT_AUTOFILL_KEY)
-        .then((res) => {
-          const current = res ? JSON.parse(res) : {};
-          const fieldMap: Record<string, string> = {
-            billing_first_name: 'firstName',
-            billing_last_name: 'lastName',
-            billing_phone: 'phone',
-            billing_email: 'email',
-            billing_city: 'city',
-            billing_address_1: 'address',
-          };
-          const mappedKey = fieldMap[field];
-          if (mappedKey) {
-            current[mappedKey] = value;
-            AsyncStorage.setItem(CHECKOUT_AUTOFILL_KEY, JSON.stringify(current)).catch(() => {});
-          }
-        })
-        .catch(() => {});
+      const scopedKey = getScopedCheckoutAutofillKey(currentUserId);
+      if (scopedKey) {
+        AsyncStorage.getItem(scopedKey)
+          .then((res) => {
+            if (activeUserIdRef.current !== currentUserId) return;
+            const current = res ? JSON.parse(res) : {};
+            const fieldMap: Record<string, string> = {
+              billing_first_name: 'firstName',
+              billing_last_name: 'lastName',
+              billing_phone: 'phone',
+              billing_city: 'city',
+              billing_address_1: 'address',
+            };
+            const mappedKey = fieldMap[field];
+            if (mappedKey) {
+              current.userId = currentUserId;
+              current[mappedKey] = cleanVal;
+              AsyncStorage.setItem(scopedKey, JSON.stringify(current)).catch(() => {});
+            }
+          })
+          .catch(() => {});
+      }
 
-      if (isAuthenticated && (field === 'billing_phone' || field === 'billing_city')) {
+      if (field === 'billing_phone' || field === 'billing_city') {
         updateUserProfile(
-          field === 'billing_phone' ? { phone: value } : { city: value },
+          field === 'billing_phone' ? { phone: cleanVal } : { city: cleanVal },
           true
         ).catch(() => {});
       }
@@ -370,7 +506,7 @@ export function usePaymentCheckout({
           style: 'destructive',
           onPress: () => {
             triggerHaptic('light');
-            setCheckoutWebUrl(null);
+            clearCheckoutWebSession();
           },
         },
       ]
@@ -422,7 +558,7 @@ export function usePaymentCheckout({
           );
           refreshCourses().catch(() => {});
           triggerHaptic('success');
-          setCheckoutWebUrl(null);
+          clearCheckoutWebSession();
           onClose();
           onSuccess(course.id);
           Alert.alert(
@@ -435,7 +571,7 @@ export function usePaymentCheckout({
           return;
         }
 
-        setCheckoutWebUrl(null);
+        clearCheckoutWebSession();
         triggerHaptic('error');
         if (
           verification.reason === 'payment_failed' ||
@@ -459,7 +595,7 @@ export function usePaymentCheckout({
         );
       } catch {
         if (!isMountedRef.current || isCancelledRef.current) return;
-        setCheckoutWebUrl(null);
+        clearCheckoutWebSession();
         setActiveTab('sync');
         Alert.alert(
           isBangla ? 'যাচাই করা যায়নি' : 'Verification Unavailable',
@@ -472,7 +608,15 @@ export function usePaymentCheckout({
         if (isMountedRef.current) setIsVerifyingPayment(false);
       }
     },
-    [confirmServerEnrollments, course, isBangla, onClose, onSuccess, refreshCourses]
+    [
+      clearCheckoutWebSession,
+      confirmServerEnrollments,
+      course,
+      isBangla,
+      onClose,
+      onSuccess,
+      refreshCourses,
+    ]
   );
 
   // Short background auto-poll when slow SSLCommerz webhook lands user on the sync tab
@@ -650,8 +794,9 @@ export function usePaymentCheckout({
     isEditingDetails,
     setIsEditingDetails,
     isPlacingOrder,
+    checkoutSession,
     checkoutWebUrl,
-    setCheckoutWebUrl,
+    clearCheckoutWebSession,
     canGoBack,
     setCanGoBack,
     loadProgress,

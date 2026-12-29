@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   Modal,
   View,
@@ -15,7 +15,6 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../context/ThemeContext';
-import { useAuth } from '../../context/AuthContext';
 import { Course } from '../../types';
 import { Env } from '../../config/env';
 import {
@@ -27,11 +26,11 @@ import {
 import { triggerHaptic } from '../../utils/haptics';
 import { useResponsive } from '../../theme/responsive';
 import { paymentModalStyles as styles } from './payment/paymentModal.styles';
-import { buildCheckoutAutofillScript } from './payment/injectedCheckoutScript';
 import {
   CHECKOUT_AUTOFILL_KEY,
   MAX_SYNC_ATTEMPTS,
   RETRY_DELAYS_MS,
+  getScopedCheckoutAutofillKey,
   usePaymentCheckout,
 } from './payment/usePaymentCheckout';
 import { OrderSummaryCard } from './payment/OrderSummaryCard';
@@ -44,7 +43,7 @@ import { SpringPressable } from '../common/SpringPressable';
 
 import Reanimated from 'react-native-reanimated';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-export { CHECKOUT_AUTOFILL_KEY, MAX_SYNC_ATTEMPTS, RETRY_DELAYS_MS };
+export { CHECKOUT_AUTOFILL_KEY, MAX_SYNC_ATTEMPTS, RETRY_DELAYS_MS, getScopedCheckoutAutofillKey };
 
 export interface PaymentModalProps {
   visible: boolean;
@@ -52,6 +51,92 @@ export interface PaymentModalProps {
   onClose: () => void;
   onSuccess: (courseId: string) => void;
 }
+
+interface CheckoutWebViewProps {
+  webViewRef: React.MutableRefObject<any>;
+  checkoutUrl: string;
+  injectedJavaScript: string;
+  isDark: boolean;
+  isBangla: boolean;
+  textColor: string;
+  textMutedColor: string;
+  onNavigationStateChange: (navState: WebViewNavigation) => void;
+  onShouldStartLoadWithRequest: (request: any) => boolean;
+  onLoadProgress: (event: any) => void;
+  onMessage: (event: any) => void;
+}
+
+/**
+ * Isolated memoized WebView wrapper so progress bar ticks, back-button toggles,
+ * or auto-detected billing edits never re-render <WebView> and re-invoke
+ * Android RNCWebViewManager.setNewSource() with an already-consumed single-use
+ * ?tsmb_handoff= URL.
+ */
+const CheckoutWebView = React.memo<CheckoutWebViewProps>(
+  ({
+    webViewRef,
+    checkoutUrl,
+    injectedJavaScript,
+    isDark,
+    isBangla,
+    textColor,
+    textMutedColor,
+    onNavigationStateChange,
+    onShouldStartLoadWithRequest,
+    onLoadProgress,
+    onMessage,
+  }) => {
+    const source = useMemo(() => ({ uri: checkoutUrl }), [checkoutUrl]);
+    const originWhitelist = useMemo(() => getCheckoutOriginWhitelist(Env.SITE_URL), []);
+    const renderLoading = useCallback(
+      () => (
+        <View
+          style={[styles.drawerLoadingState, { backgroundColor: isDark ? '#0F172A' : '#FFFFFF' }]}
+        >
+          <View style={styles.drawerLoadingIconWrap}>
+            <ActivityIndicator size="large" color="#E34234" />
+          </View>
+          <Text style={[styles.drawerLoadingTitle, { color: textColor }]}>
+            {isBangla ? 'নিরাপদ চেকআউট লোড হচ্ছে...' : 'Connecting to Secure Checkout...'}
+          </Text>
+          <Text style={[styles.drawerLoadingSubtitle, { color: textMutedColor }]}>
+            {isBangla
+              ? 'নিরাপদ পেমেন্ট গেটওয়ে প্রস্তুত হচ্ছে...'
+              : 'Preparing Secure Payment Gateway, please wait...'}
+          </Text>
+        </View>
+      ),
+      [isBangla, isDark, textColor, textMutedColor]
+    );
+
+    return (
+      <WebView
+        ref={webViewRef}
+        source={source}
+        allowFileAccess={false}
+        allowUniversalAccessFromFileURLs={false}
+        onNavigationStateChange={onNavigationStateChange}
+        onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
+        onLoadProgress={onLoadProgress}
+        injectedJavaScript={injectedJavaScript}
+        onMessage={onMessage}
+        startInLoadingState
+        renderLoading={renderLoading}
+        style={styles.drawerWebView}
+        domStorageEnabled
+        javaScriptEnabled
+        incognito={true}
+        sharedCookiesEnabled={false}
+        cacheEnabled={false}
+        thirdPartyCookiesEnabled
+        allowsBackForwardNavigationGestures
+        mixedContentMode="never"
+        setSupportMultipleWindows={false}
+        originWhitelist={originWhitelist}
+      />
+    );
+  }
+);
 
 /**
  * Authentic WooCommerce & LearnPress Checkout Modal.
@@ -65,7 +150,6 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   onSuccess,
 }) => {
   const { colors, isDark } = useTheme();
-  const { user } = useAuth();
   const insets = useSafeAreaInsets();
   const { isTablet } = useResponsive();
 
@@ -74,15 +158,12 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     visible,
     onDismiss: p.checkoutWebUrl ? p.handleBackOrExitCheckout : onClose,
   });
-  if (!course) return null;
 
-  const syncStep = p.isAuthenticated ? 2 : 1;
-  const { isBundle, priceBdt, subtotalBdt, discountBdt, discountPercent, subCourses } =
-    p.resolvedPricing;
-  const formattedPrice =
-    priceBdt > 0 ? `৳ ${priceBdt.toLocaleString('en-US')}` : p.isBangla ? 'ফ্রি' : 'Free';
-  const formattedSubtotal = `৳ ${subtotalBdt.toLocaleString('en-US')}`;
-  const formattedDiscount = `-৳ ${discountBdt.toLocaleString('en-US')}`;
+  const cartRestoreCountRef = useRef(0);
+  const checkoutSessionKey = p.checkoutSession?.key ?? null;
+  useEffect(() => {
+    cartRestoreCountRef.current = 0;
+  }, [checkoutSessionKey]);
 
   const handleWebViewNavChange = (navState: WebViewNavigation) => {
     const url = navState.url || '';
@@ -105,31 +186,56 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
       return false;
     }
     if (isCartRedirectUrl(url, Env.SITE_URL)) {
-      if (p.cartForwardTimeoutRef.current) clearTimeout(p.cartForwardTimeoutRef.current);
-      const targetCheckout = `${Env.SITE_URL}/checkout/`;
-      p.cartForwardTimeoutRef.current = setTimeout(() => {
-        p.webViewRef.current?.injectJavaScript(`
-          window.location.replace(${JSON.stringify(targetCheckout)});
-          true;
-        `);
-      }, 50);
+      if (cartRestoreCountRef.current < 1) {
+        cartRestoreCountRef.current += 1;
+        if (p.cartForwardTimeoutRef.current) clearTimeout(p.cartForwardTimeoutRef.current);
+        const targetCheckout = course?.id
+          ? `${Env.SITE_URL}/checkout/?add-to-cart=${course.id}`
+          : `${Env.SITE_URL}/checkout/`;
+        p.cartForwardTimeoutRef.current = setTimeout(() => {
+          p.webViewRef.current?.injectJavaScript(`
+            window.location.replace(${JSON.stringify(targetCheckout)});
+            true;
+          `);
+        }, 50);
+      }
     }
     return true;
   };
 
-  if (p.checkoutWebUrl) {
-    const injectedCheckoutJs = buildCheckoutAutofillScript({
-      siteUrl: Env.SITE_URL,
-      courseId: course.id,
-      firstName: p.firstName,
-      lastName: p.lastName,
-      email: p.email,
-      phone: p.phone,
-      city: p.city,
-      address: p.address,
-      orderNotes: p.orderNotes,
-    });
+  const navChangeHandlerRef = useRef(handleWebViewNavChange);
+  navChangeHandlerRef.current = handleWebViewNavChange;
+  const shouldStartHandlerRef = useRef(handleShouldStartLoadWithRequest);
+  shouldStartHandlerRef.current = handleShouldStartLoadWithRequest;
+  const messageHandlerRef = useRef(p.handleWebViewMessage);
+  messageHandlerRef.current = p.handleWebViewMessage;
+  const loadProgressHandlerRef = useRef(p.setLoadProgress);
+  loadProgressHandlerRef.current = p.setLoadProgress;
 
+  const stableOnNavigationStateChange = useCallback((navState: WebViewNavigation) => {
+    navChangeHandlerRef.current(navState);
+  }, []);
+  const stableOnShouldStartLoadWithRequest = useCallback((request: any) => {
+    return shouldStartHandlerRef.current(request);
+  }, []);
+  const stableOnMessage = useCallback((event: any) => {
+    messageHandlerRef.current(event);
+  }, []);
+  const stableOnLoadProgress = useCallback((e: any) => {
+    loadProgressHandlerRef.current(e.nativeEvent.progress);
+  }, []);
+
+  if (!course) return null;
+
+  const syncStep = p.isAuthenticated ? 2 : 1;
+  const { isBundle, priceBdt, subtotalBdt, discountBdt, discountPercent, subCourses } =
+    p.resolvedPricing;
+  const formattedPrice =
+    priceBdt > 0 ? `৳ ${priceBdt.toLocaleString('en-US')}` : p.isBangla ? 'ফ্রি' : 'Free';
+  const formattedSubtotal = `৳ ${subtotalBdt.toLocaleString('en-US')}`;
+  const formattedDiscount = `-৳ ${discountBdt.toLocaleString('en-US')}`;
+
+  if (p.checkoutSession) {
     return (
       <Modal
         visible={visible}
@@ -180,6 +286,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                       p.handleBackOrExitCheckout();
                     } else {
                       triggerHaptic('light');
+                      p.clearCheckoutWebSession();
                       onClose();
                     }
                   }}
@@ -228,51 +335,19 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 </View>
               )}
 
-              <WebView
-                key={`checkout-wv-${user?.id || 'guest'}`}
-                ref={p.webViewRef}
-                source={{ uri: p.checkoutWebUrl }}
-                allowFileAccess={false}
-                allowUniversalAccessFromFileURLs={false}
-                onNavigationStateChange={handleWebViewNavChange}
-                onShouldStartLoadWithRequest={handleShouldStartLoadWithRequest}
-                onLoadProgress={(e) => p.setLoadProgress(e.nativeEvent.progress)}
-                injectedJavaScript={injectedCheckoutJs}
-                onMessage={p.handleWebViewMessage}
-                startInLoadingState
-                renderLoading={() => (
-                  <View
-                    style={[
-                      styles.drawerLoadingState,
-                      { backgroundColor: isDark ? '#0F172A' : '#FFFFFF' },
-                    ]}
-                  >
-                    <View style={styles.drawerLoadingIconWrap}>
-                      <ActivityIndicator size="large" color="#E34234" />
-                    </View>
-                    <Text style={[styles.drawerLoadingTitle, { color: colors.text }]}>
-                      {p.isBangla
-                        ? 'নিরাপদ চেকআউট লোড হচ্ছে...'
-                        : 'Connecting to Secure Checkout...'}
-                    </Text>
-                    <Text style={[styles.drawerLoadingSubtitle, { color: colors.textMuted }]}>
-                      {p.isBangla
-                        ? 'নিরাপদ পেমেন্ট গেটওয়ে প্রস্তুত হচ্ছে...'
-                        : 'Preparing Secure Payment Gateway, please wait...'}
-                    </Text>
-                  </View>
-                )}
-                style={styles.drawerWebView}
-                domStorageEnabled
-                javaScriptEnabled
-                incognito={true}
-                sharedCookiesEnabled={false}
-                cacheEnabled={false}
-                thirdPartyCookiesEnabled
-                allowsBackForwardNavigationGestures
-                mixedContentMode="never"
-                setSupportMultipleWindows={false}
-                originWhitelist={getCheckoutOriginWhitelist(Env.SITE_URL)}
+              <CheckoutWebView
+                key={p.checkoutSession.key}
+                webViewRef={p.webViewRef}
+                checkoutUrl={p.checkoutSession.url}
+                injectedJavaScript={p.checkoutSession.injectedJs}
+                isDark={isDark}
+                isBangla={p.isBangla}
+                textColor={colors.text}
+                textMutedColor={colors.textMuted}
+                onNavigationStateChange={stableOnNavigationStateChange}
+                onShouldStartLoadWithRequest={stableOnShouldStartLoadWithRequest}
+                onLoadProgress={stableOnLoadProgress}
+                onMessage={stableOnMessage}
               />
 
               {p.isVerifyingPayment && (

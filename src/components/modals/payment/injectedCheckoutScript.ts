@@ -46,8 +46,12 @@ export function buildCheckoutAutofillScript({
           }
 
           if (window.location.pathname.includes('/cart')) {
-            window.location.replace(${JSON.stringify(`${siteUrl}/checkout/`)});
-            return;
+            var cartRestoreKey = 'ts_cart_restored_' + ${JSON.stringify(courseId ? String(courseId) : 'default')};
+            if (!window.sessionStorage || !window.sessionStorage.getItem(cartRestoreKey)) {
+              try { if (window.sessionStorage) window.sessionStorage.setItem(cartRestoreKey, '1'); } catch (e) {}
+              window.location.replace(${JSON.stringify(courseId ? `${siteUrl}/checkout/?add-to-cart=${courseId}` : `${siteUrl}/checkout/`)});
+              return;
+            }
           }
 
           if (window.location.pathname.includes('/checkout')) {

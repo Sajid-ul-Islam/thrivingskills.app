@@ -20,6 +20,19 @@ export const TRUSTED_PAYMENT_GATEWAY_HOSTS = [
 
 export const TRUSTED_CHECKOUT_HOSTS = ['thrivingskill.com', ...TRUSTED_PAYMENT_GATEWAY_HOSTS];
 
+export const CHECKOUT_AUTOFILL_KEY = '@thrivingskill_checkout_autofill_v1';
+
+/**
+ * Builds a user-scoped AsyncStorage key for checkout billing autofill so
+ * billing details never bleed across accounts after logout/login.
+ */
+export function getScopedCheckoutAutofillKey(userId?: number | string | null): string | null {
+  if (userId === undefined || userId === null) return null;
+  const normalized = String(userId).trim();
+  if (!normalized || normalized === '0') return null;
+  return `${CHECKOUT_AUTOFILL_KEY}_u_${normalized}`;
+}
+
 export interface ServerBundleCourseItem {
   id: string;
   title: string;
