@@ -470,8 +470,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(function HomeScr
   const sections = useMemo<HomeSectionItem[]>(() => {
     const items: HomeSectionItem[] = [
       { key: 'greeting', type: 'greeting' },
-      { key: 'search', type: 'search' },
-      { key: 'quickNav', type: 'quickNav' },
       { key: 'hero', type: 'hero' },
       { key: 'flashSale', type: 'flashSale' },
     ];
@@ -491,7 +489,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(function HomeScr
       { key: 'partners', type: 'partners' },
       { key: 'bundles', type: 'bundles' },
       { key: 'thriveGen', type: 'thriveGen' },
-      { key: 'features', type: 'features' }
+      { key: 'features', type: 'features' },
+      { key: 'quickNav', type: 'quickNav' }
     );
 
     if (courses.length > 0 && dashboard.categoryRows.length > 1) {
