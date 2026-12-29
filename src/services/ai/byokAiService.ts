@@ -144,7 +144,22 @@ function pickBestGeminiModel(models: any[]): string {
 }
 
 function pickBestOpenAiModel(models: any[], provider: ByokProvider): string {
-  const ids = models.map((m) => String(m?.id || '')).filter(Boolean);
+  const ids = models
+    .map((m) => String(m?.id || ''))
+    .filter(
+      (id) =>
+        Boolean(id) &&
+        !id.includes('tts') &&
+        !id.includes('whisper') &&
+        !id.includes('dall-e') &&
+        !id.includes('embedding') &&
+        !id.includes('moderation') &&
+        !id.includes('realtime') &&
+        !id.includes('audio') &&
+        !id.includes('image') &&
+        !id.includes('transcribe') &&
+        !id.includes('sora')
+    );
   if (provider === 'openai') {
     for (const p of ['gpt-4o-mini', 'gpt-4.1-mini', 'gpt-4o', 'gpt-4-turbo']) {
       if (ids.includes(p)) return p;
