@@ -1853,7 +1853,7 @@ class TSMB_Rest_API
     public static function get_config()
     {
         $min_version    = get_option('tsmb_min_app_version', '1.0.0');
-        $latest_version = get_option('tsmb_latest_app_version', '1.4.1');
+        $latest_version = get_option('tsmb_latest_app_version', '1.4.2');
         $maintenance    = (bool) get_option('tsmb_maintenance_mode', false);
         $banner_active  = (bool) get_option('tsmb_banner_active', false);
         $banner_text    = (string) get_option('tsmb_banner_text', '');
@@ -5543,7 +5543,7 @@ class TSMB_Admin
 
             if ($submitted_tab === 'version') {
                 update_option('tsmb_min_app_version', sanitize_text_field(wp_unslash($_POST['min_version'] ?? '1.0.0')));
-                update_option('tsmb_latest_app_version', sanitize_text_field(wp_unslash($_POST['latest_version'] ?? '1.4.1')));
+                update_option('tsmb_latest_app_version', sanitize_text_field(wp_unslash($_POST['latest_version'] ?? '1.4.2')));
                 update_option('tsmb_maintenance_mode', isset($_POST['maintenance_mode']) ? 1 : 0);
                 update_option('tsmb_android_sha256_fingerprints', sanitize_textarea_field(wp_unslash($_POST['android_sha256_fingerprints'] ?? '')));
                 update_option('tsmb_trust_proxy_headers', isset($_POST['trust_proxy_headers']) ? '1' : '0');
@@ -5780,7 +5780,7 @@ class TSMB_Admin
         $active_tab = isset($_GET['tab']) ? sanitize_key(wp_unslash($_GET['tab'])) : 'broadcast';
 
         $min_version    = get_option('tsmb_min_app_version', '1.0.0');
-        $latest_version = get_option('tsmb_latest_app_version', '1.4.1');
+        $latest_version = get_option('tsmb_latest_app_version', '1.4.2');
         $maintenance    = (bool) get_option('tsmb_maintenance_mode', false);
         $banner_active  = (bool) get_option('tsmb_banner_active', false);
         $banner_text    = (string) get_option('tsmb_banner_text', '');
@@ -6181,7 +6181,7 @@ class TSMB_Admin
                                 </tr>
                                 <tr>
                                     <th scope="row">Latest Store Version</th>
-                                    <td><input name="latest_version" type="text" value="<?php echo esc_attr($latest_version); ?>" class="regular-text" placeholder="1.4.1" /></td>
+                                    <td><input name="latest_version" type="text" value="<?php echo esc_attr($latest_version); ?>" class="regular-text" placeholder="1.4.2" /></td>
                                 </tr>
                                 <tr>
                                     <th scope="row">Maintenance Mode</th>

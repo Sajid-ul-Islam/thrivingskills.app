@@ -38,7 +38,7 @@ Welcome to the centralized documentation repository for the **Thriving Skills** 
   - `Thriving_Skills_App_Clien_Review.pdf`
 
 ### 5. Releases & Versioning
-- 📄 [CHANGELOG.md](CHANGELOG.md) — Exhaustive version history from v1.0.0 through v1.4.1.
+- 📄 [CHANGELOG.md](CHANGELOG.md) — Exhaustive version history from v1.0.0 through v1.4.2.
 - 📄 [CONTRIBUTING.md](CONTRIBUTING.md) — Developer workflow, branch strategies, Conventional Commits, and PR guidelines.
 - 📁 [releases/](releases/) — Detailed per-version release notes:
   - [release_notes_v1.4.0.md](releases/release_notes_v1.4.0.md) — Simplified 4-field registration, auto-username, habit notifications queue, uniform cards, live DB sync.

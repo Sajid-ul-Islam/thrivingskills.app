@@ -11,6 +11,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.4.2] - 2026-12-29
+
+### ✨ New Features
+- **Profile & Cover Image Upload (`expo-image-picker` + `ts-mobile-bridge.php`):**
+  - Added native Gallery & Camera image picking with `1:1` avatar and `16:9` cover cropping, `5 MB` client/server size validation, and minimal Play permissions (`microphonePermission: false`).
+  - Added authenticated `POST /wp-json/thrivingskill/v1/profile/media` endpoint in `ts-mobile-bridge.php` with MIME + `getimagesize()` checks, WordPress Media Library attachment storage, old-attachment cleanup, and `get_avatar_url` / `rest_prepare_user` hooks.
+  - Added tap-to-change avatar/cover controls on `FullProfileModal` and upload/camera buttons on `ProfileSettingsModal`.
+- **13-Provider Multi-Key BYOK Skill Assistant:**
+  - Wired all 13 AI providers (`Gemini`, `Groq`, `GPT`, `Claude`, `DeepSeek`, `Grok`, `Qwen`, `Z.ai`, `Meta`, `Mistral`, `Cohere`, `Together`, `OpenRouter`) into auto-detection, the provider selector, and per-key removal with automatic multi-key fallback.
+
+### 🐛 Fixes & Polish
+- Fixed post-login stale closure in `AppModalHost` so interactive sign-in redirects directly to Home instead of bouncing back to *Get Started*.
+- Restored Fitts's Law `44×44 dp` touch targets on `LessonActionBar`, added unmount guard and null-response error handling to `useLessonPlayerState.retryCourseDetail`, and removed unused `showHeaderSearch` state in `HomeScreen`.
+- Updated Jest tests & Maestro smoke flow, cleared all 27 ESLint warnings (`0` errors, `0` warnings), and fixed `pluginUpdater.test.ts` Node type imports for CI.
+
+---
+
 ## [1.4.1] - 2026-12-28
 
 ### ✨ Motion, Video Player, Accessibility & Native Upgrades
