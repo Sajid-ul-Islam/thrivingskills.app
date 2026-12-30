@@ -9,6 +9,7 @@ import {
 } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator, BottomTabBarProps } from '@react-navigation/bottom-tabs';
+import { enableFreeze } from 'react-native-screens';
 
 import { RootTab } from '../types';
 import { useTheme } from '../context/ThemeContext';
@@ -29,6 +30,10 @@ import {
   parseAppDeepLink,
 } from './deepLinking';
 import { normalizeNotificationPayload } from '../services/notifications/pushNotificationService';
+
+if (typeof enableFreeze === 'function') {
+  enableFreeze(true);
+}
 
 export const navigationRef = createNavigationContainerRef<RootStackParamList>();
 
@@ -281,7 +286,7 @@ const MainTabs: React.FC = React.memo(function MainTabs() {
     <Tab.Navigator
       initialRouteName="Home"
       tabBar={renderTabBar}
-      screenOptions={{ headerShown: false, lazy: true }}
+      screenOptions={{ headerShown: false, lazy: true, freezeOnBlur: true }}
     >
       <Tab.Screen name="Home" component={HomeTabRoute} />
       <Tab.Screen name="Courses" component={CoursesTabRoute} />
@@ -412,6 +417,7 @@ export const AppNavigator: React.FC<AppNavigatorProps> = React.memo(function App
     () => ({
       headerShown: false,
       animation: 'slide_from_right' as const,
+      freezeOnBlur: true,
       contentStyle: { backgroundColor: colors.background },
     }),
     [colors.background]

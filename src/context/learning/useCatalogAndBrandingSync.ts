@@ -22,7 +22,6 @@ import { CompanionService, AppRemoteConfig } from '../../services/api/companionS
 import {
   fetchWpCourses,
   fetchWpCategories,
-  fetchWpPosts,
   fetchWpCourseDetail,
   fetchWpLiveWorkshops,
 } from '../../services/wordpressApi';
@@ -45,7 +44,7 @@ export function useCatalogAndBrandingSync(
   const [workshops, setWorkshops] = useState<Workshop[]>(() =>
     CoursesService.getCachedWorkshopsSync()
   );
-  const [blogPosts, setBlogPosts] = useState<WpPost[]>([]);
+  const [blogPosts] = useState<WpPost[]>([]);
   const [isLoadingCourses, setIsLoadingCourses] = useState<boolean>(
     () => CoursesService.getCachedCoursesSync().length === 0
   );
@@ -60,35 +59,28 @@ export function useCatalogAndBrandingSync(
 
   const [siteBranding, setSiteBranding] = useState<SiteBrandingInfo>(DEFAULT_SITE_BRANDING);
   const [banners, setBanners] = useState<DynamicCarouselSlide[]>(DEFAULT_CURATED_SLIDES);
-  const [partnerLogos, setPartnerLogos] = useState<PartnerLogoItem[]>(DEFAULT_PARTNER_LOGOS);
+  const [partnerLogos] = useState<PartnerLogoItem[]>(DEFAULT_PARTNER_LOGOS);
   const [homeFeatures, setHomeFeatures] = useState<HomeFeatureCardItem[]>(DEFAULT_HOME_FEATURES);
   const [specialBundles, setSpecialBundles] =
     useState<SpecialBundlePosterItem[]>(DEFAULT_SPECIAL_BUNDLES);
-  const [studentTestimonials, setStudentTestimonials] = useState<StudentTestimonialItem[]>(
-    DEFAULT_STUDENT_TESTIMONIALS
-  );
+  const [studentTestimonials] = useState<StudentTestimonialItem[]>(DEFAULT_STUDENT_TESTIMONIALS);
   const [appRemoteConfig, setAppRemoteConfig] = useState<AppRemoteConfig | null>(null);
   const [isBrandingLoading, setIsBrandingLoading] = useState<boolean>(false);
 
   const refreshBranding = useCallback(async (forceRefresh: boolean = false) => {
     try {
       setIsBrandingLoading(true);
-      const [brandingInfo, bannerSlides, remoteConfig, partners, features, bundles, testimonials] =
-        await Promise.all([
-          BrandingService.getSiteBranding(forceRefresh),
-          BrandingService.getDynamicBanners(forceRefresh),
-          CompanionService.fetchAppConfig(forceRefresh),
-          BrandingService.getPartnerLogos(forceRefresh),
-          BrandingService.getHomeFeatureCards(forceRefresh),
-          BrandingService.getSpecialBundles(forceRefresh),
-          BrandingService.getStudentTestimonials(forceRefresh),
-        ]);
+      const [brandingInfo, bannerSlides, remoteConfig, features, bundles] = await Promise.all([
+        BrandingService.getSiteBranding(forceRefresh),
+        BrandingService.getDynamicBanners(forceRefresh),
+        CompanionService.fetchAppConfig(forceRefresh),
+        BrandingService.getHomeFeatureCards(forceRefresh),
+        BrandingService.getSpecialBundles(forceRefresh),
+      ]);
       setSiteBranding(brandingInfo);
       if (bannerSlides && bannerSlides.length > 0) setBanners(bannerSlides);
-      if (partners && partners.length > 0) setPartnerLogos(partners);
       if (features && features.length > 0) setHomeFeatures(features);
       if (bundles && bundles.length > 0) setSpecialBundles(bundles);
-      if (testimonials && testimonials.length > 0) setStudentTestimonials(testimonials);
       if (remoteConfig) setAppRemoteConfig(remoteConfig);
     } catch (err) {
       if (Env.DEBUG_API) {
@@ -109,11 +101,10 @@ export function useCatalogAndBrandingSync(
       setCoursesError(null);
 
       try {
-        const [wpCourses, wpCategories, wpWorkshops, wpPosts] = await Promise.allSettled([
+        const [wpCourses, wpCategories, wpWorkshops] = await Promise.allSettled([
           fetchWpCourses({ fetchAll: true, forceRefresh }),
           fetchWpCategories({ forceRefresh }),
           fetchWpLiveWorkshops({ forceRefresh }),
-          fetchWpPosts({ perPage: 6 }),
         ]);
 
         if (wpCourses.status === 'fulfilled' && wpCourses.value.length > 0) {
@@ -135,10 +126,6 @@ export function useCatalogAndBrandingSync(
           setWorkshops((prev) =>
             areDataEqual(prev, wpWorkshops.value) ? prev : wpWorkshops.value
           );
-        }
-
-        if (wpPosts.status === 'fulfilled' && wpPosts.value.length > 0) {
-          setBlogPosts((prev) => (areDataEqual(prev, wpPosts.value) ? prev : wpPosts.value));
         }
 
         setLastSyncedAt(Date.now());
@@ -177,9 +164,14 @@ export function useCatalogAndBrandingSync(
       .catch(() => {});
 
     loadWordPressData(false, false);
-    refreshBranding(false);
+    const brandingTimer: ReturnType<typeof setTimeout> = setTimeout(() => {
+      if (active) {
+        refreshBranding(false);
+      }
+    }, 250);
     return () => {
       active = false;
+      clearTimeout(brandingTimer);
     };
   }, [loadWordPressData, refreshBranding]);
 
@@ -222,7 +214,7 @@ export function useCatalogAndBrandingSync(
         loadWordPressData(true, true);
         syncUserEnrollments().catch(() => {});
       }
-    }, 90000);
+    }, 300000);
 
     return () => {
       if (heartbeatTimerRef.current) {

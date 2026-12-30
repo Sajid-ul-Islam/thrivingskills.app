@@ -1,6 +1,5 @@
-import { SpringPressable } from '../common';
 import React from 'react';
-import { View, Text, StyleSheet, StyleProp, ViewStyle } from 'react-native';
+import { View, Text, StyleSheet, StyleProp, ViewStyle, Pressable, Platform } from 'react-native';
 import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Course } from '../../types';
@@ -122,8 +121,8 @@ const CourseCardComponent: React.FC<CourseCardProps> = ({
           style,
         ]}
       >
-        <SpringPressable
-          style={styles.horizontalCardBody}
+        <Pressable
+          style={({ pressed }) => [styles.horizontalCardBody, pressed && { opacity: 0.92 }]}
           onPress={onPress}
           onLongPress={
             onLongPress
@@ -133,7 +132,6 @@ const CourseCardComponent: React.FC<CourseCardProps> = ({
                 }
               : undefined
           }
-          activeScale={0.97}
           accessibilityRole="button"
           accessibilityLabel={`${course.title} by ${course.instructor?.name || 'Thriving Skills'}`}
         >
@@ -143,7 +141,7 @@ const CourseCardComponent: React.FC<CourseCardProps> = ({
               style={styles.horizontalThumb}
               contentFit={thumbError || !course.thumbnail ? 'contain' : 'cover'}
               cachePolicy="memory-disk"
-              transition={150}
+              transition={Platform.OS === 'ios' ? 150 : 0}
               recyclingKey={course.id}
               accessible={false}
               onError={() => setThumbError(true)}
@@ -248,12 +246,15 @@ const CourseCardComponent: React.FC<CourseCardProps> = ({
               </View>
             )}
           </View>
-        </SpringPressable>
+        </Pressable>
 
-        <SpringPressable
-          style={[styles.bookmarkBtn, { backgroundColor: colors.surfaceSubtle }]}
+        <Pressable
+          style={({ pressed }) => [
+            styles.bookmarkBtn,
+            { backgroundColor: colors.surfaceSubtle },
+            pressed && { opacity: 0.7 },
+          ]}
           onPress={handleToggleBookmark}
-          activeOpacity={0.7}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           accessibilityRole="button"
           accessibilityLabel={bookmarked ? 'Remove bookmark' : 'Save course bookmark'}
@@ -263,7 +264,7 @@ const CourseCardComponent: React.FC<CourseCardProps> = ({
             size={18}
             color={bookmarked ? colors.primary : colors.textMuted}
           />
-        </SpringPressable>
+        </Pressable>
       </View>
     );
   }
@@ -280,8 +281,8 @@ const CourseCardComponent: React.FC<CourseCardProps> = ({
         style,
       ]}
     >
-      <SpringPressable
-        style={styles.cardPressable}
+      <Pressable
+        style={({ pressed }) => [styles.cardPressable, pressed && { opacity: 0.92 }]}
         onPress={onPress}
         onLongPress={
           onLongPress
@@ -291,7 +292,6 @@ const CourseCardComponent: React.FC<CourseCardProps> = ({
               }
             : undefined
         }
-        activeScale={0.97}
         accessibilityRole="button"
         accessibilityLabel={`${course.title} by ${course.instructor?.name || 'Thriving Skills'}`}
       >
@@ -301,7 +301,7 @@ const CourseCardComponent: React.FC<CourseCardProps> = ({
             style={styles.thumbnail}
             contentFit={thumbError || !course.thumbnail ? 'contain' : 'cover'}
             cachePolicy="memory-disk"
-            transition={150}
+            transition={Platform.OS === 'ios' ? 150 : 0}
             recyclingKey={course.id}
             accessible={false}
             onError={() => setThumbError(true)}
@@ -433,12 +433,15 @@ const CourseCardComponent: React.FC<CourseCardProps> = ({
             </View>
           )}
         </View>
-      </SpringPressable>
+      </Pressable>
 
-      <SpringPressable
-        style={[styles.floatingBookmark, { backgroundColor: 'rgba(0,0,0,0.72)' }]}
+      <Pressable
+        style={({ pressed }) => [
+          styles.floatingBookmark,
+          { backgroundColor: 'rgba(0,0,0,0.72)' },
+          pressed && { opacity: 0.7 },
+        ]}
         onPress={handleToggleBookmark}
-        activeOpacity={0.7}
         hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         accessibilityRole="button"
         accessibilityLabel={bookmarked ? 'Remove bookmark' : 'Save course bookmark'}
@@ -448,7 +451,7 @@ const CourseCardComponent: React.FC<CourseCardProps> = ({
           size={16}
           color={bookmarked ? '#E34234' : '#FFFFFF'}
         />
-      </SpringPressable>
+      </Pressable>
     </View>
   );
 };
