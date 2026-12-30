@@ -183,7 +183,9 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
               {user?.description ||
                 customBio ||
                 (isAuthenticated
-                  ? `Connected to ${Env.SITE_URL.replace(/^https?:\/\//, '')} • ${activeWorkspaceName}`
+                  ? activeWorkspaceName && activeWorkspaceName !== 'Default Workspace'
+                    ? `${Env.SITE_URL.replace(/^https?:\/\//, '')} • ${activeWorkspaceName}`
+                    : `Connected to ${Env.SITE_URL.replace(/^https?:\/\//, '')}`
                   : 'Thriving Skills Online Platform')}
             </Text>
 

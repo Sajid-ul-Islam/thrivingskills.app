@@ -9,7 +9,6 @@ import {
   NativeScrollEvent,
 } from 'react-native';
 import { NavigationContext } from '@react-navigation/native';
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../context/ThemeContext';
 import { useLearning } from '../context/LearningContext';
@@ -27,23 +26,15 @@ import {
   SpringPressable,
   StateView,
   ScrollToTopPill,
-  AboutTSLModal,
-  AboutTabKey,
-  PartnerLogoMarquee,
   HomeFeatureGrid,
   SpecialBundlesCarousel,
-  HomeTestimonialsCarousel,
-  HomeQuickNavPills,
   ThriveGenHub,
-  HomeBlogInsightsFeed,
   FlashSaleBanner,
-  BlogModal,
-  SupportContactModal,
   StaggeredFadeIn,
 } from '../components';
-import type { WpPost, Course, RootTab, UserProgress } from '../types';
+import type { Course, RootTab, UserProgress } from '../types';
 import { triggerHaptic } from '../utils/haptics';
-import { typography, MIN_TOUCH_TARGET } from '../theme/typography';
+import { MIN_TOUCH_TARGET } from '../theme/typography';
 import { AnalyticsService } from '../services/analytics/analyticsService';
 import { homeStyles as styles } from './home/homeStyles';
 import { HomeGreetingCard } from './home/HomeGreetingCard';
@@ -342,18 +333,13 @@ export const CategoryRow: React.FC<CategoryRowProps> = React.memo(function Categ
 type HomeSectionItem =
   | { key: 'greeting'; type: 'greeting' }
   | { key: 'search'; type: 'search' }
-  | { key: 'quickNav'; type: 'quickNav' }
   | { key: 'hero'; type: 'hero' }
   | { key: 'flashSale'; type: 'flashSale' }
-  | { key: 'partners'; type: 'partners' }
   | { key: 'features'; type: 'features' }
   | { key: 'bundles'; type: 'bundles' }
   | { key: 'thriveGen'; type: 'thriveGen' }
   | { key: 'coursesStatus'; type: 'coursesStatus' }
-  | { key: string; type: 'categoryRow'; row: DashboardCategoryRow }
-  | { key: 'blog'; type: 'blog' }
-  | { key: 'testimonials'; type: 'testimonials' }
-  | { key: 'aboutCard'; type: 'aboutCard' };
+  | { key: string; type: 'categoryRow'; row: DashboardCategoryRow };
 
 interface HomeScreenProps {
   onNavigateToCourse: (courseId: string) => void;
@@ -383,11 +369,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(function HomeScr
   const insets = useSafeAreaInsets();
   const { isTablet, containerClampStyle } = useResponsive();
   const isHomeFocused = useSafeIsFocused();
-  const [aboutModalVisible, setAboutModalVisible] = useState(false);
-  const [aboutInitialTab, setAboutInitialTab] = useState<AboutTabKey>('overview');
-  const [blogModalVisible, setBlogModalVisible] = useState(false);
-  const [selectedBlogId, setSelectedBlogId] = useState<string | number | undefined>(undefined);
-  const [supportModalVisible, setSupportModalVisible] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [avatarError, setAvatarError] = useState(false);
@@ -415,13 +396,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(function HomeScr
     recordSearchKeyword,
     getRecommendedCourses,
     banners,
-    partnerLogos,
     homeFeatures,
     specialBundles,
-    studentTestimonials,
     appRemoteConfig,
     refreshBranding,
-    blogPosts,
   } = useLearning();
 
   const { subscriptionTier } = useSaaS();
@@ -447,11 +425,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(function HomeScr
     onNavigateTab,
     onOpenSubscription,
   });
-
-  const handleSelectBlogPost = useCallback((post: WpPost) => {
-    setSelectedBlogId(post.id);
-    setBlogModalVisible(true);
-  }, []);
 
   const handleScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const offsetY = event.nativeEvent.contentOffset.y;
@@ -485,11 +458,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(function HomeScr
     }
 
     items.push(
-      { key: 'partners', type: 'partners' },
       { key: 'bundles', type: 'bundles' },
       { key: 'thriveGen', type: 'thriveGen' },
-      { key: 'features', type: 'features' },
-      { key: 'quickNav', type: 'quickNav' }
+      { key: 'features', type: 'features' }
     );
 
     if (courses.length > 0 && dashboard.categoryRows.length > 1) {
@@ -502,11 +473,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(function HomeScr
       }
     }
 
-    items.push(
-      { key: 'blog', type: 'blog' },
-      { key: 'testimonials', type: 'testimonials' },
-      { key: 'aboutCard', type: 'aboutCard' }
-    );
     return items;
   }, [courses.length, dashboard.categoryRows]);
 
@@ -551,30 +517,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(function HomeScr
               }}
             />
           );
-        case 'quickNav':
-          return (
-            <HomeQuickNavPills
-              onOpenCareerTrack={() => {
-                setSearchQuery('');
-                setSelectedCategory('career-track');
-                onNavigateTab('Courses');
-              }}
-              onOpenThriveGen={() => {
-                setSearchQuery('');
-                setSelectedCategory('thrive-gen');
-                onNavigateTab('Courses');
-              }}
-              onOpenBundles={dashboard.handleViewAllBundles}
-              onOpenBlog={() => setBlogModalVisible(true)}
-              onOpenSubscription={onOpenSubscription}
-              onOpenWorkshops={() => onNavigateTab('Workshops')}
-              onOpenAbout={() => {
-                setAboutInitialTab('overview');
-                setAboutModalVisible(true);
-              }}
-              onOpenContact={() => setSupportModalVisible(true)}
-            />
-          );
         case 'hero':
           return (
             <HeroCarousel
@@ -592,8 +534,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(function HomeScr
               isFocused={isHomeFocused}
             />
           );
-        case 'partners':
-          return <PartnerLogoMarquee logos={partnerLogos} isFocused={isHomeFocused} />;
         case 'features':
           return (
             <HomeFeatureGrid
@@ -659,71 +599,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(function HomeScr
               colors={colors}
             />
           );
-        case 'blog':
-          return (
-            <HomeBlogInsightsFeed
-              posts={blogPosts}
-              onSelectPost={handleSelectBlogPost}
-              onViewAllPosts={() => setBlogModalVisible(true)}
-            />
-          );
-        case 'testimonials':
-          return <HomeTestimonialsCarousel testimonials={studentTestimonials} />;
-        case 'aboutCard':
-          return (
-            <View style={styles.section}>
-              <View
-                style={[
-                  styles.gatewayCard,
-                  { backgroundColor: colors.surfaceCard, borderColor: colors.border },
-                ]}
-              >
-                <View style={styles.gatewayHeaderRow}>
-                  <View style={[styles.gatewayIconWrap, { backgroundColor: colors.primaryLight }]}>
-                    <Ionicons name="information-circle-outline" size={20} color={colors.primary} />
-                  </View>
-                  <View style={{ flex: 1, minWidth: 0 }}>
-                    <Text style={[typography.h4, { color: colors.text }]}>
-                      {isBangla
-                        ? 'থ্রাইভিং স্কিলস পরিচিতি ও ইকোসিস্টেম'
-                        : 'About Thriving Skills & Ecosystem'}
-                    </Text>
-                    <Text
-                      style={[typography.bodySmall, { color: colors.textMuted }]}
-                      numberOfLines={2}
-                    >
-                      {isBangla
-                        ? 'আমাদের মিশন, ভিশন, ফ্যাকাল্টি ও পার্টনারশিপ সম্পর্কে জানুন।'
-                        : 'Learn about our mission, executive faculty, corporate partners, and university MoUs.'}
-                    </Text>
-                  </View>
-                </View>
-                <View style={styles.gatewayActionsRow}>
-                  <SpringPressable
-                    style={[
-                      styles.gatewaySecondaryBtn,
-                      {
-                        backgroundColor: colors.surfaceSubtle,
-                        borderColor: colors.border,
-                        flex: 1,
-                      },
-                    ]}
-                    onPress={() => {
-                      setAboutInitialTab('overview');
-                      setAboutModalVisible(true);
-                    }}
-                    accessibilityRole="button"
-                    accessibilityLabel="About Thriving Skills"
-                  >
-                    <Ionicons name="information-circle-outline" size={16} color={colors.text} />
-                    <Text style={[typography.button, { color: colors.text }]} numberOfLines={1}>
-                      {isBangla ? 'আমাদের সম্পর্কে বিস্তারিত জানুন →' : 'Explore About TSL →'}
-                    </Text>
-                  </SpringPressable>
-                </View>
-              </View>
-            </View>
-          );
         default:
           return null;
       }
@@ -754,7 +629,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(function HomeScr
       banners,
       isHomeFocused,
       appRemoteConfig?.flash_sale,
-      partnerLogos,
       homeFeatures,
       specialBundles,
       isLoadingCourses,
@@ -765,9 +639,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(function HomeScr
       userProgress,
       getCourseProgressPercentage,
       onNavigateToCourse,
-      blogPosts,
-      handleSelectBlogPost,
-      studentTestimonials,
     ]
   );
 
@@ -813,27 +684,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(function HomeScr
         }
       />
 
-      {aboutModalVisible && (
-        <AboutTSLModal
-          visible
-          onClose={() => setAboutModalVisible(false)}
-          initialTab={aboutInitialTab}
-          onNavigateTab={onNavigateTab}
-        />
-      )}
-      {blogModalVisible && (
-        <BlogModal
-          visible
-          initialPostId={selectedBlogId}
-          onClose={() => {
-            setBlogModalVisible(false);
-            setSelectedBlogId(undefined);
-          }}
-        />
-      )}
-      {supportModalVisible && (
-        <SupportContactModal visible onClose={() => setSupportModalVisible(false)} />
-      )}
       <ScrollToTopPill
         visible={showScrollTop}
         onPress={() => listRef.current?.scrollToOffset({ offset: 0, animated: true })}

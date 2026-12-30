@@ -38,9 +38,7 @@ interface LessonPlayerTabsSectionProps {
   isEnrolled: boolean;
   isPrivileged: boolean;
   isLessonCompleted: boolean;
-  isFocusMode?: boolean;
   isCommuteMode?: boolean;
-  onToggleFocusMode?: () => void;
   onToggleCommuteMode?: () => void;
   lessonNotes: Note[];
   currentPositionSeconds: number;
@@ -80,9 +78,7 @@ export const LessonPlayerTabsSection: React.FC<LessonPlayerTabsSectionProps> = (
   isEnrolled,
   isPrivileged,
   isLessonCompleted,
-  isFocusMode,
   isCommuteMode,
-  onToggleFocusMode,
   onToggleCommuteMode,
   lessonNotes,
   currentPositionSeconds,
@@ -130,9 +126,7 @@ export const LessonPlayerTabsSection: React.FC<LessonPlayerTabsSectionProps> = (
         currentLesson={displayLesson}
         course={course}
         isLessonCompleted={isLessonCompleted}
-        isFocusMode={isFocusMode}
         isCommuteMode={isCommuteMode}
-        onToggleFocusMode={onToggleFocusMode}
         onToggleCommuteMode={onToggleCommuteMode}
         onOpenFlashcards={onOpenFlashcards}
         onOpenAiTutor={onOpenAiTutor}

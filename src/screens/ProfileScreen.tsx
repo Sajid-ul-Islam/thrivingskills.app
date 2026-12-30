@@ -21,11 +21,7 @@ import { triggerHaptic } from '../utils/haptics';
 import { useResponsive } from '../theme/responsive';
 import { APP_VERSION } from '../config/appVersion';
 import { Header } from '../components';
-import {
-  ProfileHeaderCard,
-  ProfileCourseSummary,
-  ProfilePreferencesSection,
-} from '../components/profile';
+import { ProfileHeaderCard, ProfilePreferencesSection } from '../components/profile';
 import { useProfileScreenState } from './profile/useProfileScreenState';
 import { ProfileHubModals } from './profile/ProfileHubModals';
 
@@ -54,15 +50,10 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const insets = useSafeAreaInsets();
   const { containerClampStyle } = useResponsive();
   const { language, toggleLanguage, isBangla, t } = useLanguage();
-  const { badges, streakDays } = useGamification();
+  const { streakDays } = useGamification();
   const { showToast } = useFeedback();
-  const {
-    userProgress,
-    certificates,
-    pendingSyncCount,
-    hasReviewedCourse,
-    submitMandatoryCourseReview,
-  } = useLearning();
+  const { userProgress, certificates, pendingSyncCount, submitMandatoryCourseReview } =
+    useLearning();
   const {
     user,
     isAuthenticated,
@@ -148,34 +139,6 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           onViewFullProfile={() => {
             triggerHaptic('light');
             state.setFullProfileModalVisible(true);
-          }}
-        />
-
-        <ProfileCourseSummary
-          isAuthenticated={isAuthenticated}
-          isDark={isDark}
-          colors={colors}
-          isBangla={isBangla}
-          enrolledCount={state.enrolledCount}
-          completedCount={state.completedCount}
-          streakDays={streakDays}
-          certificates={certificates}
-          badges={badges}
-          displayedCourses={state.displayedCourses}
-          portfolioTab={state.portfolioTab}
-          setPortfolioTab={state.setPortfolioTab}
-          userProgress={userProgress}
-          getCourseStatus={state.getCourseStatus}
-          hasReviewedCourse={hasReviewedCourse}
-          lpStats={state.lpStats}
-          onNavigateTab={onNavigateTab}
-          onNavigateToCourse={onNavigateToCourse}
-          onNavigateToLesson={onNavigateToLesson}
-          onOpenAuthModal={() => setAuthModalVisible(true)}
-          onSelectCertificate={(cert) => state.setSelectedCert(cert)}
-          onOpenMandatoryReview={(course) => {
-            state.setReviewTargetCourse(course);
-            state.setMandatoryReviewVisible(true);
           }}
         />
 

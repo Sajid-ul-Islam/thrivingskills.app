@@ -22,7 +22,7 @@ import { SaaSProvider } from './src/context/SaaSContext';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { LanguageProvider, useLanguage } from './src/context/LanguageContext';
 import { GamificationProvider, useGamification } from './src/context/GamificationContext';
-import { YouTubeProvider, useYouTube } from './src/context/YouTubeContext';
+import { YouTubeProvider } from './src/context/YouTubeContext';
 import { FeedbackProvider, useFeedback, useFeedbackActions } from './src/context/FeedbackContext';
 import { NetworkProvider } from './src/context/NetworkContext';
 import { ModalProvider, useModal, useModalActions } from './src/context/ModalContext';
@@ -292,7 +292,6 @@ const renderBottomTabBar = (props: BottomTabBarProps) => <AppBottomTabBar {...pr
 const CrmAndMiniPlayerHost: React.FC<{ currentRouteName: keyof RootStackParamList }> = React.memo(
   function CrmAndMiniPlayerHost({ currentRouteName }) {
     const insets = useSafeAreaInsets();
-    const { activeVideo, playerMode } = useYouTube();
     const { openModal } = useModalActions();
     const isMainTabs = currentRouteName === 'MainTabs';
     const handleOpenSupport = useCallback(() => openModal('support'), [openModal]);
@@ -307,15 +306,10 @@ const CrmAndMiniPlayerHost: React.FC<{ currentRouteName: keyof RootStackParamLis
           }
         />
 
-        {(isMainTabs || currentRouteName === 'CourseDetail') && (
+        {currentRouteName === 'CourseDetail' && (
           <FloatingCrmWidget
-            bottomOffset={
-              currentRouteName === 'CourseDetail'
-                ? 84 + Math.max(insets.bottom, Platform.OS === 'ios' ? 12 : 8)
-                : (playerMode === 'mini' && activeVideo !== null ? 134 : 68) +
-                  Math.max(insets.bottom, Platform.OS === 'ios' ? 12 : 8)
-            }
-            inquiryType={currentRouteName === 'CourseDetail' ? 'course' : 'general'}
+            bottomOffset={84 + Math.max(insets.bottom, Platform.OS === 'ios' ? 12 : 8)}
+            inquiryType="course"
             onOpenFullModal={handleOpenSupport}
           />
         )}

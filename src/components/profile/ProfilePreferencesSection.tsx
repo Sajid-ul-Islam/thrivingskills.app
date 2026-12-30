@@ -34,8 +34,8 @@ interface ProfilePreferencesSectionProps {
   language: string;
   toggleLanguage: () => void;
   toggleTheme: () => void;
-  videoQuality: string;
-  cycleVideoQuality: () => void;
+  videoQuality?: string;
+  cycleVideoQuality?: () => void;
   onOpenUpdateModal: () => void;
   onChangePassword: () => void;
   onOpenNotifications?: () => void;
@@ -75,8 +75,6 @@ export const ProfilePreferencesSection: React.FC<ProfilePreferencesSectionProps>
   language,
   toggleLanguage,
   toggleTheme,
-  videoQuality,
-  cycleVideoQuality,
   onOpenUpdateModal,
   onChangePassword,
   onOpenNotifications,
@@ -238,75 +236,56 @@ export const ProfilePreferencesSection: React.FC<ProfilePreferencesSectionProps>
         </View>
       )}
 
-      {/* Account Membership Card */}
-      <View style={styles.section}>
-        <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>
-          {isBangla ? 'অ্যাকাউন্ট মেম্বারশিপ ও অ্যাক্সেস' : 'ACCOUNT MEMBERSHIP & ACCESS'}
-        </Text>
-        <View
-          style={[
-            styles.subscriptionCard,
-            { backgroundColor: colors.surfaceCard, borderColor: colors.primary },
-          ]}
-        >
-          <View style={styles.planBadgeRow}>
-            <View style={[styles.tierTag, { backgroundColor: colors.primaryLight }]}>
-              <Ionicons name="ribbon" size={12} color={colors.primary} />
-              <Text style={[styles.tierTagText, { color: colors.primary }]}>
-                {subscriptionTier === 'enterprise'
-                  ? 'ENTERPRISE SCALE'
-                  : subscriptionTier === 'pro'
-                    ? 'PRO EXECUTIVE'
-                    : 'STARTER MEMBER'}
-              </Text>
+      {/* Active Subscription Card — only shown when learner holds a Pro/Enterprise plan */}
+      {subscriptionTier !== 'starter' && (
+        <View style={styles.section}>
+          <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>
+            {isBangla ? 'অ্যাকাউন্ট মেম্বারশিপ ও অ্যাক্সেস' : 'ACCOUNT MEMBERSHIP & ACCESS'}
+          </Text>
+          <View
+            style={[
+              styles.subscriptionCard,
+              { backgroundColor: colors.surfaceCard, borderColor: colors.primary },
+            ]}
+          >
+            <View style={styles.planBadgeRow}>
+              <View style={[styles.tierTag, { backgroundColor: colors.primaryLight }]}>
+                <Ionicons name="ribbon" size={12} color={colors.primary} />
+                <Text style={[styles.tierTagText, { color: colors.primary }]}>
+                  {subscriptionTier === 'enterprise' ? 'ENTERPRISE SCALE' : 'ALL-ACCESS MEMBER'}
+                </Text>
+              </View>
+            </View>
+
+            <Text style={[styles.planTitle, { color: colors.text }]}>
+              {subscriptionTier === 'enterprise'
+                ? 'Enterprise Team Workspace'
+                : isBangla
+                  ? '৩০০+ কোর্স ও ভেরিফায়েড সার্টিফিকেট আনলকড'
+                  : '300+ Courses & Verified Certificates Unlocked'}
+            </Text>
+            <Text style={[styles.planExpiry, { color: colors.textMuted }]}>
+              {isBangla
+                ? 'আপনার ওয়েব অ্যাকাউন্টের সাথে স্বয়ংক্রিয়ভাবে সিঙ্ক করা'
+                : 'Synced automatically with your Thriving Skills account'}
+            </Text>
+
+            <View style={styles.subActionRow}>
+              <SpringPressable
+                style={[styles.managePlanBtn, { backgroundColor: colors.primary }]}
+                onPress={onOpenSubscription}
+                accessibilityRole="button"
+                accessibilityLabel={isBangla ? 'মেম্বারশিপ তথ্য' : 'Membership Details'}
+              >
+                <Ionicons name="shield-checkmark-outline" size={16} color={colors.onPrimary} />
+                <Text style={[styles.managePlanText, { color: colors.onPrimary }]}>
+                  {isBangla ? 'মেম্বারশিপ তথ্য' : 'Membership Details'}
+                </Text>
+              </SpringPressable>
             </View>
           </View>
-
-          <Text style={[styles.planTitle, { color: colors.text }]}>
-            {subscriptionTier === 'enterprise'
-              ? 'Enterprise Team Workspace'
-              : subscriptionTier === 'pro'
-                ? isBangla
-                  ? '৩০০+ কোর্স ও ভেরিফায়েড সার্টিফিকেট আনলকড'
-                  : '300+ Courses & Verified Certificates Unlocked'
-                : 'Synced Account Access'}
-          </Text>
-          <Text style={[styles.planExpiry, { color: colors.textMuted }]}>
-            {isBangla
-              ? 'আপনার ওয়েব অ্যাকাউন্টের সাথে স্বয়ংক্রিয়ভাবে সিঙ্ক করা'
-              : 'Synced automatically with your Thriving Skills account'}
-          </Text>
-
-          <View style={styles.subActionRow}>
-            <SpringPressable
-              style={[styles.managePlanBtn, { backgroundColor: colors.primary }]}
-              onPress={onOpenSubscription}
-              accessibilityRole="button"
-              accessibilityLabel={isBangla ? 'মেম্বারশিপ তথ্য' : 'Membership Details'}
-            >
-              <Ionicons name="shield-checkmark-outline" size={16} color={colors.onPrimary} />
-              <Text style={[styles.managePlanText, { color: colors.onPrimary }]}>
-                {isBangla ? 'মেম্বারশিপ তথ্য' : 'Membership Details'}
-              </Text>
-            </SpringPressable>
-
-            <TouchableOpacity
-              style={[
-                styles.invoiceBtn,
-                { borderColor: colors.border, backgroundColor: colors.surfaceSubtle },
-              ]}
-              onPress={onOpenOrders}
-              accessibilityRole="button"
-              accessibilityLabel={isBangla ? 'অর্ডার রেকর্ড' : 'Orders'}
-            >
-              <Ionicons name="library-outline" size={16} color={colors.text} />
-              <Text style={[styles.invoiceBtnText, { color: colors.text }]}>
-                {isBangla ? 'অর্ডার রেকর্ড' : 'Orders'}
-              </Text>
-            </TouchableOpacity>
-          </View>
         </View>
-      </View>
+      )}
 
       {/* Experience & Playback (Miller's Law: <= 5 items per Gestalt group) */}
       <View style={styles.section}>
@@ -384,36 +363,6 @@ export const ProfilePreferencesSection: React.FC<ProfilePreferencesSectionProps>
               {...(Platform.OS === 'web' ? { activeThumbColor: '#FFFFFF' } : {})}
             />
           </View>
-
-          {/* Video Streaming Resolution */}
-          <TouchableOpacity
-            style={[styles.settingRow, { borderBottomColor: colors.borderSubtle }]}
-            onPress={() => {
-              triggerHaptic('selection');
-              cycleVideoQuality();
-            }}
-            accessibilityRole="button"
-            accessibilityLabel={
-              isBangla ? 'ভিডিও স্ট্রিমিং কোয়ালিটি পরিবর্তন করুন' : 'Cycle video streaming quality'
-            }
-          >
-            <View style={styles.settingLeft}>
-              <Ionicons name="videocam-outline" size={20} color={colors.primary} />
-              <View style={styles.settingTextCol}>
-                <Text style={[styles.settingLabel, { color: colors.text }]}>
-                  {isBangla ? 'ভিডিও স্ট্রিমিং কোয়ালিটি' : 'Video Streaming Quality'}
-                </Text>
-                <Text style={[styles.settingSubtext, { color: colors.textMuted }]}>
-                  {isBangla ? 'ডিফল্ট রেজোলিউশন প্রেফারেন্স' : 'Preferred playback resolution'}
-                </Text>
-              </View>
-            </View>
-            <View style={[styles.langPill, { backgroundColor: colors.primaryLight }]}>
-              <Text style={[styles.langPillText, { color: colors.primary, fontWeight: '800' }]}>
-                {videoQuality}
-              </Text>
-            </View>
-          </TouchableOpacity>
 
           {/* In-App OTA Updates */}
           <TouchableOpacity
@@ -561,9 +510,7 @@ export const ProfilePreferencesSection: React.FC<ProfilePreferencesSectionProps>
                   {isBangla ? 'ক্যাশ মেমোরি ক্লিয়ার করুন' : 'Clear Storage & Cache'}
                 </Text>
                 <Text style={[styles.settingSubtext, { color: colors.textMuted }]}>
-                  {isBangla
-                    ? 'অব্যবহৃত টেম্পোরারি ফাইল মুছুন (~38 MB)'
-                    : 'Free up temporary local storage (~38 MB)'}
+                  {isBangla ? 'সাময়িক ক্যাশ ফাইল মুছে ফেলুন' : 'Free up temporary local cache'}
                 </Text>
               </View>
             </View>

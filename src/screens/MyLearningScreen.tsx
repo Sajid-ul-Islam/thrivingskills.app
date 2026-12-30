@@ -32,7 +32,6 @@ import { myLearningStyles as styles } from './my-learning/myLearningStyles';
 import { useMyLearningState } from './my-learning/useMyLearningState';
 import {
   EnrolledCoursesGrid,
-  HistoryTabPanel,
   CertificatesTabPanel,
   SavedTabPanel,
 } from './my-learning/MyLearningTabPanels';
@@ -48,8 +47,7 @@ interface MyLearningScreenProps {
   onOpenSupport?: () => void;
 }
 
-type TabMode =
-  'all' | 'in-progress' | 'finished' | 'passed' | 'failed' | 'certificates' | 'history' | 'saved';
+type TabMode = 'in-progress' | 'finished' | 'saved' | 'certificates';
 
 export const MyLearningScreen: React.FC<MyLearningScreenProps> = ({
   onNavigateToCourse,
@@ -154,22 +152,21 @@ export const MyLearningScreen: React.FC<MyLearningScreenProps> = ({
   };
 
   const tabs = [
-    { id: 'all', label: `${isBangla ? 'সকল' : 'All'} (${state.enrolledList.length})` },
     {
       id: 'in-progress',
       label: `${isBangla ? 'চলমান' : 'In Progress'} (${state.inProgressList.length})`,
     },
-    { id: 'finished', label: `${isBangla ? 'সম্পন্ন' : 'Finished'} (${state.finishedList.length})` },
-    { id: 'passed', label: `${isBangla ? 'উত্তীর্ণ' : 'Passed'} (${state.passedList.length})` },
-    { id: 'failed', label: `${isBangla ? 'অনুত্তীর্ণ' : 'Failed'} (${state.failedList.length})` },
     {
-      id: 'certificates',
-      label: `${isBangla ? 'সার্টিফিকেট' : 'Certificates'} (${state.certificates.length})`,
+      id: 'finished',
+      label: `${isBangla ? 'সম্পন্ন' : 'Completed'} (${state.finishedList.length})`,
     },
-    { id: 'history', label: `${isBangla ? 'হিস্ট্রি' : 'History'} (${state.historyList.length})` },
     {
       id: 'saved',
       label: `${isBangla ? 'সংরক্ষিত' : 'Saved'} (${state.savedList.length + savedVideos.length})`,
+    },
+    {
+      id: 'certificates',
+      label: `${isBangla ? 'সার্টিফিকেট' : 'Certificates'} (${state.certificates.length})`,
     },
   ];
 
@@ -221,11 +218,9 @@ export const MyLearningScreen: React.FC<MyLearningScreenProps> = ({
             colors={colors}
             isBangla={isBangla}
             activeCourseTab={
-              (['all', 'in-progress', 'finished', 'passed', 'failed'].includes(activeTab)
-                ? activeTab
-                : 'in-progress') as LearnPressCourseFilter
+              (activeTab === 'finished' ? 'finished' : 'in-progress') as LearnPressCourseFilter
             }
-            onSelectTab={(tab) => setActiveTab(tab as TabMode)}
+            onSelectTab={(tab) => setActiveTab(tab === 'finished' ? 'finished' : 'in-progress')}
           />
         </View>
 
@@ -271,14 +266,6 @@ export const MyLearningScreen: React.FC<MyLearningScreenProps> = ({
 
         <View style={styles.tabContent}>
           <AnimatedTabContent tabKey={activeTab}>
-            {activeTab === 'all' &&
-              renderCourseList(
-                state.enrolledList,
-                isBangla ? 'কোনো কোর্স এনরোল করা নেই' : 'No enrolled courses',
-                isBangla
-                  ? 'আমাদের শীর্ষ এক্সিকিউটিভ মাস্টারক্লাসগুলো দেখুন এবং নতুন স্কিল অর্জন শুরু করুন!'
-                  : 'Explore our top-rated executive masterclasses and start learning!'
-              )}
             {activeTab === 'in-progress' &&
               renderCourseList(
                 state.inProgressList,
@@ -290,36 +277,11 @@ export const MyLearningScreen: React.FC<MyLearningScreenProps> = ({
             {activeTab === 'finished' &&
               renderCourseList(
                 state.finishedList,
-                isBangla ? 'এখনো কোনো কোর্স সম্পন্ন হয়নি' : 'No finished courses yet',
+                isBangla ? 'এখনো কোনো কোর্স সম্পন্ন হয়নি' : 'No completed courses yet',
                 isBangla
                   ? 'কোর্স শেষ করে সার্টিফিকেট অর্জন করতে সিলেবাস সম্পন্ন করুন।'
                   : 'Complete syllabus modules to finish courses and earn verified certificates.'
               )}
-            {activeTab === 'passed' &&
-              renderCourseList(
-                state.passedList,
-                isBangla ? 'এখনো কোনো কোর্স উত্তীর্ণ হয়নি' : 'No passed courses yet',
-                isBangla
-                  ? 'কোর্সের চূড়ান্ত কুইজ ও লেকচার সম্পন্ন করে পাসিং গ্রেড অর্জন করুন।'
-                  : 'Achieve passing grade by completing final course quizzes and lectures.'
-              )}
-            {activeTab === 'failed' &&
-              renderCourseList(
-                state.failedList,
-                isBangla ? 'কোনো অনুত্তীর্ণ কোর্স নেই (চমৎকার!)' : 'No failed courses (Great job!)',
-                isBangla
-                  ? 'আপনার কোনো ফেইল্ড কোর্স রেকর্ড নেই। আপনার শেখা অব্যাহত রাখুন!'
-                  : 'You have no failed course records. Keep up the high standard!'
-              )}
-            {activeTab === 'history' && (
-              <HistoryTabPanel
-                historyList={state.historyList}
-                colors={colors}
-                isBangla={isBangla}
-                onBrowseCourses={onBrowseCourses}
-                onNavigateToLesson={onNavigateToLesson}
-              />
-            )}
             {activeTab === 'certificates' && (
               <CertificatesTabPanel
                 certificates={state.certificates}

@@ -26,7 +26,8 @@ check('HomeScreen is focused on learning launchpad without bloated footer walls'
   const home = read('src/screens/HomeScreen.tsx');
   assert(!home.includes('REVIEWS_WALL'), 'HomeScreen should not render REVIEWS_WALL carousel');
   assert(!home.includes('CORPORATE_CLIENTS'), 'HomeScreen should not render CORPORATE_CLIENTS wall');
-  assert(home.includes('gatewayCard'), 'HomeScreen should render compact Enterprise & About gateway card');
+  assert(!home.includes('HomeTestimonialsCarousel'), 'HomeScreen should not render bloated testimonials marketing wall');
+  assert(!home.includes('PartnerLogoMarquee'), 'HomeScreen should not render partner logos marketing wall');
 });
 
 check('ProfileScreen separates Learning & Stats from Settings & Account via structured Gestalt sections', () => {

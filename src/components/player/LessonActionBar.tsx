@@ -12,9 +12,7 @@ interface LessonActionBarProps {
   currentLesson: Lesson;
   course: Course;
   isLessonCompleted: boolean;
-  isFocusMode?: boolean;
   isCommuteMode?: boolean;
-  onToggleFocusMode?: () => void;
   onToggleCommuteMode?: () => void;
   onOpenFlashcards: () => void;
   onOpenAiTutor: () => void;
@@ -25,9 +23,7 @@ export const LessonActionBar: React.FC<LessonActionBarProps> = ({
   currentLesson,
   course,
   isLessonCompleted,
-  isFocusMode = false,
   isCommuteMode = false,
-  onToggleFocusMode,
   onToggleCommuteMode,
   onOpenFlashcards,
   onOpenAiTutor,
@@ -77,27 +73,6 @@ export const LessonActionBar: React.FC<LessonActionBarProps> = ({
         >
           <Ionicons name="layers-outline" size={20} color={colors.primary} />
         </TouchableOpacity>
-
-        {/* Focus Mode */}
-        {onToggleFocusMode && (
-          <TouchableOpacity
-            style={styles.iconActionBtn}
-            onPress={() => {
-              triggerHaptic('light');
-              onToggleFocusMode();
-            }}
-            activeOpacity={0.7}
-            accessibilityRole="button"
-            accessibilityState={{ selected: isFocusMode }}
-            accessibilityLabel="Toggle focus mode"
-          >
-            <Ionicons
-              name={isFocusMode ? 'scan' : 'scan-outline'}
-              size={20}
-              color={isFocusMode ? '#E34234' : colors.primary}
-            />
-          </TouchableOpacity>
-        )}
 
         {/* Audio Listening Mode */}
         {onToggleCommuteMode && (

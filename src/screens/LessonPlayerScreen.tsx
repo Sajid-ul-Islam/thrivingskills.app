@@ -300,21 +300,7 @@ export const LessonPlayerScreen: React.FC<LessonPlayerScreenProps> = ({
               isEnrolled={p.isEnrolled}
               isPrivileged={p.isPrivileged}
               isLessonCompleted={p.isLessonCompleted}
-              isFocusMode={p.isFocusMode}
               isCommuteMode={p.isCommuteMode}
-              onToggleFocusMode={() => {
-                p.setIsFocusMode(!p.isFocusMode);
-                showToast({
-                  message: !p.isFocusMode
-                    ? isBangla
-                      ? 'ফোকাস মোড সক্রিয়: ডিস্ট্রাকশন-মুক্ত ভিউ'
-                      : 'Focus Mode active: distraction-free viewing'
-                    : isBangla
-                      ? 'সাধারণ ভিউ সক্রিয়'
-                      : 'Standard View active',
-                  type: 'info',
-                });
-              }}
               onToggleCommuteMode={() => {
                 const nextMode = !p.isCommuteMode;
                 p.setIsCommuteMode(nextMode);
