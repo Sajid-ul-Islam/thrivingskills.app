@@ -27,8 +27,9 @@ jobs:
       - name: Validate PHP syntax
         run: |
           php -l backend-plugin/ts-mobile-bridge/ts-mobile-bridge.php
+          shopt -s nullglob
           for f in backend-plugin/ts-mobile-bridge/includes/*.php; do
-            [ -f "$f" ] && php -l "$f"
+            php -l "$f"
           done
 
       - name: Setup Python
