@@ -213,6 +213,7 @@ class TSMB_Lifecycle
             'tsmb_registered_push_tokens',
             'tsmb_feed_cache_ver',
             'tsmb_android_sha256_fingerprints',
+            'tsmb_ios_team_id',
             'tsmb_trust_proxy_headers',
             'tsmb_trusted_proxy_header',
             'tsmb_trusted_proxy_ips',
@@ -245,6 +246,24 @@ class TSMB_Lifecycle
         $wpdb->query("DROP TABLE IF EXISTS {$table_name}");
         $wpdb->query("DROP TABLE IF EXISTS {$leads_table}");
         $wpdb->query("DROP TABLE IF EXISTS {$tickets_table}");
+
+        // Clean up plugin-owned usermeta keys on full uninstall
+        $usermeta_keys = [
+            'tsmb_avatar_url',
+            'tsmb_avatar_attachment_id',
+            'tsmb_cover_url',
+            'tsmb_cover_attachment_id',
+            'tsmb_watch_positions',
+            'tsmb_gamification_state',
+            'tsmb_token_version',
+        ];
+        $placeholders = implode(',', array_fill(0, count($usermeta_keys), '%s'));
+        $wpdb->query(
+            $wpdb->prepare(
+                "DELETE FROM {$wpdb->usermeta} WHERE meta_key IN ({$placeholders})",
+                ...$usermeta_keys
+            )
+        );
 
         wp_clear_scheduled_hook(self::CRON_RECEIPTS_HOOK);
         wp_clear_scheduled_hook(TSMB_Notifications::BATCH_BROADCAST_HOOK);
@@ -1474,9 +1493,16 @@ class TSMB_Rest_API
         ]);
 
         register_rest_route(self::NAMESPACE, '/profile/media', [
-            'methods'             => 'POST',
-            'callback'            => [__CLASS__, 'upload_profile_media'],
-            'permission_callback' => [__CLASS__, 'check_authenticated_user'],
+            [
+                'methods'             => 'POST',
+                'callback'            => [__CLASS__, 'upload_profile_media'],
+                'permission_callback' => [__CLASS__, 'check_authenticated_user'],
+            ],
+            [
+                'methods'             => 'DELETE',
+                'callback'            => [__CLASS__, 'delete_profile_media'],
+                'permission_callback' => [__CLASS__, 'check_authenticated_user'],
+            ],
         ]);
     }
 
@@ -1745,6 +1771,64 @@ class TSMB_Rest_API
             'url'           => $https_url,
             'avatar_url'    => $type === 'avatar' ? $https_url : (string) get_user_meta($user_id, 'tsmb_avatar_url', true),
             'cover_url'     => $type === 'cover' ? $https_url : (string) get_user_meta($user_id, 'tsmb_cover_url', true),
+        ], 200);
+    }
+
+    /**
+     * Authenticated removal/reset of learner profile avatar or cover image.
+     * Deletes only user-owned attachments tagged with _tsmb_profile_media_type.
+     *
+     * @param WP_REST_Request $request
+     * @return WP_REST_Response|WP_Error
+     */
+    public static function delete_profile_media($request)
+    {
+        $user_id = get_current_user_id();
+        if ($user_id <= 0) {
+            return new WP_Error('rest_forbidden', __('Authentication required.', 'ts-mobile-bridge'), ['status' => 401]);
+        }
+
+        $type = sanitize_key((string) ($request->get_param('type') ?: 'avatar'));
+        if (!in_array($type, ['avatar', 'cover'], true)) {
+            return new WP_Error(
+                'tsmb_invalid_media_type',
+                __('Media type must be "avatar" or "cover".', 'ts-mobile-bridge'),
+                ['status' => 400]
+            );
+        }
+
+        $att_meta_key = $type === 'avatar' ? 'tsmb_avatar_attachment_id' : 'tsmb_cover_attachment_id';
+        $att_id       = intval(get_user_meta($user_id, $att_meta_key, true));
+        if ($att_id > 0) {
+            $post = get_post($att_id);
+            if (
+                $post instanceof WP_Post
+                && intval($post->post_author) === $user_id
+                && get_post_meta($att_id, '_tsmb_profile_media_type', true) === $type
+            ) {
+                wp_delete_attachment($att_id, true);
+            }
+        }
+
+        if ($type === 'avatar') {
+            delete_user_meta($user_id, 'tsmb_avatar_url');
+            delete_user_meta($user_id, 'tsmb_avatar_attachment_id');
+            delete_user_meta($user_id, 'avatar_url');
+            delete_user_meta($user_id, '_lp_profile_picture');
+        } else {
+            delete_user_meta($user_id, 'tsmb_cover_url');
+            delete_user_meta($user_id, 'tsmb_cover_attachment_id');
+            delete_user_meta($user_id, 'cover_photo');
+            delete_user_meta($user_id, 'cover_url');
+            delete_user_meta($user_id, '_lp_profile_cover_image');
+        }
+
+        return new WP_REST_Response([
+            'status'     => 'ok',
+            'type'       => $type,
+            'removed'    => true,
+            'avatar_url' => (string) get_user_meta($user_id, 'tsmb_avatar_url', true),
+            'cover_url'  => (string) get_user_meta($user_id, 'tsmb_cover_url', true),
         ], 200);
     }
 
@@ -2154,6 +2238,11 @@ class TSMB_Rest_API
             $verified_amount,
             $verified_currency
         ));
+
+        self::reset_request_caches();
+        if (class_exists('TSMB_Analytics_Service')) {
+            TSMB_Analytics_Service::invalidate_cache();
+        }
 
         return rest_ensure_response(['status' => 'ok', 'tran_id' => $tran_id]);
     }
@@ -5330,6 +5419,48 @@ class TSMB_DeepLinks
     public static function init(): void
     {
         add_action('template_redirect', [__CLASS__, 'maybe_serve_assetlinks'], 1);
+        add_action('template_redirect', [__CLASS__, 'maybe_serve_apple_app_site_association'], 1);
+    }
+
+    public static function get_ios_team_id(): string
+    {
+        $raw = defined('TSMB_IOS_TEAM_ID')
+            ? (string) TSMB_IOS_TEAM_ID
+            : (string) get_option('tsmb_ios_team_id', '');
+        $clean = strtoupper(trim($raw));
+        return preg_match('/^[A-Z0-9]{10}$/', $clean) ? $clean : '';
+    }
+
+    public static function maybe_serve_apple_app_site_association(): void
+    {
+        $request_uri = isset($_SERVER['REQUEST_URI']) ? (string) wp_unslash($_SERVER['REQUEST_URI']) : '';
+        $path = (string) parse_url($request_uri, PHP_URL_PATH);
+        if ($path !== '/.well-known/apple-app-site-association' && $path !== '/apple-app-site-association') {
+            return;
+        }
+
+        $team_id = self::get_ios_team_id();
+        if ($team_id === '') {
+            return;
+        }
+
+        status_header(200);
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: public, max-age=3600');
+
+        $payload = [
+            'applinks' => [
+                'apps'    => [],
+                'details' => [
+                    [
+                        'appID' => $team_id . '.com.thrivingskill.app',
+                        'paths' => ['/login*', '/courses*', '/verify-certificate*'],
+                    ],
+                ],
+            ],
+        ];
+        echo wp_json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
+        exit;
     }
 
     public static function get_fingerprints(): array
@@ -5905,6 +6036,8 @@ class TSMB_Admin
                 update_option('tsmb_latest_app_version', sanitize_text_field(wp_unslash($_POST['latest_version'] ?? '1.4.3')));
                 update_option('tsmb_maintenance_mode', isset($_POST['maintenance_mode']) ? 1 : 0);
                 update_option('tsmb_android_sha256_fingerprints', sanitize_textarea_field(wp_unslash($_POST['android_sha256_fingerprints'] ?? '')));
+                $ios_team_raw = strtoupper(trim(sanitize_text_field(wp_unslash($_POST['ios_team_id'] ?? ''))));
+                update_option('tsmb_ios_team_id', preg_match('/^[A-Z0-9]{10}$/', $ios_team_raw) ? $ios_team_raw : '');
                 update_option('tsmb_trust_proxy_headers', isset($_POST['trust_proxy_headers']) ? '1' : '0');
                 $allowed_headers = ['HTTP_CF_CONNECTING_IP', 'HTTP_X_REAL_IP', 'REMOTE_ADDR'];
                 $chosen_header = sanitize_text_field(wp_unslash($_POST['trusted_proxy_header'] ?? 'HTTP_CF_CONNECTING_IP'));
@@ -6553,6 +6686,13 @@ class TSMB_Admin
                                         <p class="description">Served live at <code>/.well-known/assetlinks.json</code> for Android <code>autoVerify</code> App Links.</p>
                                     </td>
                                 </tr>
+                                <tr>
+                                    <th scope="row">iOS Apple Team ID (Universal Links)</th>
+                                    <td>
+                                        <input name="ios_team_id" type="text" maxlength="10" value="<?php echo esc_attr((string) get_option('tsmb_ios_team_id', '')); ?>" class="regular-text code" placeholder="e.g. A1B2C3D4E5" />
+                                        <p class="description">10-character Apple Team ID served live at <code>/.well-known/apple-app-site-association</code> for <code>com.thrivingskill.app</code>.</p>
+                                    </td>
+                                </tr>
                             </table>
 
                             <hr style="margin:24px 0;" />
@@ -6742,8 +6882,20 @@ class TSMB_Admin
                     </div>
 
                     <div style="background:#fff;padding:12px 16px;border-radius:6px;border:1px solid #e2e8f0;margin-bottom:12px;">
-                        <div style="font-size:12px;color:#64748b;">Checkout Policy</div>
-                        <div style="font-weight:600;color:#0369a1;margin-top:2px;">WebView (Google Play Safe)</div>
+                        <div style="font-size:12px;color:#64748b;">Checkout &amp; SSLCommerz Native</div>
+                        <?php
+                        $ssl_opts = get_option('woocommerce_sslcommerz_settings', []);
+                        $ssl_has_id = (defined('TSMB_SSLCOMMERZ_STORE_ID') && trim((string) TSMB_SSLCOMMERZ_STORE_ID) !== '')
+                            || (is_array($ssl_opts) && trim((string) ($ssl_opts['store_id'] ?? '')) !== '');
+                        $ssl_has_pw = (defined('TSMB_SSLCOMMERZ_STORE_PASSWD') && trim((string) TSMB_SSLCOMMERZ_STORE_PASSWD) !== '')
+                            || (is_array($ssl_opts) && trim((string) ($ssl_opts['store_password'] ?? '')) !== '');
+                        $ssl_sandbox = defined('TSMB_SSLCOMMERZ_SANDBOX')
+                            ? (bool) TSMB_SSLCOMMERZ_SANDBOX
+                            : (is_array($ssl_opts) && (($ssl_opts['testmode'] ?? 'no') === 'yes'));
+                        ?>
+                        <div style="font-weight:600;color:<?php echo ($ssl_has_id && $ssl_has_pw) ? '#15803d' : '#0369a1'; ?>;margin-top:2px;">
+                            <?php echo ($ssl_has_id && $ssl_has_pw) ? ($ssl_sandbox ? 'Native Ready (Sandbox)' : 'Native Ready (Live)') : 'WebView Fallback Active'; ?>
+                        </div>
                     </div>
 
                     <div style="background:#fff;padding:12px 16px;border-radius:6px;border:1px solid #e2e8f0;margin-bottom:16px;">
@@ -6761,6 +6913,8 @@ class TSMB_Admin
                         <li><code>/wp-json/thrivingskill/v1/verify-registration</code></li>
                         <li><code>/wp-json/thrivingskill/v1/register-push-token</code></li>
                         <li><code>/wp-json/thrivingskill/v1/auth/webview-handoff</code></li>
+                        <li><code>/wp-json/thrivingskill/v1/checkout/sslcommerz-init</code></li>
+                        <li><code>/wp-json/thrivingskill/v1/checkout/sslcommerz-ipn</code></li>
                         <li><code>/wp-json/thrivingskill/v1/learning-state</code></li>
                         <li><code>/wp-json/thrivingskill/v1/engagement-sync</code></li>
                         <li><code>/wp-json/thrivingskill/v1/courses/{id}/submit-review</code></li>
