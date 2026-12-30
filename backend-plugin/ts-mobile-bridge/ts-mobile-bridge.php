@@ -3,8 +3,8 @@
 /**
  * Plugin Name: TS Mobile Bridge
  * Plugin URI: https://thrivingskill.com
- * Description: Hardened mobile REST API bridge, remote configuration, push notification engine, platform analytics, and Mobile App Command Center for Thriving Skills.
- * Version: 1.4.1
+ * Description: Hardened mobile REST API bridge, remote configuration, push notification engine, and Mobile App Command Center for Thriving Skills.
+ * Version: 1.4.2
  * Requires at least: 6.0
  * Tested up to: 6.8
  * Requires PHP: 7.4
@@ -19,8 +19,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('TSMB_VERSION', '1.4.1');
-define('TSMB_DB_VERSION', '1.3.0'); // Unchanged: analytics reuses existing schemas without DDL changes.
+define('TSMB_VERSION', '1.4.2');
+define('TSMB_DB_VERSION', '1.3.0');
 
 /* ==========================================================================
    1. PLUGIN LIFECYCLE (SCHEMA, MIGRATIONS & UNINSTALL CLEANUP)
@@ -55,7 +55,6 @@ class TSMB_Lifecycle
     public static function activate(): void
     {
         self::install_schema();
-        self::migrate_legacy_tokens();
         update_option(self::DB_VERSION_OPTION, TSMB_DB_VERSION);
     }
 
@@ -64,7 +63,6 @@ class TSMB_Lifecycle
         $installed = get_option(self::DB_VERSION_OPTION, '');
         if ($installed !== TSMB_DB_VERSION) {
             self::install_schema();
-            self::migrate_legacy_tokens();
             update_option(self::DB_VERSION_OPTION, TSMB_DB_VERSION);
         }
     }
@@ -145,40 +143,6 @@ class TSMB_Lifecycle
         dbDelta($sql_push);
         dbDelta($sql_leads);
         dbDelta($sql_tickets);
-    }
-
-    public static function migrate_legacy_tokens(): void
-    {
-        global $wpdb;
-
-        $legacy = get_option('tsmb_registered_push_tokens', null);
-        if (is_array($legacy) && !empty($legacy)) {
-            $table_name = self::get_push_tokens_table();
-            $now_gmt = current_time('mysql', true);
-
-            foreach ($legacy as $token => $meta) {
-                if (!is_string($token) || !TSMB_Notifications::is_valid_expo_token($token)) {
-                    continue;
-                }
-                $platform = is_array($meta) && isset($meta['platform'])
-                    ? TSMB_Notifications::sanitize_platform((string) $meta['platform'])
-                    : 'unknown';
-                $user_id = is_array($meta) && isset($meta['user_id']) ? absint($meta['user_id']) : 0;
-
-                $wpdb->query(
-                    $wpdb->prepare(
-                        "INSERT IGNORE INTO {$table_name} (user_id, token, platform, last_seen, created_at) VALUES (%d, %s, %s, %s, %s)",
-                        $user_id,
-                        $token,
-                        $platform,
-                        $now_gmt,
-                        $now_gmt
-                    )
-                );
-            }
-        }
-
-        delete_option('tsmb_registered_push_tokens');
     }
 
     public static function uninstall(): void
@@ -2093,8 +2057,9 @@ class TSMB_Rest_API
         ];
 
         $session_res = wp_remote_post($session_endpoint, [
-            'timeout' => 20,
-            'body'    => $ssl_payload,
+            'timeout'   => 20,
+            'sslverify' => true,
+            'body'      => $ssl_payload,
         ]);
 
         if (is_wp_error($session_res) || intval(wp_remote_retrieve_response_code($session_res)) !== 200) {
@@ -2146,6 +2111,11 @@ class TSMB_Rest_API
      */
     public static function handle_sslcommerz_ipn($request)
     {
+        $rl = TSMB_Security::consume_rate_limit('ssl_ipn', TSMB_Security::get_client_ip(), 60, 5 * MINUTE_IN_SECONDS);
+        if (is_wp_error($rl)) {
+            return $rl;
+        }
+
         $val_id  = trim(sanitize_text_field((string) ($request->get_param('val_id') ?? '')));
         $tran_id = trim(sanitize_text_field((string) ($request->get_param('tran_id') ?? '')));
         $status  = strtoupper(trim(sanitize_text_field((string) ($request->get_param('status') ?? ''))));
@@ -2197,7 +2167,10 @@ class TSMB_Rest_API
             'format'       => 'json',
         ], $validator_base);
 
-        $response = wp_remote_get($verify_url, ['timeout' => 20]);
+        $response = wp_remote_get($verify_url, [
+            'timeout'   => 20,
+            'sslverify' => true,
+        ]);
         if (is_wp_error($response) || intval(wp_remote_retrieve_response_code($response)) !== 200) {
             return new WP_Error('tsmb_ssl_verify_failed', __('SSLCommerz validation server error.', 'ts-mobile-bridge'), ['status' => 502]);
         }
@@ -2240,9 +2213,6 @@ class TSMB_Rest_API
         ));
 
         self::reset_request_caches();
-        if (class_exists('TSMB_Analytics_Service')) {
-            TSMB_Analytics_Service::invalidate_cache();
-        }
 
         return rest_ensure_response(['status' => 'ok', 'tran_id' => $tran_id]);
     }
@@ -4409,9 +4379,6 @@ class TSMB_Rest_API
                         $state['status']     = 'finished';
                         $state['graduation'] = 'passed';
                         $state['end_time']   = $end_time;
-                    }
-                    if (class_exists('TSMB_Analytics_Service')) {
-                        TSMB_Analytics_Service::invalidate_cache();
                     }
                 }
 
@@ -6922,7 +6889,6 @@ class TSMB_Admin
                         <li><code>/wp-json/thrivingskill/v1/corporate-inquiry</code></li>
                         <li><code>/wp-json/thrivingskill/v1/support-tickets</code></li>
                         <li><code>/wp-json/thrivingskill/v1/profile/media</code></li>
-                        <li><code>/wp-json/thrivingskill/v1/admin/analytics</code></li>
                     </ul>
                 </div>
             </div>
@@ -7124,7 +7090,7 @@ class TSMB_Updater
         $info->last_updated  = $manifest['last_updated'];
         $info->download_link = $manifest['package'];
         $info->sections      = [
-            'description' => 'Hardened mobile REST API bridge, profile media upload, remote configuration, push notifications, and platform analytics for the Thriving Skills mobile app.',
+            'description' => 'Hardened mobile REST API bridge, profile media upload, remote configuration, and push notifications for the Thriving Skills mobile app.',
             'changelog'   => $manifest['changelog'] !== ''
                 ? $manifest['changelog']
                 : sprintf('<p>Updated TS Mobile Bridge to version %s.</p>', esc_html($manifest['version'])),
@@ -7149,7 +7115,10 @@ class TSMB_Updater
 
         $manifest = self::fetch_manifest();
         if (!$manifest || empty($manifest['sha256']) || $manifest['package'] !== $package) {
-            return $reply;
+            return new WP_Error(
+                'tsmb_checksum_missing',
+                __('TS Mobile Bridge update aborted: missing or invalid SHA-256 checksum in release manifest.', 'ts-mobile-bridge')
+            );
         }
 
         if (!function_exists('download_url')) {
@@ -7175,19 +7144,8 @@ class TSMB_Updater
 }
 
 /* ==========================================================================
-   7. MODULAR ADMIN ANALYTICS INCLUDES & BOOTSTRAP INITIALIZATION
+   7. BOOTSTRAP INITIALIZATION
    ========================================================================== */
-
-$tsmb_analytics_includes = [
-    __DIR__ . '/includes/class-tsmb-analytics-service.php',
-    __DIR__ . '/includes/class-tsmb-analytics-rest.php',
-    __DIR__ . '/includes/class-tsmb-analytics-admin.php',
-];
-foreach ($tsmb_analytics_includes as $tsmb_inc_file) {
-    if (file_exists($tsmb_inc_file)) {
-        require_once $tsmb_inc_file;
-    }
-}
 
 function tsmb_init_plugin(): void
 {
@@ -7196,17 +7154,8 @@ function tsmb_init_plugin(): void
     TSMB_Rest_API::init();
     TSMB_Notifications::init();
     TSMB_Updater::init();
-    if (class_exists('TSMB_Analytics_Service')) {
-        TSMB_Analytics_Service::register_cache_hooks();
-    }
-    if (class_exists('TSMB_Analytics_Rest')) {
-        TSMB_Analytics_Rest::init();
-    }
     if (is_admin()) {
         TSMB_Admin::init();
-        if (class_exists('TSMB_Analytics_Admin')) {
-            TSMB_Analytics_Admin::init();
-        }
     }
 }
 add_action('plugins_loaded', 'tsmb_init_plugin');

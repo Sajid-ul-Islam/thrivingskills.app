@@ -111,13 +111,9 @@ final class WordPressIntegrationTest extends WP_UnitTestCase
             '/thrivingskill/v1/support-tickets',
             '/thrivingskill/v1/engagement-sync',
             '/thrivingskill/v1/register-push-token',
-            '/thrivingskill/v1/admin/analytics',
-            '/thrivingskill/v1/admin/analytics/overview',
-            '/thrivingskill/v1/admin/analytics/users',
-            '/thrivingskill/v1/admin/analytics/enrollments',
-            '/thrivingskill/v1/admin/analytics/revenue',
-            '/thrivingskill/v1/admin/analytics/courses',
-            '/thrivingskill/v1/admin/analytics/conversions',
+            '/thrivingskill/v1/profile/media',
+            '/thrivingskill/v1/checkout/sslcommerz-init',
+            '/thrivingskill/v1/checkout/sslcommerz-ipn',
         ];
 
         foreach ($expected_routes as $route) {
@@ -139,9 +135,9 @@ final class WordPressIntegrationTest extends WP_UnitTestCase
             ['POST', '/thrivingskill/v1/engagement-sync'],
             ['POST', '/thrivingskill/v1/auth/webview-handoff'],
             ['POST', '/thrivingskill/v1/revoke-token'],
-            ['GET', '/thrivingskill/v1/admin/analytics'],
-            ['GET', '/thrivingskill/v1/admin/analytics/overview'],
-            ['GET', '/thrivingskill/v1/admin/analytics/revenue'],
+            ['POST', '/thrivingskill/v1/profile/media'],
+            ['DELETE', '/thrivingskill/v1/profile/media'],
+            ['POST', '/thrivingskill/v1/checkout/sslcommerz-init'],
         ];
 
         foreach ($protected as [$method, $path]) {
@@ -419,227 +415,6 @@ final class WordPressIntegrationTest extends WP_UnitTestCase
         $this->assertSame([], $stateData['enrolled_course_ids']);
     }
 
-    public function test_admin_analytics_enforces_roles_preserves_schema_and_calculates_real_wc_lp_metrics(): void
-    {
-        global $wpdb;
-
-        $tables_before = $wpdb->get_col('SHOW TABLES');
-        $db_ver_before = get_option(TSMB_Lifecycle::DB_VERSION_OPTION);
-
-        $subscriber_id = self::factory()->user->create(['role' => 'subscriber']);
-        $customer_id   = self::factory()->user->create(['role' => 'customer']);
-        $admin_id      = self::factory()->user->create(['role' => 'administrator']);
-
-        // Create Free course and Paid course with lessons + review
-        $free_course_id = wp_insert_post([
-            'post_type'   => 'lp_course',
-            'post_status' => 'publish',
-            'post_title'  => 'Free Starter Skills',
-        ]);
-        update_post_meta($free_course_id, '_lp_price', '0');
-
-        $paid_course_id = wp_insert_post([
-            'post_type'   => 'lp_course',
-            'post_status' => 'publish',
-            'post_title'  => 'Executive AI Workshop',
-        ]);
-        update_post_meta($paid_course_id, '_lp_price', '1500');
-
-        $lesson_id = wp_insert_post([
-            'post_type'   => 'lp_lesson',
-            'post_status' => 'publish',
-            'post_title'  => 'AI Module 1',
-        ]);
-        $sec_id = $this->insertMatchingColumns($wpdb->prefix . 'learnpress_sections', [
-            'section_name'      => 'Week 1',
-            'section_course_id' => $paid_course_id,
-            'section_order'     => 1,
-        ]);
-        $this->insertMatchingColumns($wpdb->prefix . 'learnpress_section_items', [
-            'section_id' => $sec_id,
-            'item_id'    => $lesson_id,
-            'item_order' => 1,
-            'item_type'  => 'lp_lesson',
-        ]);
-
-        // Confirmed WooCommerce order (৳1500) + linked lp_order + Pending order (৳500) + ৳0 Free order
-        $product = new WC_Product_Simple();
-        $product->set_name('Executive AI Product');
-        $product->set_status('publish');
-        $product->set_regular_price('1500');
-        $product->set_price('1500');
-        $product_id = $product->save();
-        update_post_meta($product_id, '_learnpress_course', $paid_course_id);
-
-        $free_product = new WC_Product_Simple();
-        $free_product->set_name('Free Starter Product');
-        $free_product->set_status('publish');
-        $free_product->set_regular_price('0');
-        $free_product->set_price('0');
-        $free_product_id = $free_product->save();
-        update_post_meta($free_product_id, '_learnpress_course', $free_course_id);
-
-        $paid_order = wc_create_order(['customer_id' => $customer_id, 'status' => 'completed']);
-        $paid_order->add_product(wc_get_product($product_id), 1);
-        $paid_order->set_payment_method('sslcommerz');
-        $paid_order->set_payment_method_title('SSLCommerz');
-        $paid_order->calculate_totals();
-        $paid_order->set_date_paid(time());
-        $paid_order->save();
-
-        $pending_order = wc_create_order(['customer_id' => $customer_id, 'status' => 'pending']);
-        $pending_order->add_product(wc_get_product($product_id), 1);
-        $pending_order->calculate_totals();
-        $pending_order->save();
-
-        $zero_order = wc_create_order(['customer_id' => $subscriber_id, 'status' => 'completed']);
-        $zero_order->add_product(wc_get_product($free_product_id), 1);
-        $zero_order->calculate_totals();
-        $zero_order->save();
-
-        // Woo-linked LP order (must dedupe) + Unverified manual LP order (must stay excluded from confirmed revenue)
-        $linked_lp_id = wp_insert_post([
-            'post_type'   => 'lp_order',
-            'post_status' => 'lp-completed',
-            'post_title'  => 'Order on Linked WC',
-        ]);
-        update_post_meta($linked_lp_id, '_order_total', '1500');
-        update_post_meta($linked_lp_id, '_woo_order_id', (string) $paid_order->get_id());
-        update_post_meta($linked_lp_id, '_payment_method', 'sslcommerz');
-
-        $manual_lp_id = wp_insert_post([
-            'post_type'   => 'lp_order',
-            'post_status' => 'lp-completed',
-            'post_title'  => 'Manual Admin LP Order',
-        ]);
-        update_post_meta($manual_lp_id, '_order_total', '500');
-        update_post_meta($manual_lp_id, '_payment_method', '');
-
-        // LearnPress course enrollments
-        $this->insertMatchingColumns($wpdb->prefix . 'learnpress_user_items', [
-            'user_id'    => $customer_id,
-            'item_id'    => $paid_course_id,
-            'item_type'  => 'lp_course',
-            'status'     => 'finished',
-            'graduation' => 'passed',
-            'start_time' => gmdate('Y-m-d H:i:s'),
-            'end_time'   => gmdate('Y-m-d H:i:s'),
-        ]);
-        $this->insertMatchingColumns($wpdb->prefix . 'learnpress_user_items', [
-            'user_id'    => $subscriber_id,
-            'item_id'    => $free_course_id,
-            'item_type'  => 'lp_course',
-            'status'     => 'enrolled',
-            'graduation' => 'in-progress',
-            'start_time' => gmdate('Y-m-d H:i:s'),
-        ]);
-
-        // Non-admin subscriber denied with 403
-        wp_set_current_user($subscriber_id);
-        $subRes = rest_do_request(new WP_REST_Request('GET', '/thrivingskill/v1/admin/analytics'));
-        $this->assertSame(403, $subRes->get_status());
-
-        // Administrator allowed and receives authoritative values
-        wp_set_current_user($admin_id);
-        TSMB_Analytics_Service::invalidate_cache();
-        $req = new WP_REST_Request('GET', '/thrivingskill/v1/admin/analytics');
-        $req->set_query_params(['preset' => 'all', 'refresh' => '1']);
-        $adminRes = rest_do_request($req);
-        $this->assertSame(200, $adminRes->get_status());
-        $data = $adminRes->get_data();
-
-        $this->assertFalse($data['meta']['schema_modified']);
-        $this->assertSame(1500.0, floatval($data['overview']['confirmed_revenue']));
-        $this->assertSame(1, intval($data['overview']['confirmed_paid_orders']));
-        $this->assertSame(1, intval($data['overview']['pending_orders_count']));
-        $this->assertSame(1500.0, floatval($data['overview']['pending_orders_amount']));
-        $this->assertSame(2, intval($data['enrollments']['active_snapshot_total']));
-        $this->assertSame(1, intval($data['enrollments']['free_enrollments_all_time']));
-        $this->assertSame(1, intval($data['revenue']['reconciliation']['woo_linked_lp_orders_deduped']));
-        $this->assertSame(1, intval($data['revenue']['reconciliation']['unverified_or_manual_lp_orders']));
-
-        // Transient cache hit on immediate repeat call
-        $reqCached = new WP_REST_Request('GET', '/thrivingskill/v1/admin/analytics');
-        $reqCached->set_query_params(['preset' => 'all']);
-        $cachedRes = rest_do_request($reqCached);
-        $this->assertTrue($cachedRes->get_data()['meta']['cache_hit']);
-
-        // Section endpoint check
-        $revSection = rest_do_request(new WP_REST_Request('GET', '/thrivingskill/v1/admin/analytics/revenue'));
-        $this->assertSame(200, $revSection->get_status());
-        $this->assertSame(1500.0, floatval($revSection->get_data()['data']['confirmed_revenue']));
-
-        // Verify zero database schema changes occurred
-        $tables_after = $wpdb->get_col('SHOW TABLES');
-        $this->assertSame($tables_before, $tables_after, 'Admin analytics must never create or drop database tables.');
-        $this->assertSame($db_ver_before, get_option(TSMB_Lifecycle::DB_VERSION_OPTION));
-    }
-
-    public function test_wc_refund_line_item_attribution_with_real_woocommerce_orders(): void
-    {
-        $customer_id = self::factory()->user->create(['role' => 'customer']);
-        $admin_id    = self::factory()->user->create(['role' => 'administrator']);
-        wp_set_current_user($admin_id);
-
-        $course_a = wp_insert_post(['post_type' => 'lp_course', 'post_status' => 'publish', 'post_title' => 'Course Alpha']);
-        $course_b = wp_insert_post(['post_type' => 'lp_course', 'post_status' => 'publish', 'post_title' => 'Course Beta']);
-        update_post_meta($course_a, '_lp_price', '1000');
-        update_post_meta($course_b, '_lp_price', '1000');
-
-        $prod_a = new WC_Product_Simple();
-        $prod_a->set_name('Prod Alpha');
-        $prod_a->set_status('publish');
-        $prod_a->set_regular_price('1000');
-        $prod_a->set_price('1000');
-        $prod_a_id = $prod_a->save();
-        update_post_meta($prod_a_id, '_learnpress_course', $course_a);
-
-        $prod_b = new WC_Product_Simple();
-        $prod_b->set_name('Prod Beta');
-        $prod_b->set_status('publish');
-        $prod_b->set_regular_price('1000');
-        $prod_b->set_price('1000');
-        $prod_b_id = $prod_b->save();
-        update_post_meta($prod_b_id, '_learnpress_course', $course_b);
-
-        $order = wc_create_order(['customer_id' => $customer_id, 'status' => 'completed']);
-        $item_a_id = $order->add_product(wc_get_product($prod_a_id), 1);
-        $order->add_product(wc_get_product($prod_b_id), 1);
-        $order->set_payment_method('sslcommerz');
-        $order->calculate_totals();
-        $order->set_date_paid(time());
-        $order->save();
-
-        wc_create_refund([
-            'amount'         => 1000,
-            'order_id'       => $order->get_id(),
-            'line_items'     => [
-                $item_a_id => [
-                    'qty'          => 1,
-                    'refund_total' => 1000,
-                ],
-            ],
-        ]);
-
-        TSMB_Analytics_Service::invalidate_cache();
-        $req = new WP_REST_Request('GET', '/thrivingskill/v1/admin/analytics');
-        $req->set_query_params(['preset' => 'all', 'refresh' => '1']);
-        $res = rest_do_request($req);
-        $this->assertSame(200, $res->get_status());
-
-        $data = $res->get_data();
-        $byCourse = [];
-        foreach ($data['course_performance'] as $row) {
-            $byCourse[intval($row['course_id'])] = $row;
-        }
-
-        $this->assertSame(1000.0, floatval($byCourse[$course_a]['refunded_revenue']));
-        $this->assertSame(0.0, floatval($byCourse[$course_a]['confirmed_revenue']));
-        $this->assertSame('exact', $byCourse[$course_a]['refund_attribution_mode']);
-        $this->assertSame(0.0, floatval($byCourse[$course_b]['refunded_revenue']));
-        $this->assertSame(1000.0, floatval($byCourse[$course_b]['confirmed_revenue']));
-    }
-
     public function test_learnpress_mixed_order_item_entitlement_with_real_learnpress_order(): void
     {
         global $wpdb;
@@ -727,5 +502,24 @@ final class WordPressIntegrationTest extends WP_UnitTestCase
         $this->assertContains($paid_course_id, $data['paid_course_ids']);
         $this->assertNotContains($free_course_id, $data['paid_course_ids']);
         $this->assertNotContains($discounted_paid_course_id, $data['paid_course_ids']);
+    }
+
+    public function test_updater_checksum_verification_fails_closed_when_manifest_missing(): void
+    {
+        // Unrelated third-party plugin URL must pass through untouched
+        $other = TSMB_Updater::verify_package_checksum(false, 'https://downloads.wordpress.org/plugin/akismet.zip', null);
+        $this->assertFalse($other);
+
+        // Our plugin package URL must fail closed (WP_Error) when manifest or SHA-256 is unavailable
+        set_site_transient(TSMB_Updater::CACHE_TRANSIENT, 'error', 300);
+        $res = TSMB_Updater::verify_package_checksum(
+            false,
+            TSMB_Updater::ALLOWED_PACKAGE_PREFIX . 'ts-mobile-bridge-latest/ts-mobile-bridge.zip',
+            null
+        );
+        delete_site_transient(TSMB_Updater::CACHE_TRANSIENT);
+
+        $this->assertInstanceOf(WP_Error::class, $res);
+        $this->assertSame('tsmb_checksum_missing', $res->get_error_code());
     }
 }

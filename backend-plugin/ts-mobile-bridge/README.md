@@ -33,7 +33,7 @@ Upload to Staging WordPress Admin first (**Plugins -> Add New -> Upload Plugin**
 
 | Endpoint | Method | Auth | Description |
 | :--- | :---: | :---: | :--- |
-| `/config` | `GET` | Public | App version gates (`1.4.3`), `plugin_version` (`1.4.0`), maintenance mode, WP-timezone flash sale status, banners, and support channels. |
+| `/config` | `GET` | Public | App version gates (`1.4.3`), `plugin_version` (`1.4.2`), maintenance mode, WP-timezone flash sale status, banners, and support channels. |
 | `/feed` | `GET` | Public | Paginated, cache-scoped course feed (`limit` clamped `1..50`, `page >= 1`, `nocache` admin-only). |
 | `/lessons/{id}` | `GET` | Enrolled / Preview | Published lesson metadata and parsed video stream metadata (`401`/`403` paywall for unenrolled paid lessons and non-admin drafts). |
 | `/enrollments` | `GET` | Auth required | Authoritative server enrollment list and WooCommerce/LearnPress order payment verification. |
@@ -49,9 +49,10 @@ Upload to Staging WordPress Admin first (**Plugins -> Add New -> Upload Plugin**
 | `/auth/reset-password/confirm` | `POST` | Public (rate-limited) | Confirms password-reset OTP/key cleanly with rate limiting. |
 | `/revoke-token` | `POST` | Auth required | Blocklists the current session token (or increments user `token_version` for all devices). |
 | `/auth/webview-handoff` | `POST` | Auth required | Issues a short-lived single-use login handoff URL for authenticated WebView checkout. |
+| `/profile/media` | `POST` / `DELETE` | Auth required | Uploads or removes authenticated learner avatar (`avatar`) or cover (`cover`) images in WordPress Media Library. |
+| `/checkout/sslcommerz-init` | `POST` | Auth required | Initializes server-side SSLCommerz checkout session with strict TLS verification. |
+| `/checkout/sslcommerz-ipn` | `POST` | Public (rate-limited) | Server-to-server SSLCommerz IPN validation callback with amount/currency/transaction verification. |
 | `/register-push-token` | `POST` | Auth required | Registers/updates Expo push token linked to authenticated `user_id`. |
-| `/admin/analytics` | `GET` | Admin (`manage_options`) | Consolidated platform analytics bundle (overview, users, enrollments, revenue, course performance, conversion, sources & unsupported metrics). |
-| `/admin/analytics/{overview,users,enrollments,revenue,courses,conversions}` | `GET` | Admin (`manage_options`) | Section-scoped administrator analytics endpoints with `preset`, `start_date`, `end_date`, `course_id`, and `refresh` filters. |
 
 ## Testing Layers
 

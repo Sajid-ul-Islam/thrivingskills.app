@@ -217,14 +217,8 @@ async function runRouteAndHealthChecks() {
     { version: 'v1.3', route: '/thrivingskill/v1/corporate-inquiry' },
     { version: 'v1.3', route: '/thrivingskill/v1/support-tickets' },
     { version: 'v1.3', route: '/thrivingskill/v1/engagement-sync' },
-    // v1.4 Admin Analytics
-    { version: 'v1.4', route: '/thrivingskill/v1/admin/analytics' },
-    { version: 'v1.4', route: '/thrivingskill/v1/admin/analytics/overview' },
-    { version: 'v1.4', route: '/thrivingskill/v1/admin/analytics/users' },
-    { version: 'v1.4', route: '/thrivingskill/v1/admin/analytics/enrollments' },
-    { version: 'v1.4', route: '/thrivingskill/v1/admin/analytics/revenue' },
-    { version: 'v1.4', route: '/thrivingskill/v1/admin/analytics/courses' },
-    { version: 'v1.4', route: '/thrivingskill/v1/admin/analytics/conversions' },
+    // v1.4 Profile Media
+    { version: 'v1.4', route: '/thrivingskill/v1/profile/media' },
   ];
   for (const { version, route } of companionRoutes) {
     const found = discoveredRoutes.some((k) => k === route);
@@ -458,8 +452,6 @@ async function runAuthBoundaryChecks(
     { method: 'GET', path: '/thrivingskill/v1/support-tickets', deployed: discoveredRoutes.includes('/thrivingskill/v1/support-tickets') },
     { method: 'POST', path: '/thrivingskill/v1/support-tickets', body: {}, deployed: discoveredRoutes.includes('/thrivingskill/v1/support-tickets') },
     { method: 'POST', path: '/thrivingskill/v1/engagement-sync', body: {}, deployed: discoveredRoutes.includes('/thrivingskill/v1/engagement-sync') },
-    { method: 'GET', path: '/thrivingskill/v1/admin/analytics', deployed: discoveredRoutes.includes('/thrivingskill/v1/admin/analytics') },
-    { method: 'GET', path: '/thrivingskill/v1/admin/analytics/revenue', deployed: discoveredRoutes.includes('/thrivingskill/v1/admin/analytics/revenue') },
   ];
   for (const ep of authCompanionEndpoints) {
     const labelPath = ep.routeLabel || ep.path;

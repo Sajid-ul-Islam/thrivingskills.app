@@ -20,9 +20,23 @@ describe('WordPress Native Plugin Auto-Updater (Option A — Zero SSH Secrets)',
     expect(php).toContain("add_filter('plugins_api'");
     expect(php).toContain("add_filter('upgrader_pre_download'");
     expect(php).toContain("hash_file('sha256'");
+    expect(php).toContain("'tsmb_checksum_missing'");
+    expect(php).toContain("consume_rate_limit('ssl_ipn'");
     expect(php).toContain(
       "ALLOWED_PACKAGE_PREFIX = 'https://github.com/Sajid-ul-Islam/thrivingskills.app/releases/download/'"
     );
+
+    // Both SSLCommerz outbound calls must explicitly enforce TLS verification
+    const initBlockSsl = php.slice(
+      php.indexOf('function init_sslcommerz_checkout'),
+      php.indexOf('function handle_sslcommerz_ipn')
+    );
+    const ipnBlockSsl = php.slice(
+      php.indexOf('function handle_sslcommerz_ipn'),
+      php.indexOf('function revoke_token')
+    );
+    expect(initBlockSsl).toContain("'sslverify' => true");
+    expect(ipnBlockSsl).toContain("'sslverify' => true");
 
     // Must run outside is_admin() so WP-Cron background auto-updates work automatically
     const initBlock = php.slice(php.indexOf('function tsmb_init_plugin'));
