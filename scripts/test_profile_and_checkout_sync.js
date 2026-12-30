@@ -82,7 +82,9 @@ function runTests() {
   assert.strictEqual(paymentModalContent.includes('CHECKOUT_FIELD_AUTO_DETECT'), true, 'PaymentModal must auto-detect web checkout inputs');
   assert.strictEqual(
     paymentModalContent.includes('onMessage={handleWebViewMessage}') ||
-      paymentModalContent.includes('onMessage={p.handleWebViewMessage}'),
+      paymentModalContent.includes('onMessage={p.handleWebViewMessage}') ||
+      (paymentModalContent.includes('onMessage={onMessage}') &&
+        paymentModalContent.includes('handleWebViewMessage')),
     true,
     'PaymentModal must handle WebView messages'
   );

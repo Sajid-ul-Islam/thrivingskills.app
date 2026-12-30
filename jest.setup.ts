@@ -133,7 +133,9 @@ jest.mock('react-native-reanimated', () => {
       const ref = React.useRef({ value: initial });
       return ref.current;
     },
+    useReducedMotion: () => false,
     useAnimatedStyle: (updater: () => any) => updater(),
+    withDelay: (_delayMs: number, value: any) => value,
     withTiming: (toValue: any, _config?: any, callback?: (finished?: boolean) => void) => {
       if (callback) callback(true);
       return toValue;

@@ -63,7 +63,12 @@ test('SEC-04: LessonPlayerScreen sanitizes video iframe URLs against javascript:
 // 3. PaymentModal WebView, origin allowlist & custom scheme validation
 test('SEC-03: PaymentModal WebView enforces strict domain originWhitelist', () => {
   const content = fs.readFileSync(path.join(__dirname, '../src/components/modals/PaymentModal.tsx'), 'utf8');
-  assert(content.includes('originWhitelist={getCheckoutOriginWhitelist(Env.SITE_URL)}'), 'Expected tightened PaymentModal originWhitelist');
+  assert(
+    content.includes('originWhitelist={getCheckoutOriginWhitelist(Env.SITE_URL)}') ||
+      (content.includes('getCheckoutOriginWhitelist(Env.SITE_URL)') &&
+        content.includes('originWhitelist={originWhitelist}')),
+    'Expected tightened PaymentModal originWhitelist'
+  );
   assert(!content.includes("originWhitelist={['https://*']}"), 'Wildcard https://* originWhitelist must not be used in PaymentModal');
 });
 

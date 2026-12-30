@@ -3,7 +3,7 @@
 [![React Native](https://img.shields.io/badge/React_Native-Expo_SDK_58-20232A?style=flat-square&logo=react)](https://reactnative.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
 [![Bilingual](https://img.shields.io/badge/Language-English_%7C_বাংলা-10B981?style=flat-square)](https://thrivingskill.com)
-[![Release](https://img.shields.io/badge/Release-v1.4.2-blue?style=flat-square)](./docs/CHANGELOG.md)
+[![Release](https://img.shields.io/badge/Release-v1.4.3-blue?style=flat-square)](./docs/CHANGELOG.md)
 
 Official bilingual (English & বাংলা) mobile learning app for [Thriving Skills Limited](https://thrivingskill.com), built with Expo / React Native and powered by WordPress + LearnPress REST APIs.
 

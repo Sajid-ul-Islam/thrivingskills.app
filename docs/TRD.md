@@ -6,7 +6,7 @@
 **Language**: TypeScript ~6.0.3 (Strict Mode)  
 **Navigation**: React Navigation 7 (`@react-navigation/native` 7.5.x, Native Stack, Bottom Tabs)  
 **Backend**: WordPress Core REST API v2 + LearnPress LMS REST API v1  
-**Document Version**: 1.4.2  
+**Document Version**: 1.4.3  
 **Status**: Implemented & Verified (0 TypeScript Errors)  
 
 ---
@@ -163,7 +163,7 @@ To eliminate memory leaks and runtime warnings in React Native:
 The mobile application conforms to modern Google Android (API 34/35) and Play Store standards:
 
 ### 1. Android Manifest & App Configuration (`app.json`)
-* **Monotonic Version Code**: `android.versionCode: 10402` (Release v1.4.2) compliant with Google Play Console submission requirements.
+* **Monotonic Version Code**: `android.versionCode: 10403` (Release v1.4.3) compliant with Google Play Console submission requirements.
 * **Android 12+ Adaptive Splash API**: Dedicated `splash` node configured with `#102F53` Deep Navy background and contained branding asset (`splash-icon.png`), preventing transition jumps on Android 12–15.
 * **Window Soft Input & Keyboard Handling**: Explicit `softwareKeyboardLayoutMode: "resize"` ensuring authentication and payment checkout forms remain fully visible above the virtual keyboard.
 * **Adaptive App Icons**: Density-independent vector layers configured for foreground, background, and monochrome icons for modern Android Material You theming.

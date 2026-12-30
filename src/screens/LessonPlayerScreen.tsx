@@ -1,7 +1,6 @@
 import React, { useMemo } from 'react';
-import { View, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, ActivityIndicator } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../context/ThemeContext';
 import { useLearning } from '../context/LearningContext';
@@ -10,7 +9,6 @@ import { useNetwork } from '../context/NetworkContext';
 import { useFeedbackActions } from '../context/FeedbackContext';
 import { Header, StateView, LessonVideoContainer, buildLessonVideoHtml } from '../components';
 import { triggerHaptic } from '../utils/haptics';
-import { MIN_TOUCH_TARGET } from '../theme/typography';
 import { LessonsService } from '../services/api/lessonsService';
 import { Lesson } from '../types';
 import { lessonPlayerStyles as styles } from './lesson-player/lessonPlayerStyles';

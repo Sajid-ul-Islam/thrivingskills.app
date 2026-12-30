@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TextStyle, StyleProp, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, TextStyle, StyleProp, StyleSheet } from 'react-native';
 import Reanimated, {
   Easing,
   cancelAnimation,
@@ -20,7 +20,9 @@ interface MarqueeTextProps {
 
 /**
  * Single-line text that smoothly scrolls horizontally (marquee) only when
- * its content overflows the available container width.
+ * its natural unconstrained width overflows the available container width.
+ * Uses a non-interactive horizontal ScrollView so Android Yoga measures and
+ * renders the full single-line width without clamping to containerWidth.
  */
 export const MarqueeText: React.FC<MarqueeTextProps> = ({
   text,
@@ -68,31 +70,45 @@ export const MarqueeText: React.FC<MarqueeTextProps> = ({
     transform: [{ translateX: translateX.value }],
   }));
 
+  if (reduceMotion) {
+    return (
+      <View style={styles.clipContainer}>
+        <Text
+          style={style}
+          numberOfLines={1}
+          ellipsizeMode="tail"
+          accessibilityRole={accessibilityRole}
+        >
+          {text}
+        </Text>
+      </View>
+    );
+  }
+
   return (
     <View
       style={styles.clipContainer}
       onLayout={(e) => setContainerWidth(e.nativeEvent.layout.width)}
     >
-      {/* Hidden full-width measurement text so we know exact overflow */}
-      <Text
-        style={[style, styles.measureText]}
-        numberOfLines={1}
-        onLayout={(e) => setTextWidth(e.nativeEvent.layout.width)}
-        accessible={false}
+      <ScrollView
+        horizontal
+        scrollEnabled={false}
+        showsHorizontalScrollIndicator={false}
+        bounces={false}
+        overScrollMode="never"
+        contentContainerStyle={styles.scrollContent}
       >
-        {text}
-      </Text>
-
-      <Reanimated.View style={[styles.animatedRow, animatedStyle]}>
-        <Text
-          style={style}
-          numberOfLines={1}
-          ellipsizeMode={shouldScroll ? 'clip' : 'tail'}
-          accessibilityRole={accessibilityRole}
-        >
-          {text}
-        </Text>
-      </Reanimated.View>
+        <Reanimated.View style={[styles.animatedRow, animatedStyle]}>
+          <Text
+            style={style}
+            numberOfLines={1}
+            onLayout={(e) => setTextWidth(e.nativeEvent.layout.width)}
+            accessibilityRole={accessibilityRole}
+          >
+            {text}
+          </Text>
+        </Reanimated.View>
+      </ScrollView>
     </View>
   );
 };
@@ -101,13 +117,10 @@ const styles = StyleSheet.create({
   clipContainer: {
     width: '100%',
     overflow: 'hidden',
-    position: 'relative',
   },
-  measureText: {
-    position: 'absolute',
-    opacity: 0,
-    left: 0,
-    top: 0,
+  scrollContent: {
+    flexGrow: 0,
+    alignItems: 'center',
   },
   animatedRow: {
     flexDirection: 'row',

@@ -11,6 +11,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.4.3] - 2026-12-30
+
+### ✨ Checkout, Player Header & CI Hardening
+- **SSLCommerz Native Bridge & Hardened Checkout (`modules/sslcommerz-native` + `ts-mobile-bridge.php`):**
+  - Added Expo autolinked `SslcommerzNative` module scaffold with server-side SSLCommerz Session/IPN verification and automatic fallback to the memoized `CheckoutWebView` (preventing Android single-use `?tsmb_handoff=` reload loops and isolating billing autofill per user).
+- **Single-Line Scrolling Header (`MarqueeText`) & Lesson Action Bar:**
+  - Moved Focus Mode and Audio Listening toggles out of `Header` into `LessonActionBar` right before **Complete**, omitted duplicate `moduleTitle` subtitles, and fixed `MarqueeText` unconstrained horizontal measurement on Android + reduced-motion fallback.
+- **CI, Tests & Code Hygiene:**
+  - Resolved `CheckoutWebView` displayName ESLint error, cleaned unused imports in `LessonPlayerScreen`, updated Reanimated Jest mocks and structural audit scripts, fixed the `actions/setup-python` SHA in `publish-plugin-release.yml`, and organized `TODO_MERN_MIGRATION.md` under `docs/`.
+
+---
+
 ## [1.4.2] - 2026-12-29
 
 ### ✨ New Features

@@ -5,7 +5,7 @@
 **Client / Owner**: Thriving Skills Limited (TSL), Dhaka, Bangladesh  
 **Platform**: Cross-Platform Native Mobile (iOS & Android via React Native / Expo)  
 **Backend**: WordPress REST API v2 + LearnPress LMS REST API v1  
-**Version**: 1.4.2  
+**Version**: 1.4.3  
 **Status**: Production Ready / Feature Complete  
 
 ---

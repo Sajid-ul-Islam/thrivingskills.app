@@ -137,6 +137,7 @@ const CheckoutWebView = React.memo<CheckoutWebViewProps>(
     );
   }
 );
+CheckoutWebView.displayName = 'CheckoutWebView';
 
 /**
  * Authentic WooCommerce & LearnPress Checkout Modal.
