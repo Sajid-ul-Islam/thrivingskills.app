@@ -390,8 +390,6 @@ describe('Performance Optimizations (Fixes 1–4)', () => {
         'src/components/cards/CourseCard.tsx',
         'src/components/common/HeroCarousel.tsx',
         'src/components/home/SpecialBundlesCarousel.tsx',
-        'src/components/home/PartnerLogoMarquee.tsx',
-        'src/components/home/HomeBlogInsightsFeed.tsx',
         'src/components/home/HomeFeatureGrid.tsx',
         'src/components/home/ThriveGenHub.tsx',
         'src/components/cards/LiveWorkshopCard.tsx',

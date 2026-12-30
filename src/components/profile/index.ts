@@ -1,6 +1,5 @@
 export * from './ProfileHeaderCard';
 export * from './ProfileCompletionDonut';
-export * from './ProfileCourseSummary';
 export * from './ProfileSupportHub';
 export * from './ProfilePreferencesSection';
 export * from './ProfileSettingsModal';
