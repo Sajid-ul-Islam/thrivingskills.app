@@ -103,8 +103,11 @@ export function openYouTubeVideos(): void {
 }
 
 function goBackNavigation(): void {
-  if (navigationRef.isReady() && navigationRef.canGoBack()) {
+  if (!navigationRef.isReady()) return;
+  if (navigationRef.canGoBack()) {
     navigationRef.goBack();
+  } else {
+    navigationRef.navigate('MainTabs', { screen: 'Home' });
   }
 }
 

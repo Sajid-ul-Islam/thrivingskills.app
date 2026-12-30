@@ -55,7 +55,36 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
   const { activeVideo, playerMode, closePlayer, minimizePlayer, playVideo } = useYouTube();
   const wasAuthenticatedRef = useRef<boolean>(isAuthenticated);
   const isAuthenticatedRef = useRef<boolean>(isAuthenticated);
+  const isGuestRef = useRef<boolean>(isGuest);
+  const modalTransitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   isAuthenticatedRef.current = isAuthenticated;
+  isGuestRef.current = isGuest;
+
+  useEffect(() => {
+    return () => {
+      if (modalTransitionTimerRef.current) {
+        clearTimeout(modalTransitionTimerRef.current);
+        modalTransitionTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  const deferAfterModalClose = (task: () => void, delayMs: number = 180) => {
+    closeModal();
+    if (modalTransitionTimerRef.current) {
+      clearTimeout(modalTransitionTimerRef.current);
+    }
+    modalTransitionTimerRef.current = setTimeout(() => {
+      modalTransitionTimerRef.current = null;
+      task();
+    }, delayMs);
+  };
+
+  const deferNavigation = (task: () => void) => {
+    requestAnimationFrame(() => {
+      task();
+    });
+  };
 
   // Whenever an interactive sign-in/registration completes (AuthModal open or splash already dismissed),
   // ensure BrandSplashScreen stays hidden, close AuthModal, and direct the user to Home.
@@ -108,7 +137,7 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
       if (isAuthOpen) {
         clearSessionExpiredNotice();
         setAuthModalVisible(false);
-        if (!isAuthenticatedRef.current) {
+        if (!isAuthenticatedRef.current && !isGuestRef.current) {
           setIsSplashVisible(true);
         }
         return true;
@@ -139,12 +168,12 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
       <BrandDrawer
         visible={isModalOpen('drawer')}
         onClose={closeModal}
-        onNavigateTab={onNavigateTab}
-        onOpenYouTube={onOpenYouTube}
-        onOpenAssessment={() => openModal('assessment')}
-        onOpenUpdate={() => openModal('update')}
-        onOpenSupport={() => openModal('support')}
-        onOpenCorporate={() => openModal('corporate')}
+        onNavigateTab={(tab) => deferAfterModalClose(() => onNavigateTab(tab), 140)}
+        onOpenYouTube={() => deferAfterModalClose(() => onOpenYouTube(), 140)}
+        onOpenAssessment={() => deferAfterModalClose(() => openModal('assessment'))}
+        onOpenUpdate={() => deferAfterModalClose(() => openModal('update'))}
+        onOpenSupport={() => deferAfterModalClose(() => openModal('support'))}
+        onOpenCorporate={() => deferAfterModalClose(() => openModal('corporate'))}
       />
 
       {isModalOpen('support') && <SupportContactModal visible onClose={closeModal} />}
@@ -156,8 +185,14 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
           visible
           onClose={closeModal}
           onNavigateToTab={(tab, courseId) => {
-            if (tab) onNavigateTab(tab);
-            if (courseId) onNavigateToCourse(courseId);
+            closeModal();
+            deferNavigation(() => {
+              if (courseId) {
+                onNavigateToCourse(courseId);
+              } else if (tab) {
+                onNavigateTab(tab);
+              }
+            });
           }}
         />
       )}
@@ -166,7 +201,10 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
         <SkillAssessmentModal
           visible
           onClose={closeModal}
-          onNavigateToCourse={onNavigateToCourse}
+          onNavigateToCourse={(courseId) => {
+            closeModal();
+            deferNavigation(() => onNavigateToCourse(courseId));
+          }}
         />
       )}
 
@@ -194,7 +232,7 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
           onClose={() => {
             clearSessionExpiredNotice();
             setAuthModalVisible(false);
-            if (!isAuthenticatedRef.current) {
+            if (!isAuthenticatedRef.current && !isGuestRef.current) {
               setIsSplashVisible(true);
             }
           }}
@@ -218,15 +256,15 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
           onClose={closeModal}
           onSelectCourse={(courseId) => {
             closeModal();
-            onNavigateToCourse(courseId);
+            deferNavigation(() => onNavigateToCourse(courseId));
           }}
           onSelectYouTubeVideo={(video) => {
             closeModal();
-            playVideo(video, 'modal');
+            deferNavigation(() => playVideo(video, 'modal'));
           }}
           onSelectWorkshop={() => {
             closeModal();
-            onNavigateTab('Workshops');
+            deferNavigation(() => onNavigateTab('Workshops'));
           }}
         />
       )}
