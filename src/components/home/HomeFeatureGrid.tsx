@@ -1,7 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, Platform } from 'react-native';
 import { ImageBackground } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -79,9 +78,15 @@ export const HomeFeatureGrid: React.FC<HomeFeatureGridProps> = React.memo(functi
                 transition={150}
                 recyclingKey={item.id}
               >
-                <LinearGradient
-                  colors={['rgba(16, 47, 83, 0.35)', 'rgba(10, 28, 51, 0.85)', '#0A1C33']}
-                  style={styles.gradientOverlay}
+                <View
+                  style={[
+                    styles.gradientOverlay,
+                    {
+                      backgroundColor: 'rgba(10, 28, 51, 0.55)',
+                      backgroundImage:
+                        'linear-gradient(180deg, rgba(16, 47, 83, 0.35), rgba(10, 28, 51, 0.85), #0A1C33)',
+                    },
+                  ]}
                 >
                   <View style={styles.cardHeader}>
                     <View style={styles.badgePill}>
@@ -100,7 +105,7 @@ export const HomeFeatureGrid: React.FC<HomeFeatureGridProps> = React.memo(functi
                       {subtitle}
                     </Text>
                   </View>
-                </LinearGradient>
+                </View>
               </ImageBackground>
             </SpringPressable>
           );

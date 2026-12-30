@@ -11,7 +11,6 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../../context/ThemeContext';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
@@ -252,11 +251,15 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = React.memo(function Her
               />
             )}
 
-            <LinearGradient
-              colors={item.gradientColors}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={[styles.gradient, isTablet && styles.tabletGradient]}
+            <View
+              style={[
+                styles.gradient,
+                isTablet && styles.tabletGradient,
+                {
+                  backgroundColor: item.gradientColors[0] || '#102F53',
+                  backgroundImage: `linear-gradient(135deg, ${item.gradientColors.join(', ')})`,
+                },
+              ]}
             >
               {/* Subtle Background Glow Circles */}
               <View style={styles.glowCircleOne} />
@@ -331,7 +334,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = React.memo(function Her
                   </Text>
                 </View>
               </View>
-            </LinearGradient>
+            </View>
           </>
         )}
       </SpringPressable>

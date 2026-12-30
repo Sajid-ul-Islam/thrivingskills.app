@@ -26,11 +26,11 @@ function runTest(description, testFn) {
 // Test 1: SkeletonLoader Linear Gradient Shimmer
 // ----------------------------------------------------
 console.log('Test 1: Verifying Linear Gradient Hardware Shimmer (SkeletonLoader.tsx)...');
-runTest('SkeletonLoader imports expo-linear-gradient and configures native translation sweep', () => {
+runTest('SkeletonLoader uses native CSS linear-gradient shimmer with native translation sweep', () => {
   const filePath = path.join(__dirname, '..', 'src', 'components', 'common', 'SkeletonLoader.tsx');
   const code = fs.readFileSync(filePath, 'utf8');
 
-  assert.ok(code.includes('expo-linear-gradient'), 'Must import LinearGradient from expo-linear-gradient');
+  assert.ok(code.includes('linear-gradient'), 'Must render native linear-gradient shimmer via backgroundImage');
   assert.ok(code.includes('useNativeDriver: true'), 'Must use native driver for 60 FPS animation');
   assert.ok(code.includes('-250') && code.includes('250'), 'Must sweep across -250 to +250 range');
   assert.ok(code.includes('isDark'), 'Must provide adaptive gradient colors for dark and light modes');
