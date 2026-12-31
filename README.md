@@ -21,8 +21,19 @@ npx expo start
 
 ```bash
 npm run typecheck
+npm run lint
 node scripts/audit_app.js
+node scripts/run_all_tests.js
+npm test
 ```
+
+### Developer & AI Agent Codemaps
+
+Start here to understand the repository quickly without reading every file:
+- [Architecture Codemap](./docs/CODEMAPS/ARCHITECTURE.md) — folder map, design tokens, Expo modules, and standards
+- [Navigation & Modals](./docs/CODEMAPS/NAVIGATION_AND_MODALS.md) — React Navigation v7 stack/tabs, `AppModalHost`, deep links
+- [State, Data & AI](./docs/CODEMAPS/STATE_AND_DATA.md) — Context providers, offline sync queue, BYOK & on-device AI
+- [Backend WordPress Plugin](./docs/CODEMAPS/BACKEND_PLUGIN.md) — `ts-mobile-bridge` REST API, security model, and PHP tests
 
 ---
 
