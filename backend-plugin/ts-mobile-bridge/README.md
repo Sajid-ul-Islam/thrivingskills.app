@@ -33,7 +33,7 @@ Upload to Staging WordPress Admin first (**Plugins -> Add New -> Upload Plugin**
 
 | Endpoint | Method | Auth | Description |
 | :--- | :---: | :---: | :--- |
-| `/config` | `GET` | Public | App version gates (`1.4.3`), `plugin_version` (`1.4.2`), maintenance mode, WP-timezone flash sale status, banners, and support channels. |
+| `/config` | `GET` | Public | App version gates (`1.4.3`), `plugin_version` (`1.4.3`), maintenance mode, WP-timezone flash sale status, banners, and support channels. |
 | `/feed` | `GET` | Public | Paginated, cache-scoped course feed (`limit` clamped `1..50`, `page >= 1`, `nocache` admin-only). |
 | `/lessons/{id}` | `GET` | Enrolled / Preview | Published lesson metadata and parsed video stream metadata (`401`/`403` paywall for unenrolled paid lessons and non-admin drafts). |
 | `/enrollments` | `GET` | Auth required | Authoritative server enrollment list and WooCommerce/LearnPress order payment verification. |

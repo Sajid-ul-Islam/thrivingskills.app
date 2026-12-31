@@ -8,7 +8,7 @@
 flowchart LR
   Mobile["Thriving Skills App (Expo SDK 58 / RN 0.88)"]
   WP["WordPress + LearnPress + WooCommerce (thrivingskill.com)"]
-  Bridge["ts-mobile-bridge v1.4.2 (REST API + Auto-Updater)"]
+  Bridge["ts-mobile-bridge v1.4.3 (REST API + Auto-Updater)"]
   AI["BYOK AI Providers (13 Providers) + On-Device AI"]
 
   Mobile -->|"HTTPS REST / JWT Bearer"| Bridge

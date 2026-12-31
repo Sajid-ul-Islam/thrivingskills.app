@@ -1,6 +1,6 @@
 # Backend WordPress Companion Plugin Codemap (`ts-mobile-bridge`)
 
-> Plugin Version: **1.4.2** | Entry File: `backend-plugin/ts-mobile-bridge/ts-mobile-bridge.php`
+> Plugin Version: **1.4.3** | Entry File: `backend-plugin/ts-mobile-bridge/ts-mobile-bridge.php`
 
 ## Responsibilities
 1. **Authentication & Registration**: Email-unique registration with 6-digit OTP verification (`/register`, `/verify-registration`, `/resend-registration`, `/auth/reset-password/confirm`), session-scoped `/revoke-token`, and single-use `/auth/webview-handoff` for authenticated WebView checkout.

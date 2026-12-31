@@ -4,7 +4,7 @@
  * Plugin Name: TS Mobile Bridge
  * Plugin URI: https://thrivingskill.com
  * Description: Hardened mobile REST API bridge, remote configuration, push notification engine, and Mobile App Command Center for Thriving Skills.
- * Version: 1.4.2
+ * Version: 1.4.3
  * Requires at least: 6.0
  * Tested up to: 6.8
  * Requires PHP: 7.4
@@ -12,6 +12,7 @@
  * Author: Thriving Skills Engineering
  * Author URI: https://thrivingskill.com
  * License: GPLv2 or later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: ts-mobile-bridge
  */
 
@@ -19,7 +20,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('TSMB_VERSION', '1.4.2');
+define('TSMB_VERSION', '1.4.3');
 define('TSMB_DB_VERSION', '1.3.0');
 
 /* ==========================================================================
@@ -218,8 +219,12 @@ class TSMB_Lifecycle
             'tsmb_cover_url',
             'tsmb_cover_attachment_id',
             'tsmb_watch_positions',
+            'tsmb_watch_positions_v1',
             'tsmb_gamification_state',
+            'tsmb_gamification_v1',
             'tsmb_token_version',
+            'tsmb_tokens_revoked_before',
+            'tsmb_issued_certificates',
         ];
         $placeholders = implode(',', array_fill(0, count($usermeta_keys), '%s'));
         $wpdb->query(
@@ -229,6 +234,16 @@ class TSMB_Lifecycle
             )
         );
 
+        delete_option('tsmb_latest_apk_version_code');
+        delete_option('tsmb_latest_apk_url');
+        delete_option('tsmb_latest_apk_changelog');
+        delete_site_transient(TSMB_Updater::CACHE_TRANSIENT);
+
+        self::deactivate();
+    }
+
+    public static function deactivate(): void
+    {
         wp_clear_scheduled_hook(self::CRON_RECEIPTS_HOOK);
         wp_clear_scheduled_hook(TSMB_Notifications::BATCH_BROADCAST_HOOK);
         if (function_exists('as_unschedule_all_actions')) {
@@ -239,10 +254,14 @@ class TSMB_Lifecycle
 
 function tsmb_uninstall_plugin(): void
 {
+    if (!defined('WP_UNINSTALL_PLUGIN')) {
+        return;
+    }
     TSMB_Lifecycle::uninstall();
 }
 
 register_activation_hook(__FILE__, [TSMB_Lifecycle::class, 'activate']);
+register_deactivation_hook(__FILE__, [TSMB_Lifecycle::class, 'deactivate']);
 register_uninstall_hook(__FILE__, 'tsmb_uninstall_plugin');
 
 /* ==========================================================================
@@ -1604,7 +1623,7 @@ class TSMB_Rest_API
         }
 
         $max_bytes = 5 * 1024 * 1024; // 5 MB max
-        $file_size = isset($file['size']) ? intval($file['size']) : (is_file($file['tmp_name']) ? intval(filesize($file['tmp_name'])) : 0);
+        $file_size = is_file($file['tmp_name']) ? intval(filesize($file['tmp_name'])) : (isset($file['size']) ? intval($file['size']) : 0);
         if ($file_size <= 0 || $file_size > $max_bytes) {
             return new WP_Error(
                 'tsmb_file_too_large',
@@ -1624,15 +1643,22 @@ class TSMB_Rest_API
         $checked   = wp_check_filetype_and_ext($file['tmp_name'], $orig_name, $allowed_mimes);
         $img_info  = @getimagesize($file['tmp_name']);
         $real_mime = is_array($img_info) && !empty($img_info['mime']) ? strtolower((string) $img_info['mime']) : '';
+        $img_w     = is_array($img_info) && isset($img_info[0]) ? intval($img_info[0]) : 0;
+        $img_h     = is_array($img_info) && isset($img_info[1]) ? intval($img_info[1]) : 0;
 
         if (
             empty($checked['type'])
             || !in_array($checked['type'], array_values($allowed_mimes), true)
             || !in_array($real_mime, array_values($allowed_mimes), true)
+            || strtolower((string) $checked['type']) !== $real_mime
+            || $img_w <= 0
+            || $img_h <= 0
+            || $img_w > 4096
+            || $img_h > 4096
         ) {
             return new WP_Error(
                 'tsmb_invalid_image',
-                __('Only JPG, PNG, and WebP images are supported.', 'ts-mobile-bridge'),
+                __('Only JPG, PNG, and WebP images up to 4096x4096px are supported.', 'ts-mobile-bridge'),
                 ['status' => 415]
             );
         }
@@ -1901,6 +1927,11 @@ class TSMB_Rest_API
             return new WP_Error('rest_forbidden', __('Authentication required.', 'ts-mobile-bridge'), ['status' => 401]);
         }
 
+        $rl = TSMB_Security::consume_rate_limit('ssl_init', (string) $user_id, 10, 15 * MINUTE_IN_SECONDS);
+        if (is_wp_error($rl)) {
+            return $rl;
+        }
+
         $params = is_object($request) && method_exists($request, 'get_json_params') ? $request->get_json_params() : [];
         if (!is_array($params)) {
             $params = [];
@@ -1998,6 +2029,8 @@ class TSMB_Rest_API
                 return $order;
             }
             $order->add_product($product, 1);
+            $order->update_meta_data('_tsmb_course_id', $course_id);
+            $order->save();
         }
 
         $order->set_address([
@@ -2551,7 +2584,9 @@ class TSMB_Rest_API
             'courses'     => $courses,
         ];
 
-        set_transient($cache_key, $response, 10 * MINUTE_IN_SECONDS);
+        if ($page <= $total_pages) {
+            set_transient($cache_key, $response, 10 * MINUTE_IN_SECONDS);
+        }
 
         return rest_ensure_response($response);
     }
@@ -2710,6 +2745,13 @@ class TSMB_Rest_API
 
         if (strpos($parsed_video_url, '//') === 0) {
             $parsed_video_url = 'https:' . $parsed_video_url;
+        }
+
+        if (!empty($parsed_video_url)) {
+            $scheme = strtolower((string) parse_url($parsed_video_url, PHP_URL_SCHEME));
+            if (!in_array($scheme, ['http', 'https'], true)) {
+                $parsed_video_url = '';
+            }
         }
 
         if (!empty($parsed_video_url)) {
@@ -3115,7 +3157,6 @@ class TSMB_Rest_API
                     'order'                  => 'ASC',
                     'fields'                 => 'ids',
                     'no_found_rows'          => true,
-                    'update_post_meta_cache' => false,
                     'update_post_term_cache' => false,
                     'meta_query'             => [
                         [
@@ -3482,11 +3523,21 @@ class TSMB_Rest_API
             $params = [];
         }
 
-        $email    = strtolower(sanitize_email($params['email'] ?? ''));
-        $password = (string) ($params['password'] ?? '');
-        $phone    = sanitize_text_field($params['phone'] ?? ($params['billing_phone'] ?? ''));
-        $name     = sanitize_text_field($params['name'] ?? ($params['display_name'] ?? ''));
-        $req_user = sanitize_user($params['username'] ?? '', true);
+        $raw_email    = isset($params['email']) && is_string($params['email']) ? $params['email'] : '';
+        $raw_password = isset($params['password']) && is_string($params['password']) ? $params['password'] : '';
+        $raw_phone    = isset($params['phone']) && is_string($params['phone'])
+            ? $params['phone']
+            : (isset($params['billing_phone']) && is_string($params['billing_phone']) ? $params['billing_phone'] : '');
+        $raw_name     = isset($params['name']) && is_string($params['name'])
+            ? $params['name']
+            : (isset($params['display_name']) && is_string($params['display_name']) ? $params['display_name'] : '');
+        $raw_username = isset($params['username']) && is_string($params['username']) ? $params['username'] : '';
+
+        $email    = strtolower(sanitize_email($raw_email));
+        $password = $raw_password;
+        $phone    = sanitize_text_field($raw_phone);
+        $name     = sanitize_text_field($raw_name);
+        $req_user = sanitize_user($raw_username, true);
 
         if (empty($email) || !is_email($email)) {
             return new WP_Error(
@@ -3641,8 +3692,10 @@ class TSMB_Rest_API
             $params = [];
         }
 
-        $email = strtolower(sanitize_email($params['email'] ?? ''));
-        $otp   = trim(sanitize_text_field($params['otp'] ?? ''));
+        $raw_email = isset($params['email']) && is_string($params['email']) ? $params['email'] : '';
+        $raw_otp   = isset($params['otp']) && is_string($params['otp']) ? $params['otp'] : '';
+        $email     = strtolower(sanitize_email($raw_email));
+        $otp       = trim(sanitize_text_field($raw_otp));
 
         if (empty($email) || !is_email($email) || !preg_match('/^\d{6}$/', $otp)) {
             return new WP_Error(
@@ -3796,7 +3849,8 @@ class TSMB_Rest_API
             $params = [];
         }
 
-        $email = strtolower(sanitize_email($params['email'] ?? ''));
+        $raw_email = isset($params['email']) && is_string($params['email']) ? $params['email'] : '';
+        $email     = strtolower(sanitize_email($raw_email));
         if (empty($email) || !is_email($email)) {
             return new WP_Error(
                 'invalid_email',
@@ -4141,39 +4195,6 @@ class TSMB_Rest_API
         }
 
         return apply_filters('tsmb_course_quiz_item_ids', $ids, $course_id);
-    }
-
-    private static function get_course_quiz_count(int $course_id): int
-    {
-        global $wpdb;
-
-        if ($course_id <= 0) {
-            return 0;
-        }
-
-        $items_table    = $wpdb->prefix . 'learnpress_section_items';
-        $sections_table = $wpdb->prefix . 'learnpress_sections';
-
-        $count = 0;
-        if (
-            $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $sections_table)) === $sections_table &&
-            $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $items_table)) === $items_table
-        ) {
-            $count = (int) $wpdb->get_var(
-                $wpdb->prepare(
-                    "SELECT COUNT(DISTINCT si.item_id)
-                     FROM {$items_table} si
-                     INNER JOIN {$sections_table} s ON s.section_id = si.section_id
-                     INNER JOIN {$wpdb->posts} p ON p.ID = si.item_id
-                     WHERE s.section_course_id = %d
-                       AND si.item_type = 'lp_quiz'
-                       AND p.post_status = 'publish'",
-                    $course_id
-                )
-            );
-        }
-
-        return max(0, intval(apply_filters('tsmb_course_quiz_count', $count, $course_id)));
     }
 
     private static function get_user_course_item_state(int $user_id, int $course_id): ?array
@@ -5654,9 +5675,10 @@ class TSMB_Notifications
                     'Accept'       => 'application/json',
                     'Content-Type' => 'application/json',
                 ],
-                'body'     => wp_json_encode(['ids' => $chunk]),
-                'timeout'  => 15,
-                'blocking' => true,
+                'body'      => wp_json_encode(['ids' => $chunk]),
+                'timeout'   => 15,
+                'sslverify' => true,
+                'blocking'  => true,
             ]);
 
             if (is_wp_error($res)) {
@@ -5792,9 +5814,10 @@ class TSMB_Notifications
                     'Accept'       => 'application/json',
                     'Content-Type' => 'application/json',
                 ],
-                'body'     => wp_json_encode($messages),
-                'timeout'  => 10,
-                'blocking' => true,
+                'body'      => wp_json_encode($messages),
+                'timeout'   => 10,
+                'sslverify' => true,
+                'blocking'  => true,
             ]);
 
             if (!is_wp_error($res)) {
@@ -6282,7 +6305,6 @@ class TSMB_Admin
                 <a href="?page=thriving-skills-app&tab=chips" class="nav-tab <?php echo $active_tab === 'chips' ? 'nav-tab-active' : ''; ?>">Trending Search &amp; Support</a>
                 <a href="?page=thriving-skills-app&tab=version" class="nav-tab <?php echo $active_tab === 'version' ? 'nav-tab-active' : ''; ?>">App Version &amp; Security</a>
                 <a href="?page=thriving-skills-app&tab=inbox" class="nav-tab <?php echo $active_tab === 'inbox' ? 'nav-tab-active' : ''; ?>">Support &amp; Leads</a>
-                <a href="?page=tsmb-admin-analytics" class="nav-tab">Platform Analytics</a>
             </h2>
 
             <div style="display:flex;gap:24px;flex-wrap:wrap;">
