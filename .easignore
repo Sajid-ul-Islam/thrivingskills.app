@@ -1,0 +1,58 @@
+# EAS Build upload exclusions (takes precedence over .gitignore)
+# Keeps build archives lean and guarantees local secrets never enter cloud uploads.
+
+# Dependencies & VCS
+node_modules/
+.git/
+
+# Expo & build caches
+.expo/
+.expo-ota-verify/
+dist/
+web-build/
+.kotlin/
+.metro-health-check*
+*.tsbuildinfo
+
+# Local generated native dirs & binary artifacts (EAS runs CNG prebuild)
+/ios
+/android
+builds/
+*.apk
+*.aab
+*.ipa
+*.tar.gz
+
+# Signing keys & local secret env files
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision
+.env
+.env.*
+!.env.example
+!.env.production
+!.env.development
+.env.local
+
+# Non-mobile / dev-only repository directories
+backend-plugin/
+docs/
+scripts/
+src/__tests__/
+coverage/
+.agents/
+.github/
+.freebuff/
+.scratch/
+*.md
+!README.md
+
+# Logs & OS clutter
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+.DS_Store

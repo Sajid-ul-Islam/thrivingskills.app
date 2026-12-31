@@ -1,11 +1,12 @@
-import { Platform, Vibration } from 'react-native';
+import { Platform } from 'react-native';
+import * as Haptics from 'expo-haptics';
 
 export type HapticKind =
   'selection' | 'light' | 'medium' | 'success' | 'warning' | 'error' | 'none';
 
 /**
- * Triggers lightweight, non-intrusive tactile feedback across iOS & Android.
- * Falls back safely to a no-op on web or devices without vibration hardware.
+ * Triggers crisp native haptic feedback via `expo-haptics` (Taptic Engine on iOS,
+ * system HapticFeedbackConstants on Android) with safe no-op fallback on Web.
  */
 export function triggerHaptic(kind: HapticKind = 'selection'): void {
   if (kind === 'none' || Platform.OS === 'web') {
@@ -15,20 +16,22 @@ export function triggerHaptic(kind: HapticKind = 'selection'): void {
   try {
     switch (kind) {
       case 'selection':
+        void Haptics.selectionAsync();
+        break;
       case 'light':
-        Vibration.vibrate(Platform.OS === 'android' ? 8 : 10);
+        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
         break;
       case 'medium':
-        Vibration.vibrate(14);
+        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
         break;
       case 'success':
-        Vibration.vibrate(Platform.OS === 'android' ? [0, 10, 45, 14] : 15);
+        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         break;
       case 'warning':
-        Vibration.vibrate(Platform.OS === 'android' ? [0, 14, 50, 14] : 20);
+        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
         break;
       case 'error':
-        Vibration.vibrate(Platform.OS === 'android' ? [0, 18, 45, 18, 45, 22] : 25);
+        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
         break;
     }
   } catch {

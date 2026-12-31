@@ -1,14 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import {
-  View,
-  StyleSheet,
-  Text,
-  Platform,
-  Pressable,
-  UIManager,
-  Animated,
-  Easing,
-} from 'react-native';
+import { View, StyleSheet, Text, Platform, Pressable, Animated, Easing } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -90,10 +81,6 @@ if (Platform.OS === 'web' && typeof console !== 'undefined') {
     }
     origConsoleError.apply(console, args);
   };
-}
-
-if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
-  UIManager.setLayoutAnimationEnabledExperimental(true);
 }
 
 const APP_PROVIDERS: React.ComponentType<{ children: React.ReactNode }>[] = [

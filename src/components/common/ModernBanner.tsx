@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   LayoutAnimation,
   Platform,
-  UIManager,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -16,15 +15,6 @@ import { shape } from '../../theme/shapes';
 import { typography } from '../../theme/typography';
 import { triggerHaptic } from '../../utils/haptics';
 import { SpringPressable } from './SpringPressable';
-
-if (
-  Platform.OS === 'android' &&
-  UIManager.setLayoutAnimationEnabledExperimental &&
-  !(UIManager as any).__hasSetLayoutAnim
-) {
-  UIManager.setLayoutAnimationEnabledExperimental(true);
-  (UIManager as any).__hasSetLayoutAnim = true;
-}
 
 interface ModernBannerProps {
   banner: BannerPayload | null;

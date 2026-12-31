@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, StyleSheet, Platform, UIManager } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -10,10 +10,6 @@ import { triggerHaptic } from '../../utils/haptics';
 import { configureLayoutAnimationIfAllowed } from '../../hooks/useReducedMotion';
 import { MIN_TOUCH_TARGET } from '../../theme/typography';
 import { Category, Course } from '../../types';
-
-if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
-  UIManager.setLayoutAnimationEnabledExperimental(true);
-}
 
 export const matchesDepartment = (c: Course, deptId: string): boolean => {
   const lowerCat = (c.category || '').toLowerCase();
