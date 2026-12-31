@@ -102,6 +102,19 @@ export function isTrustedCheckoutHost(
 }
 
 /**
+ * Verifies that a server-issued direct payment gateway URL uses HTTPS and belongs to
+ * an approved gateway domain (e.g. securepay.sslcommerz.com, sandbox.sslcommerz.com).
+ */
+export function isTrustedPaymentGatewayUrl(url?: string | null): boolean {
+  const parsed = parseUrlSafe(url);
+  if (!parsed || parsed.protocol !== 'https:') return false;
+  const host = parsed.hostname.toLowerCase();
+  return TRUSTED_PAYMENT_GATEWAY_HOSTS.some(
+    (gatewayHost) => host === gatewayHost || host.endsWith(`.${gatewayHost}`)
+  );
+}
+
+/**
  * Verifies that a URL (e.g., WebView onMessage source URL) strictly matches the expected HTTPS checkout site origin.
  */
 export function isTrustedCheckoutOrigin(

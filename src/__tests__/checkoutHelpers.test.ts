@@ -3,6 +3,7 @@ import {
   getCheckoutOriginWhitelist,
   isOrderCompletionUrl,
   isTrustedCheckoutOrigin,
+  isTrustedPaymentGatewayUrl,
   parseWooOrderFromUrl,
   resolveServerCheckoutPricingAndBundle,
 } from '../services/checkout/checkoutHelpers';
@@ -216,6 +217,26 @@ describe('checkoutHelpers security & server pricing', () => {
       expect(resolved.isBundle).toBe(false);
       expect(resolved.priceBdt).toBe(950);
       expect(resolved.priceBdt).not.toBe(12000);
+    });
+  });
+
+  describe('isTrustedPaymentGatewayUrl', () => {
+    it('accepts HTTPS URLs on SSLCommerz and approved payment gateway domains', () => {
+      expect(
+        isTrustedPaymentGatewayUrl(
+          'https://securepay.sslcommerz.com/gwprocess/v4/gw.php?Q=pay&SESSIONKEY=abc'
+        )
+      ).toBe(true);
+      expect(isTrustedPaymentGatewayUrl('https://sandbox.sslcommerz.com/EasyCheckOut/xyz')).toBe(
+        true
+      );
+    });
+
+    it('rejects cleartext HTTP, javascript:, and untrusted domains', () => {
+      expect(isTrustedPaymentGatewayUrl('http://securepay.sslcommerz.com/gw')).toBe(false);
+      expect(isTrustedPaymentGatewayUrl('javascript:alert(1)')).toBe(false);
+      expect(isTrustedPaymentGatewayUrl('https://evil-sslcommerz.com/gw')).toBe(false);
+      expect(isTrustedPaymentGatewayUrl(null)).toBe(false);
     });
   });
 });

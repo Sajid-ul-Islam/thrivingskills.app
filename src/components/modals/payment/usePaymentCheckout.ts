@@ -14,6 +14,7 @@ import {
   ServerProductData,
   getScopedCheckoutAutofillKey,
   isTrustedCheckoutOrigin,
+  isTrustedPaymentGatewayUrl,
   parseWooOrderFromUrl,
   resolveServerCheckoutPricingAndBundle,
 } from '../../../services/checkout/checkoutHelpers';
@@ -374,31 +375,31 @@ export function usePaymentCheckout({
 
       updateUserProfile({ phone: cleanPhone, city: cleanCity }, true).catch(() => {});
 
-      if (isSslcommerzNativeAvailable()) {
-        const nativeInit = await CompanionService.initSslcommerzPayment({
-          courseId: course.id,
-          firstName: cleanFirstName,
-          lastName: cleanLastName,
-          email: cleanEmail,
-          phone: cleanPhone,
-          city: cleanCity,
-          address: cleanAddress,
-        });
+      const nativeInit = await CompanionService.initSslcommerzPayment({
+        courseId: course.id,
+        firstName: cleanFirstName,
+        lastName: cleanLastName,
+        email: cleanEmail,
+        phone: cleanPhone,
+        city: cleanCity,
+        address: cleanAddress,
+      });
 
-        if (
-          !isMountedRef.current ||
-          isCancelledRef.current ||
-          activeUserIdRef.current !== submitUserId
-        ) {
-          return;
-        }
+      if (
+        !isMountedRef.current ||
+        isCancelledRef.current ||
+        activeUserIdRef.current !== submitUserId
+      ) {
+        return;
+      }
 
-        if (
-          nativeInit?.mode === 'native' &&
-          nativeInit.sessionKey &&
-          nativeInit.tranId &&
-          nativeInit.amount
-        ) {
+      if (
+        nativeInit?.mode === 'native' &&
+        nativeInit.sessionKey &&
+        nativeInit.tranId &&
+        nativeInit.amount
+      ) {
+        if (isSslcommerzNativeAvailable()) {
           const nativeResult = await startSslcommerzNativePayment({
             sessionKey: nativeInit.sessionKey,
             gatewayPageUrl: nativeInit.gatewayPageUrl,
@@ -441,7 +442,20 @@ export function usePaymentCheckout({
             });
             return;
           }
-          // If UNAVAILABLE, seamlessly fall through to WebView checkout.
+        }
+
+        // Open SSLCommerz hosted gateway directly when no .aar is linked, skipping WP /checkout/ login/cart
+        if (isTrustedPaymentGatewayUrl(nativeInit.gatewayPageUrl)) {
+          sessionSeqRef.current += 1;
+          setCanGoBack(false);
+          setLoadProgress(0);
+          setCheckoutSession({
+            key: `checkout-ssl-${submitUserId || 'guest'}-${sessionSeqRef.current}`,
+            url: nativeInit.gatewayPageUrl!,
+            injectedJs: '',
+            userId: submitUserId,
+          });
+          return;
         }
       }
 
