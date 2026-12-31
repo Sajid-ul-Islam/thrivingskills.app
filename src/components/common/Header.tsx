@@ -8,6 +8,7 @@ import { useSaaS } from '../../context/SaaSContext';
 import { useAuth } from '../../context/AuthContext';
 import { useLearningActions } from '../../context/LearningContext';
 import { useModalActions } from '../../context/ModalContext';
+import { useCart } from '../../context/CartContext';
 import { OfflineBanner } from './OfflineBanner';
 import { SpringPressable } from './SpringPressable';
 import { MarqueeText } from './MarqueeText';
@@ -51,6 +52,7 @@ export const Header: React.FC<HeaderProps> = ({
   const { unreadNotificationsCount } = useSaaS();
   const { refreshCourses } = useLearningActions();
   const { openModal } = useModalActions();
+  const { itemCount: cartItemCount } = useCart();
   const resolvedOpenNotifications = onOpenNotifications ?? (() => openModal('notifications'));
   const insets = useSafeAreaInsets();
 
@@ -194,6 +196,25 @@ export const Header: React.FC<HeaderProps> = ({
               </SpringPressable>
             </Animated.View>
           )}
+
+          <SpringPressable
+            style={[styles.iconButton, { backgroundColor: colors.surfaceSubtle }]}
+            onPress={() => openModal('cart')}
+            hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
+            accessibilityRole="button"
+            accessibilityLabel={cartItemCount > 0 ? `Cart, ${cartItemCount} items` : 'Cart'}
+            haptic="light"
+            activeScale={0.91}
+          >
+            <Ionicons name="cart-outline" size={20} color={colors.text} />
+            {cartItemCount > 0 && (
+              <View style={[styles.notifBadge, { backgroundColor: '#E34234' }]}>
+                <Text style={[styles.notifBadgeText, { color: '#FFFFFF' }]}>
+                  {cartItemCount > 9 ? '9+' : cartItemCount}
+                </Text>
+              </View>
+            )}
+          </SpringPressable>
 
           {isAuthenticated && (
             <SpringPressable

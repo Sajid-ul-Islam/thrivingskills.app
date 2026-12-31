@@ -9,7 +9,8 @@ export type AppModalType =
   | 'search'
   | 'drawer'
   | 'update'
-  | 'support';
+  | 'support'
+  | 'cart';
 
 export interface ModalActionsValue {
   openModal: (modal: AppModalType) => void;

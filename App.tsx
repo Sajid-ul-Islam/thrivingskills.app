@@ -9,6 +9,7 @@ import { shape } from './src/theme/shapes';
 
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
 import { LearningProvider, useLearning } from './src/context/LearningContext';
+import { CartProvider } from './src/context/CartContext';
 import { SaaSProvider } from './src/context/SaaSContext';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { LanguageProvider, useLanguage } from './src/context/LanguageContext';
@@ -90,6 +91,7 @@ const APP_PROVIDERS: React.ComponentType<{ children: React.ReactNode }>[] = [
   GamificationProvider,
   SaaSProvider,
   LearningProvider,
+  CartProvider,
   YouTubeProvider,
   ModalProvider,
 ];

@@ -16,6 +16,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../context/ThemeContext';
 import { Course } from '../../types';
+import { CartItem } from '../../context/CartContext';
 import { Env } from '../../config/env';
 import {
   evaluateCheckoutNavigationRequest,
@@ -49,6 +50,8 @@ export { CHECKOUT_AUTOFILL_KEY, MAX_SYNC_ATTEMPTS, RETRY_DELAYS_MS, getScopedChe
 export interface PaymentModalProps {
   visible: boolean;
   course: Course | null;
+  cartItems?: CartItem[];
+  initialCouponCode?: string;
   onClose: () => void;
   onSuccess: (courseId: string) => void;
 }
@@ -148,6 +151,8 @@ CheckoutWebView.displayName = 'CheckoutWebView';
 export const PaymentModal: React.FC<PaymentModalProps> = ({
   visible,
   course,
+  cartItems,
+  initialCouponCode,
   onClose,
   onSuccess,
 }) => {
@@ -155,7 +160,14 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   const insets = useSafeAreaInsets();
   const { isTablet } = useResponsive();
 
-  const p = usePaymentCheckout({ visible, course, onClose, onSuccess });
+  const p = usePaymentCheckout({
+    visible,
+    course,
+    cartItems,
+    initialCouponCode,
+    onClose,
+    onSuccess,
+  });
   const { sheetAnimatedStyle, panGesture } = useBottomSheetDismiss({
     visible,
     onDismiss: p.checkoutWebUrl ? p.handleBackOrExitCheckout : onClose,
@@ -240,9 +252,20 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   const syncStep = p.isAuthenticated ? 2 : 1;
   const { isBundle, priceBdt, subtotalBdt, discountBdt, discountPercent, subCourses } =
     p.resolvedPricing;
+  const isMultiCart = Boolean(cartItems && cartItems.length > 1);
+  const effectiveSubtotalBdt = isMultiCart
+    ? cartItems!.reduce((sum, item) => sum + (item.priceBdt || 0), 0)
+    : isBundle
+      ? subtotalBdt
+      : priceBdt;
+  const baseTotalBdt = isMultiCart ? effectiveSubtotalBdt : priceBdt;
+  const finalTotalBdt =
+    p.couponTotalBdt !== null
+      ? p.couponTotalBdt
+      : Math.max(0, baseTotalBdt - (p.couponDiscountBdt || 0));
   const formattedPrice =
-    priceBdt > 0 ? `৳ ${priceBdt.toLocaleString('en-US')}` : p.isBangla ? 'ফ্রি' : 'Free';
-  const formattedSubtotal = `৳ ${subtotalBdt.toLocaleString('en-US')}`;
+    finalTotalBdt > 0 ? `৳ ${finalTotalBdt.toLocaleString('en-US')}` : p.isBangla ? 'ফ্রি' : 'Free';
+  const formattedSubtotal = `৳ ${effectiveSubtotalBdt.toLocaleString('en-US')}`;
   const formattedDiscount = `-৳ ${discountBdt.toLocaleString('en-US')}`;
 
   if (p.checkoutSession) {
@@ -539,6 +562,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 <>
                   <OrderSummaryCard
                     course={course}
+                    cartItems={cartItems}
                     colors={colors}
                     isBangla={p.isBangla}
                     isBundle={isBundle}
@@ -547,6 +571,11 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                     formattedPrice={formattedPrice}
                     formattedSubtotal={formattedSubtotal}
                     formattedDiscount={formattedDiscount}
+                    appliedCouponCode={p.appliedCouponCode}
+                    couponDiscountBdt={p.couponDiscountBdt}
+                    isApplyingCoupon={p.isApplyingCoupon}
+                    onApplyCoupon={p.applyCheckoutCoupon}
+                    onRemoveCoupon={p.removeCheckoutCoupon}
                   />
 
                   <BillingDetailsForm

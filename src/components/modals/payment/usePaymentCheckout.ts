@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLanguage } from '../../../context/LanguageContext';
 import { useAuth } from '../../../context/AuthContext';
 import { useLearning } from '../../../context/LearningContext';
+import { useCart, CartItem } from '../../../context/CartContext';
 import { useFeedbackActions } from '../../../context/FeedbackContext';
 import { Course } from '../../../types';
 import { CoursesService } from '../../../services/api/coursesService';
@@ -39,11 +40,15 @@ export interface CheckoutWebSession {
 export function usePaymentCheckout({
   visible,
   course,
+  cartItems,
+  initialCouponCode,
   onClose,
   onSuccess,
 }: {
   visible: boolean;
   course: Course | null;
+  cartItems?: CartItem[];
+  initialCouponCode?: string;
   onClose: () => void;
   onSuccess: (courseId: string) => void;
 }) {
@@ -51,6 +56,7 @@ export function usePaymentCheckout({
   const { showToast } = useFeedbackActions();
   const { user, isAuthenticated, setAuthModalVisible, updateUserProfile } = useAuth();
   const { courses, confirmServerEnrollments, refreshCourses } = useLearning();
+  const { refreshCart } = useCart();
 
   const activeUserId =
     user?.id !== undefined &&
@@ -79,6 +85,12 @@ export function usePaymentCheckout({
   const [loadProgress, setLoadProgress] = useState<number>(0);
   const [isSyncing, setIsSyncing] = useState(false);
   const [isVerifyingPayment, setIsVerifyingPayment] = useState(false);
+  const [appliedCouponCode, setAppliedCouponCode] = useState<string | null>(
+    initialCouponCode || null
+  );
+  const [couponDiscountBdt, setCouponDiscountBdt] = useState<number>(0);
+  const [couponTotalBdt, setCouponTotalBdt] = useState<number | null>(null);
+  const [isApplyingCoupon, setIsApplyingCoupon] = useState(false);
 
   const checkoutWebUrl = checkoutSession?.url ?? null;
 
@@ -375,8 +387,14 @@ export function usePaymentCheckout({
 
       updateUserProfile({ phone: cleanPhone, city: cleanCity }, true).catch(() => {});
 
+      const checkoutCourseIds =
+        cartItems && cartItems.length > 0 ? cartItems.map((item) => item.id) : [course.id];
+
       const nativeInit = await CompanionService.initSslcommerzPayment({
         courseId: course.id,
+        courseIds: checkoutCourseIds,
+        couponCode: appliedCouponCode || undefined,
+        fromCart: Boolean(cartItems && cartItems.length > 0),
         firstName: cleanFirstName,
         lastName: cleanLastName,
         email: cleanEmail,
@@ -390,6 +408,34 @@ export function usePaymentCheckout({
         isCancelledRef.current ||
         activeUserIdRef.current !== submitUserId
       ) {
+        return;
+      }
+
+      if (nativeInit?.errorMessage) {
+        triggerHaptic('error');
+        showToast({ type: 'error', message: nativeInit.errorMessage });
+        return;
+      }
+
+      if (nativeInit?.mode === 'free_completed') {
+        const completedIds =
+          nativeInit.courseIds && nativeInit.courseIds.length > 0
+            ? nativeInit.courseIds
+            : checkoutCourseIds;
+        triggerHaptic('success');
+        confirmServerEnrollments(completedIds, {
+          conversionType: 'paid_purchase_confirmed',
+        });
+        refreshCourses().catch(() => {});
+        refreshCart().catch(() => {});
+        showToast({
+          type: 'success',
+          message: isBangla
+            ? 'কুপন প্রয়োগ করে এনরোলমেন্ট সম্পন্ন হয়েছে!'
+            : 'Enrollment completed with coupon!',
+        });
+        onSuccess(completedIds[0] || course.id);
+        onClose();
         return;
       }
 
@@ -601,6 +647,81 @@ export function usePaymentCheckout({
       ]
     );
   };
+
+  const applyCheckoutCoupon = useCallback(
+    async (rawCode: string): Promise<{ ok: boolean; message?: string }> => {
+      const cleanCode = rawCode.trim();
+      if (!cleanCode) {
+        return {
+          ok: false,
+          message: isBangla ? 'একটি কুপন কোড লিখুন।' : 'Please enter a coupon code.',
+        };
+      }
+      if (!isAuthenticated) {
+        return {
+          ok: false,
+          message: isBangla
+            ? 'কুপন ব্যবহার করতে সাইন ইন করুন।'
+            : 'Please sign in to apply a coupon code.',
+        };
+      }
+      const targetIds =
+        cartItems && cartItems.length > 0 ? cartItems.map((i) => i.id) : course ? [course.id] : [];
+      if (targetIds.length === 0) return { ok: false };
+
+      setIsApplyingCoupon(true);
+      try {
+        const res = await CompanionService.validateCoupon({
+          couponCode: cleanCode,
+          courseIds: targetIds,
+        });
+        if (!isMountedRef.current) return { ok: false };
+        if (res.valid && res.code) {
+          triggerHaptic('success');
+          setAppliedCouponCode(res.code);
+          setCouponDiscountBdt(res.discountBdt ?? 0);
+          setCouponTotalBdt(typeof res.totalBdt === 'number' ? res.totalBdt : null);
+          showToast({
+            type: 'success',
+            message:
+              res.message ||
+              (isBangla
+                ? `কুপন "${res.code.toUpperCase()}" প্রয়োগ হয়েছে!`
+                : `Coupon "${res.code.toUpperCase()}" applied!`),
+          });
+          return { ok: true, message: res.message };
+        }
+        triggerHaptic('error');
+        return {
+          ok: false,
+          message: res.message || (isBangla ? 'অবৈধ কুপন কোড।' : 'Invalid coupon code.'),
+        };
+      } finally {
+        if (isMountedRef.current) setIsApplyingCoupon(false);
+      }
+    },
+    [isAuthenticated, cartItems, course, isBangla, showToast]
+  );
+
+  const removeCheckoutCoupon = useCallback(() => {
+    triggerHaptic('light');
+    setAppliedCouponCode(null);
+    setCouponDiscountBdt(0);
+    setCouponTotalBdt(null);
+  }, []);
+
+  // Re-validate initialCouponCode when PaymentModal opens from CartModal
+  useEffect(() => {
+    if (!visible) {
+      setAppliedCouponCode(null);
+      setCouponDiscountBdt(0);
+      setCouponTotalBdt(null);
+      return;
+    }
+    if (initialCouponCode && isAuthenticated) {
+      applyCheckoutCoupon(initialCouponCode).catch(() => {});
+    }
+  }, [visible, initialCouponCode, isAuthenticated, applyCheckoutCoupon]);
 
   const handledCancelSessionKeyRef = useRef<string | null>(null);
   const handleCheckoutCancelled = useCallback(() => {
@@ -922,5 +1043,11 @@ export function usePaymentCheckout({
     handleCheckoutCancelled,
     verifyCheckoutCompletionOnServer,
     performEnrollmentSync,
+    appliedCouponCode,
+    couponDiscountBdt,
+    couponTotalBdt,
+    isApplyingCoupon,
+    applyCheckoutCoupon,
+    removeCheckoutCoupon,
   };
 }

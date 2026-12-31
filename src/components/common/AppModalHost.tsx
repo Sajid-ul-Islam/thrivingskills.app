@@ -1,9 +1,11 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { BackHandler, StyleSheet, View } from 'react-native';
 import { useModal } from '../../context/ModalContext';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useYouTube } from '../../context/YouTubeContext';
+import { useLearning } from '../../context/LearningContext';
+import { CartItem, useCart } from '../../context/CartContext';
 import { BrandDrawer } from './BrandDrawer';
 import { SupportContactModal } from '../modals/SupportContactModal';
 import { AppUpdateModal } from '../modals/AppUpdateModal';
@@ -11,11 +13,13 @@ import { SubscriptionModal } from '../modals/SubscriptionModal';
 import { NotificationModal } from '../modals/NotificationModal';
 import { SkillAssessmentModal } from '../modals/SkillAssessmentModal';
 import { CorporateInquiryModal } from '../modals/CorporateInquiryModal';
+import { CartModal } from '../modals/CartModal';
+import { PaymentModal } from '../modals/PaymentModal';
 import { AuthModal } from '../modals/AuthModal';
 import { YouTubePlayerModal } from '../player/YouTubePlayerModal';
 import { UniversalSearchModal } from '../modals/UniversalSearchModal';
 import { BrandSplashScreen } from '../splash/BrandSplashScreen';
-import { RootTab } from '../../types';
+import { Course, RootTab } from '../../types';
 
 interface AppModalHostProps {
   onNavigateTab: (tab: RootTab) => void;
@@ -53,6 +57,13 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
     clearSessionExpiredNotice,
   } = useAuth();
   const { activeVideo, playerMode, closePlayer, minimizePlayer, playVideo } = useYouTube();
+  const { courses } = useLearning();
+  const { refreshCart } = useCart();
+  const [cartCheckoutState, setCartCheckoutState] = useState<{
+    course: Course;
+    cartItems: CartItem[];
+    couponCode?: string;
+  } | null>(null);
   const wasAuthenticatedRef = useRef<boolean>(isAuthenticated);
   const isAuthenticatedRef = useRef<boolean>(isAuthenticated);
   const isGuestRef = useRef<boolean>(isGuest);
@@ -209,6 +220,77 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
       )}
 
       {isModalOpen('corporate') && <CorporateInquiryModal visible onClose={closeModal} />}
+
+      {isModalOpen('cart') && (
+        <CartModal
+          visible
+          onClose={closeModal}
+          onExploreCourses={() => deferNavigation(() => onNavigateTab('Courses'))}
+          onProceedToCheckout={(cartItems, couponCode) => {
+            const firstItem = cartItems[0];
+            if (!firstItem) return;
+            const matchedCourse: Course = courses.find((c) => c.id === firstItem.id) || {
+              id: firstItem.id,
+              title: firstItem.title,
+              slug: firstItem.slug,
+              subtitle: '',
+              description: '',
+              category: 'business',
+              instructor: {
+                id: 'ts',
+                name: 'Thriving Skills',
+                title: 'Instructor',
+                company: 'Thriving Skills',
+                avatar: '',
+                bio: '',
+                rating: 4.9,
+                studentsCount: 0,
+                coursesCount: 0,
+              },
+              rating: 4.9,
+              reviewsCount: 0,
+              enrolledCount: 0,
+              durationHours: 0,
+              lecturesCount: 0,
+              certificateIncluded: true,
+              language: 'English',
+              lastUpdated: '',
+              level: 'All Levels',
+              price: firstItem.priceBdt,
+              originalPrice: firstItem.originalPriceBdt,
+              priceBdt: firstItem.priceBdt,
+              originalPriceBdt: firstItem.originalPriceBdt,
+              thumbnail: firstItem.thumbnail,
+              highlights: [],
+              prerequisites: [],
+              modules: [],
+              reviews: [],
+            };
+            deferAfterModalClose(() => {
+              setCartCheckoutState({
+                course: matchedCourse,
+                cartItems,
+                couponCode,
+              });
+            }, 180);
+          }}
+        />
+      )}
+
+      {cartCheckoutState && (
+        <PaymentModal
+          visible
+          course={cartCheckoutState.course}
+          cartItems={cartCheckoutState.cartItems}
+          initialCouponCode={cartCheckoutState.couponCode}
+          onClose={() => setCartCheckoutState(null)}
+          onSuccess={(courseId) => {
+            setCartCheckoutState(null);
+            refreshCart().catch(() => {});
+            deferNavigation(() => onNavigateToCourse(courseId));
+          }}
+        />
+      )}
 
       {isAuthOpen && !isAuthenticated && (
         <View

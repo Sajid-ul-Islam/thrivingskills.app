@@ -4,7 +4,7 @@
  * Plugin Name: TS Mobile Bridge
  * Plugin URI: https://thrivingskill.com
  * Description: Hardened mobile REST API bridge, remote configuration, push notification engine, and Mobile App Command Center for Thriving Skills.
- * Version: 1.4.3
+ * Version: 1.4.4
  * Requires at least: 6.0
  * Tested up to: 6.8
  * Requires PHP: 7.4
@@ -20,7 +20,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('TSMB_VERSION', '1.4.3');
+define('TSMB_VERSION', '1.4.4');
 define('TSMB_DB_VERSION', '1.3.0');
 
 /* ==========================================================================
@@ -1425,6 +1425,30 @@ class TSMB_Rest_API
             'permission_callback' => '__return_true',
         ]);
 
+        register_rest_route(self::NAMESPACE, '/cart', [
+            'methods'             => 'GET',
+            'callback'            => [__CLASS__, 'get_user_cart'],
+            'permission_callback' => [__CLASS__, 'check_authenticated_user'],
+        ]);
+
+        register_rest_route(self::NAMESPACE, '/cart/add', [
+            'methods'             => 'POST',
+            'callback'            => [__CLASS__, 'add_to_user_cart'],
+            'permission_callback' => [__CLASS__, 'check_authenticated_user'],
+        ]);
+
+        register_rest_route(self::NAMESPACE, '/cart/remove', [
+            'methods'             => 'POST',
+            'callback'            => [__CLASS__, 'remove_from_user_cart'],
+            'permission_callback' => [__CLASS__, 'check_authenticated_user'],
+        ]);
+
+        register_rest_route(self::NAMESPACE, '/cart/apply-coupon', [
+            'methods'             => 'POST',
+            'callback'            => [__CLASS__, 'validate_cart_coupon'],
+            'permission_callback' => [__CLASS__, 'check_authenticated_user'],
+        ]);
+
         register_rest_route(self::NAMESPACE, '/learning-state', [
             'methods'             => 'GET',
             'callback'            => [__CLASS__, 'get_learning_state'],
@@ -1937,9 +1961,29 @@ class TSMB_Rest_API
             $params = [];
         }
 
-        $course_id = absint($params['course_id'] ?? ($request->get_param('course_id') ?? 0));
-        if ($course_id <= 0) {
-            return new WP_Error('tsmb_invalid_course', __('Valid course_id is required.', 'ts-mobile-bridge'), ['status' => 400]);
+        $course_ids = [];
+        $raw_ids    = $params['course_ids'] ?? null;
+        if (is_array($raw_ids)) {
+            foreach ($raw_ids as $raw_id) {
+                $cid = absint($raw_id);
+                if ($cid > 0 && !in_array($cid, $course_ids, true)) {
+                    $course_ids[] = $cid;
+                }
+            }
+        }
+        $single_course_id = absint($params['course_id'] ?? ($request->get_param('course_id') ?? 0));
+        if (empty($course_ids) && $single_course_id > 0) {
+            $course_ids = [$single_course_id];
+        }
+        if (empty($course_ids) || count($course_ids) > 25) {
+            return new WP_Error('tsmb_invalid_course', __('Valid course_id or course_ids is required.', 'ts-mobile-bridge'), ['status' => 400]);
+        }
+
+        $course_id   = $course_ids[0];
+        $from_cart   = !empty($params['from_cart']);
+        $coupon_code = trim(sanitize_text_field((string) ($params['coupon_code'] ?? '')));
+        if (function_exists('wc_format_coupon_code') && $coupon_code !== '') {
+            $coupon_code = wc_format_coupon_code($coupon_code);
         }
 
         $cfg = self::get_sslcommerz_config();
@@ -1958,21 +2002,28 @@ class TSMB_Rest_API
             ]);
         }
 
-        // Strict server-side product & price lookup: never trust client-supplied amount
-        // and never create an empty 0-BDT order without a purchasable WC product.
-        $product = wc_get_product($course_id);
-        if (!$product || !$product->is_purchasable()) {
-            return rest_ensure_response([
-                'status'  => 'fallback_webview',
-                'mode'    => 'webview',
-                'message' => 'Course is not directly mapped to a purchasable WooCommerce product.',
-            ]);
+        // Strict server-side product & price lookup: never trust client-supplied amounts
+        // and never create an empty 0-BDT order without purchasable WC products.
+        $products     = [];
+        $subtotal_bdt = 0.0;
+        foreach ($course_ids as $cid) {
+            $p = wc_get_product($cid);
+            if (!$p || !$p->is_purchasable()) {
+                return rest_ensure_response([
+                    'status'  => 'fallback_webview',
+                    'mode'    => 'webview',
+                    'message' => 'One or more courses are not directly mapped to purchasable WooCommerce products.',
+                ]);
+            }
+            $p_price = round(floatval($p->get_price()), 2);
+            if ($p_price <= 0) {
+                return new WP_Error('tsmb_invalid_amount', __('Invalid course price for SSLCommerz.', 'ts-mobile-bridge'), ['status' => 400]);
+            }
+            $products[]    = $p;
+            $subtotal_bdt += $p_price;
         }
-
-        $amount = round(floatval($product->get_price()), 2);
-        if ($amount <= 0) {
-            return new WP_Error('tsmb_invalid_amount', __('Invalid course price for SSLCommerz.', 'ts-mobile-bridge'), ['status' => 400]);
-        }
+        $product = $products[0];
+        $amount  = round($subtotal_bdt, 2);
 
         $user       = get_userdata($user_id);
         $first_name = sanitize_text_field((string) ($params['first_name'] ?? ($user ? $user->first_name : '')));
@@ -1997,7 +2048,11 @@ class TSMB_Rest_API
             $address = $city;
         }
 
-        // Reuse a recent (<= 30 min) unpaid pending order for the same user + course
+        $sorted_ids = $course_ids;
+        sort($sorted_ids, SORT_NUMERIC);
+        $course_ids_sig = implode(',', $sorted_ids);
+
+        // Reuse a recent (<= 30 min) unpaid pending order for the same user + courses + coupon
         // so repeated checkout taps do not pile up duplicate pending orders.
         $order = null;
         if (function_exists('wc_get_orders')) {
@@ -2013,10 +2068,14 @@ class TSMB_Rest_API
                 if (!$candidate || $candidate->is_paid()) {
                     continue;
                 }
-                $created_ts = $candidate->get_date_created() ? $candidate->get_date_created()->getTimestamp() : 0;
-                $meta_cid   = absint($candidate->get_meta('_tsmb_course_id'));
-                $cand_total = round(floatval($candidate->get_total()), 2);
-                if ($created_ts >= $cutoff && $meta_cid === $course_id && abs($cand_total - $amount) < 0.01) {
+                $created_ts  = $candidate->get_date_created() ? $candidate->get_date_created()->getTimestamp() : 0;
+                $meta_cids   = (string) $candidate->get_meta('_tsmb_course_ids');
+                if ($meta_cids === '') {
+                    $legacy_cid = absint($candidate->get_meta('_tsmb_course_id'));
+                    $meta_cids  = $legacy_cid > 0 ? (string) $legacy_cid : '';
+                }
+                $meta_coupon = (string) $candidate->get_meta('_tsmb_coupon_code');
+                if ($created_ts >= $cutoff && $meta_cids === $course_ids_sig && strcasecmp($meta_coupon, $coupon_code) === 0) {
                     $order = $candidate;
                     break;
                 }
@@ -2028,8 +2087,24 @@ class TSMB_Rest_API
             if (is_wp_error($order)) {
                 return $order;
             }
-            $order->add_product($product, 1);
+            foreach ($products as $p) {
+                $order->add_product($p, 1);
+            }
             $order->update_meta_data('_tsmb_course_id', $course_id);
+            $order->update_meta_data('_tsmb_course_ids', $course_ids_sig);
+            $order->update_meta_data('_tsmb_from_cart', $from_cart ? '1' : '0');
+            if ($coupon_code !== '') {
+                $coupon_result = $order->apply_coupon($coupon_code);
+                if (is_wp_error($coupon_result)) {
+                    $order->delete(true);
+                    return new WP_Error(
+                        'tsmb_invalid_coupon',
+                        wp_strip_all_tags($coupon_result->get_error_message()),
+                        ['status' => 400]
+                    );
+                }
+                $order->update_meta_data('_tsmb_coupon_code', $coupon_code);
+            }
             $order->save();
         }
 
@@ -2048,11 +2123,33 @@ class TSMB_Rest_API
 
         $order_total = round(floatval($order->get_total()), 2);
         if ($order_total <= 0) {
+            // If a valid 100%-off coupon reduced the order total to 0 BDT, complete immediately.
+            if ($coupon_code !== '' && count($order->get_coupon_codes()) > 0) {
+                $order->set_payment_method('coupon');
+                $order->set_payment_method_title('Coupon 100%');
+                $order->payment_complete('TSMB-COUPON-' . $order->get_id());
+                $order->add_order_note(sprintf('Completed at 0 BDT via coupon "%s" from mobile checkout.', $coupon_code));
+                self::remove_products_from_persistent_cart($user_id, $course_ids);
+                self::reset_request_caches();
+                return rest_ensure_response([
+                    'status'     => 'success',
+                    'mode'       => 'free_completed',
+                    'order_id'   => (string) $order->get_id(),
+                    'order_key'  => $order->get_order_key(),
+                    'amount'     => 0,
+                    'currency'   => 'BDT',
+                    'course_ids' => array_map('strval', $course_ids),
+                ]);
+            }
             return rest_ensure_response([
                 'status' => 'fallback_webview',
                 'mode'   => 'webview',
             ]);
         }
+
+        $product_label = count($products) === 1
+            ? wp_strip_all_tags((string) $product->get_name())
+            : sprintf('%s (+%d more)', wp_strip_all_tags((string) $product->get_name()), count($products) - 1);
 
         $tran_id     = 'TSMB-' . $order->get_id() . '-' . strtoupper(bin2hex(random_bytes(5)));
         $ipn_url     = rest_url(self::NAMESPACE . '/checkout/sslcommerz-ipn');
@@ -2081,12 +2178,12 @@ class TSMB_Rest_API
             'cus_country'      => 'Bangladesh',
             'cus_phone'        => $phone,
             'shipping_method'  => 'NO',
-            'product_name'     => wp_strip_all_tags((string) $product->get_name()),
+            'product_name'     => mb_substr($product_label, 0, 250),
             'product_category' => 'Education',
             'product_profile'  => 'non-physical-goods',
             'value_a'          => (string) $order->get_id(),
             'value_b'          => (string) $user_id,
-            'value_c'          => (string) $course_id,
+            'value_c'          => $course_ids_sig,
         ];
 
         $session_res = wp_remote_post($session_endpoint, [
@@ -2121,6 +2218,7 @@ class TSMB_Rest_API
         $order->update_meta_data('_tsmb_ssl_expected_amount', number_format($order_total, 2, '.', ''));
         $order->update_meta_data('_tsmb_ssl_currency', 'BDT');
         $order->update_meta_data('_tsmb_course_id', $course_id);
+        $order->update_meta_data('_tsmb_course_ids', $course_ids_sig);
         $order->save();
 
         return rest_ensure_response([
@@ -2134,7 +2232,7 @@ class TSMB_Rest_API
             'amount'           => $order_total,
             'currency'         => 'BDT',
             'is_sandbox'       => $cfg['is_sandbox'],
-            'product_name'     => wp_strip_all_tags((string) $product->get_name()),
+            'product_name'     => $product_label,
         ]);
     }
 
@@ -2245,9 +2343,415 @@ class TSMB_Rest_API
             $verified_currency
         ));
 
+        $order_customer_id = absint($order->get_customer_id());
+        if ($order_customer_id > 0) {
+            $paid_ids = [];
+            $meta_cids = (string) $order->get_meta('_tsmb_course_ids');
+            if ($meta_cids !== '') {
+                foreach (explode(',', $meta_cids) as $raw_cid) {
+                    $cid = absint(trim($raw_cid));
+                    if ($cid > 0) {
+                        $paid_ids[] = $cid;
+                    }
+                }
+            }
+            if (empty($paid_ids)) {
+                $legacy_cid = absint($order->get_meta('_tsmb_course_id'));
+                if ($legacy_cid > 0) {
+                    $paid_ids[] = $legacy_cid;
+                }
+            }
+            if (!empty($paid_ids)) {
+                self::remove_products_from_persistent_cart($order_customer_id, $paid_ids);
+            }
+        }
+
         self::reset_request_caches();
 
         return rest_ensure_response(['status' => 'ok', 'tran_id' => $tran_id]);
+    }
+
+    /**
+     * Returns WooCommerce's native persistent cart user-meta key for the current site.
+     */
+    private static function get_persistent_cart_meta_key(): string
+    {
+        $blog_id = function_exists('get_current_blog_id') ? absint(get_current_blog_id()) : 1;
+        return '_woocommerce_persistent_cart_' . max(1, $blog_id);
+    }
+
+    /**
+     * Reads raw cart entries from WooCommerce's native persistent cart user meta.
+     */
+    private static function read_persistent_cart_entries(int $user_id): array
+    {
+        if ($user_id <= 0) {
+            return [];
+        }
+        $stored = get_user_meta($user_id, self::get_persistent_cart_meta_key(), true);
+        if (!is_array($stored) || !isset($stored['cart']) || !is_array($stored['cart'])) {
+            return [];
+        }
+        return $stored['cart'];
+    }
+
+    /**
+     * Writes updated cart entries to WooCommerce's persistent cart user meta
+     * and mirrors into any active browser row in wp_woocommerce_sessions so
+     * desktop/mobile web tabs stay in sync immediately.
+     */
+    private static function write_persistent_cart_entries(int $user_id, array $cart_entries): void
+    {
+        if ($user_id <= 0) {
+            return;
+        }
+        $meta_key = self::get_persistent_cart_meta_key();
+        if (empty($cart_entries)) {
+            delete_user_meta($user_id, $meta_key);
+        } else {
+            update_user_meta($user_id, $meta_key, ['cart' => $cart_entries]);
+        }
+
+        global $wpdb;
+        if (isset($wpdb) && is_object($wpdb) && !empty($wpdb->prefix)) {
+            $table = $wpdb->prefix . 'woocommerce_sessions';
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+            $table_exists = $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table));
+            if ($table_exists === $table) {
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+                $raw_session = $wpdb->get_var(
+                    $wpdb->prepare("SELECT session_value FROM {$table} WHERE session_key = %s LIMIT 1", (string) $user_id)
+                );
+                if (is_string($raw_session) && $raw_session !== '') {
+                    $session_data = maybe_unserialize($raw_session);
+                    if (is_array($session_data)) {
+                        $session_data['cart'] = maybe_serialize($cart_entries);
+                        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+                        $wpdb->update(
+                            $table,
+                            ['session_value' => maybe_serialize($session_data)],
+                            ['session_key' => (string) $user_id],
+                            ['%s'],
+                            ['%s']
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Removes specific product IDs from a user's persistent WooCommerce cart.
+     */
+    private static function remove_products_from_persistent_cart(int $user_id, array $product_ids): void
+    {
+        if ($user_id <= 0 || empty($product_ids)) {
+            return;
+        }
+        $remove_set = array_map('absint', $product_ids);
+        $entries    = self::read_persistent_cart_entries($user_id);
+        if (empty($entries)) {
+            return;
+        }
+        $changed = false;
+        foreach ($entries as $key => $entry) {
+            $pid = is_array($entry) ? absint($entry['product_id'] ?? 0) : 0;
+            if ($pid > 0 && in_array($pid, $remove_set, true)) {
+                unset($entries[$key]);
+                $changed = true;
+            }
+        }
+        if ($changed) {
+            self::write_persistent_cart_entries($user_id, $entries);
+        }
+    }
+
+    /**
+     * Builds a normalized, server-priced cart payload from WooCommerce persistent cart entries.
+     */
+    private static function build_cart_payload(int $user_id): array
+    {
+        $entries      = self::read_persistent_cart_entries($user_id);
+        $items        = [];
+        $subtotal_bdt = 0.0;
+        $seen_ids     = [];
+
+        if (function_exists('wc_get_product')) {
+            foreach ($entries as $entry) {
+                if (!is_array($entry)) {
+                    continue;
+                }
+                $pid = absint($entry['product_id'] ?? 0);
+                if ($pid <= 0 || in_array($pid, $seen_ids, true)) {
+                    continue;
+                }
+                $product = wc_get_product($pid);
+                if (!$product || !$product->is_purchasable()) {
+                    continue;
+                }
+                $seen_ids[]   = $pid;
+                $price_bdt    = round(floatval($product->get_price()), 2);
+                $regular_bdt  = round(floatval($product->get_regular_price()), 2);
+                $thumb_id     = $product->get_image_id();
+                $thumb_url    = $thumb_id ? (string) wp_get_attachment_image_url($thumb_id, 'medium') : '';
+                $subtotal_bdt += $price_bdt;
+                $items[] = [
+                    'id'                 => (string) $pid,
+                    'title'              => wp_strip_all_tags((string) $product->get_name()),
+                    'slug'               => (string) $product->get_slug(),
+                    'price_bdt'          => $price_bdt,
+                    'original_price_bdt' => $regular_bdt > $price_bdt ? $regular_bdt : $price_bdt,
+                    'thumbnail'          => $thumb_url,
+                    'quantity'           => 1,
+                ];
+            }
+        }
+
+        $subtotal_bdt = round($subtotal_bdt, 2);
+        return [
+            'status'       => 'success',
+            'items'        => $items,
+            'item_count'   => count($items),
+            'subtotal_bdt' => $subtotal_bdt,
+            'total_bdt'    => $subtotal_bdt,
+            'currency'     => 'BDT',
+        ];
+    }
+
+    /**
+     * GET /thrivingskill/v1/cart — returns the user's synced WooCommerce cart.
+     */
+    public static function get_user_cart($request)
+    {
+        $user_id = get_current_user_id();
+        if ($user_id <= 0) {
+            return new WP_Error('rest_forbidden', __('Authentication required.', 'ts-mobile-bridge'), ['status' => 401]);
+        }
+        return rest_ensure_response(self::build_cart_payload($user_id));
+    }
+
+    /**
+     * POST /thrivingskill/v1/cart/add — adds one or more courses to WooCommerce persistent cart.
+     */
+    public static function add_to_user_cart($request)
+    {
+        $user_id = get_current_user_id();
+        if ($user_id <= 0) {
+            return new WP_Error('rest_forbidden', __('Authentication required.', 'ts-mobile-bridge'), ['status' => 401]);
+        }
+
+        if (!function_exists('wc_get_product')) {
+            return new WP_Error('tsmb_wc_unavailable', __('WooCommerce unavailable.', 'ts-mobile-bridge'), ['status' => 500]);
+        }
+
+        $params = is_object($request) && method_exists($request, 'get_json_params') ? $request->get_json_params() : [];
+        if (!is_array($params)) {
+            $params = [];
+        }
+
+        $to_add = [];
+        if (!empty($params['course_ids']) && is_array($params['course_ids'])) {
+            foreach ($params['course_ids'] as $raw_id) {
+                $cid = absint($raw_id);
+                if ($cid > 0 && !in_array($cid, $to_add, true)) {
+                    $to_add[] = $cid;
+                }
+            }
+        }
+        $single = absint($params['course_id'] ?? ($request->get_param('course_id') ?? 0));
+        if ($single > 0 && !in_array($single, $to_add, true)) {
+            $to_add[] = $single;
+        }
+        if (empty($to_add)) {
+            return new WP_Error('tsmb_invalid_course', __('Valid course_id is required.', 'ts-mobile-bridge'), ['status' => 400]);
+        }
+
+        $entries      = self::read_persistent_cart_entries($user_id);
+        $existing_ids = [];
+        foreach ($entries as $entry) {
+            if (is_array($entry) && !empty($entry['product_id'])) {
+                $existing_ids[] = absint($entry['product_id']);
+            }
+        }
+
+        foreach (array_slice($to_add, 0, 25) as $cid) {
+            if (in_array($cid, $existing_ids, true)) {
+                continue;
+            }
+            $product = wc_get_product($cid);
+            if (!$product || !$product->is_purchasable()) {
+                continue;
+            }
+            $price = round(floatval($product->get_price()), 2);
+            if ($price <= 0) {
+                continue;
+            }
+            $cart_key = md5('tsmb_cart_' . $cid . '_0');
+            $data_hash = function_exists('wc_get_cart_item_data_hash')
+                ? wc_get_cart_item_data_hash($product)
+                : md5((string) $cid);
+            $entries[$cart_key] = [
+                'key'               => $cart_key,
+                'product_id'        => $cid,
+                'variation_id'      => 0,
+                'variation'         => [],
+                'quantity'          => 1,
+                'data_hash'         => $data_hash,
+                'line_tax_data'     => ['subtotal' => [], 'total' => []],
+                'line_subtotal'     => $price,
+                'line_subtotal_tax' => 0,
+                'line_total'        => $price,
+                'line_tax'          => 0,
+            ];
+            $existing_ids[] = $cid;
+        }
+
+        self::write_persistent_cart_entries($user_id, $entries);
+        return rest_ensure_response(self::build_cart_payload($user_id));
+    }
+
+    /**
+     * POST /thrivingskill/v1/cart/remove — removes a course or clears the WooCommerce persistent cart.
+     */
+    public static function remove_from_user_cart($request)
+    {
+        $user_id = get_current_user_id();
+        if ($user_id <= 0) {
+            return new WP_Error('rest_forbidden', __('Authentication required.', 'ts-mobile-bridge'), ['status' => 401]);
+        }
+
+        $params = is_object($request) && method_exists($request, 'get_json_params') ? $request->get_json_params() : [];
+        if (!is_array($params)) {
+            $params = [];
+        }
+
+        if (!empty($params['clear'])) {
+            self::write_persistent_cart_entries($user_id, []);
+            return rest_ensure_response(self::build_cart_payload($user_id));
+        }
+
+        $course_id = absint($params['course_id'] ?? ($request->get_param('course_id') ?? 0));
+        if ($course_id <= 0) {
+            return new WP_Error('tsmb_invalid_course', __('Valid course_id or clear=true is required.', 'ts-mobile-bridge'), ['status' => 400]);
+        }
+
+        self::remove_products_from_persistent_cart($user_id, [$course_id]);
+        return rest_ensure_response(self::build_cart_payload($user_id));
+    }
+
+    /**
+     * POST /thrivingskill/v1/cart/apply-coupon — validates a WooCommerce coupon server-side
+     * against the provided course_ids (or current persistent cart) and returns exact discount & total.
+     */
+    public static function validate_cart_coupon($request)
+    {
+        $user_id = get_current_user_id();
+        if ($user_id <= 0) {
+            return new WP_Error('rest_forbidden', __('Authentication required.', 'ts-mobile-bridge'), ['status' => 401]);
+        }
+
+        $rl = TSMB_Security::consume_rate_limit('cart_coupon', (string) $user_id, 20, 10 * MINUTE_IN_SECONDS);
+        if (is_wp_error($rl)) {
+            return $rl;
+        }
+
+        if (!class_exists('WC_Coupon') || !class_exists('WC_Discounts') || !function_exists('wc_get_product')) {
+            return new WP_Error('tsmb_wc_unavailable', __('WooCommerce coupons unavailable.', 'ts-mobile-bridge'), ['status' => 500]);
+        }
+
+        $params = is_object($request) && method_exists($request, 'get_json_params') ? $request->get_json_params() : [];
+        if (!is_array($params)) {
+            $params = [];
+        }
+
+        $raw_code = trim(sanitize_text_field((string) ($params['coupon_code'] ?? ($params['code'] ?? ''))));
+        if ($raw_code === '') {
+            return new WP_Error('tsmb_empty_coupon', __('Please enter a coupon code.', 'ts-mobile-bridge'), ['status' => 400]);
+        }
+        $code = function_exists('wc_format_coupon_code') ? wc_format_coupon_code($raw_code) : strtolower($raw_code);
+
+        $course_ids = [];
+        if (!empty($params['course_ids']) && is_array($params['course_ids'])) {
+            foreach ($params['course_ids'] as $raw_id) {
+                $cid = absint($raw_id);
+                if ($cid > 0 && !in_array($cid, $course_ids, true)) {
+                    $course_ids[] = $cid;
+                }
+            }
+        }
+        if (empty($course_ids)) {
+            foreach (self::read_persistent_cart_entries($user_id) as $entry) {
+                $cid = is_array($entry) ? absint($entry['product_id'] ?? 0) : 0;
+                if ($cid > 0 && !in_array($cid, $course_ids, true)) {
+                    $course_ids[] = $cid;
+                }
+            }
+        }
+        if (empty($course_ids)) {
+            return new WP_Error('tsmb_empty_cart', __('Add at least one course before applying a coupon.', 'ts-mobile-bridge'), ['status' => 400]);
+        }
+
+        $coupon = new WC_Coupon($code);
+        if (!$coupon->get_id()) {
+            return new WP_Error('tsmb_invalid_coupon', __('Invalid coupon code.', 'ts-mobile-bridge'), ['status' => 400]);
+        }
+
+        $temp_order = wc_create_order(['customer_id' => $user_id, 'status' => 'checkout-draft']);
+        if (is_wp_error($temp_order)) {
+            return $temp_order;
+        }
+
+        try {
+            $subtotal = 0.0;
+            foreach (array_slice($course_ids, 0, 25) as $cid) {
+                $product = wc_get_product($cid);
+                if ($product && $product->is_purchasable()) {
+                    $temp_order->add_product($product, 1);
+                    $subtotal += round(floatval($product->get_price()), 2);
+                }
+            }
+            if ($subtotal <= 0) {
+                return new WP_Error('tsmb_empty_cart', __('No purchasable courses found.', 'ts-mobile-bridge'), ['status' => 400]);
+            }
+
+            $discounts = new WC_Discounts($temp_order);
+            $valid     = $discounts->is_coupon_valid($coupon);
+            if (is_wp_error($valid)) {
+                return new WP_Error(
+                    'tsmb_invalid_coupon',
+                    wp_strip_all_tags($valid->get_error_message()),
+                    ['status' => 400]
+                );
+            }
+
+            $applied = $temp_order->apply_coupon($coupon);
+            if (is_wp_error($applied)) {
+                return new WP_Error(
+                    'tsmb_invalid_coupon',
+                    wp_strip_all_tags($applied->get_error_message()),
+                    ['status' => 400]
+                );
+            }
+
+            $temp_order->calculate_totals(false);
+            $discount_bdt = round(floatval($temp_order->get_discount_total()), 2);
+            $total_bdt    = max(0.0, round(floatval($temp_order->get_total()), 2));
+
+            return rest_ensure_response([
+                'status'       => 'success',
+                'valid'        => true,
+                'code'         => $coupon->get_code(),
+                'discount_bdt' => $discount_bdt,
+                'subtotal_bdt' => round($subtotal, 2),
+                'total_bdt'    => $total_bdt,
+                'currency'     => 'BDT',
+                'message'      => $discount_bdt > 0
+                    ? sprintf(__('Coupon "%s" applied! You save ৳%s.', 'ts-mobile-bridge'), strtoupper($coupon->get_code()), number_format($discount_bdt, 0))
+                    : __('Coupon applied.', 'ts-mobile-bridge'),
+            ]);
+        } finally {
+            $temp_order->delete(true);
+        }
     }
 
     public static function revoke_token($request)

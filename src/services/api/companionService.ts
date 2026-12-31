@@ -444,6 +444,9 @@ export class CompanionService {
 
   static async initSslcommerzPayment(params: {
     courseId: string | number;
+    courseIds?: (string | number)[];
+    couponCode?: string;
+    fromCart?: boolean;
     firstName: string;
     lastName: string;
     email: string;
@@ -451,7 +454,7 @@ export class CompanionService {
     city: string;
     address: string;
   }): Promise<{
-    mode: 'native' | 'webview';
+    mode: 'native' | 'webview' | 'free_completed';
     orderId?: string;
     orderKey?: string;
     tranId?: string;
@@ -461,12 +464,22 @@ export class CompanionService {
     currency?: string;
     isSandbox?: boolean;
     productName?: string;
+    courseIds?: string[];
+    errorMessage?: string;
   } | null> {
     try {
+      const normalizedIds =
+        params.courseIds && params.courseIds.length > 0
+          ? params.courseIds.map((id) => Number(id) || id)
+          : [Number(params.courseId) || params.courseId];
+
       const res = await HttpClient.post<any>(
         Endpoints.COMPANION.SSLCOMMERZ_INIT,
         {
           course_id: Number(params.courseId) || params.courseId,
+          course_ids: normalizedIds,
+          coupon_code: params.couponCode?.trim() || undefined,
+          from_cart: Boolean(params.fromCart),
           first_name: params.firstName,
           last_name: params.lastName,
           email: params.email,
@@ -476,6 +489,20 @@ export class CompanionService {
         },
         { retries: 0 }
       );
+
+      if (res?.mode === 'free_completed') {
+        return {
+          mode: 'free_completed',
+          orderId: res.order_id ? String(res.order_id) : undefined,
+          orderKey: res.order_key ? String(res.order_key) : undefined,
+          amount: 0,
+          currency: String(res.currency || 'BDT'),
+          courseIds: Array.isArray(res.course_ids)
+            ? res.course_ids.map((id: unknown) => String(id))
+            : normalizedIds.map(String),
+        };
+      }
+
       const sessionKey = typeof res?.session_key === 'string' ? res.session_key.trim() : '';
       const tranId = typeof res?.tran_id === 'string' ? res.tran_id.trim() : '';
       const gatewayPageUrl =
@@ -504,8 +531,168 @@ export class CompanionService {
         isSandbox: Boolean(res.is_sandbox),
         productName: res.product_name ? String(res.product_name) : undefined,
       };
+    } catch (err: any) {
+      if (err?.code === 'tsmb_invalid_coupon' || err?.data?.code === 'tsmb_invalid_coupon') {
+        return {
+          mode: 'webview',
+          errorMessage: err?.message || 'Invalid coupon code.',
+        };
+      }
+      return null;
+    }
+  }
+
+  static async getCart(): Promise<{
+    items: {
+      id: string;
+      title: string;
+      slug: string;
+      priceBdt: number;
+      originalPriceBdt: number;
+      thumbnail: string;
+      quantity: number;
+    }[];
+    subtotalBdt: number;
+    totalBdt: number;
+  } | null> {
+    try {
+      const res = await HttpClient.get<any>(Endpoints.COMPANION.CART, { retries: 1 });
+      if (!res || !Array.isArray(res.items)) return null;
+      return {
+        items: res.items.map((item: any) => ({
+          id: String(item.id),
+          title: String(item.title || ''),
+          slug: String(item.slug || ''),
+          priceBdt: Number(item.price_bdt) || 0,
+          originalPriceBdt: Number(item.original_price_bdt) || Number(item.price_bdt) || 0,
+          thumbnail: String(item.thumbnail || ''),
+          quantity: 1,
+        })),
+        subtotalBdt: Number(res.subtotal_bdt) || 0,
+        totalBdt: Number(res.total_bdt) || 0,
+      };
     } catch {
       return null;
+    }
+  }
+
+  static async addToCart(courseIds: (string | number)[]): Promise<{
+    items: {
+      id: string;
+      title: string;
+      slug: string;
+      priceBdt: number;
+      originalPriceBdt: number;
+      thumbnail: string;
+      quantity: number;
+    }[];
+    subtotalBdt: number;
+    totalBdt: number;
+  } | null> {
+    try {
+      const res = await HttpClient.post<any>(
+        Endpoints.COMPANION.CART_ADD,
+        {
+          course_ids: courseIds.map((id) => Number(id) || id),
+        },
+        { retries: 1 }
+      );
+      if (!res || !Array.isArray(res.items)) return null;
+      return {
+        items: res.items.map((item: any) => ({
+          id: String(item.id),
+          title: String(item.title || ''),
+          slug: String(item.slug || ''),
+          priceBdt: Number(item.price_bdt) || 0,
+          originalPriceBdt: Number(item.original_price_bdt) || Number(item.price_bdt) || 0,
+          thumbnail: String(item.thumbnail || ''),
+          quantity: 1,
+        })),
+        subtotalBdt: Number(res.subtotal_bdt) || 0,
+        totalBdt: Number(res.total_bdt) || 0,
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  static async removeFromCart(params: { courseId?: string | number; clear?: boolean }): Promise<{
+    items: {
+      id: string;
+      title: string;
+      slug: string;
+      priceBdt: number;
+      originalPriceBdt: number;
+      thumbnail: string;
+      quantity: number;
+    }[];
+    subtotalBdt: number;
+    totalBdt: number;
+  } | null> {
+    try {
+      const res = await HttpClient.post<any>(
+        Endpoints.COMPANION.CART_REMOVE,
+        params.clear ? { clear: true } : { course_id: Number(params.courseId) || params.courseId },
+        { retries: 1 }
+      );
+      if (!res || !Array.isArray(res.items)) return null;
+      return {
+        items: res.items.map((item: any) => ({
+          id: String(item.id),
+          title: String(item.title || ''),
+          slug: String(item.slug || ''),
+          priceBdt: Number(item.price_bdt) || 0,
+          originalPriceBdt: Number(item.original_price_bdt) || Number(item.price_bdt) || 0,
+          thumbnail: String(item.thumbnail || ''),
+          quantity: 1,
+        })),
+        subtotalBdt: Number(res.subtotal_bdt) || 0,
+        totalBdt: Number(res.total_bdt) || 0,
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  static async validateCoupon(params: {
+    couponCode: string;
+    courseIds: (string | number)[];
+  }): Promise<{
+    valid: boolean;
+    code?: string;
+    discountBdt?: number;
+    subtotalBdt?: number;
+    totalBdt?: number;
+    message?: string;
+  }> {
+    try {
+      const res = await HttpClient.post<any>(
+        Endpoints.COMPANION.CART_APPLY_COUPON,
+        {
+          coupon_code: params.couponCode.trim(),
+          course_ids: params.courseIds.map((id) => Number(id) || id),
+        },
+        { retries: 0 }
+      );
+      if (res?.valid) {
+        return {
+          valid: true,
+          code: String(res.code || params.couponCode.trim()),
+          discountBdt: Number(res.discount_bdt) || 0,
+          subtotalBdt: Number(res.subtotal_bdt) || 0,
+          totalBdt: Number(res.total_bdt) || 0,
+          message: typeof res.message === 'string' ? res.message : undefined,
+        };
+      }
+      return {
+        valid: false,
+        message: typeof res?.message === 'string' ? res.message : 'Invalid coupon code.',
+      };
+    } catch (err: any) {
+      return {
+        valid: false,
+        message: err?.message || 'Could not validate coupon code.',
+      };
     }
   }
 

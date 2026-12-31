@@ -3,6 +3,8 @@ import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { useCart } from '../../context/CartContext';
+import { useModalActions } from '../../context/ModalContext';
 import { SpringPressable } from '../common/SpringPressable';
 import { CircularProgressRing } from '../common/CircularProgressRing';
 import { Course } from '../../types';
@@ -28,8 +30,11 @@ export const CourseStickyBottomBar: React.FC<CourseStickyBottomBarProps> = ({
   insetsBottom,
   onEnrollOrResume,
 }) => {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const { isBangla } = useLanguage();
+  const { isInCart, addToCart } = useCart();
+  const { openModal } = useModalActions();
+  const courseInCart = isInCart(course.id);
 
   const isPaidCourse = Boolean(
     (course.priceBdt && course.priceBdt > 0) || (course.price && course.price > 0)
@@ -147,92 +152,130 @@ export const CourseStickyBottomBar: React.FC<CourseStickyBottomBarProps> = ({
           </View>
         )}
 
-        <SpringPressable
-          activeScale={0.96}
-          style={[
-            styles.enrollCTAButton,
-            {
-              backgroundColor: isAdmin
-                ? '#102F53'
-                : isEnrolled
-                  ? colors.primary
-                  : isPaidCourse
-                    ? '#E34234'
-                    : colors.primary,
-              shadowColor: !isEnrolled && isPaidCourse ? '#E34234' : colors.primary,
-              shadowOffset: { width: 0, height: 3 },
-              shadowOpacity: 0.35,
-              shadowRadius: 6,
-              elevation: 4,
-            },
-          ]}
-          onPress={onEnrollOrResume}
-          disabled={isEnrolling}
-          activeOpacity={0.88}
-          accessibilityRole="button"
-          accessibilityLabel={
-            isEnrolled
-              ? isCompleted
-                ? isBangla
-                  ? 'কোর্স পুনরায় দেখুন'
-                  : 'Rewatch Course'
-                : isBangla
-                  ? 'লেসনে যান'
-                  : 'Resume Course'
-              : isPaidCourse
-                ? isBangla
-                  ? 'এখনই ভর্তি হন'
-                  : 'Enroll Now'
-                : isBangla
-                  ? 'বিনামূল্যে ভর্তি হন'
-                  : 'Enroll for Free'
-          }
-        >
-          {isEnrolling ? (
-            <ActivityIndicator size="small" color={ctaTextColor} />
-          ) : (
-            <Ionicons
-              name={isAdmin ? 'play-circle' : isEnrolled ? 'play' : 'flash'}
-              size={18}
-              color={ctaTextColor}
-            />
+        <View style={styles.ctaGroup}>
+          {!isAdmin && !isEnrolled && isPaidCourse && (
+            <SpringPressable
+              activeScale={0.94}
+              style={[
+                styles.cartActionButton,
+                {
+                  backgroundColor: courseInCart ? '#102F53' : isDark ? '#162538' : '#F1F5F9',
+                  borderColor: courseInCart ? '#102F53' : colors.border,
+                },
+              ]}
+              onPress={() => {
+                if (courseInCart) {
+                  openModal('cart');
+                } else {
+                  addToCart(course).catch(() => {});
+                }
+              }}
+              accessibilityRole="button"
+              accessibilityLabel={
+                courseInCart
+                  ? isBangla
+                    ? 'কার্ট দেখুন'
+                    : 'View in Cart'
+                  : isBangla
+                    ? 'কার্টে যোগ করুন'
+                    : 'Add to Cart'
+              }
+            >
+              <Ionicons
+                name={courseInCart ? 'cart' : 'cart-outline'}
+                size={20}
+                color={courseInCart ? '#FFFFFF' : colors.text}
+              />
+            </SpringPressable>
           )}
-          <Text
+
+          <SpringPressable
+            activeScale={0.96}
             style={[
-              styles.enrollCTAText,
+              styles.enrollCTAButton,
               {
-                color: ctaTextColor,
-                fontWeight: '800',
+                backgroundColor: isAdmin
+                  ? '#102F53'
+                  : isEnrolled
+                    ? colors.primary
+                    : isPaidCourse
+                      ? '#E34234'
+                      : colors.primary,
+                shadowColor: !isEnrolled && isPaidCourse ? '#E34234' : colors.primary,
+                shadowOffset: { width: 0, height: 3 },
+                shadowOpacity: 0.35,
+                shadowRadius: 6,
+                elevation: 4,
               },
             ]}
-            numberOfLines={1}
-            ellipsizeMode="tail"
+            onPress={onEnrollOrResume}
+            disabled={isEnrolling}
+            activeOpacity={0.88}
+            accessibilityRole="button"
+            accessibilityLabel={
+              isEnrolled
+                ? isCompleted
+                  ? isBangla
+                    ? 'কোর্স পুনরায় দেখুন'
+                    : 'Rewatch Course'
+                  : isBangla
+                    ? 'লেসনে যান'
+                    : 'Resume Course'
+                : isPaidCourse
+                  ? isBangla
+                    ? 'এখনই ভর্তি হন'
+                    : 'Enroll Now'
+                  : isBangla
+                    ? 'বিনামূল্যে ভর্তি হন'
+                    : 'Enroll for Free'
+            }
           >
-            {isEnrolling
-              ? isBangla
-                ? 'ভর্তি হচ্ছে...'
-                : 'Enrolling...'
-              : isAdmin
+            {isEnrolling ? (
+              <ActivityIndicator size="small" color={ctaTextColor} />
+            ) : (
+              <Ionicons
+                name={isAdmin ? 'play-circle' : isEnrolled ? 'play' : 'flash'}
+                size={18}
+                color={ctaTextColor}
+              />
+            )}
+            <Text
+              style={[
+                styles.enrollCTAText,
+                {
+                  color: ctaTextColor,
+                  fontWeight: '800',
+                },
+              ]}
+              numberOfLines={1}
+              ellipsizeMode="tail"
+            >
+              {isEnrolling
                 ? isBangla
-                  ? 'কোর্স ভিডিও দেখুন'
-                  : 'Play Course (Admin)'
-                : isEnrolled
-                  ? isCompleted
-                    ? isBangla
-                      ? 'পুনরায় দেখুন'
-                      : 'Rewatch Course'
-                    : isBangla
-                      ? 'লেসনে যান'
-                      : 'Resume Course'
-                  : isPaidCourse
-                    ? isBangla
-                      ? 'এখনই ভর্তি হন'
-                      : 'Enroll Now'
-                    : isBangla
-                      ? 'বিনামূল্যে ভর্তি হন'
-                      : 'Enroll for Free'}
-          </Text>
-        </SpringPressable>
+                  ? 'ভর্তি হচ্ছে...'
+                  : 'Enrolling...'
+                : isAdmin
+                  ? isBangla
+                    ? 'কোর্স ভিডিও দেখুন'
+                    : 'Play Course (Admin)'
+                  : isEnrolled
+                    ? isCompleted
+                      ? isBangla
+                        ? 'পুনরায় দেখুন'
+                        : 'Rewatch Course'
+                      : isBangla
+                        ? 'লেসনে যান'
+                        : 'Resume Course'
+                    : isPaidCourse
+                      ? isBangla
+                        ? 'এখনই ভর্তি হন'
+                        : 'Enroll Now'
+                      : isBangla
+                        ? 'বিনামূল্যে ভর্তি হন'
+                        : 'Enroll for Free'}
+            </Text>
+          </SpringPressable>
+        </View>
       </View>
     </View>
   );
@@ -257,6 +300,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 10,
+  },
+  ctaGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  cartActionButton: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   bottomPriceCol: {
     flex: 1,
