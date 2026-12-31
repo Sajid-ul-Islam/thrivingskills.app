@@ -12,6 +12,7 @@ module.exports = defineConfig([
       'android/**',
       'ios/**',
       '.expo/**',
+      '.agents/**',
       'backend-plugin/**',
       'scripts/**',
       'jest.config.js',

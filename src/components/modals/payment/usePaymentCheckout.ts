@@ -602,6 +602,21 @@ export function usePaymentCheckout({
     );
   };
 
+  const handledCancelSessionKeyRef = useRef<string | null>(null);
+  const handleCheckoutCancelled = useCallback(() => {
+    const activeKey = checkoutSession?.key ?? null;
+    if (!activeKey || handledCancelSessionKeyRef.current === activeKey) return;
+    handledCancelSessionKeyRef.current = activeKey;
+    triggerHaptic('warning');
+    clearCheckoutWebSession();
+    showToast({
+      type: 'info',
+      message: isBangla
+        ? 'পেমেন্ট বাতিল করা হয়েছে। আপনি যেকোনো সময় আবার চেষ্টা করতে পারবেন।'
+        : 'Payment was cancelled. You can try again anytime.',
+    });
+  }, [checkoutSession?.key, clearCheckoutWebSession, isBangla, showToast]);
+
   const verifyCheckoutCompletionOnServer = useCallback(
     async (redirectUrl: string) => {
       if (!course || hasCompletedPurchaseRef.current || isVerifyingCheckoutRef.current) return;
@@ -904,6 +919,7 @@ export function usePaymentCheckout({
     handleProceedToCheckout,
     handleWebViewMessage,
     handleBackOrExitCheckout,
+    handleCheckoutCancelled,
     verifyCheckoutCompletionOnServer,
     performEnrollmentSync,
   };

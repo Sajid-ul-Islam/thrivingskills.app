@@ -1,6 +1,7 @@
 import {
   evaluateCheckoutNavigationRequest,
   getCheckoutOriginWhitelist,
+  isOrderCancellationUrl,
   isOrderCompletionUrl,
   isTrustedCheckoutOrigin,
   isTrustedPaymentGatewayUrl,
@@ -159,6 +160,31 @@ describe('checkoutHelpers security & server pricing', () => {
       expect(isOrderCompletionUrl('https://evil.com/checkout/order-received/123/')).toBe(false);
       expect(
         isOrderCompletionUrl('https://thrivingskill.com/checkout/order-pay/123/?key=wc_order_abc')
+      ).toBe(false);
+      expect(
+        isOrderCompletionUrl(
+          'https://thrivingskill.com/cart/?cancel_order=true&key=wc_order_abc&order_id=123'
+        )
+      ).toBe(false);
+    });
+
+    it('detects cancelled/failed payment redirects only on trusted checkout origin', () => {
+      expect(
+        isOrderCancellationUrl(
+          'https://thrivingskill.com/cart/?cancel_order=true&order=wc_order_abc&order_id=123'
+        )
+      ).toBe(true);
+      expect(
+        isOrderCancellationUrl('https://thrivingskill.com/checkout/?payment_status=failed')
+      ).toBe(true);
+      expect(isOrderCancellationUrl('https://thrivingskill.com/checkout/cancel/')).toBe(true);
+      expect(isOrderCancellationUrl('https://evil.com/cart/?cancel_order=true&order_id=123')).toBe(
+        false
+      );
+      expect(
+        isOrderCancellationUrl(
+          'https://thrivingskill.com/checkout/order-received/123/?key=wc_order_abc'
+        )
       ).toBe(false);
     });
 

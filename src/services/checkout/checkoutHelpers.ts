@@ -227,11 +227,46 @@ export function isOrderCompletionUrl(
   if (!rawUrl || !isTrustedCheckoutOrigin(rawUrl, activeSiteUrl)) {
     return false;
   }
+  if (isOrderCancellationUrl(rawUrl, activeSiteUrl)) {
+    return false;
+  }
   return (
     rawUrl.includes('order-received') ||
     rawUrl.includes('thank-you') ||
     rawUrl.includes('checkout/success') ||
     (rawUrl.includes('key=wc_order_') && !rawUrl.includes('order-pay'))
+  );
+}
+
+/**
+ * Detects WooCommerce / SSLCommerz cancelled or failed payment redirect URLs
+ * on the trusted checkout origin (e.g. `?cancel_order=true`).
+ */
+export function isOrderCancellationUrl(
+  rawUrl: string,
+  activeSiteUrl: string = 'https://thrivingskill.com'
+): boolean {
+  if (!rawUrl || !isTrustedCheckoutOrigin(rawUrl, activeSiteUrl)) {
+    return false;
+  }
+  const parsed = parseUrlSafe(rawUrl);
+  if (!parsed) return false;
+  const cancelParam = parsed.searchParams.get('cancel_order')?.toLowerCase();
+  const statusParam = (
+    parsed.searchParams.get('payment_status') ||
+    parsed.searchParams.get('status') ||
+    ''
+  ).toLowerCase();
+  const pathname = parsed.pathname.toLowerCase();
+
+  return (
+    cancelParam === 'true' ||
+    cancelParam === '1' ||
+    statusParam === 'cancelled' ||
+    statusParam === 'canceled' ||
+    statusParam === 'failed' ||
+    pathname.includes('/checkout/cancel') ||
+    pathname.includes('/order-cancelled')
   );
 }
 
@@ -264,6 +299,9 @@ export function isCartRedirectUrl(
   activeSiteUrl: string = 'https://thrivingskill.com'
 ): boolean {
   if (!rawUrl || !isTrustedCheckoutOrigin(rawUrl, activeSiteUrl)) {
+    return false;
+  }
+  if (isOrderCancellationUrl(rawUrl, activeSiteUrl)) {
     return false;
   }
   const parsed = parseUrlSafe(rawUrl);

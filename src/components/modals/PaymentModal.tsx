@@ -21,6 +21,7 @@ import {
   evaluateCheckoutNavigationRequest,
   getCheckoutOriginWhitelist,
   isCartRedirectUrl,
+  isOrderCancellationUrl,
   isOrderCompletionUrl,
 } from '../../services/checkout/checkoutHelpers';
 import { triggerHaptic } from '../../utils/haptics';
@@ -169,6 +170,10 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   const handleWebViewNavChange = (navState: WebViewNavigation) => {
     const url = navState.url || '';
     p.setCanGoBack(navState.canGoBack);
+    if (isOrderCancellationUrl(url, Env.SITE_URL)) {
+      p.handleCheckoutCancelled();
+      return;
+    }
     if (isOrderCompletionUrl(url, Env.SITE_URL)) {
       p.verifyCheckoutCompletionOnServer(url);
     }
@@ -184,6 +189,10 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
           if (supported) Linking.openURL(decision.url).catch(() => {});
         })
         .catch(() => {});
+      return false;
+    }
+    if (isOrderCancellationUrl(url, Env.SITE_URL)) {
+      p.handleCheckoutCancelled();
       return false;
     }
     if (isCartRedirectUrl(url, Env.SITE_URL)) {
