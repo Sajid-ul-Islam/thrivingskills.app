@@ -6,11 +6,10 @@ import {
   TouchableOpacity,
   StyleSheet,
   ScrollView,
-  Switch,
   ActivityIndicator,
   Alert,
-  Platform,
 } from 'react-native';
+import { NativeSwitch } from '../common/NativeSwitch';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -501,12 +500,10 @@ export const StorageManagerModal: React.FC<StorageManagerModalProps> = ({ visibl
                       pre-fetching and using compressed responses.
                     </Text>
                   </View>
-                  <Switch
+                  <NativeSwitch
                     value={isDataSaverEnabled}
                     onValueChange={handleToggleDataSaver}
-                    trackColor={{ false: colors.border, true: isDark ? '#E34234' : '#102F53' }}
-                    thumbColor="#FFFFFF"
-                    {...(Platform.OS === 'web' ? { activeThumbColor: '#FFFFFF' } : {})}
+                    accessibilityLabel="Toggle Smart Data Saver"
                   />
                 </View>
               </View>

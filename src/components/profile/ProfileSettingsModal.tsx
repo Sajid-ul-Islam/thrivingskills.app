@@ -6,13 +6,13 @@ import {
   ScrollView,
   TextInput,
   TouchableOpacity,
-  Switch,
   Linking,
   Modal,
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
 } from 'react-native';
+import { NativeSwitch } from '../common/NativeSwitch';
 import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -1231,12 +1231,10 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                         Allow fellow professionals and instructors to view your achievements.
                       </Text>
                     </View>
-                    <Switch
+                    <NativeSwitch
                       value={privacyPublic}
                       onValueChange={setPrivacyPublic}
-                      trackColor={{ false: '#CBD5E1', true: '#E34234' }}
-                      thumbColor="#FFFFFF"
-                      {...(Platform.OS === 'web' ? { activeThumbColor: '#FFFFFF' } : {})}
+                      accessibilityLabel="Toggle Public Profile"
                     />
                   </View>
 
@@ -1249,12 +1247,10 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                         Display course progress on your profile.
                       </Text>
                     </View>
-                    <Switch
+                    <NativeSwitch
                       value={privacyCourses}
                       onValueChange={setPrivacyCourses}
-                      trackColor={{ false: '#CBD5E1', true: '#E34234' }}
-                      thumbColor="#FFFFFF"
-                      {...(Platform.OS === 'web' ? { activeThumbColor: '#FFFFFF' } : {})}
+                      accessibilityLabel="Toggle Show Enrolled Courses"
                     />
                   </View>
 
@@ -1267,12 +1263,10 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                         Display verified digital certificates on your public portfolio.
                       </Text>
                     </View>
-                    <Switch
+                    <NativeSwitch
                       value={privacyCertificates}
                       onValueChange={setPrivacyCertificates}
-                      trackColor={{ false: '#CBD5E1', true: '#E34234' }}
-                      thumbColor="#FFFFFF"
-                      {...(Platform.OS === 'web' ? { activeThumbColor: '#FFFFFF' } : {})}
+                      accessibilityLabel="Toggle Show Certificates"
                     />
                   </View>
                 </View>

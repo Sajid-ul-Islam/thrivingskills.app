@@ -118,7 +118,7 @@
             "minSdkVersion": 24,
             "enableMinifyInReleaseBuilds": true,
             "enableShrinkResourcesInReleaseBuilds": true,
-            "extraProguardRules": "-keep class com.thrivingskill.app.aicore.** { *; }\n-keep class com.thrivingskill.app.litert.** { *; }"
+            "extraProguardRules": "-keep class expo.modules.ondeviceai.** { *; }"
           }
         }
       ],

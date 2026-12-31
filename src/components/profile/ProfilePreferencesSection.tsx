@@ -1,6 +1,7 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Switch, Linking, Platform } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Linking } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { NativeSwitch } from '../common/NativeSwitch';
 import { shape } from '../../theme/shapes';
 import { triggerHaptic } from '../../utils/haptics';
 import { Env } from '../../config/env';
@@ -344,7 +345,7 @@ export const ProfilePreferencesSection: React.FC<ProfilePreferencesSectionProps>
                 </Text>
               </View>
             </View>
-            <Switch
+            <NativeSwitch
               value={isDark}
               accessibilityLabel={isBangla ? 'ডার্ক মোড টগল' : 'Toggle Dark Mode'}
               onValueChange={() => {
@@ -355,12 +356,6 @@ export const ProfilePreferencesSection: React.FC<ProfilePreferencesSectionProps>
                   type: 'info',
                 });
               }}
-              trackColor={{
-                false: isDark ? '#334155' : '#CBD5E1',
-                true: isDark ? '#E34234' : '#102F53',
-              }}
-              thumbColor="#FFFFFF"
-              {...(Platform.OS === 'web' ? { activeThumbColor: '#FFFFFF' } : {})}
             />
           </View>
 

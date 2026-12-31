@@ -1,7 +1,8 @@
 import { NativeModules, Platform } from 'react-native';
+import { GeminiNanoNativeModule } from '../../../modules/on-device-ai';
 import { Course } from '../../types';
 
-const { GeminiNanoModule } = NativeModules;
+const GeminiNanoModule = GeminiNanoNativeModule ?? NativeModules.GeminiNanoModule;
 
 export interface GeminiNanoStatus {
   isSupported: boolean;

@@ -24,3 +24,5 @@ export * from './DepartmentCategoryGrid';
 export * from './SlidingTabBarIndicator';
 export * from './StaggeredFadeIn';
 export * from './BottomDrawerControls';
+export * from './ThemedText';
+export * from './NativeSwitch';

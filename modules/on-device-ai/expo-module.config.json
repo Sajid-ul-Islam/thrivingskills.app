@@ -1,0 +1,9 @@
+{
+  "platforms": ["android"],
+  "android": {
+    "modules": [
+      "expo.modules.ondeviceai.LiteRtExpoModule",
+      "expo.modules.ondeviceai.GeminiNanoExpoModule"
+    ]
+  }
+}

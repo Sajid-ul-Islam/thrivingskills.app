@@ -1,6 +1,7 @@
 import { NativeModules, Platform } from 'react-native';
+import { LiteRtNativeModule } from '../../../modules/on-device-ai';
 
-const { LiteRtModule } = NativeModules;
+const LiteRtModule = LiteRtNativeModule ?? NativeModules.LiteRtModule;
 
 export interface LiteRtRuntimeStatus {
   isAvailable: boolean;

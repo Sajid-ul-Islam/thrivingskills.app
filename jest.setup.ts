@@ -92,6 +92,27 @@ jest.mock('react-native-worklets', () => ({
   },
 }));
 
+jest.mock('@expo/ui', () => {
+  const React = require('react');
+  const { View, Switch: RNSwitch, Modal: RNModal } = require('react-native');
+
+  return {
+    __esModule: true,
+    Host: ({ children, style, accessibilityLabel, testID }: any) =>
+      React.createElement(View, { style, accessibilityLabel, testID }, children),
+    Switch: ({ value, onValueChange, disabled, testID }: any) =>
+      React.createElement(RNSwitch, { value, onValueChange, disabled, testID }),
+    BottomSheet: ({ isPresented, onDismiss, children, testID }: any) =>
+      isPresented
+        ? React.createElement(
+            RNModal,
+            { visible: true, transparent: true, onRequestClose: onDismiss, testID },
+            children
+          )
+        : null,
+  };
+});
+
 jest.mock('react-native-reanimated', () => {
   const React = require('react');
   const { View, Text, Image, ScrollView } = require('react-native');
