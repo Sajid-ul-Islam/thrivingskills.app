@@ -174,6 +174,27 @@
       "skillPath": "plugins/expo/skills/expo-web-to-native/SKILL.md",
       "source": "expo/skills",
       "sourceType": "github"
+    },
+    "wp-playground": {
+      "commit": "e6d9f2b65f9d18c991c697423268418bf73cd498",
+      "computedHash": "a0f5d58a72805328378fa6ae74ea40b7253d52681748cd8ee9ce92b2c916f9a9",
+      "skillPath": "skills/wp-playground/SKILL.md",
+      "source": "WordPress/agent-skills",
+      "sourceType": "github"
+    },
+    "wp-plugin-development": {
+      "commit": "e6d9f2b65f9d18c991c697423268418bf73cd498",
+      "computedHash": "dbfe220976e2eec5dc90aef6163a873e2cea000bbe007de44d1f7949a4cf4ee6",
+      "skillPath": "skills/wp-plugin-development/SKILL.md",
+      "source": "WordPress/agent-skills",
+      "sourceType": "github"
+    },
+    "wp-plugin-directory-guidelines": {
+      "commit": "e6d9f2b65f9d18c991c697423268418bf73cd498",
+      "computedHash": "d8da545c30a48ed02a7b40f38cf60a71672aa721293f57493768ff35512e836b",
+      "skillPath": "skills/wp-plugin-directory-guidelines/SKILL.md",
+      "source": "WordPress/agent-skills",
+      "sourceType": "github"
     }
   },
   "version": 2
