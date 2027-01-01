@@ -140,6 +140,13 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             triggerHaptic('light');
             state.setFullProfileModalVisible(true);
           }}
+          enrolledCount={Object.keys(userProgress || {}).length}
+          certificatesCount={(certificates || []).length}
+          streakDays={streakDays}
+          onPressLearning={() => {
+            triggerHaptic('light');
+            onNavigateTab('learning');
+          }}
         />
 
         <ProfilePreferencesSection

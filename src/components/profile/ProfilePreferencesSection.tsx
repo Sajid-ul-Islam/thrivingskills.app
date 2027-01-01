@@ -665,12 +665,12 @@ export const ProfilePreferencesSection: React.FC<ProfilePreferencesSectionProps>
       {/* Enterprise & Corporate Upskilling */}
       <View style={styles.section}>
         <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>
-          ENTERPRISE & B2B SOLUTIONS
+          {isBangla ? 'এন্টারপ্রাইজ ও কর্পোরেট সল্যুশন' : 'ENTERPRISE & B2B SOLUTIONS'}
         </Text>
         <TouchableOpacity
           style={[
             styles.corporateCard,
-            { backgroundColor: colors.surfaceCard, borderColor: '#E34234' },
+            { backgroundColor: colors.surfaceCard, borderColor: colors.border },
           ]}
           onPress={() => {
             triggerHaptic('light');
@@ -678,17 +678,21 @@ export const ProfilePreferencesSection: React.FC<ProfilePreferencesSectionProps>
           }}
           activeOpacity={0.85}
           accessibilityRole="button"
-          accessibilityLabel="Corporate Training & SME Advisory"
+          accessibilityLabel={
+            isBangla ? 'কর্পোরেট ট্রেনিং ও এসএমই অ্যাডভাইজরি' : 'Corporate Training & SME Advisory'
+          }
         >
           <View style={[styles.corpIconBg, { backgroundColor: 'rgba(227, 66, 52, 0.12)' }]}>
             <Ionicons name="business" size={22} color="#E34234" />
           </View>
           <View style={styles.corpInfo}>
             <Text style={[styles.corpTitle, { color: colors.text }]}>
-              Corporate Training & SME Advisory
+              {isBangla ? 'কর্পোরেট ট্রেনিং ও এসএমই অ্যাডভাইজরি' : 'Corporate Training & SME Advisory'}
             </Text>
             <Text style={[styles.corpSubtitle, { color: colors.textMuted }]}>
-              কাস্টমাইজড Corporate Training, LMS Integration এবং বিজনেস কনসালটেন্সি প্রপোজাল।
+              {isBangla
+                ? 'কাস্টমাইজড কর্পোরেট ট্রেনিং, LMS ইন্টিগ্রেশন ও বিজনেস কনসালটেন্সি।'
+                : 'Custom corporate training, LMS integration & business advisory.'}
             </Text>
           </View>
           <Ionicons name="arrow-forward" size={18} color="#E34234" />
@@ -708,7 +712,7 @@ export const ProfilePreferencesSection: React.FC<ProfilePreferencesSectionProps>
         pendingSyncCount={pendingSyncCount}
       />
 
-      {/* About Thriving Skills (Miller's Law: 3 items) */}
+      {/* About Thriving Skills */}
       <View style={styles.section}>
         <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>
           {isBangla ? 'থ্রাইভিং স্কিলস পরিচিতি' : 'ABOUT THRIVING SKILLS'}
@@ -732,12 +736,12 @@ export const ProfilePreferencesSection: React.FC<ProfilePreferencesSectionProps>
               <Ionicons name="information-circle-outline" size={20} color={colors.primary} />
               <View style={styles.settingTextCol}>
                 <Text style={[styles.settingLabel, { color: colors.text }]}>
-                  About Thriving Skills (TSL)
+                  {isBangla ? 'থ্রাইভিং স্কিলস সম্পর্কে (TSL)' : 'About Thriving Skills (TSL)'}
                 </Text>
               </View>
             </View>
             <Text style={[styles.versionText, { color: colors.primary, fontWeight: '600' }]}>
-              Vision & Values →
+              {isBangla ? 'ভিশন ও মূল্যবোধ →' : 'Vision & Values →'}
             </Text>
           </TouchableOpacity>
 
@@ -754,12 +758,12 @@ export const ProfilePreferencesSection: React.FC<ProfilePreferencesSectionProps>
               <Ionicons name="people-outline" size={20} color="#E34234" />
               <View style={styles.settingTextCol}>
                 <Text style={[styles.settingLabel, { color: colors.text }]}>
-                  Founders & Leadership
+                  {isBangla ? 'প্রতিষ্ঠাতা ও নেতৃত্ববৃন্দ' : 'Founders & Leadership'}
                 </Text>
               </View>
             </View>
             <Text style={[styles.versionText, { color: '#E34234', fontWeight: '600' }]}>
-              Exec Board →
+              {isBangla ? 'এক্সিকিউটিভ বোর্ড →' : 'Exec Board →'}
             </Text>
           </TouchableOpacity>
 
@@ -800,12 +804,12 @@ export const ProfilePreferencesSection: React.FC<ProfilePreferencesSectionProps>
               <Ionicons name="shield-checkmark-outline" size={20} color={colors.primary} />
               <View style={styles.settingTextCol}>
                 <Text style={[styles.settingLabel, { color: colors.text }]}>
-                  Trusted Partners & MoUs
+                  {isBangla ? 'বিশ্বস্ত পার্টনার ও সমঝোতা স্মারক' : 'Trusted Partners & MoUs'}
                 </Text>
               </View>
             </View>
             <Text style={[styles.versionText, { color: colors.primary, fontWeight: '600' }]}>
-              Universities & a2i →
+              {isBangla ? 'বিশ্ববিদ্যালয় ও a2i →' : 'Universities & a2i →'}
             </Text>
           </TouchableOpacity>
         </View>

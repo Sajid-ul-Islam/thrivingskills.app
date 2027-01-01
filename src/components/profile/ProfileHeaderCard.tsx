@@ -20,6 +20,10 @@ interface ProfileHeaderCardProps {
   isBangla: boolean;
   onEditProfile: () => void;
   onViewFullProfile?: () => void;
+  enrolledCount?: number;
+  certificatesCount?: number;
+  streakDays?: number;
+  onPressLearning?: () => void;
 }
 
 export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
@@ -34,6 +38,10 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
   isBangla,
   onEditProfile,
   onViewFullProfile,
+  enrolledCount = 0,
+  certificatesCount = 0,
+  streakDays = 0,
+  onPressLearning,
 }) => {
   const handleCardPress = onViewFullProfile || onEditProfile;
   const { isTablet, isLandscape, width } = useResponsive();
@@ -223,6 +231,54 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
           />
         </View>
       </View>
+
+      {isAuthenticated && (
+        <View style={[styles.learnerStatsStrip, { borderTopColor: colors.border }]}>
+          <TouchableOpacity
+            style={styles.learnerStatItem}
+            onPress={onPressLearning}
+            disabled={!onPressLearning}
+            activeOpacity={0.75}
+            accessibilityRole="button"
+            accessibilityLabel={isBangla ? 'ভর্তি কৃত কোর্সসমূহ' : 'Enrolled Courses'}
+          >
+            <Text style={[styles.learnerStatValue, { color: colors.text }]}>{enrolledCount}</Text>
+            <Text style={[styles.learnerStatLabel, { color: colors.textMuted }]} numberOfLines={1}>
+              {isBangla ? 'কোর্স' : 'Courses'}
+            </Text>
+          </TouchableOpacity>
+
+          <View style={[styles.learnerStatDivider, { backgroundColor: colors.border }]} />
+
+          <TouchableOpacity
+            style={styles.learnerStatItem}
+            onPress={onPressLearning}
+            disabled={!onPressLearning}
+            activeOpacity={0.75}
+            accessibilityRole="button"
+            accessibilityLabel={isBangla ? 'অর্জিত সার্টিফিকেট' : 'Certificates Earned'}
+          >
+            <Text style={[styles.learnerStatValue, { color: colors.primary }]}>
+              {certificatesCount}
+            </Text>
+            <Text style={[styles.learnerStatLabel, { color: colors.textMuted }]} numberOfLines={1}>
+              {isBangla ? 'সার্টিফিকেট' : 'Certificates'}
+            </Text>
+          </TouchableOpacity>
+
+          <View style={[styles.learnerStatDivider, { backgroundColor: colors.border }]} />
+
+          <View style={styles.learnerStatItem}>
+            <Text style={[styles.learnerStatValue, { color: '#E34234' }]}>
+              {streakDays}
+              {isBangla ? ' দিন' : 'd'}
+            </Text>
+            <Text style={[styles.learnerStatLabel, { color: colors.textMuted }]} numberOfLines={1}>
+              {isBangla ? 'স্ট্রিক' : 'Streak'}
+            </Text>
+          </View>
+        </View>
+      )}
     </View>
   );
 };
@@ -362,5 +418,33 @@ const styles = StyleSheet.create({
   editProfileBtnText: {
     fontSize: 11,
     fontWeight: '700',
+  },
+  learnerStatsStrip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderTopWidth: StyleSheet.hairlineWidth,
+    marginTop: 14,
+    paddingTop: 12,
+  },
+  learnerStatItem: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 44,
+    paddingVertical: 2,
+  },
+  learnerStatDivider: {
+    width: StyleSheet.hairlineWidth,
+    height: 26,
+  },
+  learnerStatValue: {
+    fontSize: 16,
+    fontWeight: '800',
+    letterSpacing: -0.2,
+  },
+  learnerStatLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+    marginTop: 2,
   },
 });
