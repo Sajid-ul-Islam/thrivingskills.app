@@ -60,7 +60,7 @@ export function useBottomSheetDismiss({
     if (visible) {
       isAnimatingOutRef.current = false;
       cancelAnimation(panTranslateY);
-      panTranslateY.value = 0;
+      panTranslateY.set(0);
     }
     return () => {
       cancelAnimation(panTranslateY);
@@ -83,7 +83,7 @@ export function useBottomSheetDismiss({
 
   const finishSwipeDismiss = useCallback(() => {
     isAnimatingOutRef.current = false;
-    panTranslateY.value = 0;
+    panTranslateY.set(0);
     onDismissRef.current();
   }, [panTranslateY]);
 
@@ -94,10 +94,10 @@ export function useBottomSheetDismiss({
     if (!dismissibleRef.current) {
       if (canGoBackRef.current && onBackRef.current) {
         triggerHaptic('selection');
-        panTranslateY.value = 0;
+        panTranslateY.set(0);
         onBackRef.current();
       } else {
-        panTranslateY.value = withSpring(0, REANIMATED_SPRING.sheet);
+        panTranslateY.set(withSpring(0, REANIMATED_SPRING.sheet));
       }
       return;
     }
@@ -110,11 +110,13 @@ export function useBottomSheetDismiss({
       return;
     }
 
-    panTranslateY.value = withTiming(420, { duration: 160, easing: EASE_OUT }, (finished) => {
-      if (finished) {
-        scheduleOnRN(finishSwipeDismiss);
-      }
-    });
+    panTranslateY.set(
+      withTiming(420, { duration: 160, easing: EASE_OUT }, (finished) => {
+        if (finished) {
+          scheduleOnRN(finishSwipeDismiss);
+        }
+      })
+    );
   }, [panTranslateY, finishSwipeDismiss]);
 
   useEffect(() => {
@@ -135,25 +137,25 @@ export function useBottomSheetDismiss({
         .activeOffsetY(6)
         .onUpdate((event) => {
           const dampedY = event.translationY < 0 ? event.translationY * 0.12 : event.translationY;
-          panTranslateY.value = dampedY;
+          panTranslateY.set(dampedY);
         })
         .onEnd((event) => {
           if (event.translationY > threshold || event.velocityY > 650) {
             scheduleOnRN(animateSwipeDismiss);
           } else {
-            panTranslateY.value = withSpring(0, REANIMATED_SPRING.sheet);
+            panTranslateY.set(withSpring(0, REANIMATED_SPRING.sheet));
           }
         })
         .onFinalize(() => {
-          if (!isAnimatingOutRef.current && panTranslateY.value !== 0) {
-            panTranslateY.value = withSpring(0, REANIMATED_SPRING.sheet);
+          if (!isAnimatingOutRef.current && panTranslateY.get() !== 0) {
+            panTranslateY.set(withSpring(0, REANIMATED_SPRING.sheet));
           }
         }),
     [canGestureActivate, threshold, panTranslateY, animateSwipeDismiss]
   );
 
   const sheetAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: panTranslateY.value }],
+    transform: [{ translateY: panTranslateY.get() }],
   }));
 
   return {

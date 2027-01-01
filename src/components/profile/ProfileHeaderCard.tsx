@@ -411,6 +411,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     minHeight: 44,
     borderRadius: 8,
+    borderCurve: 'continuous',
     borderWidth: 1,
     gap: 5,
     marginTop: 8,
@@ -441,6 +442,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '800',
     letterSpacing: -0.2,
+    fontVariant: ['tabular-nums'],
   },
   learnerStatLabel: {
     fontSize: 11,

@@ -179,7 +179,7 @@ export const FloatingCrmWidget: React.FC<FloatingCrmWidgetProps> = React.memo(
       if (isDismissed) {
         isMenuOpenRef.current = false;
         cancelAnimation(animValue);
-        animValue.value = 0;
+        animValue.set(0);
         setExpanded(false);
       }
     }, [isDismissed, animValue]);
@@ -198,8 +198,8 @@ export const FloatingCrmWidget: React.FC<FloatingCrmWidgetProps> = React.memo(
       if (!hasUserMovedRef.current) {
         const targetX = bounds.maxX;
         const targetY = bounds.maxY;
-        panX.value = withSpring(targetX, REANIMATED_SPRING.fabSnap);
-        panY.value = withSpring(targetY, REANIMATED_SPRING.fabSnap);
+        panX.set(withSpring(targetX, REANIMATED_SPRING.fabSnap));
+        panY.set(withSpring(targetY, REANIMATED_SPRING.fabSnap));
         currentPos.current = { x: targetX, y: targetY };
         setMenuAnchor({ x: targetX, y: targetY });
         setSnappedSide('right');
@@ -210,8 +210,8 @@ export const FloatingCrmWidget: React.FC<FloatingCrmWidgetProps> = React.memo(
           Math.abs(currentPos.current.x - targetX) > 1 ||
           Math.abs(currentPos.current.y - targetY) > 1
         ) {
-          panX.value = withSpring(targetX, REANIMATED_SPRING.fabSnap);
-          panY.value = withSpring(targetY, REANIMATED_SPRING.fabSnap);
+          panX.set(withSpring(targetX, REANIMATED_SPRING.fabSnap));
+          panY.set(withSpring(targetY, REANIMATED_SPRING.fabSnap));
           currentPos.current = { x: targetX, y: targetY };
           setMenuAnchor({ x: targetX, y: targetY });
         }
@@ -233,13 +233,15 @@ export const FloatingCrmWidget: React.FC<FloatingCrmWidgetProps> = React.memo(
     useEffect(() => {
       if (isDismissed || expanded || isDragging || !isAppActive || reduceMotion) {
         cancelAnimation(pulseAnim);
-        pulseAnim.value = 1;
+        pulseAnim.set(1);
         return;
       }
-      pulseAnim.value = withRepeat(
-        withSequence(withTiming(1.06, { duration: 1300 }), withTiming(1, { duration: 1300 })),
-        -1,
-        false
+      pulseAnim.set(
+        withRepeat(
+          withSequence(withTiming(1.06, { duration: 1300 }), withTiming(1, { duration: 1300 })),
+          -1,
+          false
+        )
       );
       return () => {
         cancelAnimation(pulseAnim);
@@ -256,7 +258,7 @@ export const FloatingCrmWidget: React.FC<FloatingCrmWidgetProps> = React.memo(
         }
         if (reduceMotion) {
           cancelAnimation(flipAnim);
-          flipAnim.value = activeChannelRef.current === 'messenger' ? 1 : 0;
+          flipAnim.set(activeChannelRef.current === 'messenger' ? 1 : 0);
         }
         return;
       }
@@ -264,10 +266,12 @@ export const FloatingCrmWidget: React.FC<FloatingCrmWidgetProps> = React.memo(
       cycleTimerRef.current = setInterval(() => {
         const next: CrmChannel = activeChannelRef.current === 'whatsapp' ? 'messenger' : 'whatsapp';
         activeChannelRef.current = next;
-        flipAnim.value = withTiming(next === 'messenger' ? 1 : 0, {
-          duration: 480,
-          easing: EASE_OUT,
-        });
+        flipAnim.set(
+          withTiming(next === 'messenger' ? 1 : 0, {
+            duration: 480,
+            easing: EASE_OUT,
+          })
+        );
       }, AUTO_CHANGE_INTERVAL);
 
       return () => {
@@ -283,7 +287,7 @@ export const FloatingCrmWidget: React.FC<FloatingCrmWidgetProps> = React.memo(
       setMenuAnchor({ x: currentPos.current.x, y: currentPos.current.y });
       setExpanded(true);
       cancelAnimation(animValue);
-      animValue.value = withSpring(1, REANIMATED_SPRING.snappy);
+      animValue.set(withSpring(1, REANIMATED_SPRING.snappy));
     }, [animValue]);
 
     const finishCloseMenu = useCallback(() => {
@@ -300,11 +304,13 @@ export const FloatingCrmWidget: React.FC<FloatingCrmWidgetProps> = React.memo(
           triggerHaptic('selection');
         }
         cancelAnimation(animValue);
-        animValue.value = withTiming(0, { duration: 180, easing: EASE_OUT }, (finished) => {
-          if (finished) {
-            scheduleOnRN(finishCloseMenu);
-          }
-        });
+        animValue.set(
+          withTiming(0, { duration: 180, easing: EASE_OUT }, (finished) => {
+            if (finished) {
+              scheduleOnRN(finishCloseMenu);
+            }
+          })
+        );
       },
       [expanded, animValue, finishCloseMenu]
     );
@@ -446,8 +452,8 @@ export const FloatingCrmWidget: React.FC<FloatingCrmWidgetProps> = React.memo(
         setMenuAnchor({ x: targetX, y: targetY });
 
         triggerHaptic('light');
-        panX.value = withSpring(targetX, REANIMATED_SPRING.fabSnap);
-        panY.value = withSpring(targetY, REANIMATED_SPRING.fabSnap);
+        panX.set(withSpring(targetX, REANIMATED_SPRING.fabSnap));
+        panY.set(withSpring(targetY, REANIMATED_SPRING.fabSnap));
       },
       [panX, panY]
     );
@@ -463,16 +469,16 @@ export const FloatingCrmWidget: React.FC<FloatingCrmWidgetProps> = React.memo(
           .onStart(() => {
             cancelAnimation(panX);
             cancelAnimation(panY);
-            dragStartX.value = panX.value;
-            dragStartY.value = panY.value;
+            dragStartX.set(panX.get());
+            dragStartY.set(panY.get());
             scheduleOnRN(handleDragStart);
           })
           .onUpdate((event) => {
-            panX.value = dragStartX.value + event.translationX;
-            panY.value = dragStartY.value + event.translationY;
+            panX.set(dragStartX.get() + event.translationX);
+            panY.set(dragStartY.get() + event.translationY);
           })
           .onEnd(() => {
-            scheduleOnRN(handleDragEnd, panX.value, panY.value);
+            scheduleOnRN(handleDragEnd, panX.get(), panY.get());
           })
           .onFinalize(() => {
             scheduleOnRN(handleDragFinalize);
@@ -484,33 +490,33 @@ export const FloatingCrmWidget: React.FC<FloatingCrmWidgetProps> = React.memo(
 
     // UI-thread animated styles (declared before early return to obey Rules of Hooks)
     const menuAnimatedStyle = useAnimatedStyle(() => ({
-      opacity: interpolate(animValue.value, [0, 1], [0, 1]),
+      opacity: interpolate(animValue.get(), [0, 1], [0, 1]),
       transform: [
-        { translateY: interpolate(animValue.value, [0, 1], [openDownward ? -12 : 16, 0]) },
-        { scale: interpolate(animValue.value, [0, 1], [0.92, 1]) },
+        { translateY: interpolate(animValue.get(), [0, 1], [openDownward ? -12 : 16, 0]) },
+        { scale: interpolate(animValue.get(), [0, 1], [0.92, 1]) },
       ],
     }));
 
     const fabPositionStyle = useAnimatedStyle(() => ({
-      transform: [{ translateX: panX.value }, { translateY: panY.value }],
+      transform: [{ translateX: panX.get() }, { translateY: panY.get() }],
     }));
 
     const fabScaleStyle = useAnimatedStyle(() => ({
-      transform: [{ scale: expanded || isDragging ? 1 : pulseAnim.value }],
+      transform: [{ scale: expanded || isDragging ? 1 : pulseAnim.get() }],
     }));
 
     const messengerBgStyle = useAnimatedStyle(() => ({
-      opacity: flipAnim.value,
+      opacity: flipAnim.get(),
     }));
 
     const whatsappIconStyle = useAnimatedStyle(() => ({
-      opacity: interpolate(flipAnim.value, [0, 0.45, 0.55, 1], [1, 0, 0, 0]),
-      transform: [{ scale: interpolate(flipAnim.value, [0, 0.5, 1], [1, 0.3, 0]) }],
+      opacity: interpolate(flipAnim.get(), [0, 0.45, 0.55, 1], [1, 0, 0, 0]),
+      transform: [{ scale: interpolate(flipAnim.get(), [0, 0.5, 1], [1, 0.3, 0]) }],
     }));
 
     const messengerIconStyle = useAnimatedStyle(() => ({
-      opacity: interpolate(flipAnim.value, [0, 0.45, 0.55, 1], [0, 0, 1, 1]),
-      transform: [{ scale: interpolate(flipAnim.value, [0, 0.5, 1], [0, 0.3, 1]) }],
+      opacity: interpolate(flipAnim.get(), [0, 0.45, 0.55, 1], [0, 0, 1, 1]),
+      transform: [{ scale: interpolate(flipAnim.get(), [0, 0.5, 1], [0, 0.3, 1]) }],
     }));
 
     // Hide floating CRM widget while soft keyboard is open so it never overlaps focused inputs

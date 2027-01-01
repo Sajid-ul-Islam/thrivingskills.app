@@ -1,9 +1,9 @@
 {
-  "platforms": ["android", "ios"],
+  "platforms": ["android", "apple"],
   "android": {
     "modules": ["expo.modules.sslcommerznative.SslcommerzNativeModule"]
   },
-  "ios": {
+  "apple": {
     "modules": ["SslcommerzNativeModule"]
   }
 }

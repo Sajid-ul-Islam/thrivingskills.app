@@ -39,26 +39,28 @@ export const MarqueeText: React.FC<MarqueeTextProps> = ({
 
   useEffect(() => {
     cancelAnimation(translateX);
-    translateX.value = 0;
+    translateX.set(0);
 
     if (!shouldScroll) {
       return;
     }
 
     const durationMs = Math.min(9000, Math.max(2200, Math.round(overflow * 28)));
-    translateX.value = withRepeat(
-      withSequence(
-        withDelay(1200, withTiming(-overflow, { duration: durationMs, easing: Easing.linear })),
-        withDelay(
-          1000,
-          withTiming(0, {
-            duration: Math.round(durationMs * 0.45),
-            easing: Easing.out(Easing.quad),
-          })
-        )
-      ),
-      -1,
-      false
+    translateX.set(
+      withRepeat(
+        withSequence(
+          withDelay(1200, withTiming(-overflow, { duration: durationMs, easing: Easing.linear })),
+          withDelay(
+            1000,
+            withTiming(0, {
+              duration: Math.round(durationMs * 0.45),
+              easing: Easing.out(Easing.quad),
+            })
+          )
+        ),
+        -1,
+        false
+      )
     );
 
     return () => {
@@ -67,7 +69,7 @@ export const MarqueeText: React.FC<MarqueeTextProps> = ({
   }, [shouldScroll, overflow, text, translateX]);
 
   const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: translateX.value }],
+    transform: [{ translateX: translateX.get() }],
   }));
 
   if (reduceMotion) {

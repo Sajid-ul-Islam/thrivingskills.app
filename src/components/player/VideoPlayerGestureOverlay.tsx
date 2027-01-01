@@ -152,27 +152,31 @@ export const VideoPlayerGestureOverlay: React.FC<VideoPlayerGestureOverlayProps>
         onRewindRef.current(10);
         setLeftRippleActive(true);
         cancelAnimation(leftRippleAnim);
-        leftRippleAnim.value = 0;
-        leftRippleAnim.value = withSequence(
-          withTiming(1, { duration: 250 }),
-          withTiming(0, { duration: 350 }, (finished) => {
-            if (finished) {
-              scheduleOnRN(hideLeftRipple);
-            }
-          })
+        leftRippleAnim.set(0);
+        leftRippleAnim.set(
+          withSequence(
+            withTiming(1, { duration: 250 }),
+            withTiming(0, { duration: 350 }, (finished) => {
+              if (finished) {
+                scheduleOnRN(hideLeftRipple);
+              }
+            })
+          )
         );
       } else {
         onForwardRef.current(10);
         setRightRippleActive(true);
         cancelAnimation(rightRippleAnim);
-        rightRippleAnim.value = 0;
-        rightRippleAnim.value = withSequence(
-          withTiming(1, { duration: 250 }),
-          withTiming(0, { duration: 350 }, (finished) => {
-            if (finished) {
-              scheduleOnRN(hideRightRipple);
-            }
-          })
+        rightRippleAnim.set(0);
+        rightRippleAnim.set(
+          withSequence(
+            withTiming(1, { duration: 250 }),
+            withTiming(0, { duration: 350 }, (finished) => {
+              if (finished) {
+                scheduleOnRN(hideRightRipple);
+              }
+            })
+          )
         );
       }
     },
@@ -223,13 +227,13 @@ export const VideoPlayerGestureOverlay: React.FC<VideoPlayerGestureOverlayProps>
   }, [handleDoubleTapAtX, handleSingleTap]);
 
   const leftRippleStyle = useAnimatedStyle(() => ({
-    opacity: leftRippleAnim.value,
-    transform: [{ scale: interpolate(leftRippleAnim.value, [0, 1], [0.6, 1.2]) }],
+    opacity: leftRippleAnim.get(),
+    transform: [{ scale: interpolate(leftRippleAnim.get(), [0, 1], [0.6, 1.2]) }],
   }));
 
   const rightRippleStyle = useAnimatedStyle(() => ({
-    opacity: rightRippleAnim.value,
-    transform: [{ scale: interpolate(rightRippleAnim.value, [0, 1], [0.6, 1.2]) }],
+    opacity: rightRippleAnim.get(),
+    transform: [{ scale: interpolate(rightRippleAnim.get(), [0, 1], [0.6, 1.2]) }],
   }));
 
   const onLayout = (e: LayoutChangeEvent) => {

@@ -82,8 +82,8 @@ export const IosActionNotificationPanel: React.FC<IosActionNotificationPanelProp
       // Animate entry from top (UI thread)
       cancelAnimation(translateY);
       cancelAnimation(opacity);
-      translateY.value = withSpring(0, REANIMATED_SPRING.snappy);
-      opacity.value = withTiming(1, { duration: 200, easing: EASE_OUT });
+      translateY.set(withSpring(0, REANIMATED_SPRING.snappy));
+      opacity.set(withTiming(1, { duration: 200, easing: EASE_OUT }));
 
       // Auto dismiss after 7.5 seconds
       autoDismissTimer.current = setTimeout(() => {
@@ -113,12 +113,14 @@ export const IosActionNotificationPanel: React.FC<IosActionNotificationPanelProp
 
     cancelAnimation(translateY);
     cancelAnimation(opacity);
-    translateY.value = withTiming(-240, { duration: 220, easing: EASE_OUT });
-    opacity.value = withTiming(0, { duration: 180, easing: EASE_OUT }, (finished) => {
-      if (finished) {
-        scheduleOnRN(clearActiveNotification);
-      }
-    });
+    translateY.set(withTiming(-240, { duration: 220, easing: EASE_OUT }));
+    opacity.set(
+      withTiming(0, { duration: 180, easing: EASE_OUT }, (finished) => {
+        if (finished) {
+          scheduleOnRN(clearActiveNotification);
+        }
+      })
+    );
   };
   const dismissNotificationRef = useRef(dismissNotification);
   dismissNotificationRef.current = dismissNotification;
@@ -135,14 +137,14 @@ export const IosActionNotificationPanel: React.FC<IosActionNotificationPanelProp
         .activeOffsetY([-6, 1000])
         .onUpdate((event) => {
           if (event.translationY < 0) {
-            translateY.value = event.translationY;
+            translateY.set(event.translationY);
           }
         })
         .onEnd((event) => {
           if (event.translationY < -15 || event.velocityY < -450) {
             scheduleOnRN(handleSwipeUpDismiss);
           } else {
-            translateY.value = withSpring(0, REANIMATED_SPRING.snappy);
+            translateY.set(withSpring(0, REANIMATED_SPRING.snappy));
           }
         }),
     // Shared values are stable references
@@ -151,8 +153,8 @@ export const IosActionNotificationPanel: React.FC<IosActionNotificationPanelProp
   );
 
   const wrapperAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: translateY.value }],
-    opacity: opacity.value,
+    transform: [{ translateY: translateY.get() }],
+    opacity: opacity.get(),
   }));
 
   if (!activeNotification) return null;

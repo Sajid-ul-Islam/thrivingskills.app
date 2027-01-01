@@ -151,7 +151,15 @@ jest.mock('react-native-reanimated', () => {
     Image: AnimatedImage,
     ScrollView: AnimatedScrollView,
     useSharedValue: (initial: any) => {
-      const ref = React.useRef({ value: initial });
+      const ref = React.useRef(null);
+      if (!ref.current) {
+        const sv: any = { value: initial };
+        sv.get = () => sv.value;
+        sv.set = (next: any) => {
+          sv.value = typeof next === 'function' ? next(sv.value) : next;
+        };
+        ref.current = sv;
+      }
       return ref.current;
     },
     useReducedMotion: () => false,

@@ -15,3 +15,17 @@ export const shape = {
 
 export type ShapeTokens = typeof shape;
 export type ShapeKey = keyof typeof shape;
+
+/**
+ * Returns a ViewStyle pairing a Material/HIG shape radius with `borderCurve: 'continuous'`
+ * for non-capsule shapes (per `expo-native-ui` guidelines).
+ */
+export function continuousShape(key: Exclude<ShapeKey, 'none' | 'full'>): {
+  borderRadius: number;
+  borderCurve: 'continuous';
+} {
+  return {
+    borderRadius: shape[key],
+    borderCurve: 'continuous',
+  };
+}

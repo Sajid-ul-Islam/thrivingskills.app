@@ -26,11 +26,14 @@ builds/
 # Signing keys & local secret env files
 *.orig.*
 *.jks
+*.keystore
 *.p8
 *.p12
 *.key
 *.pem
 *.mobileprovision
+*service-account*.json
+google-play-*.json
 .env
 .env.*
 !.env.example

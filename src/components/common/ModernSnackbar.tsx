@@ -50,22 +50,24 @@ export const ModernSnackbar: React.FC<ModernSnackbarProps> = ({
         .activeOffsetY([-1000, 8])
         .onUpdate((event) => {
           if (event.translationY > 0) {
-            translateY.value = event.translationY;
+            translateY.set(event.translationY);
           }
         })
         .onEnd((event) => {
           if (event.translationY > 30 || event.velocityY > 500) {
-            translateY.value = withTiming(
-              120,
-              { duration: MOTION_DURATION.toastExit, easing: EASE_OUT },
-              (finished) => {
-                if (finished) {
-                  scheduleOnRN(handleSwipeDismissComplete);
+            translateY.set(
+              withTiming(
+                120,
+                { duration: MOTION_DURATION.toastExit, easing: EASE_OUT },
+                (finished) => {
+                  if (finished) {
+                    scheduleOnRN(handleSwipeDismissComplete);
+                  }
                 }
-              }
+              )
             );
           } else {
-            translateY.value = withSpring(0, REANIMATED_SPRING.snappy);
+            translateY.set(withSpring(0, REANIMATED_SPRING.snappy));
           }
         }),
     // Shared values are stable references; onDismiss is invoked on completion
@@ -84,27 +86,31 @@ export const ModernSnackbar: React.FC<ModernSnackbarProps> = ({
     cancelAnimation(opacity);
     cancelAnimation(progress);
 
-    opacity.value = 0;
-    progress.value = 1;
+    opacity.set(0);
+    progress.set(1);
 
     if (reduceMotion) {
-      translateY.value = 0;
-      opacity.value = withTiming(1, {
-        duration: MOTION_DURATION.micro,
-        easing: EASE_OUT,
-      });
+      translateY.set(0);
+      opacity.set(
+        withTiming(1, {
+          duration: MOTION_DURATION.micro,
+          easing: EASE_OUT,
+        })
+      );
     } else {
-      translateY.value = 48;
-      translateY.value = withSpring(0, REANIMATED_SPRING.snappy);
-      opacity.value = withTiming(1, {
-        duration: MOTION_DURATION.sheetExit,
-        easing: EASE_OUT,
-      });
+      translateY.set(48);
+      translateY.set(withSpring(0, REANIMATED_SPRING.snappy));
+      opacity.set(
+        withTiming(1, {
+          duration: MOTION_DURATION.sheetExit,
+          easing: EASE_OUT,
+        })
+      );
     }
 
     // Countdown progress indicator
     if (snackbarShowProgress) {
-      progress.value = withTiming(0, { duration: snackbarDurationMs, easing: Easing.linear });
+      progress.set(withTiming(0, { duration: snackbarDurationMs, easing: Easing.linear }));
     }
 
     return () => {
@@ -123,12 +129,12 @@ export const ModernSnackbar: React.FC<ModernSnackbarProps> = ({
   ]);
 
   const wrapperAnimatedStyle = useAnimatedStyle(() => ({
-    opacity: opacity.value,
-    transform: [{ translateY: translateY.value }],
+    opacity: opacity.get(),
+    transform: [{ translateY: translateY.get() }],
   }));
 
   const progressAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scaleX: progress.value }],
+    transform: [{ scaleX: progress.get() }],
   }));
 
   if (!snackbar) return null;

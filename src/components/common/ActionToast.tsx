@@ -105,9 +105,9 @@ export const ActionToast: React.FC<ActionToastProps> = ({ toast, onDismiss, bott
         .activeOffsetY(isTop ? [-8, 1000] : [-1000, 8])
         .onUpdate((event) => {
           if (isTop && event.translationY < 0) {
-            translateY.value = event.translationY;
+            translateY.set(event.translationY);
           } else if (!isTop && event.translationY > 0) {
-            translateY.value = event.translationY;
+            translateY.set(event.translationY);
           }
         })
         .onEnd((event) => {
@@ -117,17 +117,19 @@ export const ActionToast: React.FC<ActionToastProps> = ({ toast, onDismiss, bott
             : event.translationY > threshold || event.velocityY > 500;
 
           if (shouldDismiss) {
-            translateY.value = withTiming(
-              isTop ? -100 : 100,
-              { duration: MOTION_DURATION.toastExit, easing: EASE_OUT },
-              (finished) => {
-                if (finished) {
-                  scheduleOnRN(dismissWithHaptic);
+            translateY.set(
+              withTiming(
+                isTop ? -100 : 100,
+                { duration: MOTION_DURATION.toastExit, easing: EASE_OUT },
+                (finished) => {
+                  if (finished) {
+                    scheduleOnRN(dismissWithHaptic);
+                  }
                 }
-              }
+              )
             );
           } else {
-            translateY.value = withSpring(0, REANIMATED_SPRING.snappy);
+            translateY.set(withSpring(0, REANIMATED_SPRING.snappy));
           }
         }),
     // Shared values are stable references
@@ -143,26 +145,30 @@ export const ActionToast: React.FC<ActionToastProps> = ({ toast, onDismiss, bott
     cancelAnimation(opacity);
     cancelAnimation(scale);
 
-    opacity.value = 0;
+    opacity.set(0);
     if (reduceMotion) {
-      translateY.value = 0;
-      scale.value = 1;
-      opacity.value = withTiming(1, {
-        duration: MOTION_DURATION.micro,
-        easing: EASE_OUT,
-      });
+      translateY.set(0);
+      scale.set(1);
+      opacity.set(
+        withTiming(1, {
+          duration: MOTION_DURATION.micro,
+          easing: EASE_OUT,
+        })
+      );
       return;
     }
 
-    translateY.value = isTop ? -32 : 32;
-    scale.value = 0.94;
+    translateY.set(isTop ? -32 : 32);
+    scale.set(0.94);
 
-    translateY.value = withSpring(0, REANIMATED_SPRING.snappy);
-    opacity.value = withTiming(1, {
-      duration: MOTION_DURATION.sheetExit,
-      easing: EASE_OUT,
-    });
-    scale.value = withSpring(1, REANIMATED_SPRING.snappy);
+    translateY.set(withSpring(0, REANIMATED_SPRING.snappy));
+    opacity.set(
+      withTiming(1, {
+        duration: MOTION_DURATION.sheetExit,
+        easing: EASE_OUT,
+      })
+    );
+    scale.set(withSpring(1, REANIMATED_SPRING.snappy));
 
     return () => {
       cancelAnimation(translateY);
@@ -172,8 +178,8 @@ export const ActionToast: React.FC<ActionToastProps> = ({ toast, onDismiss, bott
   }, [toastId, isTop, reduceMotion, opacity, scale, translateY]);
 
   const wrapperAnimatedStyle = useAnimatedStyle(() => ({
-    opacity: opacity.value,
-    transform: [{ translateY: translateY.value }, { scale: scale.value }],
+    opacity: opacity.get(),
+    transform: [{ translateY: translateY.get() }, { scale: scale.get() }],
   }));
 
   if (!toast) return null;
@@ -195,14 +201,16 @@ export const ActionToast: React.FC<ActionToastProps> = ({ toast, onDismiss, bott
 
   const handleDismiss = () => {
     triggerHaptic('light');
-    opacity.value = withTiming(
-      0,
-      { duration: MOTION_DURATION.toastExit, easing: EASE_OUT },
-      (finished) => {
-        if (finished) {
-          scheduleOnRN(dismissQuietly);
+    opacity.set(
+      withTiming(
+        0,
+        { duration: MOTION_DURATION.toastExit, easing: EASE_OUT },
+        (finished) => {
+          if (finished) {
+            scheduleOnRN(dismissQuietly);
+          }
         }
-      }
+      )
     );
   };
 
