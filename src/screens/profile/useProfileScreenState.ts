@@ -294,29 +294,45 @@ export function useProfileScreenState(onNavigateTab: (tab: any) => void) {
           return;
         }
 
-        setUploadingMediaType(type);
-        const uploaded = await UserService.uploadProfileMedia(type, picked.file);
-
+        const previousUrl = type === 'avatar' ? avatarUrl : coverPhotoUrl;
         if (type === 'avatar') {
-          setAvatarUrl(uploaded.url);
-          await updateUserProfile({ avatar: uploaded.url }, false);
+          setAvatarUrl(picked.file.uri);
         } else {
-          setCoverPhotoUrl(uploaded.url);
-          await updateUserProfile({ cover_photo: uploaded.url }, false);
+          setCoverPhotoUrl(picked.file.uri);
         }
 
-        triggerHaptic('success');
-        showToast({
-          type: 'success',
-          message:
-            type === 'avatar'
-              ? isBangla
-                ? 'প্রোফাইল ছবি সফলভাবে আপডেট হয়েছে'
-                : 'Profile photo updated'
-              : isBangla
-                ? 'কভার ছবি সফলভাবে আপডেট হয়েছে'
-                : 'Cover photo updated',
-        });
+        setUploadingMediaType(type);
+        try {
+          const uploaded = await UserService.uploadProfileMedia(type, picked.file);
+
+          if (type === 'avatar') {
+            setAvatarUrl(uploaded.url);
+            void updateUserProfile({ avatar: uploaded.url }, false).catch(() => {});
+          } else {
+            setCoverPhotoUrl(uploaded.url);
+            void updateUserProfile({ cover_photo: uploaded.url }, false).catch(() => {});
+          }
+
+          triggerHaptic('success');
+          showToast({
+            type: 'success',
+            message:
+              type === 'avatar'
+                ? isBangla
+                  ? 'প্রোফাইল ছবি সফলভাবে আপডেট হয়েছে'
+                  : 'Profile photo updated'
+                : isBangla
+                  ? 'কভার ছবি সফলভাবে আপডেট হয়েছে'
+                  : 'Cover photo updated',
+          });
+        } catch (uploadErr) {
+          if (type === 'avatar') {
+            setAvatarUrl(previousUrl);
+          } else {
+            setCoverPhotoUrl(previousUrl);
+          }
+          throw uploadErr;
+        }
       } catch (err: any) {
         triggerHaptic('error');
         const isMissingEndpoint = err?.status === 404 || err?.code === 'rest_no_route';
@@ -336,6 +352,8 @@ export function useProfileScreenState(onNavigateTab: (tab: any) => void) {
       }
     },
     [
+      avatarUrl,
+      coverPhotoUrl,
       isAuthenticated,
       uploadingMediaType,
       setAuthModalVisible,
