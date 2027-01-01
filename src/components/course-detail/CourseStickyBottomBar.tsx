@@ -3,8 +3,6 @@ import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { useCart } from '../../context/CartContext';
-import { useModalActions } from '../../context/ModalContext';
 import { SpringPressable } from '../common/SpringPressable';
 import { CircularProgressRing } from '../common/CircularProgressRing';
 import { Course } from '../../types';
@@ -32,9 +30,6 @@ export const CourseStickyBottomBar: React.FC<CourseStickyBottomBarProps> = ({
 }) => {
   const { colors, isDark } = useTheme();
   const { isBangla } = useLanguage();
-  const { isInCart, addToCart } = useCart();
-  const { openModal } = useModalActions();
-  const courseInCart = isInCart(course.id);
 
   const isPaidCourse = Boolean(
     (course.priceBdt && course.priceBdt > 0) || (course.price && course.price > 0)
@@ -153,42 +148,6 @@ export const CourseStickyBottomBar: React.FC<CourseStickyBottomBarProps> = ({
         )}
 
         <View style={styles.ctaGroup}>
-          {!isAdmin && !isEnrolled && isPaidCourse && (
-            <SpringPressable
-              activeScale={0.94}
-              style={[
-                styles.cartActionButton,
-                {
-                  backgroundColor: courseInCart ? '#102F53' : isDark ? '#162538' : '#F1F5F9',
-                  borderColor: courseInCart ? '#102F53' : colors.border,
-                },
-              ]}
-              onPress={() => {
-                if (courseInCart) {
-                  openModal('cart');
-                } else {
-                  addToCart(course).catch(() => {});
-                }
-              }}
-              accessibilityRole="button"
-              accessibilityLabel={
-                courseInCart
-                  ? isBangla
-                    ? 'কার্ট দেখুন'
-                    : 'View in Cart'
-                  : isBangla
-                    ? 'কার্টে যোগ করুন'
-                    : 'Add to Cart'
-              }
-            >
-              <Ionicons
-                name={courseInCart ? 'cart' : 'cart-outline'}
-                size={20}
-                color={courseInCart ? '#FFFFFF' : colors.text}
-              />
-            </SpringPressable>
-          )}
-
           <SpringPressable
             activeScale={0.96}
             style={[
@@ -305,14 +264,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-  },
-  cartActionButton: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   bottomPriceCol: {
     flex: 1,
