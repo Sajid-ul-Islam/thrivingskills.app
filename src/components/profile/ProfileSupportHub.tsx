@@ -211,7 +211,7 @@ export const ProfileSupportHub: React.FC<ProfileSupportHubProps> = ({
         {/* eBook Library */}
         {onOpenEbook && (
           <TouchableOpacity
-            style={[styles.resourceRow, { borderBottomColor: colors.borderSubtle }]}
+            style={[styles.resourceRow, { borderBottomWidth: 0 }]}
             onPress={() => {
               triggerHaptic('light');
               onOpenEbook();
@@ -238,88 +238,6 @@ export const ProfileSupportHub: React.FC<ProfileSupportHubProps> = ({
           </TouchableOpacity>
         )}
 
-        {/* Our Course Authors */}
-        {onOpenInstructors && (
-          <TouchableOpacity
-            style={[styles.resourceRow, { borderBottomColor: colors.borderSubtle }]}
-            onPress={() => {
-              triggerHaptic('light');
-              onOpenInstructors();
-            }}
-            accessibilityRole="button"
-            accessibilityLabel="Our Course Authors"
-          >
-            <View style={styles.resourceLeft}>
-              <View style={[styles.resourceIconBg, { backgroundColor: colors.primaryLight }]}>
-                <Ionicons name="people" size={18} color={colors.primary} />
-              </View>
-              <View style={styles.resourceTextCol}>
-                <Text style={[styles.resourceLabel, { color: colors.text }]}>
-                  {isBangla ? 'কোর্স ফ্যাকাল্টি ও ইন্সট্রাক্টরগণ' : 'Our Course Authors (Faculty)'}
-                </Text>
-                <Text style={[styles.resourceSub, { color: colors.textMuted }]}>
-                  {isBangla
-                    ? 'সার্টিফাইড ইন্ডাস্ট্রি বিশেষজ্ঞ ও মেন্টর'
-                    : 'Certified industry leaders & masterclass mentors'}
-                </Text>
-              </View>
-            </View>
-            <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
-          </TouchableOpacity>
-        )}
-
-        {/* Storage & Offline Sync */}
-        <TouchableOpacity
-          style={[styles.resourceRow, { borderBottomWidth: 0 }]}
-          onPress={() => {
-            triggerHaptic('light');
-            onOpenStorage();
-          }}
-          accessibilityRole="button"
-          accessibilityLabel="Storage and Offline Sync"
-        >
-          <View style={styles.resourceLeft}>
-            <View style={[styles.resourceIconBg, { backgroundColor: colors.primaryLight }]}>
-              <Ionicons name="server" size={18} color={colors.primary} />
-            </View>
-            <View style={styles.resourceTextCol}>
-              <Text style={[styles.resourceLabel, { color: colors.text }]}>
-                {isBangla ? 'স্টোরেজ ও অফলাইন ডাটা সিঙ্ক' : 'Storage & Offline Sync'}
-              </Text>
-              <Text
-                style={[
-                  styles.resourceSub,
-                  { color: pendingSyncCount > 0 ? '#E34234' : colors.textMuted },
-                ]}
-              >
-                {pendingSyncCount > 0
-                  ? isBangla
-                    ? `${pendingSyncCount}টি অ্যাকশন অফলাইনে অপেক্ষারত`
-                    : `${pendingSyncCount} offline actions pending sync`
-                  : isBangla
-                    ? 'ক্যাশ ম্যানেজমেন্ট ও অফলাইন কনটেন্ট'
-                    : 'Cache management & offline storage'}
-              </Text>
-            </View>
-          </View>
-          {pendingSyncCount > 0 ? (
-            <View
-              style={{
-                backgroundColor: '#E34234',
-                paddingHorizontal: 7,
-                paddingVertical: 2,
-                borderRadius: 8,
-                flexShrink: 0,
-              }}
-            >
-              <Text style={{ color: '#FFFFFF', fontSize: 10, fontWeight: '800' }}>
-                {pendingSyncCount}
-              </Text>
-            </View>
-          ) : (
-            <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
-          )}
-        </TouchableOpacity>
       </View>
     </View>
   );

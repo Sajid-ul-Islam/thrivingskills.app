@@ -763,6 +763,30 @@ export const ProfilePreferencesSection: React.FC<ProfilePreferencesSectionProps>
             </Text>
           </TouchableOpacity>
 
+          {onOpenInstructors && (
+            <TouchableOpacity
+              style={[styles.settingRow, { borderBottomColor: colors.borderSubtle }]}
+              onPress={() => {
+                triggerHaptic('light');
+                onOpenInstructors?.();
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="Our Course Authors (Faculty)"
+            >
+              <View style={styles.settingLeft}>
+                <Ionicons name="school-outline" size={20} color={colors.primary} />
+                <View style={styles.settingTextCol}>
+                  <Text style={[styles.settingLabel, { color: colors.text }]}>
+                    {isBangla ? 'কোর্স ফ্যাকাল্টি ও ইন্সট্রাক্টরগণ' : 'Our Course Authors (Faculty)'}
+                  </Text>
+                </View>
+              </View>
+              <Text style={[styles.versionText, { color: colors.primary, fontWeight: '600' }]}>
+                {isBangla ? 'ফ্যাকাল্টি →' : 'Faculty →'}
+              </Text>
+            </TouchableOpacity>
+          )}
+
           <TouchableOpacity
             style={[styles.settingRow, { borderBottomWidth: 0 }]}
             onPress={() => {
