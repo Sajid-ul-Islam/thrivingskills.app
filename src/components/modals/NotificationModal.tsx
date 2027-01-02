@@ -9,7 +9,6 @@ import {
   Linking,
   Platform,
   ActivityIndicator,
-  Alert,
 } from 'react-native';
 import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -59,7 +58,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
     syncSiteNotifications,
     isSyncingSite,
   } = useSaaS();
-  const { showToast } = useFeedbackActions();
+  const { showToast, showPopup } = useFeedbackActions();
   const [filterType, setFilterType] = useState<string>('all');
   const [pushPermStatus, setPushPermStatus] = useState<'granted' | 'denied' | 'undetermined'>(
     'granted'
@@ -286,22 +285,19 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                   <TouchableOpacity
                     onPress={() => {
                       triggerHaptic('warning');
-                      Alert.alert(
-                        'Clear All Notifications?',
-                        'This will remove all notifications from your inbox.',
-                        [
-                          { text: 'Cancel', style: 'cancel' },
-                          {
-                            text: 'Clear All',
-                            style: 'destructive',
-                            onPress: () => {
-                              configureLayoutAnimationIfAllowed();
-                              clearAllNotifications();
-                              showToast({ message: 'All notifications cleared', type: 'info' });
-                            },
-                          },
-                        ]
-                      );
+                      showPopup({
+                        type: 'destructive',
+                        isDestructive: true,
+                        title: 'Clear All Notifications?',
+                        message: 'This will remove all notifications from your inbox.',
+                        primaryLabel: 'Clear All',
+                        secondaryLabel: 'Cancel',
+                        onConfirm: () => {
+                          configureLayoutAnimationIfAllowed();
+                          clearAllNotifications();
+                          showToast({ message: 'All notifications cleared', type: 'info' });
+                        },
+                      });
                     }}
                     style={styles.clearAllBtn}
                     accessibilityRole="button"

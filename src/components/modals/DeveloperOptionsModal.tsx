@@ -7,13 +7,13 @@ import {
   TouchableOpacity,
   ScrollView,
   Platform,
-  Alert,
   ActivityIndicator,
   useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useFeedbackActions } from '../../context/FeedbackContext';
 import { Env, ApiEnvironment } from '../../config/env';
 import { APP_VERSION, APP_VERSION_CODE } from '../../config/appVersion';
 import { CacheManager } from '../../services/cache/cacheManager';
@@ -42,6 +42,7 @@ export const DeveloperOptionsModal: React.FC<DeveloperOptionsModalProps> = ({
 }) => {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
+  const { showPopup } = useFeedbackActions();
   const { sheetAnimatedStyle, panGesture } = useBottomSheetDismiss({
     visible,
     onDismiss: onClose,
@@ -87,7 +88,12 @@ export const DeveloperOptionsModal: React.FC<DeveloperOptionsModalProps> = ({
         setCacheClearSuccess(false);
       }, 3000);
     } catch {
-      Alert.alert('Error', 'Failed to clear cache');
+      showPopup({
+        type: 'warning',
+        title: 'Error',
+        message: 'Failed to clear cache',
+        primaryLabel: 'OK',
+      });
     } finally {
       setIsClearingCache(false);
     }
@@ -112,10 +118,13 @@ export const DeveloperOptionsModal: React.FC<DeveloperOptionsModalProps> = ({
       onResetToStandardMode?.();
       // 5. Dismiss modal
       onClose();
-      Alert.alert(
-        'Standard Mode Restored',
-        'You have returned to normal mode. Connected to Live Production (thrivingskill.com).'
-      );
+      showPopup({
+        type: 'success',
+        title: 'Standard Mode Restored',
+        message:
+          'You have returned to normal mode. Connected to Live Production (thrivingskill.com).',
+        primaryLabel: 'OK',
+      });
     } catch {
       onClose();
     }

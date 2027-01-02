@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, Modal, ScrollView, TouchableOpacity, Linking } from 'react-native';
+import { View, Text, StyleSheet, Modal, ScrollView, Pressable, Linking } from 'react-native';
 import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -78,7 +78,7 @@ export const AboutTSLModal: React.FC<AboutTSLModalProps> = ({
             />
             <View style={{ flex: 1, marginLeft: 10 }}>
               <Text style={[styles.companyTitle, { color: colors.text }]}>
-                Thriving<Text style={{ color: '#E34234' }}>Skills</Text> Limited
+                Thriving<Text style={{ color: colors.accent }}>Skills</Text> Limited
               </Text>
               <Text style={[styles.companySubtitle, { color: colors.textMuted }]}>
                 {isBangla
@@ -86,8 +86,11 @@ export const AboutTSLModal: React.FC<AboutTSLModalProps> = ({
                   : siteBranding?.tagline || 'Empowering People, Building a Skilled Nation'}
               </Text>
             </View>
-            <TouchableOpacity
-              style={[styles.closeBtn, { backgroundColor: colors.surfaceSubtle }]}
+            <Pressable
+              style={({ pressed }) => [
+                styles.closeBtn,
+                { backgroundColor: colors.surfaceSubtle, opacity: pressed ? 0.7 : 1 },
+              ]}
               onPress={() => {
                 triggerHaptic('light');
                 onClose();
@@ -96,7 +99,7 @@ export const AboutTSLModal: React.FC<AboutTSLModalProps> = ({
               accessibilityLabel="Close About Thriving Skills modal"
             >
               <Ionicons name="close" size={20} color={colors.text} />
-            </TouchableOpacity>
+            </Pressable>
           </View>
 
           <ScrollView
@@ -107,13 +110,14 @@ export const AboutTSLModal: React.FC<AboutTSLModalProps> = ({
             {getAboutTabs(isBangla).map((tab) => {
               const isActive = activeTab === tab.key;
               return (
-                <TouchableOpacity
+                <Pressable
                   key={tab.key}
-                  style={[
+                  style={({ pressed }) => [
                     styles.tabButton,
                     {
                       backgroundColor: isActive ? colors.primary : colors.surfaceSubtle,
                       borderColor: isActive ? colors.primary : colors.border,
+                      opacity: pressed ? 0.78 : 1,
                     },
                   ]}
                   onPress={() => setActiveTab(tab.key)}
@@ -131,7 +135,7 @@ export const AboutTSLModal: React.FC<AboutTSLModalProps> = ({
                   >
                     {tab.label}
                   </Text>
-                </TouchableOpacity>
+                </Pressable>
               );
             })}
           </ScrollView>
