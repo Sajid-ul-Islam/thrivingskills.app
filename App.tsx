@@ -1,5 +1,12 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { View, StyleSheet, Text, Platform, Pressable, Animated, Easing } from 'react-native';
+import { View, StyleSheet, Text, Platform, Pressable } from 'react-native';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -107,37 +114,38 @@ function composeProviders(
   );
 }
 
+const TAB_ICON_SPRING = { damping: 12, stiffness: 260, mass: 0.75 };
+
 const AnimatedTabIcon: React.FC<{
   isActive: boolean;
   name: string;
   size: number;
   color: string;
 }> = ({ isActive, name, size, color }) => {
-  const scaleAnim = useRef(new Animated.Value(isActive ? 1 : 0.92)).current;
+  const scale = useSharedValue(isActive ? 1 : 0.92);
 
   useEffect(() => {
     if (isActive) {
-      scaleAnim.setValue(0.82);
-      Animated.spring(scaleAnim, {
-        toValue: 1,
-        friction: 4,
-        tension: 180,
-        useNativeDriver: true,
-      }).start();
+      scale.set(0.82);
+      scale.set(withSpring(1, TAB_ICON_SPRING));
     } else {
-      Animated.timing(scaleAnim, {
-        toValue: 0.92,
-        duration: 140,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
-      }).start();
+      scale.set(
+        withTiming(0.92, {
+          duration: 140,
+          easing: Easing.out(Easing.cubic),
+        })
+      );
     }
-  }, [isActive, scaleAnim]);
+  }, [isActive, scale]);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.get() }],
+    alignItems: 'center',
+    justifyContent: 'center',
+  }));
 
   return (
-    <Animated.View
-      style={{ transform: [{ scale: scaleAnim }], alignItems: 'center', justifyContent: 'center' }}
-    >
+    <Animated.View style={animatedStyle}>
       <Ionicons name={name as any} size={size} color={color} />
     </Animated.View>
   );

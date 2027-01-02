@@ -3,27 +3,17 @@ import {
   View,
   Text,
   StyleSheet,
-  Modal,
   ScrollView,
-  TouchableOpacity,
+  Pressable,
   TextInput,
-  Platform,
-  KeyboardAvoidingView,
 } from 'react-native';
+import { Host, BottomSheet } from '@expo/ui';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { triggerHaptic } from '../../utils/haptics';
-import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
-import {
-  BottomDrawerBackdrop,
-  BottomDrawerGrabHandle,
-  BottomDrawerLeftAction,
-} from '../common/BottomDrawerControls';
 
-import Reanimated from 'react-native-reanimated';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
 interface CourseWriteReviewModalProps {
   visible: boolean;
   courseTitle: string;
@@ -47,124 +37,95 @@ export const CourseWriteReviewModal: React.FC<CourseWriteReviewModalProps> = ({
   onSubmit,
   onClose,
 }) => {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const { isBangla } = useLanguage();
   const insets = useSafeAreaInsets();
-  const { sheetAnimatedStyle, panGesture } = useBottomSheetDismiss({
-    visible,
-    onDismiss: onClose,
-    dismissible: !isSubmitting,
-  });
+
+  const handleDismiss = () => {
+    if (!isSubmitting) onClose();
+  };
 
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="slide"
-      statusBarTranslucent={true}
-      onRequestClose={() => {
-        if (!isSubmitting) onClose();
-      }}
+    <Host
+      colorScheme={isDark ? 'dark' : 'light'}
+      seedColor={isDark ? colors.accent : colors.primary}
     >
-      <GestureHandlerRootView style={{ flex: 1 }}>
-        <KeyboardAvoidingView
+      <BottomSheet
+        isPresented={visible}
+        onDismiss={handleDismiss}
+        showDragIndicator
+        contentPadding={0}
+        containerColor={colors.surfaceCard}
+      >
+        <View
           style={[
-            styles.reviewModalOverlay,
+            styles.reviewModalCard,
             {
-              paddingTop: Math.max(16, insets.top),
-              paddingBottom: Math.max(16, insets.bottom),
+              backgroundColor: colors.surfaceCard,
+              paddingBottom: Math.max(insets.bottom, 16),
             },
           ]}
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
         >
-          <BottomDrawerBackdrop
-            onPress={onClose}
-            disabled={isSubmitting}
-            accessibilityLabel="Close review dialog"
-          />
-          <Reanimated.View
-            style={[
-              styles.reviewModalCard,
-              {
-                backgroundColor: colors.surfaceCard,
-                borderColor: colors.border,
-              },
-              ,
-              sheetAnimatedStyle,
-            ]}
-          >
-            <BottomDrawerGrabHandle
-              panGesture={panGesture}
-              disabled={isSubmitting}
-              onPress={onClose}
-              accessibilityLabel="Swipe down or tap to close review dialog"
-            />
-            <View style={styles.reviewModalHeader}>
-              <View style={styles.headerTitleRow}>
-                <BottomDrawerLeftAction
-                  onMinimize={isSubmitting ? undefined : onClose}
-                  minimizeLabel={isBangla ? 'মিনিমাইজ করুন' : 'Minimize review dialog'}
-                />
-                <Ionicons
-                  name="star"
-                  size={20}
-                  color={colors.starColor}
-                  style={{ flexShrink: 0 }}
-                />
-                <Text style={[styles.reviewModalTitle, { color: colors.text }]} numberOfLines={1}>
-                  {isBangla ? 'কোর্স রেটিং ও রিভিউ' : 'Rate & Review Course'}
-                </Text>
-              </View>
-              <TouchableOpacity
-                onPress={onClose}
-                disabled={isSubmitting}
-                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          <View style={styles.reviewModalHeader}>
+            <View style={styles.headerTitleRow}>
+              <Ionicons
+                name="star"
+                size={20}
+                color={colors.starColor}
                 style={{ flexShrink: 0 }}
-                accessibilityRole="button"
-                accessibilityLabel="Close review dialog"
-              >
-                <Ionicons name="close" size={20} color={colors.textMuted} />
-              </TouchableOpacity>
-            </View>
-
-            <ScrollView
-              showsVerticalScrollIndicator={false}
-              keyboardShouldPersistTaps="handled"
-              keyboardDismissMode="on-drag"
-              contentContainerStyle={{ paddingBottom: 20 }}
-            >
-              <Text style={[styles.reviewCourseTitle, { color: colors.text }]}>{courseTitle}</Text>
-              <Text style={[styles.reviewModalSub, { color: colors.textMuted }]}>
-                {isBangla
-                  ? 'আপনার অভিজ্ঞতার ওপর ভিত্তি করে রেটিং এবং মূল্যবান মতামত শেয়ার করুন।'
-                  : 'Select your rating score and write your genuine learning experience.'}
+              />
+              <Text style={[styles.reviewModalTitle, { color: colors.text }]} numberOfLines={1}>
+                {isBangla ? 'কোর্স রেটিং ও রিভিউ' : 'Rate & Review Course'}
               </Text>
+            </View>
+            <Pressable
+              onPress={handleDismiss}
+              disabled={isSubmitting}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              style={({ pressed }) => ({ flexShrink: 0, opacity: pressed ? 0.65 : 1 })}
+              accessibilityRole="button"
+              accessibilityLabel="Close review dialog"
+            >
+              <Ionicons name="close" size={20} color={colors.textMuted} />
+            </Pressable>
+          </View>
 
-              {/* Star Rating Selector */}
-              <View style={styles.starsSelectorRow}>
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <TouchableOpacity
-                    key={star}
-                    onPress={() => {
-                      triggerHaptic('selection');
-                      onChangeRating(star);
-                    }}
-                    style={styles.starTouch}
-                    activeOpacity={0.7}
-                    accessibilityRole="button"
-                    accessibilityLabel={isBangla ? `${star} তারকা রেটিং` : `${star} stars rating`}
-                    accessibilityState={{ selected: star <= rating }}
-                    hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
-                  >
-                    <Ionicons
-                      name={star <= rating ? 'star' : 'star-outline'}
-                      size={32}
-                      color={colors.starColor}
-                    />
-                  </TouchableOpacity>
-                ))}
-              </View>
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+            contentContainerStyle={{ paddingBottom: 20 }}
+          >
+            <Text style={[styles.reviewCourseTitle, { color: colors.text }]}>{courseTitle}</Text>
+            <Text style={[styles.reviewModalSub, { color: colors.textMuted }]}>
+              {isBangla
+                ? 'আপনার অভিজ্ঞতার ওপর ভিত্তি করে রেটিং এবং মূল্যবান মতামত শেয়ার করুন।'
+                : 'Select your rating score and write your genuine learning experience.'}
+            </Text>
+
+            {/* Star Rating Selector */}
+            <View style={styles.starsSelectorRow}>
+              {[1, 2, 3, 4, 5].map((star) => (
+                <Pressable
+                  key={star}
+                  onPress={() => {
+                    triggerHaptic('selection');
+                    onChangeRating(star);
+                  }}
+                  style={({ pressed }) => [styles.starTouch, { opacity: pressed ? 0.7 : 1 }]}
+                  accessibilityRole="button"
+                  accessibilityLabel={isBangla ? `${star} তারকা রেটিং` : `${star} stars rating`}
+                  accessibilityState={{ selected: star <= rating }}
+                  hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
+                >
+                  <Ionicons
+                    name={star <= rating ? 'star' : 'star-outline'}
+                    size={32}
+                    color={colors.starColor}
+                  />
+                </Pressable>
+              ))}
+            </View>
               <Text style={[styles.ratingFeedbackLabel, { color: colors.primary }]}>
                 {rating === 5
                   ? '5.0 / 5 — Outstanding'
@@ -206,11 +167,13 @@ export const CourseWriteReviewModal: React.FC<CourseWriteReviewModalProps> = ({
 
               {/* Actions */}
               <View style={styles.reviewModalActions}>
-                <TouchableOpacity
-                  style={[styles.submitReviewBtn, { backgroundColor: '#E34234' }]}
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.submitReviewBtn,
+                    { backgroundColor: colors.accent, opacity: pressed ? 0.88 : 1 },
+                  ]}
                   onPress={onSubmit}
                   disabled={isSubmitting}
-                  activeOpacity={0.88}
                   accessibilityRole="button"
                   accessibilityLabel={isBangla ? 'রিভিউ সাবমিট করুন' : 'Submit Review'}
                 >
@@ -218,12 +181,16 @@ export const CourseWriteReviewModal: React.FC<CourseWriteReviewModalProps> = ({
                   <Text style={[styles.submitReviewBtnText, { color: '#FFFFFF' }]}>
                     {isBangla ? 'রিভিউ সাবমিট করুন' : 'Submit Review'}
                   </Text>
-                </TouchableOpacity>
+                </Pressable>
 
-                <TouchableOpacity
-                  style={[
+                <Pressable
+                  style={({ pressed }) => [
                     styles.cancelReviewBtn,
-                    { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
+                    {
+                      backgroundColor: colors.surfaceSubtle,
+                      borderColor: colors.border,
+                      opacity: pressed ? 0.75 : 1,
+                    },
                   ]}
                   onPress={onClose}
                   accessibilityRole="button"
@@ -232,29 +199,20 @@ export const CourseWriteReviewModal: React.FC<CourseWriteReviewModalProps> = ({
                   <Text style={[styles.cancelReviewBtnText, { color: colors.textMuted }]}>
                     {isBangla ? 'বাতিল' : 'Cancel'}
                   </Text>
-                </TouchableOpacity>
+                </Pressable>
               </View>
             </ScrollView>
-          </Reanimated.View>
-        </KeyboardAvoidingView>
-      </GestureHandlerRootView>
-    </Modal>
+          </View>
+        </BottomSheet>
+      </Host>
   );
 };
 
 const styles = StyleSheet.create({
-  reviewModalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.65)',
-    justifyContent: 'flex-end',
-  },
   reviewModalCard: {
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    borderTopWidth: 1,
-    borderLeftWidth: 1,
-    borderRightWidth: 1,
-    padding: 20,
+    width: '100%',
+    paddingHorizontal: 20,
+    paddingTop: 4,
     maxHeight: '90%',
   },
   reviewModalHeader: {

@@ -1,5 +1,5 @@
 import React from 'react';
-import { AccessibilityInfo, Animated, AppState, Text, View } from 'react-native';
+import { AccessibilityInfo, AppState, Text, View } from 'react-native';
 import { act, render, waitFor } from '@testing-library/react-native';
 import { FeedbackProvider, useFeedback, useFeedbackActions } from '../context/FeedbackContext';
 import { ModalProvider, useModal, useModalActions } from '../context/ModalContext';

@@ -4,28 +4,18 @@ import {
   Text,
   StyleSheet,
   TextInput,
-  TouchableOpacity,
-  Modal,
-  KeyboardAvoidingView,
-  Platform,
+  Pressable,
   ActivityIndicator,
   Linking,
 } from 'react-native';
+import { Host, BottomSheet } from '@expo/ui';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTheme } from '../../context/ThemeContext';
 import { UserProfile } from '../../services/api/userService';
 import { Env } from '../../config/env';
 import { MIN_TOUCH_TARGET } from '../../theme/typography';
-import { useResponsive } from '../../theme/responsive';
-import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
-import {
-  BottomDrawerBackdrop,
-  BottomDrawerGrabHandle,
-  BottomDrawerLeftAction,
-} from '../common/BottomDrawerControls';
 
-import Reanimated from 'react-native-reanimated';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
 interface ProfileDeleteAccountModalProps {
   visible: boolean;
   onClose: () => void;
@@ -57,82 +47,54 @@ export const ProfileDeleteAccountModal: React.FC<ProfileDeleteAccountModalProps>
   insetsBottom,
   t,
 }) => {
+  const { isDark } = useTheme();
   const insets = useSafeAreaInsets();
   const effectiveBottom = Math.max(insets.bottom, insetsBottom || 0);
-  const { isTablet } = useResponsive();
-  const { sheetAnimatedStyle, panGesture } = useBottomSheetDismiss({
-    visible,
-    onDismiss: onClose,
-    dismissible: !isDeletingAccount,
-  });
+
+  const handleDismiss = () => {
+    if (!isDeletingAccount) onClose();
+  };
 
   return (
-    <Modal
-      visible={visible}
-      transparent
-      statusBarTranslucent={true}
-      animationType="slide"
-      onRequestClose={() => {
-        if (!isDeletingAccount) onClose();
-      }}
+    <Host
+      colorScheme={isDark ? 'dark' : 'light'}
+      seedColor={isDark ? colors.accent : colors.primary}
     >
-      <GestureHandlerRootView style={{ flex: 1 }}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+      <BottomSheet
+        isPresented={visible}
+        onDismiss={handleDismiss}
+        showDragIndicator
+        contentPadding={0}
+        containerColor={colors.surfaceCard}
+      >
+        <View
           style={[
-            styles.modalBackdrop,
-            isTablet && styles.modalBackdropTablet,
-            { paddingTop: Math.max(16, insets.top) },
+            styles.modalCard,
+            {
+              backgroundColor: colors.surfaceCard,
+              paddingBottom: Math.max(effectiveBottom, 20) + 12,
+            },
           ]}
         >
-          <BottomDrawerBackdrop
-            onPress={onClose}
-            disabled={isDeletingAccount}
-            accessibilityLabel="Close account deletion modal"
-          />
-          <Reanimated.View
-            style={[
-              styles.modalCard,
-              isTablet && styles.modalCardTablet,
-              {
-                backgroundColor: colors.surfaceCard,
-                borderColor: colors.border,
-                paddingBottom: Math.max(effectiveBottom, 20) + 12,
-              },
-              ,
-              sheetAnimatedStyle,
-            ]}
-          >
-            <BottomDrawerGrabHandle
-              panGesture={panGesture}
-              disabled={isDeletingAccount}
-              onPress={onClose}
-              accessibilityLabel="Swipe down or tap to close account deletion modal"
-            />
-            <View style={styles.modalHeader}>
-              <BottomDrawerLeftAction
-                onMinimize={isDeletingAccount ? undefined : onClose}
-                minimizeLabel="Minimize account deletion modal"
-              />
-              <View style={{ flex: 1, minWidth: 0, marginHorizontal: 8 }}>
-                <Text style={[styles.modalTitle, { color: colors.danger }]}>
-                  {t('deleteAccountConfirmTitle')}
-                </Text>
-                <Text style={[styles.modalSubtitle, { color: colors.textMuted }]}>
-                  {user?.email || user?.username}
-                </Text>
-              </View>
-              <TouchableOpacity
-                onPress={() => !isDeletingAccount && onClose()}
-                style={styles.modalCloseBtn}
-                disabled={isDeletingAccount}
-                accessibilityRole="button"
-                accessibilityLabel="Close account deletion modal"
-              >
-                <Ionicons name="close" size={20} color={colors.text} />
-              </TouchableOpacity>
+          <View style={styles.modalHeader}>
+            <View style={{ flex: 1, minWidth: 0, marginRight: 8 }}>
+              <Text style={[styles.modalTitle, { color: colors.danger }]}>
+                {t('deleteAccountConfirmTitle')}
+              </Text>
+              <Text style={[styles.modalSubtitle, { color: colors.textMuted }]}>
+                {user?.email || user?.username}
+              </Text>
             </View>
+            <Pressable
+              onPress={handleDismiss}
+              style={({ pressed }) => [styles.modalCloseBtn, { opacity: pressed ? 0.65 : 1 }]}
+              disabled={isDeletingAccount}
+              accessibilityRole="button"
+              accessibilityLabel="Close account deletion modal"
+            >
+              <Ionicons name="close" size={20} color={colors.text} />
+            </Pressable>
+          </View>
 
             <Text
               style={{ fontSize: 12, lineHeight: 18, color: colors.textMuted, marginBottom: 14 }}
@@ -178,8 +140,11 @@ export const ProfileDeleteAccountModal: React.FC<ProfileDeleteAccountModalProps>
             )}
 
             <View style={styles.modalActionRow}>
-              <TouchableOpacity
-                style={[styles.cancelBtn, { borderColor: colors.border }]}
+              <Pressable
+                style={({ pressed }) => [
+                  styles.cancelBtn,
+                  { borderColor: colors.border, opacity: pressed ? 0.75 : 1 },
+                ]}
                 onPress={onClose}
                 disabled={isDeletingAccount}
                 accessibilityRole="button"
@@ -188,11 +153,14 @@ export const ProfileDeleteAccountModal: React.FC<ProfileDeleteAccountModalProps>
                 <Text style={[styles.cancelBtnText, { color: colors.textMuted }]}>
                   {isBangla ? 'বাতিল' : 'Cancel'}
                 </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[
+              </Pressable>
+              <Pressable
+                style={({ pressed }) => [
                   styles.saveBtn,
-                  { backgroundColor: colors.danger, opacity: isDeletingAccount ? 0.7 : 1 },
+                  {
+                    backgroundColor: colors.danger,
+                    opacity: isDeletingAccount ? 0.7 : pressed ? 0.85 : 1,
+                  },
                 ]}
                 onPress={onConfirmDelete}
                 disabled={isDeletingAccount}
@@ -213,11 +181,15 @@ export const ProfileDeleteAccountModal: React.FC<ProfileDeleteAccountModalProps>
                       ? 'স্থায়ীভাবে মুছুন'
                       : 'Permanently Delete'}
                 </Text>
-              </TouchableOpacity>
+              </Pressable>
             </View>
 
-            <TouchableOpacity
-              style={{ marginTop: 14, alignItems: 'center' }}
+            <Pressable
+              style={({ pressed }) => ({
+                marginTop: 14,
+                alignItems: 'center',
+                opacity: pressed ? 0.7 : 1,
+              })}
               onPress={() => Linking.openURL(Env.ACCOUNT_DELETION_URL).catch(() => {})}
               disabled={isDeletingAccount}
               accessibilityRole="button"
@@ -226,37 +198,19 @@ export const ProfileDeleteAccountModal: React.FC<ProfileDeleteAccountModalProps>
               <Text style={{ fontSize: 12, color: colors.primary, fontWeight: '700' }}>
                 {t('dataDeletionRequestWeb')} →
               </Text>
-            </TouchableOpacity>
-          </Reanimated.View>
-        </KeyboardAvoidingView>
-      </GestureHandlerRootView>
-    </Modal>
+            </Pressable>
+          </View>
+        </BottomSheet>
+      </Host>
   );
 };
 
 const styles = StyleSheet.create({
-  modalBackdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.65)',
-    justifyContent: 'flex-end',
-  },
-  modalBackdropTablet: {
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
   modalCard: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    borderWidth: 1,
-    padding: 20,
+    width: '100%',
+    paddingHorizontal: 20,
+    paddingTop: 4,
     maxHeight: '85%',
-  },
-  modalCardTablet: {
-    maxWidth: 540,
-    width: '90%',
-    alignSelf: 'center',
-    borderRadius: 24,
-    borderBottomWidth: 1,
   },
   modalHeader: {
     flexDirection: 'row',
