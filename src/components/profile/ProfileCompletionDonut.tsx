@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ViewStyle } from 'react-native';
+import { View, Text, StyleSheet, Pressable, ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { UserProfile } from '../../services/api/userService';
@@ -63,8 +63,8 @@ export const ProfileCompletionDonut: React.FC<ProfileCompletionDonutProps> = ({
       : 'Profile Complete';
 
   return (
-    <TouchableOpacity
-      style={[
+    <Pressable
+      style={({ pressed }) => [
         styles.container,
         isWide ? styles.containerWide : styles.containerCompact,
         {
@@ -74,11 +74,11 @@ export const ProfileCompletionDonut: React.FC<ProfileCompletionDonutProps> = ({
             : isDark
               ? 'rgba(255, 255, 255, 0.1)'
               : 'rgba(226, 232, 240, 0.9)',
+          opacity: pressed ? 0.8 : 1,
         },
         style,
       ]}
       onPress={handlePress}
-      activeOpacity={0.8}
       accessibilityRole="button"
       accessibilityLabel={`Profile completion ${percentage} percent, status ${currentLabel}. Tap to edit.`}
     >
@@ -192,19 +192,20 @@ export const ProfileCompletionDonut: React.FC<ProfileCompletionDonutProps> = ({
             </Text>
           </View>
           {!isComplete && nextAction && (
-            <Text style={[styles.compactNudgeText, { color: '#E34234' }]} numberOfLines={1}>
+            <Text style={[styles.compactNudgeText, { color: colors.accent }]} numberOfLines={1}>
               {actionText}
             </Text>
           )}
         </View>
       )}
-    </TouchableOpacity>
+    </Pressable>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     borderRadius: 14,
+    borderCurve: 'continuous',
     borderWidth: 1,
     overflow: 'hidden',
   },
@@ -241,6 +242,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     letterSpacing: -0.5,
     lineHeight: 18,
+    fontVariant: ['tabular-nums'],
   },
   completeIcon: {
     marginTop: 1,

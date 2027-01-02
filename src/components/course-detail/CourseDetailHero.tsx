@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
+import { View, Text, StyleSheet, Pressable, Platform } from 'react-native';
 import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../../context/ThemeContext';
@@ -91,10 +91,12 @@ export const CourseDetailHero: React.FC<CourseDetailHeroProps> = ({
           </View>
         )}
 
-        <TouchableOpacity
-          style={[styles.previewPlayBtn, { backgroundColor: 'rgba(0,0,0,0.7)' }]}
+        <Pressable
+          style={({ pressed }) => [
+            styles.previewPlayBtn,
+            { backgroundColor: 'rgba(0,0,0,0.7)', opacity: pressed ? 0.8 : 1 },
+          ]}
           onPress={handleHeroPlayPress}
-          activeOpacity={0.8}
           accessibilityRole="button"
           accessibilityLabel={
             isEnrolled || isAdmin
@@ -118,21 +120,21 @@ export const CourseDetailHero: React.FC<CourseDetailHeroProps> = ({
                   ? 'ফ্রি প্রিভিউ দেখুন'
                   : 'Watch Free Preview'}
           </Text>
-        </TouchableOpacity>
+        </Pressable>
       </View>
 
       {/* Course Video Trailer Banner */}
       {trailerVideo && (
-        <TouchableOpacity
-          style={[
+        <Pressable
+          style={({ pressed }) => [
             styles.trailerCard,
             {
               backgroundColor: isDark ? '#1F2937' : '#EFF6FF',
               borderColor: isDark ? '#374151' : '#BFDBFE',
+              opacity: pressed ? 0.88 : 1,
             },
           ]}
           onPress={() => onPlayTrailer && onPlayTrailer(trailerVideo)}
-          activeOpacity={0.88}
           accessibilityRole="button"
           accessibilityLabel={
             isBangla ? 'ফ্রি কোর্স ট্রেইলার ভিডিও দেখুন' : 'Watch Free Course Trailer'
@@ -174,7 +176,7 @@ export const CourseDetailHero: React.FC<CourseDetailHeroProps> = ({
               {isBangla ? 'মেন্টরের পরিচিতি ভিডিও দেখুন →' : 'Watch free mentor overview →'}
             </Text>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       )}
 
       {/* Main Course Info Header */}
@@ -380,12 +382,13 @@ export const CourseDetailHero: React.FC<CourseDetailHeroProps> = ({
             </View>
           </View>
 
-          <TouchableOpacity
-            style={[
+          <Pressable
+            style={({ pressed }) => [
               styles.certPreviewBtn,
               {
                 backgroundColor: isCompleted && !hasReviewed ? '#FEF2F2' : colors.surfaceSubtle,
                 borderColor: isCompleted && !hasReviewed ? '#EF4444' : colors.border,
+                opacity: pressed ? 0.78 : 1,
               },
             ]}
             onPress={() => {
@@ -421,7 +424,7 @@ export const CourseDetailHero: React.FC<CourseDetailHeroProps> = ({
                   ? 'প্রিভিউ'
                   : 'Preview'}
             </Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
       </View>
     </View>

@@ -6,9 +6,9 @@ import {
   TouchableOpacity,
   useWindowDimensions,
   TouchableWithoutFeedback,
-  Keyboard,
   Platform,
 } from 'react-native';
+import { useKeyboardState } from 'react-native-keyboard-controller';
 import Animated, {
   Easing,
   cancelAnimation,
@@ -132,7 +132,7 @@ export const FloatingCrmWidget: React.FC<FloatingCrmWidgetProps> = React.memo(
     const defaultY = initialBounds.maxY;
 
     const [expanded, setExpanded] = useState(false);
-    const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
+    const isKeyboardVisible = useKeyboardState((state) => state.isVisible);
     const activeChannelRef = useRef<CrmChannel>('whatsapp');
     const [isDragging, setIsDragging] = useState(false);
     // Sticks to right edge by default per mobile UX best practices
@@ -520,21 +520,6 @@ export const FloatingCrmWidget: React.FC<FloatingCrmWidgetProps> = React.memo(
     }));
 
     // Hide floating CRM widget while soft keyboard is open so it never overlaps focused inputs
-    useEffect(() => {
-      const showSub = Keyboard.addListener(
-        Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
-        () => setIsKeyboardVisible(true)
-      );
-      const hideSub = Keyboard.addListener(
-        Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
-        () => setIsKeyboardVisible(false)
-      );
-      return () => {
-        showSub.remove();
-        hideSub.remove();
-      };
-    }, []);
-
     if (isDismissed || isKeyboardVisible) {
       return null;
     }

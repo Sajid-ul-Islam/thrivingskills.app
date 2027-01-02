@@ -242,6 +242,31 @@ jest.mock('react-native-gesture-handler', () => {
   };
 });
 
+jest.mock('react-native-keyboard-controller', () => {
+  const { KeyboardAvoidingView, ScrollView } = require('react-native');
+  const defaultState = {
+    isVisible: false,
+    height: 0,
+    duration: 0,
+    timestamp: 0,
+    target: -1,
+    type: 'default',
+    appearance: 'default',
+  };
+  return {
+    __esModule: true,
+    KeyboardProvider: ({ children }: any) => children,
+    KeyboardAvoidingView,
+    KeyboardAwareScrollView: ScrollView,
+    useKeyboardState: (selector?: (state: typeof defaultState) => any) =>
+      selector ? selector(defaultState) : defaultState,
+    KeyboardController: {
+      dismiss: jest.fn(),
+      setFocusTo: jest.fn(),
+    },
+  };
+});
+
 // Default global fetch guard: fail loudly if any test forgets to mock fetch
 globalThis.fetch = jest.fn(() =>
   Promise.reject(new Error('Unmocked network request attempted during Jest unit tests'))

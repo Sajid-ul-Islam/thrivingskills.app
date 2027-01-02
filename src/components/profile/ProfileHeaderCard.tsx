@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
+import { View, Text, StyleSheet, Pressable, Platform } from 'react-native';
 import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { UserProfile } from '../../services/api/userService';
@@ -96,10 +96,9 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
 
       <View style={[styles.contentRow, isUltraNarrow && styles.contentRowStacked]}>
         {/* Left Side: Avatar + Details - Tap opens Full Profile View */}
-        <TouchableOpacity
-          style={styles.userInfoGroup}
+        <Pressable
+          style={({ pressed }) => [styles.userInfoGroup, { opacity: pressed ? 0.82 : 1 }]}
           onPress={handleCardPress}
-          activeOpacity={0.82}
           accessibilityRole="button"
           accessibilityLabel="Open full profile details"
         >
@@ -210,7 +209,7 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
               <Ionicons name="chevron-forward" size={12} color={colors.primary} />
             </View>
           </View>
-        </TouchableOpacity>
+        </Pressable>
 
         {/* Right Side: Profile Completion Donut Widget - Tap opens Full Profile View */}
         <View
@@ -234,11 +233,10 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
 
       {isAuthenticated && (
         <View style={[styles.learnerStatsStrip, { borderTopColor: colors.border }]}>
-          <TouchableOpacity
-            style={styles.learnerStatItem}
+          <Pressable
+            style={({ pressed }) => [styles.learnerStatItem, { opacity: pressed ? 0.75 : 1 }]}
             onPress={onPressLearning}
             disabled={!onPressLearning}
-            activeOpacity={0.75}
             accessibilityRole="button"
             accessibilityLabel={isBangla ? 'ভর্তি কৃত কোর্সসমূহ' : 'Enrolled Courses'}
           >
@@ -246,15 +244,14 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
             <Text style={[styles.learnerStatLabel, { color: colors.textMuted }]} numberOfLines={1}>
               {isBangla ? 'কোর্স' : 'Courses'}
             </Text>
-          </TouchableOpacity>
+          </Pressable>
 
           <View style={[styles.learnerStatDivider, { backgroundColor: colors.border }]} />
 
-          <TouchableOpacity
-            style={styles.learnerStatItem}
+          <Pressable
+            style={({ pressed }) => [styles.learnerStatItem, { opacity: pressed ? 0.75 : 1 }]}
             onPress={onPressLearning}
             disabled={!onPressLearning}
-            activeOpacity={0.75}
             accessibilityRole="button"
             accessibilityLabel={isBangla ? 'অর্জিত সার্টিফিকেট' : 'Certificates Earned'}
           >
@@ -264,12 +261,12 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
             <Text style={[styles.learnerStatLabel, { color: colors.textMuted }]} numberOfLines={1}>
               {isBangla ? 'সার্টিফিকেট' : 'Certificates'}
             </Text>
-          </TouchableOpacity>
+          </Pressable>
 
           <View style={[styles.learnerStatDivider, { backgroundColor: colors.border }]} />
 
           <View style={styles.learnerStatItem}>
-            <Text style={[styles.learnerStatValue, { color: '#E34234' }]}>
+            <Text style={[styles.learnerStatValue, { color: colors.accent }]}>
               {streakDays}
               {isBangla ? ' দিন' : 'd'}
             </Text>
@@ -287,6 +284,7 @@ const styles = StyleSheet.create({
   profileCard: {
     margin: 16,
     borderRadius: 16,
+    borderCurve: 'continuous',
     borderWidth: 1,
     overflow: 'hidden',
   },

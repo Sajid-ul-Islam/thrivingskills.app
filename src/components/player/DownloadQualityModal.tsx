@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, Pressable } from 'react-native';
 import { Host, BottomSheet } from '@expo/ui';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -75,28 +75,29 @@ export const DownloadQualityModal: React.FC<DownloadQualityModalProps> = ({
               </View>
             </View>
 
-            <TouchableOpacity
-              style={styles.closeBtn}
+            <Pressable
+              style={({ pressed }) => [styles.closeBtn, { opacity: pressed ? 0.65 : 1 }]}
               onPress={onClose}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               accessibilityRole="button"
               accessibilityLabel="Close quality picker"
             >
               <Ionicons name="close" size={22} color={colors.textMuted} />
-            </TouchableOpacity>
+            </Pressable>
           </View>
 
           <View style={styles.optionsList}>
             {STREAM_OPTIONS.map((opt) => {
               const isSelected = currentQuality === opt.id;
               return (
-                <TouchableOpacity
+                <Pressable
                   key={opt.id}
-                  style={[
+                  style={({ pressed }) => [
                     styles.optionCard,
                     {
                       backgroundColor: isSelected ? colors.accentLight : colors.surfaceSubtle,
                       borderColor: isSelected ? colors.accent : colors.border,
+                      opacity: pressed ? 0.72 : 1,
                     },
                   ]}
                   onPress={() => {
@@ -104,7 +105,6 @@ export const DownloadQualityModal: React.FC<DownloadQualityModalProps> = ({
                     if (onSelectStreamQuality) onSelectStreamQuality(opt.id);
                     onClose();
                   }}
-                  activeOpacity={0.7}
                   accessibilityRole="button"
                   accessibilityLabel={`Select ${opt.label}`}
                 >
@@ -125,7 +125,7 @@ export const DownloadQualityModal: React.FC<DownloadQualityModalProps> = ({
                   </View>
 
                   {isSelected && <Ionicons name="checkmark" size={20} color={colors.success} />}
-                </TouchableOpacity>
+                </Pressable>
               );
             })}
           </View>

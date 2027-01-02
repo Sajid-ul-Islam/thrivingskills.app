@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { ScrollView, TextInput, Alert, Keyboard, Linking, Platform } from 'react-native';
+import { useKeyboardState } from 'react-native-keyboard-controller';
 import { useLanguage } from '../../../context/LanguageContext';
 import { useAuth } from '../../../context/AuthContext';
 import { useFeedbackActions } from '../../../context/FeedbackContext';
@@ -46,8 +47,8 @@ export function useAuthModalState({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
   const [isResetLoading, setIsResetLoading] = useState(false);
-  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
-  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const isKeyboardVisible = useKeyboardState((state) => state.isVisible);
+  const keyboardHeight = useKeyboardState((state) => state.height);
 
   const [regFullName, setRegFullName] = useState('');
   const [regUsername, setRegUsername] = useState('');
@@ -133,24 +134,7 @@ export function useAuthModalState({
   }, [parseResetPasswordUrl, setAuthModalVisible]);
 
   useEffect(() => {
-    const showSub = Keyboard.addListener(
-      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
-      (e) => {
-        setIsKeyboardVisible(true);
-        setKeyboardHeight(e.endCoordinates.height);
-      }
-    );
-    const hideSub = Keyboard.addListener(
-      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
-      () => {
-        setIsKeyboardVisible(false);
-        setKeyboardHeight(0);
-      }
-    );
-
     return () => {
-      showSub.remove();
-      hideSub.remove();
       if (scrollTimerRef.current) {
         clearTimeout(scrollTimerRef.current);
       }

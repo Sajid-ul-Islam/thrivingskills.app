@@ -3,6 +3,7 @@ import { View, StyleSheet, Text, Platform, Pressable, Animated, Easing } from 'r
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { shape } from './src/theme/shapes';
@@ -571,24 +572,26 @@ function App() {
 
   return (
     <GestureHandlerRootView style={styles.safeArea}>
-      <AppErrorBoundary>
-        <SafeAreaProvider>
-          <ThemeProvider>
-            <LanguageProvider>
-              {envError ? (
-                <SafeAreaView style={[styles.safeArea, styles.envErrorContainer]}>
-                  <Text style={styles.envErrorTitle}>Configuration Error</Text>
-                  <Text style={styles.envErrorMessage}>{envError}</Text>
-                </SafeAreaView>
-              ) : !envReady ? (
-                <BrandSplashScreen isLoading={true} />
-              ) : (
-                composeProviders(APP_PROVIDERS, <MainAppContent />)
-              )}
-            </LanguageProvider>
-          </ThemeProvider>
-        </SafeAreaProvider>
-      </AppErrorBoundary>
+      <KeyboardProvider>
+        <AppErrorBoundary>
+          <SafeAreaProvider>
+            <ThemeProvider>
+              <LanguageProvider>
+                {envError ? (
+                  <SafeAreaView style={[styles.safeArea, styles.envErrorContainer]}>
+                    <Text style={styles.envErrorTitle}>Configuration Error</Text>
+                    <Text style={styles.envErrorMessage}>{envError}</Text>
+                  </SafeAreaView>
+                ) : !envReady ? (
+                  <BrandSplashScreen isLoading={true} />
+                ) : (
+                  composeProviders(APP_PROVIDERS, <MainAppContent />)
+                )}
+              </LanguageProvider>
+            </ThemeProvider>
+          </SafeAreaProvider>
+        </AppErrorBoundary>
+      </KeyboardProvider>
     </GestureHandlerRootView>
   );
 }

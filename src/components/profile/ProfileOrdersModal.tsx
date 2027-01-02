@@ -1,18 +1,11 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Modal } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Pressable } from 'react-native';
+import { Host, BottomSheet } from '@expo/ui';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useResponsive } from '../../theme/responsive';
+import { useTheme } from '../../context/ThemeContext';
 import { Course, UserProgress } from '../../types';
-import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
-import {
-  BottomDrawerBackdrop,
-  BottomDrawerGrabHandle,
-  BottomDrawerLeftAction,
-} from '../common/BottomDrawerControls';
 
-import Reanimated from 'react-native-reanimated';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
 interface ProfileOrdersModalProps {
   visible: boolean;
   onClose: () => void;
@@ -32,75 +25,51 @@ export const ProfileOrdersModal: React.FC<ProfileOrdersModalProps> = ({
   userProgress,
   insetsBottom,
 }) => {
+  const { isDark } = useTheme();
   const insets = useSafeAreaInsets();
   const effectiveBottom = Math.max(insets.bottom, insetsBottom || 0);
-  const { isTablet } = useResponsive();
-  const { sheetAnimatedStyle, panGesture } = useBottomSheetDismiss({
-    visible,
-    onDismiss: onClose,
-  });
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <GestureHandlerRootView style={{ flex: 1 }}>
+    <Host
+      colorScheme={isDark ? 'dark' : 'light'}
+      seedColor={isDark ? colors.accent : colors.primary}
+    >
+      <BottomSheet
+        isPresented={visible}
+        onDismiss={onClose}
+        showDragIndicator
+        contentPadding={0}
+        containerColor={colors.surfaceCard}
+      >
         <View
           style={[
-            styles.modalBackdrop,
-            isTablet && styles.modalBackdropTablet,
+            styles.modalCard,
             {
-              paddingTop: Math.max(16, insets.top),
-              paddingBottom: Math.max(16, effectiveBottom),
+              backgroundColor: colors.surfaceCard,
+              paddingBottom: Math.max(effectiveBottom, 20),
             },
           ]}
         >
-          <BottomDrawerBackdrop
-            onPress={onClose}
-            accessibilityLabel={isBangla ? 'অর্ডার রেকর্ড উইন্ডো বন্ধ করুন' : 'Close orders modal'}
-          />
-          <Reanimated.View
-            style={[
-              styles.modalCard,
-              isTablet && styles.modalCardTablet,
-              {
-                backgroundColor: colors.surfaceCard,
-                borderColor: colors.border,
-                maxHeight: '85%',
-              },
-              ,
-              sheetAnimatedStyle,
-            ]}
-          >
-            <BottomDrawerGrabHandle
-              panGesture={panGesture}
-              onPress={onClose}
-              accessibilityLabel={
-                isBangla ? 'নিচে টানুন বা মিনিমাইজ করুন' : 'Swipe down or tap to close orders'
-              }
-            />
-            <View style={styles.modalHeader}>
-              <BottomDrawerLeftAction
-                onMinimize={onClose}
-                minimizeLabel={isBangla ? 'মিনিমাইজ করুন' : 'Minimize orders modal'}
-              />
-              <View style={{ flex: 1, minWidth: 0, marginHorizontal: 8 }}>
-                <Text style={[styles.modalTitle, { color: colors.text }]}>
-                  {isBangla ? 'অর্ডার ও কোর্স রেকর্ড' : 'Orders & Course Records'}
-                </Text>
-                <Text style={[styles.modalSubtitle, { color: colors.textMuted }]}>
-                  {isBangla
-                    ? 'আপনার অ্যাকাউন্টের সিঙ্ক করা LearnPress ও WooCommerce অর্ডার'
-                    : 'LearnPress & WooCommerce orders synced with your account'}
-                </Text>
-              </View>
-              <TouchableOpacity
-                onPress={onClose}
-                style={styles.modalCloseBtn}
-                accessibilityRole="button"
-                accessibilityLabel={isBangla ? 'অর্ডার রেকর্ড উইন্ডো বন্ধ করুন' : 'Close orders modal'}
-              >
-                <Ionicons name="close" size={20} color={colors.text} />
-              </TouchableOpacity>
+          <View style={styles.modalHeader}>
+            <View style={{ flex: 1, minWidth: 0, marginRight: 8 }}>
+              <Text style={[styles.modalTitle, { color: colors.text }]}>
+                {isBangla ? 'অর্ডার ও কোর্স রেকর্ড' : 'Orders & Course Records'}
+              </Text>
+              <Text style={[styles.modalSubtitle, { color: colors.textMuted }]}>
+                {isBangla
+                  ? 'আপনার অ্যাকাউন্টের সিঙ্ক করা LearnPress ও WooCommerce অর্ডার'
+                  : 'LearnPress & WooCommerce orders synced with your account'}
+              </Text>
             </View>
+            <Pressable
+              onPress={onClose}
+              style={({ pressed }) => [styles.modalCloseBtn, { opacity: pressed ? 0.65 : 1 }]}
+              accessibilityRole="button"
+              accessibilityLabel={isBangla ? 'অর্ডার রেকর্ড উইন্ডো বন্ধ করুন' : 'Close orders modal'}
+            >
+              <Ionicons name="close" size={20} color={colors.text} />
+            </Pressable>
+          </View>
 
             <ScrollView
               showsVerticalScrollIndicator={false}
@@ -177,36 +146,18 @@ export const ProfileOrdersModal: React.FC<ProfileOrdersModalProps> = ({
                 })
               )}
             </ScrollView>
-          </Reanimated.View>
-        </View>
-      </GestureHandlerRootView>
-    </Modal>
+          </View>
+        </BottomSheet>
+      </Host>
   );
 };
 
 const styles = StyleSheet.create({
-  modalBackdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.65)',
-    justifyContent: 'flex-end',
-  },
-  modalBackdropTablet: {
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
   modalCard: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    borderWidth: 1,
-    padding: 20,
+    width: '100%',
+    paddingHorizontal: 20,
+    paddingTop: 4,
     maxHeight: '85%',
-  },
-  modalCardTablet: {
-    maxWidth: 600,
-    width: '90%',
-    alignSelf: 'center',
-    borderRadius: 24,
-    borderBottomWidth: 1,
   },
   modalHeader: {
     flexDirection: 'row',

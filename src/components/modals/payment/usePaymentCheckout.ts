@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Alert, Keyboard, Platform, TextInput } from 'react-native';
+import { Alert, Platform, TextInput } from 'react-native';
+import { useKeyboardState } from 'react-native-keyboard-controller';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLanguage } from '../../../context/LanguageContext';
 import { useAuth } from '../../../context/AuthContext';
@@ -76,7 +77,7 @@ export function usePaymentCheckout({
   const [orderNotes, setOrderNotes] = useState('');
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
-  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
+  const isKeyboardVisible = useKeyboardState((state) => state.isVisible);
   const [isEditingDetails, setIsEditingDetails] = useState(false);
   const [serverProductData, setServerProductData] = useState<ServerProductData | null>(null);
   const [isPlacingOrder, setIsPlacingOrder] = useState(false);
@@ -232,19 +233,9 @@ export function usePaymentCheckout({
   useEffect(() => {
     isMountedRef.current = true;
     isCancelledRef.current = false;
-    const showSub = Keyboard.addListener(
-      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
-      () => setIsKeyboardVisible(true)
-    );
-    const hideSub = Keyboard.addListener(
-      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
-      () => setIsKeyboardVisible(false)
-    );
     return () => {
       isMountedRef.current = false;
       isCancelledRef.current = true;
-      showSub.remove();
-      hideSub.remove();
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current);
         timeoutRef.current = null;
