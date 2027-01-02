@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { triggerHaptic } from '../../utils/haptics';
 import { lessonPlayerStyles as styles } from './lessonPlayerStyles';
@@ -51,8 +51,8 @@ export const LessonAccessBanners: React.FC<LessonAccessBannersProps> = ({
         </View>
         <View style={{ flexDirection: 'row', gap: 6, flexShrink: 0 }}>
           {typeof __DEV__ !== 'undefined' && __DEV__ && (
-            <TouchableOpacity
-              style={{
+            <Pressable
+              style={({ pressed }) => ({
                 flexDirection: 'row',
                 alignItems: 'center',
                 gap: 4,
@@ -60,7 +60,9 @@ export const LessonAccessBanners: React.FC<LessonAccessBannersProps> = ({
                 paddingHorizontal: 8,
                 paddingVertical: 4,
                 borderRadius: 6,
-              }}
+                borderCurve: 'continuous',
+                opacity: pressed ? 0.78 : 1,
+              })}
               onPress={() => {
                 triggerHaptic('success');
                 onUnlockTestCert();
@@ -72,11 +74,11 @@ export const LessonAccessBanners: React.FC<LessonAccessBannersProps> = ({
               <Text style={{ color: '#FFFFFF', fontSize: 10.5, fontWeight: '800' }}>
                 {isBangla ? 'সার্টিফিকেট' : 'Test Cert'}
               </Text>
-            </TouchableOpacity>
+            </Pressable>
           )}
 
-          <TouchableOpacity
-            style={{
+          <Pressable
+            style={({ pressed }) => ({
               flexDirection: 'row',
               alignItems: 'center',
               gap: 4,
@@ -84,7 +86,9 @@ export const LessonAccessBanners: React.FC<LessonAccessBannersProps> = ({
               paddingHorizontal: 8,
               paddingVertical: 4,
               borderRadius: 6,
-            }}
+              borderCurve: 'continuous',
+              opacity: pressed ? 0.78 : 1,
+            })}
             onPress={() => {
               triggerHaptic('light');
               onOpenTestReview();
@@ -96,7 +100,7 @@ export const LessonAccessBanners: React.FC<LessonAccessBannersProps> = ({
             <Text style={{ color: '#FFFFFF', fontSize: 10.5, fontWeight: '700' }}>
               {isBangla ? 'রিভিউ' : 'Test Review'}
             </Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
       </View>
     )}
