@@ -1,30 +1,20 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   TextInput,
-  TouchableOpacity,
-  Animated,
-  KeyboardAvoidingView,
-  Platform,
+  Pressable,
   Keyboard,
 } from 'react-native';
+import { Host, BottomSheet } from '@expo/ui';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../context/ThemeContext';
 import { triggerHaptic } from '../../utils/haptics';
 import { MIN_TOUCH_TARGET } from '../../theme/typography';
 import { shape } from '../../theme/shapes';
-import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
-import { useReducedMotion } from '../../hooks/useReducedMotion';
-import { MOTION_DURATION, MOTION_EASING, MOTION_SPRING } from '../../theme/motion';
-import {
-  BottomDrawerBackdrop,
-  BottomDrawerGrabHandle,
-  BottomDrawerLeftAction,
-} from '../common/BottomDrawerControls';
 
-import Reanimated from 'react-native-reanimated';
 interface QuickNoteBottomSheetProps {
   visible: boolean;
   timestamp: string;
@@ -41,11 +31,8 @@ export const QuickNoteBottomSheet: React.FC<QuickNoteBottomSheetProps> = ({
   onClose,
 }) => {
   const { colors, isDark } = useTheme();
-  const reduceMotion = useReducedMotion();
+  const insets = useSafeAreaInsets();
   const [noteText, setNoteText] = useState<string>('');
-  const [modalRendered, setModalRendered] = useState(visible);
-  const slideAnim = useRef(new Animated.Value(340)).current;
-  const fadeAnim = useRef(new Animated.Value(0)).current;
 
   const handleMinimize = () => {
     Keyboard.dismiss();
@@ -57,68 +44,6 @@ export const QuickNoteBottomSheet: React.FC<QuickNoteBottomSheetProps> = ({
     setNoteText('');
     onClose();
   };
-
-  const { sheetAnimatedStyle, panGesture } = useBottomSheetDismiss({
-    visible,
-    onDismiss: handleMinimize,
-    registerBackHandler: true,
-  });
-
-  useEffect(() => {
-    if (visible) {
-      setModalRendered(true);
-      if (reduceMotion) {
-        slideAnim.setValue(0);
-        Animated.timing(fadeAnim, {
-          toValue: 1,
-          duration: MOTION_DURATION.micro,
-          easing: MOTION_EASING.out,
-          useNativeDriver: true,
-        }).start();
-      } else {
-        Animated.parallel([
-          Animated.spring(slideAnim, {
-            toValue: 0,
-            ...MOTION_SPRING.sheet,
-          }),
-          Animated.timing(fadeAnim, {
-            toValue: 1,
-            duration: MOTION_DURATION.sheetExit,
-            easing: MOTION_EASING.out,
-            useNativeDriver: true,
-          }),
-        ]).start();
-      }
-    } else if (reduceMotion) {
-      Animated.timing(fadeAnim, {
-        toValue: 0,
-        duration: MOTION_DURATION.micro,
-        easing: MOTION_EASING.out,
-        useNativeDriver: true,
-      }).start(() => {
-        setModalRendered(false);
-      });
-    } else {
-      Animated.parallel([
-        Animated.timing(slideAnim, {
-          toValue: 340,
-          duration: MOTION_DURATION.sheetExit,
-          easing: MOTION_EASING.out,
-          useNativeDriver: true,
-        }),
-        Animated.timing(fadeAnim, {
-          toValue: 0,
-          duration: MOTION_DURATION.sheetExit,
-          easing: MOTION_EASING.out,
-          useNativeDriver: true,
-        }),
-      ]).start(() => {
-        setModalRendered(false);
-      });
-    }
-  }, [visible, reduceMotion, slideAnim, fadeAnim]);
-
-  if (!modalRendered) return null;
 
   const handleSave = () => {
     if (!noteText.trim()) return;
@@ -145,32 +70,26 @@ export const QuickNoteBottomSheet: React.FC<QuickNoteBottomSheetProps> = ({
   };
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={0}
-      style={styles.sheetOverlay}
-      pointerEvents="box-none"
+    <Host
+      colorScheme={isDark ? 'dark' : 'light'}
+      seedColor={isDark ? colors.accent : colors.primary}
     >
-      <BottomDrawerBackdrop onPress={handleMinimize} accessibilityLabel="Minimize quick note" />
-
-      <Reanimated.View style={sheetAnimatedStyle}>
-        <Animated.View
+      <BottomSheet
+        isPresented={visible}
+        onDismiss={handleMinimize}
+        showDragIndicator
+        contentPadding={0}
+        containerColor={isDark ? colors.surfaceCard : '#FFFFFF'}
+      >
+        <View
           style={[
             styles.container,
             {
               backgroundColor: isDark ? colors.surfaceCard : '#FFFFFF',
-              borderColor: colors.border,
-              opacity: fadeAnim,
-              transform: [{ translateY: slideAnim }],
+              paddingBottom: Math.max(insets.bottom, 16),
             },
           ]}
         >
-          <BottomDrawerGrabHandle
-            panGesture={panGesture}
-            onPress={handleMinimize}
-            accessibilityLabel="Swipe down or tap to minimize note editor"
-          />
-
           {/* Top Header */}
           <View style={[styles.headerRow, { borderBottomColor: colors.border }]}>
             <View style={styles.headerLeft}>
@@ -181,7 +100,7 @@ export const QuickNoteBottomSheet: React.FC<QuickNoteBottomSheetProps> = ({
                 <View style={styles.titleTagRow}>
                   <Text style={[styles.headerTitle, { color: colors.text }]}>Add Study Note</Text>
                   <View style={styles.timestampBadge}>
-                    <Ionicons name="time" size={12} color="#E34234" />
+                    <Ionicons name="time" size={12} color={colors.accent} />
                     <Text style={styles.timestampText}>{timestamp}</Text>
                   </View>
                 </View>
@@ -195,12 +114,8 @@ export const QuickNoteBottomSheet: React.FC<QuickNoteBottomSheetProps> = ({
             </View>
 
             <View style={styles.headerRight}>
-              <BottomDrawerLeftAction
-                onMinimize={handleMinimize}
-                minimizeLabel="Minimize note editor"
-              />
-              <TouchableOpacity
-                style={styles.closeBtn}
+              <Pressable
+                style={({ pressed }) => [styles.closeBtn, { opacity: pressed ? 0.65 : 1 }]}
                 onPress={() => {
                   triggerHaptic('light');
                   handleDiscardAndClose();
@@ -210,18 +125,22 @@ export const QuickNoteBottomSheet: React.FC<QuickNoteBottomSheetProps> = ({
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               >
                 <Ionicons name="close" size={20} color={colors.textMuted} />
-              </TouchableOpacity>
+              </Pressable>
             </View>
           </View>
 
           {/* Quick Tags Strip */}
           <View style={styles.tagsStrip}>
             {quickTags.map((tag, idx) => (
-              <TouchableOpacity
+              <Pressable
                 key={idx}
-                style={[
+                style={({ pressed }) => [
                   styles.tagChip,
-                  { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
+                  {
+                    backgroundColor: colors.surfaceSubtle,
+                    borderColor: colors.border,
+                    opacity: pressed ? 0.75 : 1,
+                  },
                 ]}
                 onPress={() => addTag(tag.insert)}
                 accessibilityRole="button"
@@ -229,7 +148,7 @@ export const QuickNoteBottomSheet: React.FC<QuickNoteBottomSheetProps> = ({
               >
                 <Ionicons name={tag.icon} size={12} color={colors.primary} />
                 <Text style={[styles.tagText, { color: colors.text }]}>{tag.label}</Text>
-              </TouchableOpacity>
+              </Pressable>
             ))}
           </View>
 
@@ -255,21 +174,24 @@ export const QuickNoteBottomSheet: React.FC<QuickNoteBottomSheetProps> = ({
 
           {/* Actions Row */}
           <View style={styles.actionsRow}>
-            <TouchableOpacity
-              style={[styles.cancelBtn, { borderColor: colors.border }]}
+            <Pressable
+              style={({ pressed }) => [
+                styles.cancelBtn,
+                { borderColor: colors.border, opacity: pressed ? 0.75 : 1 },
+              ]}
               onPress={handleDiscardAndClose}
               accessibilityRole="button"
               accessibilityLabel="Discard note"
             >
               <Text style={[styles.cancelText, { color: colors.textMuted }]}>Cancel</Text>
-            </TouchableOpacity>
+            </Pressable>
 
-            <TouchableOpacity
-              style={[
+            <Pressable
+              style={({ pressed }) => [
                 styles.saveBtn,
                 {
-                  backgroundColor: noteText.trim().length > 0 ? '#102F53' : colors.surfaceSubtle,
-                  opacity: noteText.trim().length > 0 ? 1 : 0.6,
+                  backgroundColor: noteText.trim().length > 0 ? colors.primary : colors.surfaceSubtle,
+                  opacity: noteText.trim().length > 0 ? (pressed ? 0.85 : 1) : 0.6,
                 },
               ]}
               onPress={handleSave}
@@ -290,39 +212,19 @@ export const QuickNoteBottomSheet: React.FC<QuickNoteBottomSheetProps> = ({
               >
                 Save Note
               </Text>
-            </TouchableOpacity>
+            </Pressable>
           </View>
-        </Animated.View>
-      </Reanimated.View>
-    </KeyboardAvoidingView>
+        </View>
+      </BottomSheet>
+    </Host>
   );
 };
 
 const styles = StyleSheet.create({
-  sheetOverlay: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    backgroundColor: 'rgba(15, 23, 42, 0.45)',
-    justifyContent: 'flex-end',
-    zIndex: 90,
-  },
   container: {
-    borderTopLeftRadius: shape.large,
-    borderTopRightRadius: shape.large,
-    borderTopWidth: 1.5,
-    borderLeftWidth: 1,
-    borderRightWidth: 1,
+    width: '100%',
     paddingHorizontal: 16,
-    paddingBottom: 16,
     paddingTop: 4,
-    elevation: 12,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -3 },
-    shadowOpacity: 0.18,
-    shadowRadius: 8,
   },
   headerRow: {
     flexDirection: 'row',

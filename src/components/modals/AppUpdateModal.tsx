@@ -3,10 +3,10 @@ import {
   View,
   Text,
   StyleSheet,
-  Modal,
-  TouchableOpacity,
+  Pressable,
   ActivityIndicator,
 } from 'react-native';
+import { Host, BottomSheet } from '@expo/ui';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../context/ThemeContext';
@@ -17,17 +17,8 @@ import { typography, MIN_TOUCH_TARGET } from '../../theme/typography';
 import { shape } from '../../theme/shapes';
 import { APP_VERSION } from '../../config/appVersion';
 import { Env } from '../../config/env';
-import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
-import {
-  BottomDrawerBackdrop,
-  BottomDrawerGrabHandle,
-  BottomDrawerLeftAction,
-} from '../common/BottomDrawerControls';
-
 import { SpringPressable } from '../common/SpringPressable';
 
-import Reanimated from 'react-native-reanimated';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
 interface AppUpdateModalProps {
   visible: boolean;
   onClose: () => void;
@@ -44,10 +35,6 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({ visible, onClose
   const [latestVersion, setLatestVersion] = useState<string | null>(null);
   const [changelog, setChangelog] = useState<string | null>(null);
   const [checked, setChecked] = useState(false);
-  const { sheetAnimatedStyle, panGesture } = useBottomSheetDismiss({
-    visible,
-    onDismiss: onClose,
-  });
 
   const handleCheck = async () => {
     triggerHaptic('light');
@@ -101,62 +88,58 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({ visible, onClose
   const updateInfo = AppUpdateService.getUpdateInfo();
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <GestureHandlerRootView style={{ flex: 1 }}>
-        <View style={[styles.overlay, { paddingBottom: Math.max(insets.bottom, 24) }]}>
-          <BottomDrawerBackdrop onPress={onClose} accessibilityLabel="Close updates dialog" />
-          <Reanimated.View
-            style={[
-              styles.sheet,
-              {
-                backgroundColor: colors.surfaceCard,
-                borderColor: colors.border,
-              },
-              ,
-              sheetAnimatedStyle,
-            ]}
-            accessibilityViewIsModal={true}
-          >
-            {/* Handle bar */}
-            <BottomDrawerGrabHandle
-              panGesture={panGesture}
-              onPress={onClose}
-              accessibilityLabel="Swipe down or tap to close updates dialog"
-            />
-
-            {/* Header */}
-            <View style={styles.header}>
-              <BottomDrawerLeftAction
-                onMinimize={onClose}
-                minimizeLabel="Minimize updates dialog"
-              />
-              <View style={[styles.iconCircle, { backgroundColor: 'rgba(16,47,83,0.08)' }]}>
-                <Ionicons name="cloud-download-outline" size={22} color={colors.primary} />
-              </View>
-              <View style={styles.headerText}>
-                <Text style={[styles.title, { color: colors.text }]}>App Updates</Text>
-                <Text style={[styles.subtitle, { color: colors.textMuted }]}>
-                  Version {updateInfo.currentVersion}
-                  {__DEV__ || Env.isDeveloperModeUnlocked
-                    ? ` • Channel: ${updateInfo.channel}`
-                    : ''}
-                </Text>
-              </View>
-              <TouchableOpacity
-                style={[
-                  styles.closeBtn,
-                  { backgroundColor: isDark ? colors.surfaceSubtle : '#F1F5F9' },
-                ]}
-                onPress={() => {
-                  triggerHaptic('light');
-                  onClose();
-                }}
-                accessibilityRole="button"
-                accessibilityLabel="Close"
-              >
-                <Ionicons name="close" size={18} color={colors.text} />
-              </TouchableOpacity>
+    <Host
+      colorScheme={isDark ? 'dark' : 'light'}
+      seedColor={isDark ? colors.accent : colors.primary}
+    >
+      <BottomSheet
+        isPresented={visible}
+        onDismiss={onClose}
+        showDragIndicator
+        contentPadding={0}
+        containerColor={colors.surfaceCard}
+      >
+        <View
+          style={[
+            styles.sheet,
+            {
+              backgroundColor: colors.surfaceCard,
+              paddingBottom: Math.max(insets.bottom, 24),
+            },
+          ]}
+        >
+          {/* Header */}
+          <View style={styles.header}>
+            <View style={[styles.iconCircle, { backgroundColor: colors.primaryLight }]}>
+              <Ionicons name="cloud-download-outline" size={22} color={colors.primary} />
             </View>
+            <View style={styles.headerText}>
+              <Text style={[styles.title, { color: colors.text }]}>App Updates</Text>
+              <Text style={[styles.subtitle, { color: colors.textMuted }]}>
+                Version {updateInfo.currentVersion}
+                {__DEV__ || Env.isDeveloperModeUnlocked
+                  ? ` • Channel: ${updateInfo.channel}`
+                  : ''}
+              </Text>
+            </View>
+            <Pressable
+              style={({ pressed }) => [
+                styles.closeBtn,
+                {
+                  backgroundColor: isDark ? colors.surfaceSubtle : '#F1F5F9',
+                  opacity: pressed ? 0.7 : 1,
+                },
+              ]}
+              onPress={() => {
+                triggerHaptic('light');
+                onClose();
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="Close"
+            >
+              <Ionicons name="close" size={18} color={colors.text} />
+            </Pressable>
+          </View>
 
             {/* Channel Info Capsule (Developer / QA only) */}
             {(__DEV__ || Env.isDeveloperModeUnlocked) && (
@@ -263,8 +246,11 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({ visible, onClose
 
             {/* Action button */}
             {updateReady ? (
-              <TouchableOpacity
-                style={[styles.btn, { backgroundColor: colors.success }]}
+              <Pressable
+                style={({ pressed }) => [
+                  styles.btn,
+                  { backgroundColor: colors.success, opacity: pressed ? 0.85 : 1 },
+                ]}
                 onPress={handleRestart}
                 accessibilityRole="button"
                 accessibilityLabel="Apply update and restart"
@@ -273,7 +259,7 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({ visible, onClose
                 <Text style={[styles.btnText, { color: colors.onSuccess }]}>
                   Apply Update & Restart
                 </Text>
-              </TouchableOpacity>
+              </Pressable>
             ) : apkUpdateReady ? (
               <SpringPressable
                 style={[styles.btn, { backgroundColor: colors.primary }]}
@@ -316,32 +302,18 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({ visible, onClose
             <Text style={[styles.hint, { color: colors.textMuted }]}>
               Updates also apply automatically each time you open the app.
             </Text>
-          </Reanimated.View>
-        </View>
-      </GestureHandlerRootView>
-    </Modal>
+          </View>
+        </BottomSheet>
+      </Host>
   );
 };
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'flex-end',
-  },
   sheet: {
-    borderTopLeftRadius: shape.large,
-    borderTopRightRadius: shape.large,
-    borderWidth: 1,
-    padding: 20,
+    width: '100%',
+    paddingHorizontal: 20,
+    paddingTop: 4,
     gap: 16,
-  },
-  handle: {
-    width: 36,
-    height: 4,
-    borderRadius: 2,
-    alignSelf: 'center',
-    marginBottom: 4,
   },
   header: {
     flexDirection: 'row',
