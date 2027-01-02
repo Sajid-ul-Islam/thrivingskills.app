@@ -1,22 +1,31 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useCallback, useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
   StyleSheet,
-  Animated,
-  Easing,
   TouchableOpacity,
   ActivityIndicator,
   Platform,
   ImageSourcePropType,
   useWindowDimensions,
 } from 'react-native';
+import Animated, {
+  Easing,
+  interpolate,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import { StatusBar } from 'expo-status-bar';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLanguage } from '../../context/LanguageContext';
 import { APP_VERSION } from '../../config/appVersion';
 import { Env } from '../../config/env';
+import { REANIMATED_SPRING } from '../../theme/motion';
 import { triggerHaptic } from '../../utils/haptics';
 import { DeveloperOptionsModal } from '../modals/DeveloperOptionsModal';
 import {
@@ -37,6 +46,8 @@ export interface BrandSplashScreenProps {
 // Metro automatically resolves @1x / @2x / @3x variants (splash-poster.jpg, @2x.jpg, @3x.jpg)
 // per device pixel ratio across Android, iOS, and Web.
 const SPLASH_POSTER_IMAGE = require('../../../assets/splash-poster.jpg');
+const SPLASH_ENTRANCE_EASING = Easing.bezier(0.16, 1, 0.3, 1);
+const SPLASH_EXIT_EASING = Easing.bezier(0.25, 0.1, 0.25, 1);
 
 export const BrandSplashScreen: React.FC<BrandSplashScreenProps> = ({
   onGetStarted,
@@ -53,13 +64,13 @@ export const BrandSplashScreen: React.FC<BrandSplashScreenProps> = ({
   const [isExiting, setIsExiting] = useState(false);
 
   // Exit transition animators (smooth cinematic dissolve)
-  const exitFadeAnim = useRef(new Animated.Value(1)).current;
-  const exitScaleAnim = useRef(new Animated.Value(1)).current;
+  const exitFade = useSharedValue(1);
+  const exitScale = useSharedValue(1);
 
   // Choreographed entrance animators
-  const heroFadeAnim = useRef(new Animated.Value(0)).current;
-  const heroScaleAnim = useRef(new Animated.Value(0.96)).current;
-  const bottomDockAnim = useRef(new Animated.Value(0)).current;
+  const heroFade = useSharedValue(0);
+  const heroScale = useSharedValue(0.96);
+  const bottomDock = useSharedValue(0);
 
   const [devModalVisible, setDevModalVisible] = useState(false);
   const [cachedSplash, setCachedSplash] = useState<CachedSplashCampaign | null>(() =>
@@ -101,33 +112,24 @@ export const BrandSplashScreen: React.FC<BrandSplashScreenProps> = ({
           : 'Get Started';
 
   useEffect(() => {
-    // Choreographed Entrance Animation
-    Animated.parallel([
-      // Poster hero: gentle scale and fade in
-      Animated.timing(heroFadeAnim, {
-        toValue: 1,
+    heroFade.set(
+      withTiming(1, {
         duration: 700,
-        easing: Easing.bezier(0.16, 1, 0.3, 1),
-        useNativeDriver: true,
-      }),
-      Animated.timing(heroScaleAnim, {
-        toValue: 1,
+        easing: SPLASH_ENTRANCE_EASING,
+      })
+    );
+    heroScale.set(
+      withTiming(1, {
         duration: 850,
-        easing: Easing.bezier(0.16, 1, 0.3, 1),
-        useNativeDriver: true,
-      }),
-      // Bottom action dock: springs up smoothly
-      Animated.sequence([
-        Animated.delay(200),
-        Animated.spring(bottomDockAnim, {
-          toValue: 1,
-          friction: 8,
-          tension: 65,
-          useNativeDriver: true,
-        }),
-      ]),
-    ]).start();
-  }, [heroFadeAnim, heroScaleAnim, bottomDockAnim]);
+        easing: SPLASH_ENTRANCE_EASING,
+      })
+    );
+    bottomDock.set(withDelay(200, withSpring(1, REANIMATED_SPRING.snappy)));
+  }, [heroFade, heroScale, bottomDock]);
+
+  const finishExit = useCallback(() => {
+    onExitComplete?.();
+  }, [onExitComplete]);
 
   const triggerSmoothExit = (callback?: () => void) => {
     if (isExitingRef.current || isLoading) return;
@@ -136,23 +138,41 @@ export const BrandSplashScreen: React.FC<BrandSplashScreenProps> = ({
 
     callback?.();
 
-    Animated.parallel([
-      Animated.timing(exitFadeAnim, {
-        toValue: 0,
+    exitScale.set(
+      withTiming(1.025, {
         duration: 380,
-        easing: Easing.bezier(0.25, 0.1, 0.25, 1),
-        useNativeDriver: true,
-      }),
-      Animated.timing(exitScaleAnim, {
-        toValue: 1.025,
-        duration: 380,
-        easing: Easing.bezier(0.25, 0.1, 0.25, 1),
-        useNativeDriver: true,
-      }),
-    ]).start(() => {
-      onExitComplete?.();
-    });
+        easing: SPLASH_EXIT_EASING,
+      })
+    );
+    exitFade.set(
+      withTiming(
+        0,
+        {
+          duration: 380,
+          easing: SPLASH_EXIT_EASING,
+        },
+        () => {
+          'worklet';
+          scheduleOnRN(finishExit);
+        }
+      )
+    );
   };
+
+  const outerAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: exitFade.get(),
+    transform: [{ scale: exitScale.get() }],
+  }));
+
+  const heroAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: heroFade.get(),
+    transform: [{ scale: heroScale.get() }],
+  }));
+
+  const dockAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: bottomDock.get(),
+    transform: [{ translateY: interpolate(bottomDock.get(), [0, 1], [24, 0]) }],
+  }));
 
   const handleGetStarted = () => {
     triggerHaptic('medium');
@@ -211,11 +231,8 @@ export const BrandSplashScreen: React.FC<BrandSplashScreenProps> = ({
       pointerEvents={isExiting ? 'none' : 'auto'}
       style={[
         styles.outerContainer,
-        {
-          backgroundColor: activeBgColor,
-          opacity: exitFadeAnim,
-          transform: [{ scale: exitScaleAnim }],
-        },
+        { backgroundColor: activeBgColor },
+        outerAnimatedStyle,
       ]}
     >
       <StatusBar style="light" />
@@ -253,13 +270,7 @@ export const BrandSplashScreen: React.FC<BrandSplashScreenProps> = ({
                 setImageLoadFailed(true);
               }
             }}
-            style={[
-              styles.posterImage,
-              {
-                opacity: heroFadeAnim,
-                transform: [{ scale: heroScaleAnim }],
-              },
-            ]}
+            style={[styles.posterImage, heroAnimatedStyle]}
             resizeMode="contain"
           />
         </View>
@@ -278,22 +289,7 @@ export const BrandSplashScreen: React.FC<BrandSplashScreenProps> = ({
           {!isLandscape && <View style={styles.topSpacer} />}
 
           {/* Interactive Floating Action Dock */}
-          <Animated.View
-            style={[
-              styles.bottomDock,
-              {
-                opacity: bottomDockAnim,
-                transform: [
-                  {
-                    translateY: bottomDockAnim.interpolate({
-                      inputRange: [0, 1],
-                      outputRange: [24, 0],
-                    }),
-                  },
-                ],
-              },
-            ]}
-          >
+          <Animated.View style={[styles.bottomDock, dockAnimatedStyle]}>
             {/* Primary CTA: Get Started - 1:1 Match with Create Account Button */}
             <TouchableOpacity
               onPress={handleGetStarted}

@@ -1,21 +1,31 @@
 import React, { useRef, useMemo, useState, useEffect } from 'react';
 import {
   Pressable,
-  Animated,
   StyleProp,
   StyleSheet,
   ViewStyle,
   PressableProps,
   GestureResponderEvent,
 } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 import { triggerHaptic, HapticKind } from '../../utils/haptics';
 import { useTheme } from '../../context/ThemeContext';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
-import { MOTION_DURATION, MOTION_EASING, PRESS_RETENTION_OFFSET } from '../../theme/motion';
+import {
+  MOTION_DURATION,
+  PRESS_RETENTION_OFFSET,
+  REANIMATED_EASING,
+} from '../../theme/motion';
 
 export interface SpringPressableProps extends Omit<PressableProps, 'style' | 'children'> {
   children:
-    React.ReactNode | ((state: { isFlashing: boolean; isPressed: boolean }) => React.ReactNode);
+    | React.ReactNode
+    | ((state: { isFlashing: boolean; isPressed: boolean }) => React.ReactNode);
   style?: StyleProp<ViewStyle>;
   activeScale?: number;
   activeOpacity?: number;
@@ -59,7 +69,7 @@ const OUTER_LAYOUT_KEYS = new Set<keyof ViewStyle>([
 ]);
 
 /**
- * High-performance tactile pressable with native-driven spring scale and optional opacity.
+ * High-performance tactile pressable with UI-thread Reanimated spring scale and optional opacity.
  * Splits outer flex/positioning layout onto Pressable and visual/inner styles onto Animated.View
  * so flex: 1, absolute positioning, and card padding never collapse or clip children.
  */
@@ -81,11 +91,20 @@ export const SpringPressable: React.FC<SpringPressableProps> = ({
 }) => {
   const { colors, isDark } = useTheme();
   const reduceMotion = useReducedMotion();
-  const scaleAnim = useRef(new Animated.Value(1)).current;
-  const opacityAnim = useRef(new Animated.Value(1)).current;
+  const scale = useSharedValue(1);
+  const opacity = useSharedValue(1);
   const [isFlashing, setIsFlashing] = useState(false);
   const [isPressed, setIsPressed] = useState(false);
   const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const springConfig = useMemo(
+    () => ({
+      damping: Math.max(10, friction * 2.5),
+      stiffness: Math.max(120, tension * 2),
+      mass: 0.75,
+    }),
+    [friction, tension]
+  );
 
   useEffect(() => {
     return () => {
@@ -172,21 +191,16 @@ export const SpringPressable: React.FC<SpringPressableProps> = ({
         triggerHaptic(haptic);
       }
       if (!reduceMotion) {
-        Animated.spring(scaleAnim, {
-          toValue: activeScale,
-          friction,
-          tension,
-          useNativeDriver: true,
-        }).start();
+        scale.set(withSpring(activeScale, springConfig));
       }
 
       if (activeOpacity !== undefined) {
-        Animated.timing(opacityAnim, {
-          toValue: activeOpacity,
-          duration: MOTION_DURATION.pressIn,
-          easing: MOTION_EASING.out,
-          useNativeDriver: true,
-        }).start();
+        opacity.set(
+          withTiming(activeOpacity, {
+            duration: MOTION_DURATION.pressIn,
+            easing: REANIMATED_EASING.out,
+          })
+        );
       }
     }
     onPressIn?.(event);
@@ -199,21 +213,16 @@ export const SpringPressable: React.FC<SpringPressableProps> = ({
         scheduleFlashReset();
       }
       if (!reduceMotion) {
-        Animated.spring(scaleAnim, {
-          toValue: 1,
-          friction,
-          tension,
-          useNativeDriver: true,
-        }).start();
+        scale.set(withSpring(1, springConfig));
       }
 
       if (activeOpacity !== undefined) {
-        Animated.timing(opacityAnim, {
-          toValue: 1,
-          duration: MOTION_DURATION.pressOut,
-          easing: MOTION_EASING.out,
-          useNativeDriver: true,
-        }).start();
+        opacity.set(
+          withTiming(1, {
+            duration: MOTION_DURATION.pressOut,
+            easing: REANIMATED_EASING.out,
+          })
+        );
       }
     }
     onPressOut?.(event);
@@ -265,6 +274,11 @@ export const SpringPressable: React.FC<SpringPressableProps> = ({
         : undefined
     : undefined;
 
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.get() }],
+    opacity: opacity.get(),
+  }));
+
   return (
     <Pressable
       pressRetentionOffset={PRESS_RETENTION_OFFSET}
@@ -275,16 +289,7 @@ export const SpringPressable: React.FC<SpringPressableProps> = ({
       onPressOut={handlePressOut}
       onPress={handlePress}
     >
-      <Animated.View
-        style={[
-          innerStyle,
-          flashStyle,
-          {
-            transform: [{ scale: scaleAnim }],
-            opacity: opacityAnim,
-          },
-        ]}
-      >
+      <Animated.View style={[innerStyle, flashStyle, animatedStyle]}>
         {renderedChildren}
       </Animated.View>
     </Pressable>

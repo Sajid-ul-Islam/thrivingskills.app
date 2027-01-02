@@ -115,10 +115,14 @@ jest.mock('@expo/ui', () => {
 
 jest.mock('react-native-reanimated', () => {
   const React = require('react');
-  const { View, Text, Image, ScrollView } = require('react-native');
+  const { View, Text, Image, ScrollView, StyleSheet } = require('react-native');
 
   const AnimatedView = React.forwardRef((props: any, ref: any) =>
-    React.createElement(View, { ...props, ref })
+    React.createElement(View, {
+      ...props,
+      style: Array.isArray(props.style) ? StyleSheet.flatten(props.style) : props.style,
+      ref,
+    })
   );
   AnimatedView.displayName = 'ReanimatedViewMock';
 

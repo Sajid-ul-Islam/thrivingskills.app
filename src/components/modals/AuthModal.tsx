@@ -10,7 +10,6 @@ import {
   ScrollView,
   Keyboard,
   LayoutAnimation,
-  Animated,
 } from 'react-native';
 import { Image } from 'expo-image';
 import { WebView } from 'react-native-webview';
@@ -31,10 +30,15 @@ import { AuthLoginForm } from './auth/AuthLoginForm';
 import { LegalPolicyModal, LegalTabKey } from './LegalPolicyModal';
 import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
-import { MOTION_DURATION, MOTION_EASING, MOTION_SPRING } from '../../theme/motion';
+import { MOTION_DURATION, REANIMATED_EASING } from '../../theme/motion';
 import { BottomDrawerGrabHandle, BottomDrawerLeftAction } from '../common/BottomDrawerControls';
 
-import Reanimated from 'react-native-reanimated';
+import Reanimated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 export type { AuthMode };
 
 /**
@@ -98,9 +102,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [regStep, setRegStep] = useState<1 | 2>(initialMode === 'set_password' ? 2 : 1);
   const [legalModalVisible, setLegalModalVisible] = useState(false);
   const [legalInitialTab, setLegalInitialTab] = useState<LegalTabKey>('terms');
-  const backdropOpacity = useRef(new Animated.Value(0)).current;
-  const sheetTranslateY = useRef(new Animated.Value(28)).current;
+  const backdropOpacity = useSharedValue(0);
   const isClosingRef = useRef<boolean>(false);
+
+  const finishClose = useCallback(() => {
+    isClosingRef.current = false;
+    onClose();
+  }, [onClose]);
 
   const handleAnimatedClose = useCallback(() => {
     if (isClosingRef.current) return;
@@ -113,66 +121,26 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       return;
     }
 
-    if (reduceMotion) {
-      Animated.timing(backdropOpacity, {
-        toValue: 0,
-        duration: MOTION_DURATION.micro,
-        easing: MOTION_EASING.out,
-        useNativeDriver: true,
-      }).start(() => {
-        isClosingRef.current = false;
-        onClose();
-      });
-      return;
-    }
-
-    Animated.parallel([
-      Animated.timing(backdropOpacity, {
-        toValue: 0,
-        duration: MOTION_DURATION.sheetExit,
-        easing: MOTION_EASING.out,
-        useNativeDriver: true,
-      }),
-      Animated.timing(sheetTranslateY, {
-        toValue: 32,
-        duration: MOTION_DURATION.sheetExit,
-        easing: MOTION_EASING.out,
-        useNativeDriver: true,
-      }),
-    ]).start(() => {
-      isClosingRef.current = false;
-      onClose();
-    });
-  }, [backdropOpacity, sheetTranslateY, reduceMotion, onClose]);
+    const duration = reduceMotion ? MOTION_DURATION.micro : MOTION_DURATION.sheetExit;
+    backdropOpacity.set(
+      withTiming(0, { duration, easing: REANIMATED_EASING.out }, () => {
+        'worklet';
+        scheduleOnRN(finishClose);
+      })
+    );
+  }, [backdropOpacity, reduceMotion, onClose, finishClose]);
 
   useEffect(() => {
     if (!visible) return;
     isClosingRef.current = false;
-    backdropOpacity.setValue(0);
-    if (reduceMotion) {
-      sheetTranslateY.setValue(0);
-      Animated.timing(backdropOpacity, {
-        toValue: 1,
-        duration: MOTION_DURATION.micro,
-        easing: MOTION_EASING.out,
-        useNativeDriver: true,
-      }).start();
-      return;
-    }
-    sheetTranslateY.setValue(28);
-    Animated.parallel([
-      Animated.timing(backdropOpacity, {
-        toValue: 1,
-        duration: MOTION_DURATION.sheetExit,
-        easing: MOTION_EASING.out,
-        useNativeDriver: true,
-      }),
-      Animated.spring(sheetTranslateY, {
-        toValue: 0,
-        ...MOTION_SPRING.sheet,
-      }),
-    ]).start();
-  }, [visible, reduceMotion, backdropOpacity, sheetTranslateY]);
+    backdropOpacity.set(0);
+    const duration = reduceMotion ? MOTION_DURATION.micro : MOTION_DURATION.sheetExit;
+    backdropOpacity.set(withTiming(1, { duration, easing: REANIMATED_EASING.out }));
+  }, [visible, reduceMotion, backdropOpacity]);
+
+  const backdropAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: backdropOpacity.get(),
+  }));
 
   const state = useAuthModalState({
     visible,
@@ -223,9 +191,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   }
 
   return (
-    <Animated.View
+    <Reanimated.View
       testID="auth-modal-overlay"
-      style={[styles.overlayRoot, { opacity: backdropOpacity }]}
+      style={[styles.overlayRoot, backdropAnimatedStyle]}
       pointerEvents="box-none"
       accessibilityViewIsModal={true}
     >
@@ -371,7 +339,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 borderColor: colors.border,
                 paddingBottom: state.isKeyboardVisible ? 12 : Math.max(insets.bottom, 20) + 12,
                 maxHeight: state.isKeyboardVisible ? '98%' : '92%',
-                transform: [{ translateY: sheetTranslateY }],
               },
               sheetAnimatedStyle,
             ]}
@@ -1167,6 +1134,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           onClose={() => setLegalModalVisible(false)}
         />
       )}
-    </Animated.View>
+    </Reanimated.View>
   );
 };

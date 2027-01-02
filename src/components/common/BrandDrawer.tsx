@@ -7,10 +7,16 @@ import {
   TouchableOpacity,
   ScrollView,
   Modal,
-  Animated,
   useWindowDimensions,
   Linking,
 } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -129,13 +135,19 @@ const BrandDrawerContent: React.FC<
   const [servicesInitialId, setServicesInitialId] = useState<string | undefined>(undefined);
   const [instructorsModalVisible, setInstructorsModalVisible] = useState(false);
 
-  const slideAnim = useRef(new Animated.Value(-drawerWidth)).current;
-  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const slideX = useSharedValue(-drawerWidth);
+  const fade = useSharedValue(0);
   const navTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const visibleRef = useRef<boolean>(visible);
   visibleRef.current = visible;
   const onDismissCompleteRef = useRef(onDismissComplete);
   onDismissCompleteRef.current = onDismissComplete;
+
+  const finishDismiss = React.useCallback(() => {
+    if (!visibleRef.current) {
+      onDismissCompleteRef.current();
+    }
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -147,38 +159,26 @@ const BrandDrawerContent: React.FC<
 
   useEffect(() => {
     if (visible) {
-      Animated.parallel([
-        Animated.spring(slideAnim, {
-          toValue: 0,
-          useNativeDriver: true,
-          bounciness: 3,
-          speed: 16,
-        }),
-        Animated.timing(fadeAnim, {
-          toValue: 1,
-          duration: 220,
-          useNativeDriver: true,
-        }),
-      ]).start();
+      slideX.set(withSpring(0, { damping: 22, stiffness: 260, mass: 0.9 }));
+      fade.set(withTiming(1, { duration: 220 }));
     } else {
-      Animated.parallel([
-        Animated.timing(slideAnim, {
-          toValue: -drawerWidth,
-          duration: 200,
-          useNativeDriver: true,
-        }),
-        Animated.timing(fadeAnim, {
-          toValue: 0,
-          duration: 200,
-          useNativeDriver: true,
-        }),
-      ]).start(() => {
-        if (!visibleRef.current) {
-          onDismissCompleteRef.current();
-        }
-      });
+      slideX.set(withTiming(-drawerWidth, { duration: 200 }));
+      fade.set(
+        withTiming(0, { duration: 200 }, () => {
+          'worklet';
+          scheduleOnRN(finishDismiss);
+        })
+      );
     }
-  }, [visible, drawerWidth, slideAnim, fadeAnim]);
+  }, [visible, drawerWidth, slideX, fade, finishDismiss]);
+
+  const backdropAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: fade.get(),
+  }));
+
+  const drawerAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: slideX.get() }],
+  }));
 
   const handleNav = (action: () => void) => {
     onClose();
@@ -229,7 +229,7 @@ const BrandDrawerContent: React.FC<
     >
       <View style={styles.modalOverlay}>
         {/* Backdrop */}
-        <Animated.View style={[styles.backdrop, { opacity: fadeAnim }]}>
+        <Animated.View style={[styles.backdrop, backdropAnimatedStyle]}>
           <TouchableOpacity
             style={StyleSheet.absoluteFill}
             activeOpacity={1}
@@ -247,8 +247,8 @@ const BrandDrawerContent: React.FC<
               backgroundColor: colors.surface,
               paddingTop: Math.max(insets.top, 24) + 12,
               paddingBottom: Math.max(insets.bottom, 16) + 8,
-              transform: [{ translateX: slideAnim }],
             },
+            drawerAnimatedStyle,
           ]}
         >
           {/* Header Row with Brand & Close */}
