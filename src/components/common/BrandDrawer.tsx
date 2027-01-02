@@ -10,7 +10,6 @@ import {
   Animated,
   useWindowDimensions,
   Linking,
-  Alert,
 } from 'react-native';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -20,6 +19,7 @@ import { useSaaS } from '../../context/SaaSContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { useLearning } from '../../context/LearningContext';
+import { useFeedbackActions } from '../../context/FeedbackContext';
 import { AboutTSLModal, AboutTabKey } from '../modals/AboutTSLModal';
 import { LegalPolicyModal, LegalTabKey } from '../modals/LegalPolicyModal';
 import { HelpFaqModal } from '../modals/HelpFaqModal';
@@ -115,6 +115,7 @@ const BrandDrawerContent: React.FC<
   const { language, setLanguage, isBangla } = useLanguage();
   const { user, isAuthenticated, logout, setAuthModalVisible } = useAuth();
   const { siteBranding } = useLearning();
+  const { showPopup } = useFeedbackActions();
   const insets = useSafeAreaInsets();
   const [aboutModalVisible, setAboutModalVisible] = useState(false);
   const [aboutInitialTab, setAboutInitialTab] = useState<AboutTabKey>('overview');
@@ -205,12 +206,14 @@ const BrandDrawerContent: React.FC<
           // last-resort message for unexpected programming failures rather than a silent
           // rejected promise after the drawer has closed.
           console.warn('[BrandDrawer] Logout error:', error);
-          Alert.alert(
-            isBangla ? 'সাইন আউট সম্পন্ন হয়নি' : 'Sign out needs attention',
-            isBangla
+          showPopup({
+            type: 'warning',
+            title: isBangla ? 'সাইন আউট সম্পন্ন হয়নি' : 'Sign out needs attention',
+            message: isBangla
               ? 'অ্যাপটি সাইন আউট সম্পন্ন করতে পারেনি। অনুগ্রহ করে আবার চেষ্টা করুন।'
-              : 'The app could not complete sign out. Please try again.'
-          );
+              : 'The app could not complete sign out. Please try again.',
+            primaryLabel: isBangla ? 'ঠিক আছে' : 'OK',
+          });
         }
       })();
     });

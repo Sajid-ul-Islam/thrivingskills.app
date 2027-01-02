@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Alert, Platform, TextInput } from 'react-native';
+import { Platform, TextInput } from 'react-native';
 import { useKeyboardState } from 'react-native-keyboard-controller';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLanguage } from '../../../context/LanguageContext';
@@ -54,7 +54,7 @@ export function usePaymentCheckout({
   onSuccess: (courseId: string) => void;
 }) {
   const { t, isBangla } = useLanguage();
-  const { showToast } = useFeedbackActions();
+  const { showToast, showPopup } = useFeedbackActions();
   const { user, isAuthenticated, setAuthModalVisible, updateUserProfile } = useAuth();
   const { courses, confirmServerEnrollments, refreshCourses } = useLearning();
   const { refreshCart } = useCart();
@@ -620,23 +620,20 @@ export function usePaymentCheckout({
       webViewRef.current.goBack();
       return;
     }
-    Alert.alert(
-      isBangla ? 'চেকআউট থেকে ফিরে যাবেন?' : 'Leave Checkout?',
-      isBangla
+    showPopup({
+      type: 'warning',
+      isDestructive: true,
+      title: isBangla ? 'চেকআউট থেকে ফিরে যাবেন?' : 'Leave Checkout?',
+      message: isBangla
         ? 'আপনি কি পেমেন্ট প্রক্রিয়া স্থগিত করে কোর্সে ফিরে যেতে চান? আপনি যেকোনো সময় পুনরায় চেকআউট করতে পারবেন।'
         : 'Do you want to exit the checkout? You can resume or sync your enrollment at any time.',
-      [
-        { text: isBangla ? 'পেমেন্ট চালিয়ে যান' : 'Continue Payment', style: 'cancel' },
-        {
-          text: isBangla ? 'কোর্সে ফিরে যান' : 'Return to Course',
-          style: 'destructive',
-          onPress: () => {
-            triggerHaptic('light');
-            clearCheckoutWebSession();
-          },
-        },
-      ]
-    );
+      primaryLabel: isBangla ? 'কোর্সে ফিরে যান' : 'Return to Course',
+      secondaryLabel: isBangla ? 'পেমেন্ট চালিয়ে যান' : 'Continue Payment',
+      onConfirm: () => {
+        triggerHaptic('light');
+        clearCheckoutWebSession();
+      },
+    });
   };
 
   const applyCheckoutCoupon = useCallback(
@@ -777,13 +774,14 @@ export function usePaymentCheckout({
           clearCheckoutWebSession();
           onClose();
           onSuccess(course.id);
-          Alert.alert(
-            isBangla ? 'ভর্তি সফল হয়েছে!' : 'Enrollment Successful!',
-            isBangla
+          showPopup({
+            type: 'success',
+            title: isBangla ? 'ভর্তি সফল হয়েছে!' : 'Enrollment Successful!',
+            message: isBangla
               ? `অভিনন্দন! "${course.title}" কোর্সটি স্বয়ংক্রিয়ভাবে আপনার "My Courses" তালিকায় যুক্ত হয়েছে। এখনই শেখা শুরু করুন।`
               : `Congratulations! "${course.title}" has been automatically added to My Courses. Let's begin learning!`,
-            [{ text: isBangla ? 'ঠিক আছে' : 'Got it' }]
-          );
+            primaryLabel: isBangla ? 'ঠিক আছে' : 'Got it',
+          });
           return;
         }
 
@@ -793,32 +791,38 @@ export function usePaymentCheckout({
           verification.reason === 'payment_failed' ||
           verification.reason === 'payment_cancelled'
         ) {
-          Alert.alert(
-            isBangla ? 'পেমেন্ট সম্পন্ন হয়নি' : 'Payment Not Completed',
-            isBangla
+          showPopup({
+            type: 'warning',
+            title: isBangla ? 'পেমেন্ট সম্পন্ন হয়নি' : 'Payment Not Completed',
+            message: isBangla
               ? 'পেমেন্ট বাতিল বা ব্যর্থ হওয়ায় কোর্সটি আনলক করা হয়নি। আপনি যেকোনো সময় পুনরায় চেষ্টা করতে পারেন।'
-              : 'Your payment was cancelled or failed, so the course remains locked. You can retry checkout at any time.'
-          );
+              : 'Your payment was cancelled or failed, so the course remains locked. You can retry checkout at any time.',
+            primaryLabel: isBangla ? 'ঠিক আছে' : 'OK',
+          });
           return;
         }
 
         setActiveTab('sync');
-        Alert.alert(
-          isBangla ? 'পেমেন্ট নিশ্চিতকরণ মুলতুবি আছে' : 'Payment Confirmation Pending',
-          isBangla
+        showPopup({
+          type: 'info',
+          title: isBangla ? 'পেমেন্ট নিশ্চিতকরণ মুলতুবি আছে' : 'Payment Confirmation Pending',
+          message: isBangla
             ? 'সার্ভারে পেমেন্ট ও এনরোলমেন্ট এখনো নিশ্চিত হয়নি। পেমেন্ট সম্পন্ন হলে নিচের "অ্যাকাউন্ট এনরোলমেন্ট সিঙ্ক করুন" বাটনে ট্যাপ করুন।'
-            : 'The server has not confirmed your enrollment yet. Once your payment completes, tap "Sync Account Enrollments" below to verify and unlock access.'
-        );
+            : 'The server has not confirmed your enrollment yet. Once your payment completes, tap "Sync Account Enrollments" below to verify and unlock access.',
+          primaryLabel: isBangla ? 'ঠিক আছে' : 'OK',
+        });
       } catch {
         if (!isMountedRef.current || isCancelledRef.current) return;
         clearCheckoutWebSession();
         setActiveTab('sync');
-        Alert.alert(
-          isBangla ? 'যাচাই করা যায়নি' : 'Verification Unavailable',
-          isBangla
+        showPopup({
+          type: 'warning',
+          title: isBangla ? 'যাচাই করা যায়নি' : 'Verification Unavailable',
+          message: isBangla
             ? 'সার্ভারের সাথে এনরোলমেন্ট যাচাই করা যায়নি। অনুগ্রহ করে সিঙ্ক ট্যাব থেকে পুনরায় চেষ্টা করুন।'
-            : 'Could not verify your enrollment with the server right now. Please tap "Sync Account Enrollments" to check your status.'
-        );
+            : 'Could not verify your enrollment with the server right now. Please tap "Sync Account Enrollments" to check your status.',
+          primaryLabel: isBangla ? 'ঠিক আছে' : 'OK',
+        });
       } finally {
         isVerifyingCheckoutRef.current = false;
         if (isMountedRef.current) setIsVerifyingPayment(false);
@@ -936,36 +940,41 @@ export function usePaymentCheckout({
               : 'paid_purchase_confirmed',
         });
         refreshCourses().catch(() => {});
-        Alert.alert(t('syncSuccessTitle'), t('syncSuccessMsg'), [
-          {
-            text: isBangla ? 'শেখা শুরু করুন' : 'Start Learning',
-            onPress: () => {
-              if (!hasCompletedPurchaseRef.current) {
-                hasCompletedPurchaseRef.current = true;
-                onSuccess(course.id);
-              }
-              onClose();
-            },
+        showPopup({
+          type: 'success',
+          title: t('syncSuccessTitle'),
+          message: t('syncSuccessMsg'),
+          primaryLabel: isBangla ? 'শেখা শুরু করুন' : 'Start Learning',
+          onConfirm: () => {
+            if (!hasCompletedPurchaseRef.current) {
+              hasCompletedPurchaseRef.current = true;
+              onSuccess(course.id);
+            }
+            onClose();
           },
-        ]);
+        });
         return;
       }
 
-      Alert.alert(
-        isBangla ? 'এনরোলমেন্ট পাওয়া যায়নি' : 'Enrollment Not Found',
-        isBangla
+      showPopup({
+        type: 'info',
+        title: isBangla ? 'এনরোলমেন্ট পাওয়া যায়নি' : 'Enrollment Not Found',
+        message: isBangla
           ? 'এই অ্যাকাউন্টে কোর্সটির সক্রিয় অর্ডার বা এনরোলমেন্ট পাওয়া যায়নি। আপনি যদি এইমাত্র অর্ডার সম্পন্ন করে থাকেন, তবে ১ মিনিট পর পুনরায় সিঙ্ক করুন।'
-          : 'No active order or enrollment was verified for this course. If you just placed an order, please wait 30–60 seconds for gateway confirmation and retry.'
-      );
+          : 'No active order or enrollment was verified for this course. If you just placed an order, please wait 30–60 seconds for gateway confirmation and retry.',
+        primaryLabel: isBangla ? 'ঠিক আছে' : 'OK',
+      });
     } catch {
       if (!isMountedRef.current || isCancelledRef.current) return;
       setIsSyncing(false);
-      Alert.alert(
-        isBangla ? 'সংযোগ ত্রুটি' : 'Sync Error',
-        isBangla
+      showPopup({
+        type: 'warning',
+        title: isBangla ? 'সংযোগ ত্রুটি' : 'Sync Error',
+        message: isBangla
           ? 'সার্ভারের সাথে সংযোগ স্থাপন করা যায়নি। অনুগ্রহ করে আপনার ইন্টারনেট সংযোগ চেক করুন।'
-          : 'Could not communicate with Thriving Skills servers. Please check your connection and try again.'
-      );
+          : 'Could not communicate with Thriving Skills servers. Please check your connection and try again.',
+        primaryLabel: isBangla ? 'ঠিক আছে' : 'OK',
+      });
     }
   }, [
     course,

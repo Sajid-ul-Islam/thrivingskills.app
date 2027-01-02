@@ -110,11 +110,13 @@ jest.mock('../context/LearningContext', () => ({
 }));
 
 const mockShowToast = jest.fn();
+const mockShowPopup = jest.fn();
 
 jest.mock('../context/FeedbackContext', () => ({
   useFeedbackActions: () => ({
     showToast: mockShowToast,
     hideToast: jest.fn(),
+    showPopup: mockShowPopup,
   }),
 }));
 
@@ -399,7 +401,7 @@ describe('PaymentModal (Issue 14 checkout hardening)', () => {
       conversionType: 'paid_purchase_confirmed',
     });
     expect(mockEnrollInCourse).not.toHaveBeenCalled();
-    expect(alertSpy).toHaveBeenCalled();
+    expect(mockShowPopup).toHaveBeenCalled();
 
     canOpenSpy.mockRestore();
     openUrlSpy.mockRestore();
