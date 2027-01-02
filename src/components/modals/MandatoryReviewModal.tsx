@@ -9,13 +9,13 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  Alert,
   ActivityIndicator,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { useFeedbackActions } from '../../context/FeedbackContext';
 import { triggerHaptic } from '../../utils/haptics';
 import { MIN_TOUCH_TARGET } from '../../theme/typography';
 import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
@@ -45,6 +45,7 @@ export const MandatoryReviewModal: React.FC<MandatoryReviewModalProps> = ({
   const { colors, isDark } = useTheme();
   const insets = useSafeAreaInsets();
   const { isBangla } = useLanguage();
+  const { showPopup } = useFeedbackActions();
 
   const [rating, setRating] = useState<number>(5);
   const [feedback, setFeedback] = useState<string>('');
@@ -110,22 +111,19 @@ export const MandatoryReviewModal: React.FC<MandatoryReviewModalProps> = ({
   };
 
   const handleDismiss = () => {
-    Alert.alert(
-      isBangla ? 'সার্টিফিকেট লক থাকবে' : 'Certificate Remains Locked',
-      isBangla
+    showPopup({
+      type: 'warning',
+      isDestructive: true,
+      title: isBangla ? 'সার্টিফিকেট লক থাকবে' : 'Certificate Remains Locked',
+      message: isBangla
         ? 'আপনি পরবর্তীতে কোর্স পেজে এসে রিভিউ প্রদান করে সার্টিফিকেট আনলক করতে পারবেন।'
         : 'You can submit your review anytime from the Course page to unlock and download your certificate.',
-      [
-        { text: isBangla ? 'এখনই রিভিউ দিন' : 'Stay & Review', style: 'cancel' },
-        {
-          text: isBangla ? 'পরে করব' : 'Dismiss for now',
-          style: 'destructive',
-          onPress: () => {
-            if (onDismissLater) onDismissLater();
-          },
-        },
-      ]
-    );
+      primaryLabel: isBangla ? 'পরে করব' : 'Dismiss for now',
+      secondaryLabel: isBangla ? 'এখনই রিভিউ দিন' : 'Stay & Review',
+      onConfirm: () => {
+        if (onDismissLater) onDismissLater();
+      },
+    });
   };
 
   const canDismiss = Boolean(onDismissLater) && !isSubmitting;

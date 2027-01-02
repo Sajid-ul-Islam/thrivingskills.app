@@ -7,7 +7,6 @@ import {
   ScrollView,
   TouchableOpacity,
   Linking,
-  Alert,
   ActivityIndicator,
 } from 'react-native';
 import { Image } from 'expo-image';
@@ -15,6 +14,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { useFeedbackActions } from '../../context/FeedbackContext';
 import { Env } from '../../config/env';
 import { CertificatePdfService } from '../../services/certificates/certificatePdfService';
 import { Course } from '../../types';
@@ -46,6 +46,7 @@ export const CourseCertificatePreviewModal: React.FC<CourseCertificatePreviewMod
 }) => {
   const { colors, isDark } = useTheme();
   const { isBangla } = useLanguage();
+  const { showPopup } = useFeedbackActions();
   const insets = useSafeAreaInsets();
   const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
 
@@ -73,12 +74,14 @@ export const CourseCertificatePreviewModal: React.FC<CourseCertificatePreviewMod
         serverVerified: Boolean(certificateId),
       });
     } catch {
-      Alert.alert(
-        isBangla ? 'ডাউনলোড ব্যর্থ হয়েছে' : 'Download Failed',
-        isBangla
+      showPopup({
+        type: 'warning',
+        title: isBangla ? 'ডাউনলোড ব্যর্থ হয়েছে' : 'Download Failed',
+        message: isBangla
           ? 'সার্টিফিকেট PDF তৈরি করা যায়নি। অনুগ্রহ করে পুনরায় চেষ্টা করুন।'
-          : 'Could not generate the certificate PDF right now. Please try again.'
-      );
+          : 'Could not generate the certificate PDF right now. Please try again.',
+        primaryLabel: isBangla ? 'ঠিক আছে' : 'OK',
+      });
     } finally {
       setIsDownloadingPdf(false);
     }
@@ -93,10 +96,12 @@ export const CourseCertificatePreviewModal: React.FC<CourseCertificatePreviewMod
     }&certUrl=${encodeURIComponent(verifyUrl)}&certId=${encodeURIComponent(certId)}`;
 
     Linking.openURL(linkedinUrl).catch(() => {
-      Alert.alert(
-        'LinkedIn Credential',
-        `Visit ${verifyUrl} to verify or share credential #${certId}.`
-      );
+      showPopup({
+        type: 'info',
+        title: 'LinkedIn Credential',
+        message: `Visit ${verifyUrl} to verify or share credential #${certId}.`,
+        primaryLabel: 'OK',
+      });
     });
   };
 

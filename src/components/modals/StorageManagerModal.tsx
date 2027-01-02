@@ -7,7 +7,6 @@ import {
   StyleSheet,
   ScrollView,
   ActivityIndicator,
-  Alert,
 } from 'react-native';
 import { NativeSwitch } from '../common/NativeSwitch';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -15,7 +14,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { useFeedback } from '../../context/FeedbackContext';
+import { useFeedbackActions } from '../../context/FeedbackContext';
 import { useLearning } from '../../context/LearningContext';
 import { useNetwork } from '../../context/NetworkContext';
 import { triggerHaptic } from '../../utils/haptics';
@@ -53,7 +52,7 @@ export const StorageManagerModal: React.FC<StorageManagerModalProps> = ({ visibl
   const { colors, isDark } = useTheme();
   const { isBangla } = useLanguage();
   const insets = useSafeAreaInsets();
-  const { showToast } = useFeedback();
+  const { showToast, showPopup } = useFeedbackActions();
   const { pendingSyncCount, isSyncingOffline, syncOfflineData } = useLearning();
   const { isOffline } = useNetwork();
 
@@ -138,63 +137,57 @@ export const StorageManagerModal: React.FC<StorageManagerModalProps> = ({ visibl
 
   const handleClearCache = async () => {
     triggerHaptic('warning');
-    Alert.alert(
-      isBangla ? 'ক্যাশ মুছে ফেলুন' : 'Clear Cache',
-      isBangla
+    showPopup({
+      type: 'destructive',
+      isDestructive: true,
+      title: isBangla ? 'ক্যাশ মুছে ফেলুন' : 'Clear Cache',
+      message: isBangla
         ? 'এটি স্টোরেজ খালি করতে ক্যাশ করা কোর্স তালিকা ও অস্থায়ী ছবি মুছে ফেলবে। আপনার প্রগ্রেস, সার্টিফিকেট এবং নোটস সুরক্ষিত থাকবে।'
         : 'This will remove cached course listings and temporary images to free up storage space. Your personal progress, certificates, and lecture notes will NOT be affected.',
-      [
-        { text: isBangla ? 'বাতিল' : 'Cancel', style: 'cancel' },
-        {
-          text: isBangla ? 'ক্যাশ মুছুন' : 'Clear Cache',
-          style: 'destructive',
-          onPress: async () => {
-            setIsClearingCache(true);
-            try {
-              await CacheManager.clearAll();
-              await calculateStorage();
-              triggerHaptic('success');
-              showToast({ message: 'App cache cleared.', type: 'success' });
-            } catch {
-              showToast({ message: 'Failed to clear cache.', type: 'error' });
-            } finally {
-              setIsClearingCache(false);
-            }
-          },
-        },
-      ]
-    );
+      primaryLabel: isBangla ? 'ক্যাশ মুছুন' : 'Clear Cache',
+      secondaryLabel: isBangla ? 'বাতিল' : 'Cancel',
+      onConfirm: async () => {
+        setIsClearingCache(true);
+        try {
+          await CacheManager.clearAll();
+          await calculateStorage();
+          triggerHaptic('success');
+          showToast({ message: 'App cache cleared.', type: 'success' });
+        } catch {
+          showToast({ message: 'Failed to clear cache.', type: 'error' });
+        } finally {
+          setIsClearingCache(false);
+        }
+      },
+    });
   };
 
   const handleClearOfflineDownloads = async () => {
     triggerHaptic('warning');
-    Alert.alert(
-      isBangla ? 'সংরক্ষিত স্টাডি গাইড মুছুন' : 'Remove Saved Study Guides',
-      isBangla
+    showPopup({
+      type: 'destructive',
+      isDestructive: true,
+      title: isBangla ? 'সংরক্ষিত স্টাডি গাইড মুছুন' : 'Remove Saved Study Guides',
+      message: isBangla
         ? 'সব সংরক্ষিত অফলাইন স্টাডি নোট স্থায়ীভাবে মুছে ফেলতে চান? ভিডিওগুলো যেকোনো সময় অনলাইনে দেখা যাবে।'
         : 'Delete all saved offline study notes? Videos remain available via online streaming anytime.',
-      [
-        { text: isBangla ? 'বাতিল' : 'Cancel', style: 'cancel' },
-        {
-          text: isBangla ? 'সব মুছুন' : 'Delete All',
-          style: 'destructive',
-          onPress: async () => {
-            const downloaded = await OfflineManager.getDownloadedLessonIds();
-            for (const id of downloaded) {
-              await OfflineManager.removeDownloadedLesson(id);
-            }
-            await calculateStorage();
-            triggerHaptic('success');
-            showToast({
-              message: isBangla
-                ? 'সব সংরক্ষিত স্টাডি গাইড মুছে ফেলা হয়েছে।'
-                : 'All saved study guides removed.',
-              type: 'info',
-            });
-          },
-        },
-      ]
-    );
+      primaryLabel: isBangla ? 'সব মুছুন' : 'Delete All',
+      secondaryLabel: isBangla ? 'বাতিল' : 'Cancel',
+      onConfirm: async () => {
+        const downloaded = await OfflineManager.getDownloadedLessonIds();
+        for (const id of downloaded) {
+          await OfflineManager.removeDownloadedLesson(id);
+        }
+        await calculateStorage();
+        triggerHaptic('success');
+        showToast({
+          message: isBangla
+            ? 'সব সংরক্ষিত স্টাডি গাইড মুছে ফেলা হয়েছে।'
+            : 'All saved study guides removed.',
+          type: 'info',
+        });
+      },
+    });
   };
 
   const handleSyncNow = async () => {

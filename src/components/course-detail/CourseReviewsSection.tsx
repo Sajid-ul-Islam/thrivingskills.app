@@ -1,9 +1,10 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Alert, Platform } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
 import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { useFeedbackActions } from '../../context/FeedbackContext';
 import { triggerHaptic } from '../../utils/haptics';
 import { Review } from '../../types';
 import { getSafeImageSource } from '../../utils/imageUtils';
@@ -58,16 +59,19 @@ export const CourseReviewsSection: React.FC<CourseReviewsSectionProps> = ({
 }) => {
   const { colors, isDark } = useTheme();
   const { isBangla } = useLanguage();
+  const { showPopup } = useFeedbackActions();
 
   const handleWriteReviewPress = () => {
     if (!isEnrolled) {
       triggerHaptic('error');
-      Alert.alert(
-        isBangla ? 'এনরোলমেন্ট আবশ্যক' : 'Enrolled Learners Only',
-        isBangla
+      showPopup({
+        type: 'info',
+        title: isBangla ? 'এনরোলমেন্ট আবশ্যক' : 'Enrolled Learners Only',
+        message: isBangla
           ? 'শুধুমাত্র এই কোর্সে সক্রিয়ভাবে এনরোল করা শিক্ষার্থীরা রিভিউ ও রেটিং প্রদান করতে পারবেন।'
-          : 'Only learners enrolled in this course can rate and review it. Please enroll to share your feedback.'
-      );
+          : 'Only learners enrolled in this course can rate and review it. Please enroll to share your feedback.',
+        primaryLabel: isBangla ? 'ঠিক আছে' : 'OK',
+      });
       return;
     }
     triggerHaptic('light');

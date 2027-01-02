@@ -6,12 +6,11 @@ import {
   Modal,
   TouchableOpacity,
   ActivityIndicator,
-  Alert,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../context/ThemeContext';
-import { useFeedback } from '../../context/FeedbackContext';
+import { useFeedbackActions } from '../../context/FeedbackContext';
 import { AppUpdateService } from '../../services/appUpdateService';
 import { triggerHaptic } from '../../utils/haptics';
 import { typography, MIN_TOUCH_TARGET } from '../../theme/typography';
@@ -36,7 +35,7 @@ interface AppUpdateModalProps {
 
 export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({ visible, onClose }) => {
   const { colors, isDark } = useTheme();
-  const { showToast } = useFeedback();
+  const { showToast, showPopup } = useFeedbackActions();
   const insets = useSafeAreaInsets();
   const [isChecking, setIsChecking] = useState(false);
   const [updateReady, setUpdateReady] = useState(false);
@@ -85,7 +84,12 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({ visible, onClose
     try {
       await AppUpdateService.reloadApp();
     } catch {
-      Alert.alert('Restart Required', 'Please close and re-open the app to apply the update.');
+      showPopup({
+        type: 'info',
+        title: 'Restart Required',
+        message: 'Please close and re-open the app to apply the update.',
+        primaryLabel: 'OK',
+      });
     }
   };
 

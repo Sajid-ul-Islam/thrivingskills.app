@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -21,6 +20,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { useCart, CartItem } from '../../context/CartContext';
+import { useFeedbackActions } from '../../context/FeedbackContext';
 import { useResponsive } from '../../theme/responsive';
 import { shape } from '../../theme/shapes';
 import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
@@ -44,6 +44,7 @@ export const CartModal: React.FC<CartModalProps> = ({
   const { colors, isDark } = useTheme();
   const { isBangla } = useLanguage();
   const { isAuthenticated, setAuthModalVisible } = useAuth();
+  const { showPopup } = useFeedbackActions();
   const {
     items,
     itemCount,
@@ -88,20 +89,19 @@ export const CartModal: React.FC<CartModalProps> = ({
   };
 
   const handleConfirmClear = () => {
-    Alert.alert(
-      isBangla ? 'কার্ট খালি করবেন?' : 'Clear Cart?',
-      isBangla ? 'আপনার কার্ট থেকে সব কোর্স মুছে ফেলা হবে।' : 'Remove all courses from your cart?',
-      [
-        { text: isBangla ? 'বাতিল' : 'Cancel', style: 'cancel' },
-        {
-          text: isBangla ? 'সব মুছুন' : 'Clear All',
-          style: 'destructive',
-          onPress: () => {
-            clearCart().catch(() => {});
-          },
-        },
-      ]
-    );
+    showPopup({
+      type: 'destructive',
+      isDestructive: true,
+      title: isBangla ? 'কার্ট খালি করবেন?' : 'Clear Cart?',
+      message: isBangla
+        ? 'আপনার কার্ট থেকে সব কোর্স মুছে ফেলা হবে।'
+        : 'Remove all courses from your cart?',
+      primaryLabel: isBangla ? 'সব মুছুন' : 'Clear All',
+      secondaryLabel: isBangla ? 'বাতিল' : 'Cancel',
+      onConfirm: () => {
+        clearCart().catch(() => {});
+      },
+    });
   };
 
   const handleCheckoutPress = () => {

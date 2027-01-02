@@ -10,7 +10,6 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
-  Alert,
   Share,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -58,7 +57,7 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
   const { colors, isDark } = useTheme();
   const { isBangla } = useLanguage();
   const { addNote } = useLearning();
-  const { showToast } = useFeedbackActions();
+  const { showToast, showPopup } = useFeedbackActions();
   const insets = useSafeAreaInsets();
   const [messages, setMessages] = useState<TutorMessage[]>([]);
   const [inputText, setInputText] = useState('');
@@ -415,23 +414,20 @@ export const LessonAiTutorModal: React.FC<LessonAiTutorModalProps> = ({
   const handleClearHistory = () => {
     if (messages.length === 0) return;
     triggerHaptic('warning');
-    Alert.alert(
-      isBangla ? 'চ্যাট হিস্ট্রি মুছবেন?' : 'Clear Chat History?',
-      isBangla
+    showPopup({
+      type: 'destructive',
+      isDestructive: true,
+      title: isBangla ? 'চ্যাট হিস্ট্রি মুছবেন?' : 'Clear Chat History?',
+      message: isBangla
         ? 'এই লেকচারের সকল প্রশ্নোত্তর মুছে যাবে।'
         : 'This will remove all study messages for this lesson.',
-      [
-        { text: isBangla ? 'বাতিল' : 'Cancel', style: 'cancel' },
-        {
-          text: isBangla ? 'মুছে ফেলুন' : 'Clear Chat',
-          style: 'destructive',
-          onPress: () => {
-            AiTutorService.clearHistory(context.lessonId);
-            setMessages([]);
-          },
-        },
-      ]
-    );
+      primaryLabel: isBangla ? 'মুছে ফেলুন' : 'Clear Chat',
+      secondaryLabel: isBangla ? 'বাতিল' : 'Cancel',
+      onConfirm: () => {
+        AiTutorService.clearHistory(context.lessonId);
+        setMessages([]);
+      },
+    });
   };
 
   const QUICK_PROMPTS = isBangla
