@@ -32,10 +32,7 @@ interface CategoryIllustrationIconProps {
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
 
-function resolveDepartmentIcon(category: string): {
-  icon: IoniconName;
-  useAccent?: boolean;
-} {
+function resolveDepartmentIcon(category: string): IoniconName {
   const normCat = (category || '').toLowerCase().trim();
 
   if (
@@ -45,7 +42,7 @@ function resolveDepartmentIcon(category: string): {
     normCat.includes('logistics') ||
     normCat.includes('procurement')
   ) {
-    return { icon: 'cube-outline' };
+    return 'cube-outline';
   }
   if (
     normCat === 'generative-ai' ||
@@ -54,7 +51,7 @@ function resolveDepartmentIcon(category: string): {
     normCat.includes('prompt') ||
     normCat === 'ai'
   ) {
-    return { icon: 'sparkles-outline', useAccent: true };
+    return 'sparkles-outline';
   }
   if (
     normCat === 'excel' ||
@@ -62,7 +59,7 @@ function resolveDepartmentIcon(category: string): {
     normCat.includes('spreadsheet') ||
     normCat.includes('power bi')
   ) {
-    return { icon: 'grid-outline' };
+    return 'grid-outline';
   }
   if (
     normCat === 'finance-accounting-legal' ||
@@ -72,7 +69,7 @@ function resolveDepartmentIcon(category: string): {
     normCat.includes('tax') ||
     normCat.includes('vat')
   ) {
-    return { icon: 'calculator-outline' };
+    return 'calculator-outline';
   }
   if (
     normCat === 'human-resource-management' ||
@@ -81,14 +78,14 @@ function resolveDepartmentIcon(category: string): {
     normCat.includes('people') ||
     normCat.includes('talent')
   ) {
-    return { icon: 'people-outline' };
+    return 'people-outline';
   }
   if (
     normCat === 'leadership-management' ||
     normCat.includes('leadership') ||
     normCat.includes('management')
   ) {
-    return { icon: 'ribbon-outline', useAccent: true };
+    return 'ribbon-outline';
   }
   if (
     normCat === 'personal-development' ||
@@ -97,7 +94,7 @@ function resolveDepartmentIcon(category: string): {
     normCat.includes('communication') ||
     normCat.includes('productivity')
   ) {
-    return { icon: 'bulb-outline' };
+    return 'bulb-outline';
   }
   if (
     normCat === 'data-science' ||
@@ -106,7 +103,7 @@ function resolveDepartmentIcon(category: string): {
     normCat.includes('sql') ||
     normCat.includes('python')
   ) {
-    return { icon: 'bar-chart-outline' };
+    return 'bar-chart-outline';
   }
   if (
     normCat === 'job-seekers-skills' ||
@@ -115,7 +112,7 @@ function resolveDepartmentIcon(category: string): {
     normCat.includes('interview') ||
     normCat.includes('cv')
   ) {
-    return { icon: 'briefcase-outline', useAccent: true };
+    return 'briefcase-outline';
   }
   if (
     normCat === 'research-courses' ||
@@ -123,41 +120,41 @@ function resolveDepartmentIcon(category: string): {
     normCat.includes('academic') ||
     normCat.includes('thesis')
   ) {
-    return { icon: 'flask-outline' };
+    return 'flask-outline';
   }
   if (
     normCat === 'business-strategy' ||
     normCat.includes('strategy') ||
     normCat.includes('entrepreneur')
   ) {
-    return { icon: 'compass-outline' };
+    return 'compass-outline';
   }
   if (normCat === 'design' || normCat.includes('ui') || normCat.includes('graphic')) {
-    return { icon: 'color-palette-outline', useAccent: true };
+    return 'color-palette-outline';
   }
   if (normCat === 'software' || normCat.includes('app') || normCat.includes('cloud')) {
-    return { icon: 'laptop-outline' };
+    return 'laptop-outline';
   }
   if (normCat === 'networking' || normCat.includes('network') || normCat.includes('devops')) {
-    return { icon: 'globe-outline' };
+    return 'globe-outline';
   }
   if (normCat === 'marketing' || normCat.includes('seo') || normCat.includes('sales')) {
-    return { icon: 'megaphone-outline', useAccent: true };
+    return 'megaphone-outline';
   }
   if (normCat === 'hacking' || normCat.includes('security') || normCat.includes('cyber')) {
-    return { icon: 'shield-checkmark-outline' };
+    return 'shield-checkmark-outline';
   }
   if (normCat === 'development' || normCat.includes('code') || normCat.includes('web')) {
-    return { icon: 'code-slash-outline' };
+    return 'code-slash-outline';
   }
   if (normCat === 'fitness' || normCat.includes('health') || normCat.includes('wellness')) {
-    return { icon: 'fitness-outline', useAccent: true };
+    return 'fitness-outline';
   }
   if (normCat === 'business') {
-    return { icon: 'trending-up-outline' };
+    return 'trending-up-outline';
   }
 
-  return { icon: 'school-outline' };
+  return 'school-outline';
 }
 
 /**
@@ -167,10 +164,8 @@ function resolveDepartmentIcon(category: string): {
 export const CategoryIllustrationIcon: React.FC<CategoryIllustrationIconProps> = React.memo(
   function CategoryIllustrationIcon({ category, size = 52, style }) {
     const { colors } = useTheme();
-    const { icon, useAccent } = resolveDepartmentIcon(category);
+    const icon = resolveDepartmentIcon(category);
 
-    const bgColor = useAccent ? colors.accentLight : colors.primaryLight;
-    const fgColor = useAccent ? colors.accent : colors.primary;
     const iconSize = Math.round(size * 0.54);
     const radius = Math.round(size * 0.28);
 
@@ -182,14 +177,14 @@ export const CategoryIllustrationIcon: React.FC<CategoryIllustrationIconProps> =
             height: size,
             borderRadius: radius,
             borderCurve: 'continuous',
-            backgroundColor: bgColor,
+            backgroundColor: colors.primaryLight,
             alignItems: 'center',
             justifyContent: 'center',
           },
           style,
         ]}
       >
-        <Ionicons name={icon} size={iconSize} color={fgColor} />
+        <Ionicons name={icon} size={iconSize} color={colors.primary} />
       </View>
     );
   }
