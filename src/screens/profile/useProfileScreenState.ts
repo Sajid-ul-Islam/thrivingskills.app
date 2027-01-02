@@ -198,12 +198,14 @@ export function useProfileScreenState(onNavigateTab: (tab: any) => void) {
       });
     } catch (e) {
       console.warn('[ProfileScreen] Logout error:', e);
-      Alert.alert(
-        isBangla ? 'সাইন আউট সম্পন্ন হয়নি' : 'Sign out needs attention',
-        isBangla
+      showPopup({
+        type: 'warning',
+        title: isBangla ? 'সাইন আউট সম্পন্ন হয়নি' : 'Sign out needs attention',
+        message: isBangla
           ? 'অ্যাপটি সাইন আউট সম্পন্ন করতে পারেনি। অনুগ্রহ করে আবার চেষ্টা করুন।'
-          : 'The app could not complete sign out. Please try again.'
-      );
+          : 'The app could not complete sign out. Please try again.',
+        primaryLabel: isBangla ? 'ঠিক আছে' : 'OK',
+      });
     }
   };
 
@@ -698,12 +700,14 @@ export function useProfileScreenState(onNavigateTab: (tab: any) => void) {
       await deleteAccount(deletePass);
       setDeleteAccountModalVisible(false);
       setDeletePass('');
-      Alert.alert(
-        isBangla ? 'অ্যাকাউন্ট স্থায়ীভাবে মুছে ফেলা হয়েছে' : 'Account Permanently Deleted',
-        isBangla
+      showPopup({
+        type: 'info',
+        title: isBangla ? 'অ্যাকাউন্ট স্থায়ীভাবে মুছে ফেলা হয়েছে' : 'Account Permanently Deleted',
+        message: isBangla
           ? 'আপনার ওয়ার্ডপ্রেস/লার্নপ্রেস অ্যাকাউন্ট এবং সংশ্লিষ্ট ডেটা সার্ভার থেকে স্থায়ীভাবে মুছে ফেলা হয়েছে।'
-          : 'Your account and associated learning records have been permanently deleted from our servers.'
-      );
+          : 'Your account and associated learning records have been permanently deleted from our servers.',
+        primaryLabel: isBangla ? 'ঠিক আছে' : 'OK',
+      });
     } catch (err: any) {
       setDeleteError(
         err?.message ||

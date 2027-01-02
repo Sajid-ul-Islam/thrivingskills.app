@@ -1,8 +1,9 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, Alert, Platform } from 'react-native';
+import { View, Text, TouchableOpacity, Platform } from 'react-native';
 import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { SpringPressable, CircularProgressRing } from '../../components';
+import { useFeedbackActions } from '../../context/FeedbackContext';
 import { triggerHaptic } from '../../utils/haptics';
 import { getSafeImageSource } from '../../utils/imageUtils';
 import { RootTab } from '../../types';
@@ -108,11 +109,15 @@ export const HomeGreetingCard: React.FC<HomeGreetingCardProps> = ({
     </SpringPressable>
   );
 
+  const { showPopup } = useFeedbackActions();
+
   const showGoalAlert = (title: string) => {
     triggerHaptic('light');
-    Alert.alert(
+    showPopup({
+      type: isGoalAchieved ? 'success' : 'info',
       title,
-      `${isBangla ? '• টানা স্ট্রিক' : '• Streak'}: ${streakDays} ${isBangla ? 'দিন' : 'Days'}\n` +
+      message:
+        `${isBangla ? '• টানা স্ট্রিক' : '• Streak'}: ${streakDays} ${isBangla ? 'দিন' : 'Days'}\n` +
         `${isBangla ? '• আজকের স্টাডি' : '• Today'}: ${dailyMinutesSpent}m / ${dailyTargetMinutes}m (${currentGoalPercent}% ${isBangla ? 'সম্পন্ন' : 'completed'})\n\n` +
         (isGoalAchieved
           ? isBangla
@@ -121,14 +126,10 @@ export const HomeGreetingCard: React.FC<HomeGreetingCardProps> = ({
           : isBangla
             ? `আর মাত্র ${Math.max(0, dailyTargetMinutes - dailyMinutesSpent)} মিনিট স্টাডি করলেই আজকের লক্ষ্য সম্পন্ন!`
             : `Only ${Math.max(0, dailyTargetMinutes - dailyMinutesSpent)} minutes left to complete today's goal!`),
-      [
-        {
-          text: isBangla ? 'মাই হাব দেখুন' : 'View My Hub',
-          onPress: () => onNavigateTab('MyLearning'),
-        },
-        { text: isBangla ? 'ঠিক আছে' : 'Got it', style: 'cancel' },
-      ]
-    );
+      primaryLabel: isBangla ? 'মাই হাব দেখুন' : 'View My Hub',
+      secondaryLabel: isBangla ? 'ঠিক আছে' : 'Got it',
+      onConfirm: () => onNavigateTab('MyLearning'),
+    });
   };
 
   return (

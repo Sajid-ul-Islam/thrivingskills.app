@@ -1,8 +1,9 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { useFeedbackActions } from '../../context/FeedbackContext';
 import { triggerHaptic } from '../../utils/haptics';
 import { CertificateEligibility, Lesson } from '../../types';
 
@@ -40,6 +41,7 @@ export const LessonPlaylistTab: React.FC<LessonPlaylistTabProps> = ({
 }) => {
   const { colors, isDark } = useTheme();
   const { isBangla } = useLanguage();
+  const { showPopup } = useFeedbackActions();
 
   return (
     <ScrollView
@@ -183,12 +185,14 @@ export const LessonPlaylistTab: React.FC<LessonPlaylistTabProps> = ({
                   triggerHaptic('light');
                   onSelectLesson(item.lesson.id);
                 } else {
-                  Alert.alert(
-                    isBangla ? 'সদস্যদের জন্য সংরক্ষিত' : 'Enrolled Members Only',
-                    isBangla
+                  showPopup({
+                    type: 'info',
+                    title: isBangla ? 'সদস্যদের জন্য সংরক্ষিত' : 'Enrolled Members Only',
+                    message: isBangla
                       ? 'এই লেসনটি শুধুমাত্র কোর্সে এনরোল করা শিক্ষার্থীদের জন্য।'
-                      : 'This lesson is part of your Thriving Skills library. Sign in with an enrolled account to unlock.'
-                  );
+                      : 'This lesson is part of your Thriving Skills library. Sign in with an enrolled account to unlock.',
+                    primaryLabel: isBangla ? 'ঠিক আছে' : 'OK',
+                  });
                 }
               }}
               activeOpacity={0.7}

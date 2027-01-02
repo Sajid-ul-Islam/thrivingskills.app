@@ -6,26 +6,15 @@ import {
   ScrollView,
   TextInput,
   TouchableOpacity,
-  Modal,
-  KeyboardAvoidingView,
-  Platform,
 } from 'react-native';
+import { Host, BottomSheet } from '@expo/ui';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTheme } from '../../context/ThemeContext';
 import { triggerHaptic } from '../../utils/haptics';
 import { MIN_TOUCH_TARGET } from '../../theme/typography';
-import { useResponsive } from '../../theme/responsive';
-import { useBottomSheetDismiss } from '../../hooks/useBottomSheetDismiss';
-import {
-  BottomDrawerBackdrop,
-  BottomDrawerGrabHandle,
-  BottomDrawerLeftAction,
-} from '../common/BottomDrawerControls';
-
 import { SpringPressable } from '../common/SpringPressable';
 
-import Reanimated from 'react-native-reanimated';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
 interface ProfileChangePasswordModalProps {
   visible: boolean;
   onClose: () => void;
@@ -67,87 +56,52 @@ export const ProfileChangePasswordModal: React.FC<ProfileChangePasswordModalProp
   handleChangePassword,
   isChangingPass,
 }) => {
+  const { isDark } = useTheme();
   const insets = useSafeAreaInsets();
-  const { isTablet } = useResponsive();
   const modalNewPassRef = useRef<React.ElementRef<typeof TextInput>>(null);
   const modalConfirmPassRef = useRef<React.ElementRef<typeof TextInput>>(null);
 
-  const { sheetAnimatedStyle, panGesture } = useBottomSheetDismiss({
-    visible,
-    onDismiss: onClose,
-  });
-
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="slide"
-      statusBarTranslucent={true}
-      onRequestClose={onClose}
+    <Host
+      colorScheme={isDark ? 'dark' : 'light'}
+      seedColor={isDark ? colors.accent : colors.primary}
     >
-      <GestureHandlerRootView style={{ flex: 1 }}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+      <BottomSheet
+        isPresented={visible}
+        onDismiss={onClose}
+        showDragIndicator
+        contentPadding={0}
+        containerColor={colors.surfaceCard}
+      >
+        <View
           style={[
-            styles.modalBackdrop,
-            isTablet && styles.modalBackdropTablet,
+            styles.modalCard,
             {
-              paddingTop: Math.max(16, insets.top),
-              paddingBottom: Math.max(16, insets.bottom),
+              backgroundColor: colors.surfaceCard,
+              paddingBottom: Math.max(insets.bottom, 16),
             },
           ]}
         >
-          <BottomDrawerBackdrop
-            onPress={onClose}
-            accessibilityLabel={isBangla ? 'পাসওয়ার্ড উইন্ডো বন্ধ করুন' : 'Close change password modal'}
-          />
-          <Reanimated.View
-            style={[
-              styles.modalCard,
-              isTablet && styles.modalCardTablet,
-              {
-                backgroundColor: colors.surfaceCard,
-                borderColor: colors.border,
-                maxHeight: '90%',
-              },
-              ,
-              sheetAnimatedStyle,
-            ]}
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+            contentContainerStyle={{ paddingBottom: 16 }}
           >
-            <BottomDrawerGrabHandle
-              panGesture={panGesture}
-              onPress={onClose}
-              accessibilityLabel={
-                isBangla
-                  ? 'নিচে টানুন বা মিনিমাইজ করুন'
-                  : 'Swipe down or tap to close change password modal'
-              }
-            />
-            <ScrollView
-              showsVerticalScrollIndicator={false}
-              keyboardShouldPersistTaps="handled"
-              keyboardDismissMode="on-drag"
-              contentContainerStyle={{ paddingBottom: 16 }}
-            >
-              <View style={styles.modalHeader}>
-                <BottomDrawerLeftAction
-                  onMinimize={onClose}
-                  minimizeLabel={isBangla ? 'মিনিমাইজ করুন' : 'Minimize change password modal'}
-                />
-                <View style={{ flex: 1, minWidth: 0, marginHorizontal: 8 }}>
-                  <Text style={[styles.modalTitle, { color: colors.text }]}>
-                    {isBangla ? 'পাসওয়ার্ড পরিবর্তন' : 'Change Password'}
-                  </Text>
-                  <Text style={[styles.modalSubtitle, { color: colors.textMuted }]}>
-                    {isBangla
-                      ? 'আপনার অ্যাকাউন্টের নিরাপত্তা আপডেট করুন'
-                      : 'Update your account credentials'}
-                  </Text>
-                </View>
-                <TouchableOpacity
-                  onPress={onClose}
-                  style={styles.modalCloseBtn}
+            <View style={styles.modalHeader}>
+              <View style={{ flex: 1, minWidth: 0, marginRight: 8 }}>
+                <Text style={[styles.modalTitle, { color: colors.text }]}>
+                  {isBangla ? 'পাসওয়ার্ড পরিবর্তন' : 'Change Password'}
+                </Text>
+                <Text style={[styles.modalSubtitle, { color: colors.textMuted }]}>
+                  {isBangla
+                    ? 'আপনার অ্যাকাউন্টের নিরাপত্তা আপডেট করুন'
+                    : 'Update your account credentials'}
+                </Text>
+              </View>
+              <TouchableOpacity
+                onPress={onClose}
+                style={styles.modalCloseBtn}
                   accessibilityRole="button"
                   accessibilityLabel={
                     isBangla ? 'পাসওয়ার্ড উইন্ডো বন্ধ করুন' : 'Close change password modal'
@@ -387,36 +341,18 @@ export const ProfileChangePasswordModal: React.FC<ProfileChangePasswordModalProp
                 </SpringPressable>
               </View>
             </ScrollView>
-          </Reanimated.View>
-        </KeyboardAvoidingView>
-      </GestureHandlerRootView>
-    </Modal>
+          </View>
+        </BottomSheet>
+      </Host>
   );
 };
 
 const styles = StyleSheet.create({
-  modalBackdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.65)',
-    justifyContent: 'flex-end',
-  },
-  modalBackdropTablet: {
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
   modalCard: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    borderWidth: 1,
-    padding: 20,
+    width: '100%',
+    paddingHorizontal: 20,
+    paddingTop: 4,
     maxHeight: '90%',
-  },
-  modalCardTablet: {
-    maxWidth: 560,
-    width: '90%',
-    alignSelf: 'center',
-    borderRadius: 24,
-    borderBottomWidth: 1,
   },
   modalHeader: {
     flexDirection: 'row',
