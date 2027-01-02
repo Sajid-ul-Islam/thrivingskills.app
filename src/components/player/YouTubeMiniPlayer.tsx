@@ -1,10 +1,18 @@
-import React, { useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Animated, Platform } from 'react-native';
+import React, { useCallback, useEffect, useRef } from 'react';
+import { View, Text, StyleSheet, Pressable, Platform } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../../context/ThemeContext';
 import { useYouTube } from '../../context/YouTubeContext';
 import { SpringPressable } from '../common/SpringPressable';
+import { REANIMATED_EASING, REANIMATED_SPRING } from '../../theme/motion';
 import { shape } from '../../theme/shapes';
 import { MIN_TOUCH_TARGET } from '../../theme/typography';
 import { getSafeImageSource } from '../../utils/imageUtils';
@@ -17,29 +25,26 @@ export const YouTubeMiniPlayer: React.FC<YouTubeMiniPlayerProps> = ({ bottomOffs
   const { colors, isDark } = useTheme();
   const { activeVideo, playerMode, maximizePlayer, closePlayer } = useYouTube();
 
-  const translateY = useRef(new Animated.Value(70)).current;
-  const opacity = useRef(new Animated.Value(0)).current;
+  const translateY = useSharedValue(70);
+  const opacity = useSharedValue(0);
   const isClosingRef = useRef(false);
+
+  const finishClose = useCallback(
+    (finished?: boolean) => {
+      isClosingRef.current = false;
+      if (finished) closePlayer();
+    },
+    [closePlayer]
+  );
 
   useEffect(() => {
     if (playerMode === 'mini' && activeVideo) {
       isClosingRef.current = false;
-      translateY.setValue(70);
-      opacity.setValue(0);
+      translateY.set(70);
+      opacity.set(0);
 
-      Animated.parallel([
-        Animated.spring(translateY, {
-          toValue: 0,
-          friction: 8,
-          tension: 65,
-          useNativeDriver: true,
-        }),
-        Animated.timing(opacity, {
-          toValue: 1,
-          duration: 180,
-          useNativeDriver: true,
-        }),
-      ]).start();
+      translateY.set(withSpring(0, REANIMATED_SPRING.snappy));
+      opacity.set(withTiming(1, { duration: 180, easing: REANIMATED_EASING.out }));
     }
   }, [playerMode, activeVideo, translateY, opacity]);
 
@@ -47,22 +52,19 @@ export const YouTubeMiniPlayer: React.FC<YouTubeMiniPlayerProps> = ({ bottomOffs
     if (isClosingRef.current) return;
     isClosingRef.current = true;
 
-    Animated.parallel([
-      Animated.timing(translateY, {
-        toValue: 70,
-        duration: 160,
-        useNativeDriver: true,
-      }),
-      Animated.timing(opacity, {
-        toValue: 0,
-        duration: 160,
-        useNativeDriver: true,
-      }),
-    ]).start(({ finished }) => {
-      isClosingRef.current = false;
-      if (finished) closePlayer();
-    });
+    translateY.set(withTiming(70, { duration: 160, easing: REANIMATED_EASING.out }));
+    opacity.set(
+      withTiming(0, { duration: 160, easing: REANIMATED_EASING.out }, (finished) => {
+        'worklet';
+        scheduleOnRN(finishClose, finished);
+      })
+    );
   };
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    opacity: opacity.get(),
+    transform: [{ translateY: translateY.get() }],
+  }));
 
   if (playerMode !== 'mini' || !activeVideo) {
     return null;
@@ -77,16 +79,14 @@ export const YouTubeMiniPlayer: React.FC<YouTubeMiniPlayerProps> = ({ bottomOffs
           backgroundColor: isDark ? '#1C1C1E' : '#FFFFFF',
           borderColor: colors.border,
           shadowColor: '#000',
-          opacity,
-          transform: [{ translateY }],
         },
+        animatedStyle,
       ]}
     >
       {/* Tap anywhere on main area to restore full player */}
-      <TouchableOpacity
-        style={styles.mainContent}
+      <Pressable
+        style={({ pressed }) => [styles.mainContent, { opacity: pressed ? 0.85 : 1 }]}
         onPress={maximizePlayer}
-        activeOpacity={0.85}
         accessibilityRole="button"
         accessibilityLabel={`Resume watching ${activeVideo.title}`}
       >
@@ -113,7 +113,7 @@ export const YouTubeMiniPlayer: React.FC<YouTubeMiniPlayerProps> = ({ bottomOffs
             </Text>
           </View>
         </View>
-      </TouchableOpacity>
+      </Pressable>
 
       {/* Control Buttons */}
       <View style={styles.controlsRow}>

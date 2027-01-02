@@ -1,5 +1,12 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSequence,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 
 export interface SlidingTabBarIndicatorProps {
@@ -10,13 +17,16 @@ export interface SlidingTabBarIndicatorProps {
   accentColor?: string;
 }
 
+const SLIDE_SPRING = { damping: 18, stiffness: 260, mass: 0.8 };
+const REBOUND_SPRING = { damping: 14, stiffness: 300, mass: 0.75 };
+
 /**
  * High-performance fluid morphing indicator for bottom tab navigation.
  * Renders:
  * 1. An animated top accent bar that glides smoothly above the active tab.
  * 2. An active capsule glow pill behind the active tab icon with spring physics
  *    and horizontal squash-and-stretch during flight.
- * 100% offloaded to the native render thread via useNativeDriver: true.
+ * 100% offloaded to the UI thread via Reanimated 4.
  */
 export const SlidingTabBarIndicator: React.FC<SlidingTabBarIndicatorProps> = ({
   activeIndex,
@@ -31,12 +41,10 @@ export const SlidingTabBarIndicator: React.FC<SlidingTabBarIndicatorProps> = ({
   const pillWidth = 58;
   const topBarWidth = tabWidth > 0 ? Math.min(Math.round(tabWidth * 0.44), 36) : 32;
 
-  // Initial offsets
-  const pillTranslateX = useRef(new Animated.Value(0)).current;
-  const pillScaleX = useRef(new Animated.Value(1)).current;
-  const topBarTranslateX = useRef(new Animated.Value(0)).current;
+  const pillTranslateX = useSharedValue(0);
+  const pillScaleX = useSharedValue(1);
+  const topBarTranslateX = useSharedValue(0);
 
-  // Track if initial layout is completed
   const isFirstRender = useRef(true);
 
   useEffect(() => {
@@ -47,55 +55,27 @@ export const SlidingTabBarIndicator: React.FC<SlidingTabBarIndicatorProps> = ({
 
     if (isFirstRender.current) {
       isFirstRender.current = false;
-      pillTranslateX.setValue(targetPillX);
-      topBarTranslateX.setValue(targetTopBarX);
+      pillTranslateX.set(targetPillX);
+      topBarTranslateX.set(targetTopBarX);
       return;
     }
 
     if (reduceMotion) {
-      Animated.parallel([
-        Animated.timing(pillTranslateX, {
-          toValue: targetPillX,
-          duration: 120,
-          useNativeDriver: true,
-        }),
-        Animated.timing(topBarTranslateX, {
-          toValue: targetTopBarX,
-          duration: 120,
-          useNativeDriver: true,
-        }),
-      ]).start();
+      pillTranslateX.set(withTiming(targetPillX, { duration: 120 }));
+      topBarTranslateX.set(withTiming(targetTopBarX, { duration: 120 }));
+      pillScaleX.set(1);
       return;
     }
 
     // Coordinated physics: spring slide with subtle horizontal stretch
-    Animated.parallel([
-      Animated.spring(pillTranslateX, {
-        toValue: targetPillX,
-        friction: 8,
-        tension: 130,
-        useNativeDriver: true,
-      }),
-      Animated.spring(topBarTranslateX, {
-        toValue: targetTopBarX,
-        friction: 8,
-        tension: 130,
-        useNativeDriver: true,
-      }),
-      Animated.sequence([
-        Animated.timing(pillScaleX, {
-          toValue: 1.14, // Subtle stretch mid-motion
-          duration: 70,
-          useNativeDriver: true,
-        }),
-        Animated.spring(pillScaleX, {
-          toValue: 1.0, // Rebounds upon landing
-          friction: 6,
-          tension: 160,
-          useNativeDriver: true,
-        }),
-      ]),
-    ]).start();
+    pillTranslateX.set(withSpring(targetPillX, SLIDE_SPRING));
+    topBarTranslateX.set(withSpring(targetTopBarX, SLIDE_SPRING));
+    pillScaleX.set(
+      withSequence(
+        withTiming(1.14, { duration: 70 }),
+        withSpring(1.0, REBOUND_SPRING)
+      )
+    );
   }, [
     activeIndex,
     tabWidth,
@@ -106,6 +86,14 @@ export const SlidingTabBarIndicator: React.FC<SlidingTabBarIndicatorProps> = ({
     topBarTranslateX,
     pillScaleX,
   ]);
+
+  const topBarAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: topBarTranslateX.get() }],
+  }));
+
+  const capsuleAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: pillTranslateX.get() }, { scaleX: pillScaleX.get() }],
+  }));
 
   if (containerWidth <= 0 || tabWidth <= 0) {
     return null;
@@ -120,8 +108,8 @@ export const SlidingTabBarIndicator: React.FC<SlidingTabBarIndicatorProps> = ({
           {
             width: topBarWidth,
             backgroundColor: accentColor,
-            transform: [{ translateX: topBarTranslateX }],
           },
+          topBarAnimatedStyle,
         ]}
       />
 
@@ -133,8 +121,8 @@ export const SlidingTabBarIndicator: React.FC<SlidingTabBarIndicatorProps> = ({
             width: pillWidth,
             backgroundColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(16, 47, 83, 0.08)',
             borderColor: isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(227, 66, 52, 0.20)',
-            transform: [{ translateX: pillTranslateX }, { scaleX: pillScaleX }],
           },
+          capsuleAnimatedStyle,
         ]}
       />
     </View>

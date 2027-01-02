@@ -193,6 +193,7 @@ jest.mock('react-native-reanimated', () => {
     Easing: {
       linear: (t: number) => t,
       cubic: (t: number) => t * t * t,
+      sin: (t: number) => Math.sin((t * Math.PI) / 2),
       out: (fn: (t: number) => number) => fn,
       in: (fn: (t: number) => number) => fn,
       inOut: (fn: (t: number) => number) => fn,

@@ -1,4 +1,5 @@
 import { Easing } from 'react-native';
+import { Easing as ReanimatedEasing } from 'react-native-reanimated';
 
 /**
  * Shared motion design tokens aligned with Emil Kowalski's animation guidelines.
@@ -12,6 +13,15 @@ export const MOTION_EASING = {
   inOut: Easing.bezier(0.77, 0, 0.175, 1),
   /** iOS-style deceleration curve for sheets and drawers */
   sheet: Easing.bezier(0.32, 0.72, 0, 1),
+} as const;
+
+export const REANIMATED_EASING = {
+  /** Strong ease-out curve for entrances, exits, and state transitions (UI thread) */
+  out: ReanimatedEasing.bezier(0.23, 1, 0.32, 1),
+  /** Balanced ease-in-out curve for on-screen movement / morphing (UI thread) */
+  inOut: ReanimatedEasing.bezier(0.77, 0, 0.175, 1),
+  /** iOS-style deceleration curve for sheets and drawers (UI thread) */
+  sheet: ReanimatedEasing.bezier(0.32, 0.72, 0, 1),
 } as const;
 
 export const MOTION_DURATION = {

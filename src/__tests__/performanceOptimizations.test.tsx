@@ -215,7 +215,8 @@ describe('Performance Optimizations (Fixes 1–4)', () => {
         .mockReturnValue({ remove: removeSpy } as any);
       querySpy.mockClear();
       listenerSpy.mockClear();
-      const parallelSpy = jest.spyOn(Animated, 'parallel');
+      const Reanimated = require('react-native-reanimated');
+      const withDelaySpy = jest.spyOn(Reanimated, 'withDelay');
 
       const { unmount, getByText } = await render(
         <View>
@@ -231,8 +232,8 @@ describe('Performance Optimizations (Fixes 1–4)', () => {
         expect(querySpy).toHaveBeenCalledTimes(1);
       });
       expect(listenerSpy).toHaveBeenCalledTimes(1);
-      // Only indices 0..6 (7 items) animate; indices 7..11 skip Animated.parallel
-      expect(parallelSpy).toHaveBeenCalledTimes(7);
+      // Only indices 0..6 (7 items x 2 properties: opacity & translateY) animate; indices 7..11 skip
+      expect(withDelaySpy).toHaveBeenCalledTimes(14);
       expect(getByText('Card-11')).toBeTruthy();
 
       await unmount();

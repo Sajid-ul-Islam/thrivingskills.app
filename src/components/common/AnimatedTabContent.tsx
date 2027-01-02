@@ -1,7 +1,8 @@
-import React, { useRef, useEffect } from 'react';
-import { Animated, StyleSheet, StyleProp, ViewStyle } from 'react-native';
+import React, { useEffect } from 'react';
+import { StyleSheet, StyleProp, ViewStyle } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
-import { MOTION_DURATION, MOTION_EASING } from '../../theme/motion';
+import { MOTION_DURATION, REANIMATED_EASING } from '../../theme/motion';
 
 interface AnimatedTabContentProps {
   tabKey: string;
@@ -15,34 +16,29 @@ export const AnimatedTabContent: React.FC<AnimatedTabContentProps> = ({
   style,
 }) => {
   const reduceMotion = useReducedMotion();
-  const fadeAnim = useRef(new Animated.Value(1)).current;
+  const fade = useSharedValue(1);
 
   useEffect(() => {
     if (reduceMotion) {
-      fadeAnim.setValue(1);
+      fade.set(1);
       return;
     }
 
-    fadeAnim.setValue(0.82);
+    fade.set(0.82);
+    fade.set(
+      withTiming(1, {
+        duration: MOTION_DURATION.tabFade,
+        easing: REANIMATED_EASING.out,
+      })
+    );
+  }, [tabKey, reduceMotion, fade]);
 
-    Animated.timing(fadeAnim, {
-      toValue: 1,
-      duration: MOTION_DURATION.tabFade,
-      easing: MOTION_EASING.out,
-      useNativeDriver: true,
-    }).start();
-  }, [tabKey, reduceMotion, fadeAnim]);
+  const animatedStyle = useAnimatedStyle(() => ({
+    opacity: fade.get(),
+  }));
 
   return (
-    <Animated.View
-      style={[
-        styles.container,
-        style,
-        {
-          opacity: fadeAnim,
-        },
-      ]}
-    >
+    <Animated.View style={[styles.container, style, animatedStyle]}>
       {children}
     </Animated.View>
   );

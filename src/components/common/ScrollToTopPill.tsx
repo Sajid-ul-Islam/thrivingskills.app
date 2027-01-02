@@ -1,8 +1,17 @@
-import React, { useRef, useEffect, useState } from 'react';
-import { Text, StyleSheet, TouchableOpacity, Animated, View } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Pressable, Text, StyleSheet, View } from 'react-native';
+import Animated, {
+  interpolate,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { REANIMATED_EASING, REANIMATED_SPRING } from '../../theme/motion';
 import { triggerHaptic } from '../../utils/haptics';
 
 export interface ScrollToTopPillProps {
@@ -18,74 +27,71 @@ export const ScrollToTopPill: React.FC<ScrollToTopPillProps> = ({
   onPress,
   bottomOffset = 16,
   label,
-  alignment = 'center',
 }) => {
   const { colors, isDark } = useTheme();
   const { isBangla } = useLanguage();
   const [mounted, setMounted] = useState(visible);
 
-  const anim = useRef(new Animated.Value(visible ? 1 : 0)).current;
+  const progress = useSharedValue(visible ? 1 : 0);
+
+  const handleUnmount = useCallback(() => {
+    setMounted(false);
+  }, []);
 
   useEffect(() => {
     if (visible) {
       setMounted(true);
-      Animated.spring(anim, {
-        toValue: 1,
-        tension: 65,
-        friction: 8,
-        useNativeDriver: true,
-      }).start();
+      progress.set(withSpring(1, REANIMATED_SPRING.snappy));
     } else {
-      Animated.timing(anim, {
-        toValue: 0,
-        duration: 180,
-        useNativeDriver: true,
-      }).start(({ finished }) => {
-        if (finished) setMounted(false);
-      });
+      progress.set(
+        withTiming(0, { duration: 180, easing: REANIMATED_EASING.out }, (finished) => {
+          'worklet';
+          if (finished) {
+            scheduleOnRN(handleUnmount);
+          }
+        })
+      );
     }
-  }, [visible, anim]);
+  }, [visible, progress, handleUnmount]);
+
+  const animatedStyle = useAnimatedStyle(() => {
+    const value = progress.get();
+    return {
+      opacity: value,
+      transform: [
+        { translateY: interpolate(value, [0, 1], [24, 0]) },
+        { scale: interpolate(value, [0, 1], [0.85, 1]) },
+      ],
+    };
+  });
 
   if (!mounted) return null;
 
   const displayLabel = label || (isBangla ? 'উপরে যান' : 'Back to Top');
-
-  const translateY = anim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [24, 0],
-  });
-
-  const scale = anim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0.85, 1],
-  });
 
   return (
     <Animated.View
       pointerEvents={visible ? 'auto' : 'none'}
       style={[
         styles.container,
-        {
-          bottom: bottomOffset,
-          opacity: anim,
-          transform: [{ translateY }, { scale }],
-        },
+        { bottom: bottomOffset },
+        animatedStyle,
       ]}
     >
-      <TouchableOpacity
-        style={[
+      <Pressable
+        style={({ pressed }) => [
           styles.pill,
           {
             backgroundColor: isDark ? colors.surfaceCard : '#FFFFFF',
             borderColor: colors.border,
             shadowColor: '#000000',
+            opacity: pressed ? 0.85 : 1,
           },
         ]}
         onPress={() => {
           triggerHaptic('light');
           onPress();
         }}
-        activeOpacity={0.85}
         accessibilityRole="button"
         accessibilityLabel={isBangla ? 'পৃষ্ঠার শুরুতে যান' : 'Scroll to top'}
       >
@@ -93,7 +99,7 @@ export const ScrollToTopPill: React.FC<ScrollToTopPillProps> = ({
           <Ionicons name="arrow-up" size={13} color={colors.primary} />
         </View>
         <Text style={[styles.label, { color: colors.text }]}>{displayLabel}</Text>
-      </TouchableOpacity>
+      </Pressable>
     </Animated.View>
   );
 };
@@ -114,6 +120,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 13,
     paddingVertical: 6,
     borderRadius: 20,
+    borderCurve: 'continuous',
     borderWidth: 1,
     gap: 6,
     elevation: 4,

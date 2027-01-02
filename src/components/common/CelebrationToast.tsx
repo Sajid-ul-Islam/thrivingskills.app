@@ -1,9 +1,16 @@
 import React, { useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, Animated, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
-import { MOTION_DURATION, MOTION_EASING, MOTION_SPRING } from '../../theme/motion';
+import { MOTION_DURATION, REANIMATED_EASING, REANIMATED_SPRING } from '../../theme/motion';
 
 import { SpringPressable } from './SpringPressable';
 
@@ -27,74 +34,74 @@ export const CelebrationToast: React.FC<CelebrationToastProps> = ({
 }) => {
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
-  const scaleAnim = useRef(new Animated.Value(0.92)).current;
-  const opacityAnim = useRef(new Animated.Value(0)).current;
-  const translateYAnim = useRef(new Animated.Value(-24)).current;
+  const scale = useSharedValue(0.92);
+  const opacity = useSharedValue(0);
+  const translateY = useSharedValue(-24);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (!data) return;
 
-    opacityAnim.setValue(0);
+    opacity.set(0);
     if (reduceMotion) {
-      scaleAnim.setValue(1);
-      translateYAnim.setValue(0);
-      Animated.timing(opacityAnim, {
-        toValue: 1,
-        duration: MOTION_DURATION.micro,
-        easing: MOTION_EASING.out,
-        useNativeDriver: true,
-      }).start();
+      scale.set(1);
+      translateY.set(0);
+      opacity.set(
+        withTiming(1, {
+          duration: MOTION_DURATION.micro,
+          easing: REANIMATED_EASING.out,
+        })
+      );
     } else {
-      scaleAnim.setValue(0.92);
-      translateYAnim.setValue(-24);
+      scale.set(0.92);
+      translateY.set(-24);
 
-      Animated.parallel([
-        Animated.spring(scaleAnim, {
-          toValue: 1,
-          ...MOTION_SPRING.snappy,
-        }),
-        Animated.timing(opacityAnim, {
-          toValue: 1,
+      scale.set(withSpring(1, REANIMATED_SPRING.snappy));
+      opacity.set(
+        withTiming(1, {
           duration: MOTION_DURATION.sheetExit,
-          easing: MOTION_EASING.out,
-          useNativeDriver: true,
-        }),
-        Animated.spring(translateYAnim, {
-          toValue: 0,
-          ...MOTION_SPRING.snappy,
-        }),
-      ]).start();
+          easing: REANIMATED_EASING.out,
+        })
+      );
+      translateY.set(withSpring(0, REANIMATED_SPRING.snappy));
     }
 
     // Auto hide
     timerRef.current = setTimeout(() => {
       if (reduceMotion) {
-        Animated.timing(opacityAnim, {
-          toValue: 0,
-          duration: MOTION_DURATION.micro,
-          easing: MOTION_EASING.out,
-          useNativeDriver: true,
-        }).start(() => {
-          onDismiss();
-        });
+        opacity.set(
+          withTiming(
+            0,
+            {
+              duration: MOTION_DURATION.micro,
+              easing: REANIMATED_EASING.out,
+            },
+            () => {
+              'worklet';
+              scheduleOnRN(onDismiss);
+            }
+          )
+        );
       } else {
-        Animated.parallel([
-          Animated.timing(opacityAnim, {
-            toValue: 0,
+        translateY.set(
+          withTiming(-24, {
             duration: MOTION_DURATION.sheetExit,
-            easing: MOTION_EASING.out,
-            useNativeDriver: true,
-          }),
-          Animated.timing(translateYAnim, {
-            toValue: -24,
-            duration: MOTION_DURATION.sheetExit,
-            easing: MOTION_EASING.out,
-            useNativeDriver: true,
-          }),
-        ]).start(() => {
-          onDismiss();
-        });
+            easing: REANIMATED_EASING.out,
+          })
+        );
+        opacity.set(
+          withTiming(
+            0,
+            {
+              duration: MOTION_DURATION.sheetExit,
+              easing: REANIMATED_EASING.out,
+            },
+            () => {
+              'worklet';
+              scheduleOnRN(onDismiss);
+            }
+          )
+        );
       }
     }, autoHideDurationMs);
 
@@ -104,7 +111,12 @@ export const CelebrationToast: React.FC<CelebrationToastProps> = ({
         timerRef.current = null;
       }
     };
-  }, [data, autoHideDurationMs, reduceMotion, onDismiss, opacityAnim, scaleAnim, translateYAnim]);
+  }, [data, autoHideDurationMs, reduceMotion, onDismiss, opacity, scale, translateY]);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    opacity: opacity.get(),
+    transform: [{ translateY: translateY.get() }, { scale: scale.get() }],
+  }));
 
   if (!data) return null;
 
@@ -112,11 +124,8 @@ export const CelebrationToast: React.FC<CelebrationToastProps> = ({
     <Animated.View
       style={[
         styles.container,
-        {
-          top: Math.max(insets.top, 16) + 12,
-          opacity: opacityAnim,
-          transform: [{ translateY: translateYAnim }, { scale: scaleAnim }],
-        },
+        { top: Math.max(insets.top, 16) + 12 },
+        animatedStyle,
       ]}
       pointerEvents="box-none"
     >
@@ -148,15 +157,15 @@ export const CelebrationToast: React.FC<CelebrationToastProps> = ({
           </Text>
         </View>
 
-        <TouchableOpacity
+        <Pressable
           onPress={onDismiss}
-          style={styles.closeBtn}
+          style={({ pressed }) => [styles.closeBtn, { opacity: pressed ? 0.65 : 1 }]}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           accessibilityRole="button"
           accessibilityLabel="Dismiss notification"
         >
           <Ionicons name="close" size={16} color="rgba(255,255,255,0.7)" />
-        </TouchableOpacity>
+        </Pressable>
       </SpringPressable>
     </Animated.View>
   );
@@ -179,6 +188,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 16,
     borderRadius: 16,
+    borderCurve: 'continuous',
     borderWidth: 1.5,
     borderColor: '#E34234',
     shadowColor: '#000',

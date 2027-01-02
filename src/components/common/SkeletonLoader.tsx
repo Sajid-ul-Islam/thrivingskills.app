@@ -1,5 +1,14 @@
-import React, { useEffect, useRef } from 'react';
-import { View, StyleSheet, Animated, ViewStyle, DimensionValue } from 'react-native';
+import React, { useEffect } from 'react';
+import { View, StyleSheet, ViewStyle, DimensionValue } from 'react-native';
+import Animated, {
+  cancelAnimation,
+  Easing,
+  interpolate,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
 import { useTheme } from '../../context/ThemeContext';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 
@@ -20,31 +29,34 @@ export const SkeletonBox: React.FC<SkeletonBoxProps> = ({
 }) => {
   const { isDark } = useTheme();
   const reduceMotion = useReducedMotion();
-  const shimmerAnim = useRef(new Animated.Value(-1)).current;
+  const shimmer = useSharedValue(-1);
 
   useEffect(() => {
     if (reduceMotion) {
-      shimmerAnim.setValue(0);
+      cancelAnimation(shimmer);
+      shimmer.set(0);
       return;
     }
-    const animation = Animated.loop(
-      Animated.timing(shimmerAnim, {
-        toValue: 1,
-        duration: 1300,
-        useNativeDriver: true,
-      })
+    shimmer.set(-1);
+    shimmer.set(
+      withRepeat(
+        withTiming(1, {
+          duration: 1300,
+          easing: Easing.linear,
+        }),
+        -1,
+        false
+      )
     );
-    animation.start();
-    return () => animation.stop();
-  }, [reduceMotion, shimmerAnim]);
+    return () => cancelAnimation(shimmer);
+  }, [reduceMotion, shimmer]);
 
   const baseColor = isDark ? '#1E293B' : '#E2E8F0';
   const highlightColor = isDark ? '#334155' : '#F8FAFC';
 
-  const translateX = shimmerAnim.interpolate({
-    inputRange: [-1, 1],
-    outputRange: [-250, 250],
-  });
+  const shimmerStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: interpolate(shimmer.get(), [-1, 1], [-250, 250]) }],
+  }));
 
   return (
     <View
@@ -54,6 +66,7 @@ export const SkeletonBox: React.FC<SkeletonBoxProps> = ({
           height: aspectRatio !== undefined ? undefined : height,
           aspectRatio,
           borderRadius,
+          borderCurve: 'continuous',
           backgroundColor: baseColor,
           overflow: 'hidden',
           position: 'relative',
@@ -61,14 +74,7 @@ export const SkeletonBox: React.FC<SkeletonBoxProps> = ({
         style,
       ]}
     >
-      <Animated.View
-        style={[
-          StyleSheet.absoluteFill,
-          {
-            transform: [{ translateX }],
-          },
-        ]}
-      >
+      <Animated.View style={[StyleSheet.absoluteFill, shimmerStyle]}>
         <View
           style={[
             StyleSheet.absoluteFill,

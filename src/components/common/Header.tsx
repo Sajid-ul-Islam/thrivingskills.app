@@ -1,5 +1,12 @@
-import React, { useRef, useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Platform, StatusBar as RNStatusBar, Animated } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { View, Text, StyleSheet, Platform, StatusBar as RNStatusBar } from 'react-native';
+import Animated, {
+  interpolate,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -14,7 +21,7 @@ import { SpringPressable } from './SpringPressable';
 import { MarqueeText } from './MarqueeText';
 import { typography, MIN_TOUCH_TARGET } from '../../theme/typography';
 import { shape } from '../../theme/shapes';
-import { MOTION_EASING, MOTION_DURATION } from '../../theme/motion';
+import { REANIMATED_EASING, MOTION_DURATION } from '../../theme/motion';
 
 interface HeaderProps {
   title?: string;
@@ -57,31 +64,48 @@ export const Header: React.FC<HeaderProps> = ({
   const insets = useSafeAreaInsets();
 
   const isSearchVisible = Boolean(onOpenSearch && showSearch !== false);
-  const searchAnim = useRef(new Animated.Value(isSearchVisible ? 1 : 0)).current;
+  const searchProgress = useSharedValue(isSearchVisible ? 1 : 0);
   const [renderSearch, setRenderSearch] = useState(isSearchVisible);
+
+  const hideSearchButton = useCallback(() => {
+    setRenderSearch(false);
+  }, []);
 
   useEffect(() => {
     if (isSearchVisible) {
       setRenderSearch(true);
-      Animated.timing(searchAnim, {
-        toValue: 1,
-        duration: MOTION_DURATION.sheetExit,
-        easing: MOTION_EASING.out,
-        useNativeDriver: true,
-      }).start();
+      searchProgress.set(
+        withTiming(1, {
+          duration: MOTION_DURATION.sheetExit,
+          easing: REANIMATED_EASING.out,
+        })
+      );
     } else {
-      Animated.timing(searchAnim, {
-        toValue: 0,
-        duration: MOTION_DURATION.micro,
-        easing: MOTION_EASING.out,
-        useNativeDriver: true,
-      }).start(({ finished }) => {
-        if (finished) {
-          setRenderSearch(false);
-        }
-      });
+      searchProgress.set(
+        withTiming(
+          0,
+          {
+            duration: MOTION_DURATION.micro,
+            easing: REANIMATED_EASING.out,
+          },
+          (finished) => {
+            'worklet';
+            if (finished) {
+              scheduleOnRN(hideSearchButton);
+            }
+          }
+        )
+      );
     }
-  }, [isSearchVisible, searchAnim]);
+  }, [isSearchVisible, searchProgress, hideSearchButton]);
+
+  const searchAnimatedStyle = useAnimatedStyle(() => {
+    const value = searchProgress.get();
+    return {
+      opacity: value,
+      transform: [{ scale: interpolate(value, [0, 1], [0.8, 1]) }],
+    };
+  });
 
   const topInset = Math.max(
     insets.top,
@@ -170,19 +194,7 @@ export const Header: React.FC<HeaderProps> = ({
           {rightAction}
 
           {renderSearch && onOpenSearch && (
-            <Animated.View
-              style={{
-                opacity: searchAnim,
-                transform: [
-                  {
-                    scale: searchAnim.interpolate({
-                      inputRange: [0, 1],
-                      outputRange: [0.8, 1],
-                    }),
-                  },
-                ],
-              }}
-            >
+            <Animated.View style={searchAnimatedStyle}>
               <SpringPressable
                 style={[styles.iconButton, { backgroundColor: colors.surfaceSubtle }]}
                 onPress={onOpenSearch}

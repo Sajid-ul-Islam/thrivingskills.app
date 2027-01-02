@@ -1,5 +1,12 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, StyleSheet, Animated, TouchableOpacity, BackHandler } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { View, Text, StyleSheet, Pressable, BackHandler } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../../context/ThemeContext';
 import { PopupPayload, PopupType } from '../../context/FeedbackContext';
@@ -7,7 +14,7 @@ import { shape } from '../../theme/shapes';
 import { typography } from '../../theme/typography';
 import { triggerHaptic } from '../../utils/haptics';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
-import { MOTION_DURATION, MOTION_EASING, MOTION_SPRING } from '../../theme/motion';
+import { MOTION_DURATION, REANIMATED_EASING, REANIMATED_SPRING } from '../../theme/motion';
 import { SpringPressable } from './SpringPressable';
 
 interface ModernPopupProps {
@@ -74,12 +81,18 @@ export const ModernPopup: React.FC<ModernPopupProps> = ({ popup, onDismiss }) =>
   const reduceMotion = useReducedMotion();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const scaleAnim = useRef(new Animated.Value(0.94)).current;
-  const opacityAnim = useRef(new Animated.Value(0)).current;
+  const scale = useSharedValue(0.94);
+  const opacity = useSharedValue(0);
   const popupRef = useRef<PopupPayload | null>(popup);
   popupRef.current = popup;
   const isMountedRef = useRef<boolean>(true);
   const confirmTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const finishClose = useCallback(() => {
+    if (!popupRef.current && isMountedRef.current) {
+      setModalVisible(false);
+    }
+  }, []);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -96,63 +109,71 @@ export const ModernPopup: React.FC<ModernPopupProps> = ({ popup, onDismiss }) =>
     if (popup) {
       setModalVisible(true);
       setIsSubmitting(false);
-      opacityAnim.setValue(0);
+      opacity.set(0);
 
       if (reduceMotion) {
-        scaleAnim.setValue(1);
-        Animated.timing(opacityAnim, {
-          toValue: 1,
-          duration: MOTION_DURATION.micro,
-          easing: MOTION_EASING.out,
-          useNativeDriver: true,
-        }).start();
+        scale.set(1);
+        opacity.set(
+          withTiming(1, {
+            duration: MOTION_DURATION.micro,
+            easing: REANIMATED_EASING.out,
+          })
+        );
       } else {
-        scaleAnim.setValue(0.94);
-        Animated.parallel([
-          Animated.spring(scaleAnim, {
-            toValue: 1,
-            ...MOTION_SPRING.snappy,
-          }),
-          Animated.timing(opacityAnim, {
-            toValue: 1,
+        scale.set(0.94);
+        scale.set(withSpring(1, REANIMATED_SPRING.snappy));
+        opacity.set(
+          withTiming(1, {
             duration: MOTION_DURATION.sheetExit,
-            easing: MOTION_EASING.out,
-            useNativeDriver: true,
-          }),
-        ]).start();
+            easing: REANIMATED_EASING.out,
+          })
+        );
       }
     } else if (reduceMotion) {
-      Animated.timing(opacityAnim, {
-        toValue: 0,
-        duration: MOTION_DURATION.micro,
-        easing: MOTION_EASING.out,
-        useNativeDriver: true,
-      }).start(() => {
-        if (!popupRef.current && isMountedRef.current) {
-          setModalVisible(false);
-        }
-      });
+      opacity.set(
+        withTiming(
+          0,
+          {
+            duration: MOTION_DURATION.micro,
+            easing: REANIMATED_EASING.out,
+          },
+          () => {
+            'worklet';
+            scheduleOnRN(finishClose);
+          }
+        )
+      );
     } else {
-      Animated.parallel([
-        Animated.timing(scaleAnim, {
-          toValue: 0.96,
+      scale.set(
+        withTiming(0.96, {
           duration: MOTION_DURATION.micro,
-          easing: MOTION_EASING.out,
-          useNativeDriver: true,
-        }),
-        Animated.timing(opacityAnim, {
-          toValue: 0,
-          duration: MOTION_DURATION.micro,
-          easing: MOTION_EASING.out,
-          useNativeDriver: true,
-        }),
-      ]).start(() => {
-        if (!popupRef.current && isMountedRef.current) {
-          setModalVisible(false);
-        }
-      });
+          easing: REANIMATED_EASING.out,
+        })
+      );
+      opacity.set(
+        withTiming(
+          0,
+          {
+            duration: MOTION_DURATION.micro,
+            easing: REANIMATED_EASING.out,
+          },
+          () => {
+            'worklet';
+            scheduleOnRN(finishClose);
+          }
+        )
+      );
     }
-  }, [popup, reduceMotion, scaleAnim, opacityAnim]);
+  }, [popup, reduceMotion, scale, opacity, finishClose]);
+
+  const backdropAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: opacity.get(),
+  }));
+
+  const dialogAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: opacity.get(),
+    transform: [{ scale: scale.get() }],
+  }));
 
   const handleCancel = () => {
     triggerHaptic('light');
@@ -215,10 +236,9 @@ export const ModernPopup: React.FC<ModernPopupProps> = ({ popup, onDismiss }) =>
 
   return (
     <View testID="modern-popup-overlay" style={styles.overlayRoot} accessibilityViewIsModal={true}>
-      <Animated.View style={[styles.backdrop, { opacity: opacityAnim }]}>
-        <TouchableOpacity
+      <Animated.View style={[styles.backdrop, backdropAnimatedStyle]}>
+        <Pressable
           style={StyleSheet.absoluteFill}
-          activeOpacity={1}
           onPress={handleCancel}
           accessibilityRole="button"
           accessibilityLabel="Dismiss dialog"
@@ -233,23 +253,22 @@ export const ModernPopup: React.FC<ModernPopupProps> = ({ popup, onDismiss }) =>
               borderWidth: 1,
               shadowColor: isDark ? '#000000' : colors.primary,
               shadowOpacity: isDark ? 0.45 : 0.12,
-              opacity: opacityAnim,
-              transform: [{ scale: scaleAnim }],
             },
+            dialogAnimatedStyle,
           ]}
           accessibilityRole="alert"
           accessibilityViewIsModal={true}
         >
           {/* Top-Right Dismiss Button */}
-          <TouchableOpacity
-            style={styles.closeBtn}
+          <Pressable
+            style={({ pressed }) => [styles.closeBtn, { opacity: pressed ? 0.65 : 1 }]}
             onPress={handleCancel}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             accessibilityRole="button"
             accessibilityLabel="Close popup"
           >
             <Ionicons name="close" size={20} color={colors.textMuted} />
-          </TouchableOpacity>
+          </Pressable>
 
           {/* Header Icon Badge */}
           <View style={[styles.iconWrap, { backgroundColor: theme.iconBg }]}>
