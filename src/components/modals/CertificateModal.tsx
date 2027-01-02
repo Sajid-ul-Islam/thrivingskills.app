@@ -6,7 +6,6 @@ import {
   Modal,
   TouchableOpacity,
   ScrollView,
-  Alert,
   Share,
   Linking,
   ActivityIndicator,
@@ -16,7 +15,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Certificate } from '../../types';
 import { useTheme } from '../../context/ThemeContext';
-import { useFeedback } from '../../context/FeedbackContext';
+import { useFeedbackActions } from '../../context/FeedbackContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useLearning } from '../../context/LearningContext';
 import { useAuth } from '../../context/AuthContext';
@@ -39,7 +38,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
 }) => {
   const { colors, isDark } = useTheme();
   const { isBangla } = useLanguage();
-  const { showToast } = useFeedback();
+  const { showToast, showPopup } = useFeedbackActions();
   const { hasReviewedCourse, submitMandatoryCourseReview } = useLearning();
   const { canBypassCourseLocks } = useAuth();
   const insets = useSafeAreaInsets();
@@ -88,7 +87,12 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
         title: `Thriving Skills Certificate - ${certificate.courseTitle}`,
       });
     } catch {
-      Alert.alert('Shared', 'Certificate link copied to clipboard.');
+      showPopup({
+        type: 'info',
+        title: 'Shared',
+        message: 'Certificate link copied to clipboard.',
+        primaryLabel: 'OK',
+      });
     }
   };
 
@@ -121,10 +125,12 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
   const handleVerifyOnline = () => {
     if (!requireReviewGate()) return;
     Linking.openURL(certificate.verificationUrl).catch(() => {
-      Alert.alert(
-        'Verification',
-        `Visit ${certificate.verificationUrl} to verify this credential online.`
-      );
+      showPopup({
+        type: 'info',
+        title: 'Verification',
+        message: `Visit ${certificate.verificationUrl} to verify this credential online.`,
+        primaryLabel: 'OK',
+      });
     });
   };
 
@@ -150,7 +156,12 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
       copyTimerRef.current = setTimeout(() => setCopied(false), 2500);
     } catch {
-      Alert.alert('Verification Link', certificate.verificationUrl);
+      showPopup({
+        type: 'info',
+        title: 'Verification Link',
+        message: certificate.verificationUrl,
+        primaryLabel: 'OK',
+      });
     }
   };
 
@@ -168,10 +179,12 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
     const linkedinUrl = `https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=${certName}&organizationName=${orgName}&issueYear=${year}&issueMonth=${month}&certUrl=${certUrl}&certId=${certId}`;
 
     Linking.openURL(linkedinUrl).catch(() => {
-      Alert.alert(
-        'Unable to open LinkedIn',
-        'Please verify your network connection or copy your credential link.'
-      );
+      showPopup({
+        type: 'warning',
+        title: 'Unable to open LinkedIn',
+        message: 'Please verify your network connection or copy your credential link.',
+        primaryLabel: 'OK',
+      });
     });
   };
 

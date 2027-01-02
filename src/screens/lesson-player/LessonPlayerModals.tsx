@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Alert } from 'react-native';
+import { useFeedbackActions } from '../../context/FeedbackContext';
 import {
   QuizPlayerModal,
   CertificateModal,
@@ -91,6 +91,7 @@ export const LessonPlayerModals: React.FC<LessonPlayerModalsProps> = ({
   onSubmitReview,
   showToast,
 }) => {
+  const { showPopup } = useFeedbackActions();
   const activeQuizSource = selectedQuizLesson?.quiz || currentLesson.quiz;
   const quizQuestions = useMemo(
     () =>
@@ -183,12 +184,14 @@ export const LessonPlayerModals: React.FC<LessonPlayerModalsProps> = ({
             } else {
               onMarkLessonCompleted(course.id, passedQuizId);
             }
-            Alert.alert(
-              isBangla ? 'কুইজ সম্পন্ন!' : 'Quiz Passed!',
-              isBangla
+            showPopup({
+              type: 'success',
+              title: isBangla ? 'কুইজ সম্পন্ন!' : 'Quiz Passed!',
+              message: isBangla
                 ? 'অধ্যায় সফলভাবে সম্পন্ন হয়েছে এবং অগ্রগতি সংরক্ষিত হয়েছে।'
-                : 'Chapter completed and progress saved.'
-            );
+                : 'Chapter completed and progress saved.',
+              primaryLabel: isBangla ? 'ঠিক আছে' : 'OK',
+            });
           }}
         />
       )}
@@ -218,12 +221,14 @@ export const LessonPlayerModals: React.FC<LessonPlayerModalsProps> = ({
           onClose={() => setPaymentModalVisible(false)}
           onSuccess={() => {
             setPaymentModalVisible(false);
-            Alert.alert(
-              isBangla ? 'ভর্তি সফল হয়েছে!' : 'Enrollment Successful!',
-              isBangla
+            showPopup({
+              type: 'success',
+              title: isBangla ? 'ভর্তি সফল হয়েছে!' : 'Enrollment Successful!',
+              message: isBangla
                 ? 'কোর্সের সকল ভিডিও এখন আনলক করা হয়েছে।'
-                : 'All course videos are now unlocked.'
-            );
+                : 'All course videos are now unlocked.',
+              primaryLabel: isBangla ? 'ঠিক আছে' : 'OK',
+            });
           }}
         />
       )}

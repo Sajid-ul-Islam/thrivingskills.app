@@ -1,18 +1,26 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect } from 'react';
 import {
   View,
   Text,
   StyleSheet,
-  Animated,
-  TouchableOpacity,
+  Pressable,
   LayoutAnimation,
   Platform,
 } from 'react-native';
+import Animated, {
+  interpolate,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BannerPayload, BannerType } from '../../context/FeedbackContext';
 import { shape } from '../../theme/shapes';
 import { typography } from '../../theme/typography';
+import { REANIMATED_EASING, REANIMATED_SPRING } from '../../theme/motion';
 import { triggerHaptic } from '../../utils/haptics';
 import { SpringPressable } from './SpringPressable';
 
@@ -99,39 +107,23 @@ export const ModernBanner: React.FC<ModernBannerProps> = ({
   sticky = false,
 }) => {
   const insets = useSafeAreaInsets();
-  const heightAnim = useRef(new Animated.Value(0)).current;
-  const opacityAnim = useRef(new Animated.Value(0)).current;
+  const heightProgress = useSharedValue(0);
+  const opacity = useSharedValue(0);
 
   useEffect(() => {
     if (banner) {
-      Animated.parallel([
-        Animated.spring(heightAnim, {
-          toValue: 1,
-          friction: 8,
-          tension: 100,
-          useNativeDriver: true,
-        }),
-        Animated.timing(opacityAnim, {
-          toValue: 1,
-          duration: 200,
-          useNativeDriver: true,
-        }),
-      ]).start();
+      heightProgress.set(withSpring(1, REANIMATED_SPRING.snappy));
+      opacity.set(withTiming(1, { duration: 200, easing: REANIMATED_EASING.out }));
     } else {
-      Animated.parallel([
-        Animated.timing(heightAnim, {
-          toValue: 0,
-          duration: 180,
-          useNativeDriver: true,
-        }),
-        Animated.timing(opacityAnim, {
-          toValue: 0,
-          duration: 150,
-          useNativeDriver: true,
-        }),
-      ]).start();
+      heightProgress.set(withTiming(0, { duration: 180, easing: REANIMATED_EASING.out }));
+      opacity.set(withTiming(0, { duration: 150, easing: REANIMATED_EASING.out }));
     }
-  }, [banner, heightAnim, opacityAnim]);
+  }, [banner, heightProgress, opacity]);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    opacity: opacity.get(),
+    transform: [{ scaleY: interpolate(heightProgress.get(), [0, 1], [0.7, 1]) }],
+  }));
 
   if (!banner) return null;
 
@@ -141,13 +133,14 @@ export const ModernBanner: React.FC<ModernBannerProps> = ({
   const handleDismiss = () => {
     triggerHaptic('light');
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-    Animated.timing(opacityAnim, {
-      toValue: 0,
-      duration: 150,
-      useNativeDriver: true,
-    }).start(({ finished }) => {
-      if (finished) onDismiss();
-    });
+    opacity.set(
+      withTiming(0, { duration: 150, easing: REANIMATED_EASING.out }, (finished) => {
+        'worklet';
+        if (finished) {
+          scheduleOnRN(onDismiss);
+        }
+      })
+    );
   };
 
   const handleAction = () => {
@@ -168,17 +161,7 @@ export const ModernBanner: React.FC<ModernBannerProps> = ({
           right: 12,
           zIndex: 9995,
         },
-        {
-          opacity: opacityAnim,
-          transform: [
-            {
-              scaleY: heightAnim.interpolate({
-                inputRange: [0, 1],
-                outputRange: [0.7, 1],
-              }),
-            },
-          ],
-        },
+        animatedStyle,
       ]}
       accessibilityRole="alert"
     >
@@ -227,15 +210,15 @@ export const ModernBanner: React.FC<ModernBannerProps> = ({
 
         {/* Close Button */}
         {banner.dismissible !== false && (
-          <TouchableOpacity
-            style={styles.closeBtn}
+          <Pressable
+            style={({ pressed }) => [styles.closeBtn, { opacity: pressed ? 0.65 : 1 }]}
             onPress={handleDismiss}
             accessibilityRole="button"
             accessibilityLabel="Dismiss banner"
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
           >
             <Ionicons name="close" size={18} color={theme.iconColor} />
-          </TouchableOpacity>
+          </Pressable>
         )}
       </View>
     </Animated.View>
